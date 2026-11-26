@@ -366,7 +366,18 @@ isn't the bench's.
   the model's, and a difference there would read as a difference in the
   serve. Where the serve didn't have the fault, and on the example report,
   the model's fault and fix stay. `pictures.test.ts` holds the rule.
-- [ ] **M3.4 A practice video and the basket show serves, not rows.**
+- [x] **M3.4 A practice video and the basket show serves: not adopted,
+  measured.**
+  - *A practice video:* each serve's line holds its score, faults, toss and
+    speed, but no body: a practice reads every serve lightly and only three
+    in full, "for pictures" (`FULL_READS`). Those three already show the
+    player's own still at contact under "Best and worst". A figure on every
+    other row would be a body nobody read, so the rows stay rows.
+  - *The basket:* each of its serves is read in full, but the report holds
+    only the serve on screen; the rest sit in the app's cache. Drawing the
+    serve chips as figures means handing those reads through `App.tsx`,
+    which is at 1,198 of its 1,200 lines. Left for when the app's shell is
+    split, rather than squeezed in under the line rule.
 
 ## Wave 4: the laptop
 
