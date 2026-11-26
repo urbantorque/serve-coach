@@ -1363,6 +1363,7 @@ export default function Report({
           <DrillCard
             item={lesson === 0 ? { ...first, drill: firstDrill } : plan[lesson]}
             racket={analysis.handedness}
+            own={example ? undefined : analysis}
             ownGood={plan[lesson].flaw ? ownGoodLine(sessions, analysis, plan[lesson].flaw!) : undefined}
             check={lesson === 0 ? check : undefined}
             rung={rungOf(plan[lesson])}

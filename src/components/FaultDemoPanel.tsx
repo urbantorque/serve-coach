@@ -1,12 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FlawId } from '../lib/analysis/flaws'
 import type { FaultDemo } from '../lib/faultDemo'
 import { PART_NAME, VIEW_LINE } from '../lib/faultDemoDials'
 import RigPlayer from './RigPlayer'
+import AthleteCanvas from './AthleteCanvas'
+import type { Analysis } from '../lib/analysis/types'
+import type { Session } from '../lib/storage/db'
+import { judgeServe } from '../lib/analysis/progressions'
+import { swingOf, workParts } from '../lib/figure/swing'
+import { faultMoment } from '../lib/lookFor'
+import { heldAt } from '../screens/report/heldMoment'
 
 interface Props {
   flaw: FlawId
   racket: 'left' | 'right'
+  /** The serve this lesson is about: where it had the fault, it stands in for the model's fault (Mirror M3.3). */
+  own?: Analysis | Session
 }
 
 /**
@@ -17,8 +26,10 @@ interface Props {
  * for. A demonstration that cannot be built removes itself rather than leaving
  * an empty box under a heading.
  */
-export default function FaultDemoPanel({ flaw, racket }: Props) {
+export default function FaultDemoPanel({ flaw, racket, own }: Props) {
   const [demo, setDemo] = useState<FaultDemo | null | undefined>(undefined)
+  // The player's own serve, only where it had this fault: otherwise the model's stays.
+  const mine = useMemo(() => (own && judgeServe(own, flaw) === 'named' ? swingOf(own) : undefined), [own, flaw])
 
   useEffect(() => {
     let live = true
@@ -33,7 +44,41 @@ export default function FaultDemoPanel({ flaw, racket }: Props) {
   if (demo === null) return null
   return (
     <div className="fault-demo">
-      {demo ? (
+      {demo && mine && own ? (
+        /*
+         * "This fault" is the player's own (Mirror M3.3): their serve held at
+         * the moment the fault is read at, the part in red, at its own scale,
+         * beside the model's fix moving. Not drawn into the model's player,
+         * which puts every body at one scale and compares them frame by frame:
+         * a phone's camera and distance aren't the model's.
+         */
+        <div className="fault-own-pair">
+          <figure>
+            <div className="fault-own-stage">
+              <AthleteCanvas
+                swing={mine}
+                mode="pose"
+                at={mine.moments[faultMoment(own.fundamentals ?? [], flaw) ?? demo.moment] ?? mine.frames.length - 1}
+                work={workParts(flaw, mine.racket)}
+                fit={{ height: 0.74, feet: 0.93 }}
+                label={`Your serve, ${heldAt(faultMoment(own.fundamentals ?? [], flaw) ?? demo.moment).toLowerCase()}, the fault in red`}
+              />
+            </div>
+            <figcaption>Yours</figcaption>
+          </figure>
+          <figure>
+            <RigPlayer
+              serves={[demo.fix]}
+              moment={demo.moment}
+              racket={demo.racket}
+              fitBall={demo.fitBall}
+              groupLabel="A model serve with this fault fixed."
+              canvasLabel="A model serve without this fault."
+            />
+            <figcaption>The fix, on a model</figcaption>
+          </figure>
+        </div>
+      ) : demo ? (
         <RigPlayer
           serves={[demo.fault, demo.fix]}
           labels={['This fault', 'The fix']}
@@ -52,7 +97,9 @@ export default function FaultDemoPanel({ flaw, racket }: Props) {
       {/* A view other than side-on, said, so nobody holds it against their own clip (C1.2). */}
       {demo && VIEW_LINE[demo.view] && <p className="player-note">{VIEW_LINE[demo.view]}</p>}
       <p className="player-note">
-        A demo serve, not yours. The left figure shows the fault in red and the fix dashed, and the right one shows it fixed.
+        {demo && mine
+          ? 'Left: your serve, the fault in red. Right: a model serve with it fixed.'
+          : 'A demo serve, not yours. The left figure shows the fault in red and the fix dashed, and the right one shows it fixed.'}
       </p>
     </div>
   )

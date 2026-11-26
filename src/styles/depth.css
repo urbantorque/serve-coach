@@ -890,6 +890,42 @@ ul.drill-steps li {
   color: var(--fg-muted);
 }
 
+/* The player's own serve beside the model's fix (Mirror M3.3), each captioned. */
+.fault-own-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.fault-own-pair figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.fault-own-pair figcaption {
+  padding-top: 6px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+
+.fault-own-stage {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--stage);
+}
+
+.fault-own-stage .athlete {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* What to look at in the demonstration (L4.5): the one part the two bodies
    differ in, named in the voice of an instruction, above the small print. */
 .fault-demo-watch {

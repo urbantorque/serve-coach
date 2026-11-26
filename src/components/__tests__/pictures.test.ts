@@ -109,4 +109,12 @@ check('checking a clip shows the player’s own video from the start, in place o
   assert(/kind: 'analyzing', fileName: [^}]*videoUrl: url/.test(run), 'the run doesn’t hand its clip to the checking screen')
 })
 
+check('the lesson’s fault is the player’s own serve where it had it, beside the model’s fix (M3.3)', () => {
+  const panel = code('components/FaultDemoPanel.tsx')
+  assert(/judgeServe\(own, flaw\) === 'named' \? swingOf\(own\)/.test(panel), 'the player’s serve stands in without having had the fault')
+  assert(panel.includes('<figcaption>Yours</figcaption>') && panel.includes('<figcaption>The fix, on a model</figcaption>'), 'the captions don’t say whose each figure is')
+  assert(panel.includes('serves={[demo.fix]}') && panel.includes('serves={[demo.fault, demo.fix]}'), 'the model’s fault no longer stays where the player’s serve didn’t have it')
+  assert(code('screens/Report.tsx').includes('own={example ? undefined : analysis}'), 'the report doesn’t hand the lesson its serve, or hands it the example’s')
+})
+
 report()

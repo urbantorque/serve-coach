@@ -4,6 +4,7 @@ import { Cue, Icon } from '../../components/primitives'
 import type { DrillCheck } from '../../lib/analysis/progressions'
 import { CHECK_SERVES, drillCheckLine, filmable, progressionFor, stepCheckLine } from '../../lib/analysis/progressions'
 import type { Analysis } from '../../lib/analysis/types'
+import type { Session } from '../../lib/storage/db'
 import { hasDemo } from '../../lib/faultDemoDials'
 import { COST_NAME, LESSONS, fromLine } from '../../lib/analysis/lessons'
 import { MOVE_UP } from '../../lib/phrases'
@@ -26,6 +27,8 @@ interface Props {
   season?: ReactNode
   /** The player's own latest serve that had this right (C1.3), said in a line. */
   ownGood?: string
+  /** The serve this lesson is about, for its own figure beside the model's fix (Mirror M3.3). */
+  own?: Analysis | Session
 }
 
 /**
@@ -35,7 +38,7 @@ interface Props {
  * Moving a step is always the player's tap. A ladder that moved itself would be
  * a ladder nobody trusted.
  */
-export default function DrillCard({ item, racket, check, rung, onLadderStep, drilled, onFilmCheck, season, ownGood }: Props) {
+export default function DrillCard({ item, racket, check, rung, onLadderStep, drilled, onFilmCheck, season, ownGood, own }: Props) {
   const ladder = item.flaw ? progressionFor(item.flaw, item.axis) : undefined
   const onLadder = Boolean(ladder) && rung >= 0
   const drill = ladder && onLadder ? ladder.steps[rung] : item.drill
@@ -88,7 +91,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
         </p>
       )}
 
-      {hasDemo(flaw) && <FaultDemoPanel flaw={flaw} racket={racket} />}
+      {hasDemo(flaw) && <FaultDemoPanel flaw={flaw} racket={racket} own={own} />}
 
       {!check && ladder && onLadder && (
         <div className="drill-check">

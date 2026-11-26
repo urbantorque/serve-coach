@@ -355,8 +355,17 @@ isn't the bench's.
   the stage falls back to the figure there, by its own design.
   `laptopCourt.test.ts` holds both branches. Not verified on real footage
   held this way: the real-footage route is a stored report.
-- [ ] **M3.3 The lesson sheet's "This fault" is the player's own serve,**
-  beside the fix on the model.
+- [x] **M3.3 The lesson sheet's "This fault" is the player's own serve,**
+  beside the fix on the model. Where the report's serve had the lesson's
+  fault, the lesson's left figure is now that serve: held at the moment the
+  fault is read at, the part in red, captioned "Yours"; beside it the
+  model's fix plays as before, captioned "The fix, on a model", and the
+  small print says which is which. The player's serve stands at its own
+  scale, not inside the model's player, which draws every body at one scale
+  and compares them frame by frame: a phone's camera and distance aren't
+  the model's, and a difference there would read as a difference in the
+  serve. Where the serve didn't have the fault, and on the example report,
+  the model's fault and fix stay. `pictures.test.ts` holds the rule.
 - [ ] **M3.4 A practice video and the basket show serves, not rows.**
 
 ## Wave 4: the laptop
