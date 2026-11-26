@@ -14,6 +14,9 @@ import { faultMoment } from '../lib/lookFor'
 import type { Session } from '../lib/storage/db'
 import { heldAt, heldCaption } from '../screens/report/heldMoment'
 import AthleteCanvas from './AthleteCanvas'
+import RevealStage from '../screens/report/RevealStage'
+
+const noop = () => {}
 
 interface Props {
   analysis: Analysis | Session
@@ -21,9 +24,11 @@ interface Props {
   fix?: { title: string; flaw?: FlawId }
   /** Painted only when this serve had it. */
   paint?: boolean
+  /** The clip, for a fresh read: held at the moment, the part painted on it (Mirror M3.2). */
+  clip?: string
 }
 
-export default function GlanceFigure({ analysis, fix, paint }: Props) {
+export default function GlanceFigure({ analysis, fix, paint, clip }: Props) {
   const swing = useMemo(() => swingOf(analysis), [analysis])
   if (!swing) return null
   // As the report holds its frame (W5.3, W6.4): a named fault at its own row's
@@ -35,14 +40,29 @@ export default function GlanceFigure({ analysis, fix, paint }: Props) {
   return (
     <figure className="glance-figure">
       <div className="glance-stage">
-        <AthleteCanvas
-          swing={swing}
-          mode="pose"
-          at={at}
-          work={work}
-          fit={{ height: 0.7, feet: 0.92 }}
-          label={`Your serve, ${heldAt(moment).toLowerCase()}`}
-        />
+        {/* The player's own footage where there is a fresh read with its clip,
+            held as the report holds it (Mirror M3.2); their figure otherwise. */}
+        {clip && 'frames' in analysis ? (
+          <RevealStage
+            analysis={analysis}
+            swing={swing}
+            videoUrl={clip}
+            moment={moment}
+            work={work ?? []}
+            reveal={false}
+            onSettled={noop}
+            label={`Your serve, ${heldAt(moment).toLowerCase()}`}
+          />
+        ) : (
+          <AthleteCanvas
+            swing={swing}
+            mode="pose"
+            at={at}
+            work={work}
+            fit={{ height: 0.7, feet: 0.92 }}
+            label={`Your serve, ${heldAt(moment).toLowerCase()}`}
+          />
+        )}
       </div>
       <figcaption>{heldCaption(moment)}</figcaption>
     </figure>

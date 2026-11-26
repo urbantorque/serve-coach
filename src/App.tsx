@@ -810,7 +810,7 @@ export default function App() {
 
           {view.kind === 'glance' && (
             <Glance
-              analysis={view.analysis}
+              analysis={view.analysis} videoUrl={view.videoUrl}
               // Whether the fault the previous serve on this trip was told about
               // actually moved — see `faultMove`. Computed here rather than in
               // the screen because it needs the session list, which the glance

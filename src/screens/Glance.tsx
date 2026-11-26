@@ -67,6 +67,8 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 interface Props {
   /** No frames needed: a reopened report opens this screen too (N1.8). */
   analysis: Omit<Analysis, 'frames'>
+  /** A fresh read's clip, held at the fix on a laptop (Mirror M3.2). */
+  videoUrl?: string
   /** Read this screen aloud on arrival — `Prefs.speakGlance`. */
   speak?: boolean
   onToggleSpeak?: (on: boolean) => void
@@ -169,6 +171,7 @@ export default function Glance({
   history,
   trip,
   speak = false,
+  videoUrl,
   onToggleSpeak,
 }: Props) {
   const refusal = refusalFor(analysis.triage)
@@ -342,7 +345,7 @@ export default function Glance({
 
       {!refusal && laptop() && (
         <Suspense fallback={<figure className="glance-figure"><div className="glance-stage" /></figure>}>
-          <GlanceFigure analysis={analysis} fix={figureFix} paint={figurePaint} />
+          <GlanceFigure analysis={analysis} fix={figureFix} paint={figurePaint} clip={videoUrl || undefined} />
         </Suspense>
       )}
 

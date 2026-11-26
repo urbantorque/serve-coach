@@ -341,8 +341,20 @@ isn't the bench's.
   report, with nothing to say the moment wasn't seen.* That breaks
   "never grade an unsupported reading". It is the engine's, and it is
   written down here for the engine work that picks it up.
-- [ ] **M3.2 The laptop court screen holds the player's own clip** at the
-  fix's moment when it has one.
+- [x] **M3.2 The laptop court screen holds the player's own clip** at the
+  fix's moment when it has one. A fresh read opens the court screen with
+  its clip (`videoUrl` on the glance view), which the screen never used.
+  It now hands it to the laptop's picture, which holds the player's own
+  footage at the fix's moment with the part painted on it, through the
+  report's own held frame (`RevealStage`), so the two screens hold the
+  same picture. A stored report, with no frames to place the body on the
+  picture, keeps the figure, as the report does. `?demo=glance&clip` gives
+  the sample read a rendered clip; in the browser pane the stage became
+  the clip and its canvas, the arm painted. Not in the tour: its headless
+  browser doesn't decode the rendered clip within the stage's 2.5 s, so
+  the stage falls back to the figure there, by its own design.
+  `laptopCourt.test.ts` holds both branches. Not verified on real footage
+  held this way: the real-footage route is a stored report.
 - [ ] **M3.3 The lesson sheet's "This fault" is the player's own serve,**
   beside the fix on the model.
 - [ ] **M3.4 A practice video and the basket show serves, not rows.**

@@ -65,6 +65,17 @@ check('a refused clip draws no body', () => {
   assert(!out.includes('glance-figure'), 'a refused clip was drawn')
 })
 
+check('a fresh read with its clip holds the player’s own footage; a stored one, the figure (Mirror M3.2)', () => {
+  const clip = renderToStaticMarkup(createElement(GlanceFigure, { analysis: live, fix: { title: live.focus.title, flaw }, paint: true, clip: 'blob:clip' }))
+  assert(clip.includes('class="stage-video"') && clip.includes('src="blob:clip"') && clip.includes('class="stage-canvas"'), 'the clip isn’t held on the laptop court screen')
+  const { frames: _f, ...stored } = live
+  void _f
+  const reopened = renderToStaticMarkup(createElement(GlanceFigure, { analysis: stored as never, fix: { title: live.focus.title, flaw }, paint: true, clip: 'blob:clip' }))
+  assert(!reopened.includes('stage-video') && reopened.includes('<canvas'), 'a stored report, with no frames to place the body, drew the clip')
+  const app = fs.readFileSync('src/App.tsx', 'utf8')
+  assert(/<Glance\s+analysis=\{view\.analysis\} videoUrl=\{view\.videoUrl\}/.test(app), 'the glance’s clip isn’t handed to the court screen')
+})
+
 check('the laptop lays the picture left and everything else right', () => {
   const css = fs.readFileSync('src/styles/wide.css', 'utf8')
   assert(/\.shell > \.glance:has\(> \.glance-figure\)\s*\{[^}]*grid-template-columns/.test(css), 'no two-pane rule for a pictured court screen')

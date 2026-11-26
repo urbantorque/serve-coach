@@ -505,6 +505,16 @@
     background: var(--stage);
   }
 
+  /* The clip is read from, never shown, as on the report: the canvas holds it
+     at the fix (Mirror M3.2). The report's own sheet isn't loaded here. */
+  .glance-stage .stage-video {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .glance-stage .athlete {
     position: absolute;
     inset: 0;

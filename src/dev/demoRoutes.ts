@@ -395,6 +395,19 @@ export async function runDemoRoute(
     // ever pointed at this code. `?demo=glance-refused` is the other half:
     // a clip the engine threw out, which is the branch that must never
     // show a score.
+    // `&clip`: with a rendered clip, as a fresh read has its own (Mirror M3.2).
+    if (new URLSearchParams(location.search).has('clip')) {
+      const url = await sampleClip(analysis.window.end - analysis.window.start + 0.4)
+      keepVideoUrl(url)
+      const probe = document.createElement('video')
+      probe.src = url
+      await new Promise((r) => {
+        probe.onloadedmetadata = r
+        setTimeout(r, 3000)
+      })
+      setView({ kind: 'glance', analysis: fitToClip(analysis, probe.duration), videoUrl: url })
+      return
+    }
     setView({ kind: 'glance', analysis, videoUrl: '' })
   } else if (demo === 'glance-strain') {
     /*
