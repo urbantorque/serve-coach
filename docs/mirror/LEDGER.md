@@ -324,8 +324,23 @@ isn't the bench's.
 
 ## Wave 3: the player's own serve
 
-- [ ] **M3.1 The sample report is the landing's real serve,** credited and
-  labelled as a sample.
+- [ ] **M3.1 The sample report is the landing's real serve: blocked.** The
+  sample has to be the same read as the landing's card, so the whole
+  landing script was run once to write the clip, the card and the report
+  from one read. That run read 83 with "Racket drop" first, and its trophy
+  and racket drop fell on the same instant (1.2035 s): a collapsed swing,
+  graded with confidence 0.90 and no warning. With the earlier runs this
+  clip has now read 79, 83 (collapsed twice) and 84. Shipping whichever
+  read a run gives to the front door, or picking a run by hand, would be
+  choosing a reading, so the four files were put back as they were and the
+  sample stays the simulated serve. Unblocked by the engine reading a clip
+  the same way twice, which is engine work outside this programme.
+
+  The finding that matters more than the item: *a swing whose trophy and
+  drop collapse onto one frame is graded, and its "Racket drop" leads the
+  report, with nothing to say the moment wasn't seen.* That breaks
+  "never grade an unsupported reading". It is the engine's, and it is
+  written down here for the engine work that picks it up.
 - [ ] **M3.2 The laptop court screen holds the player's own clip** at the
   fix's moment when it has one.
 - [ ] **M3.3 The lesson sheet's "This fault" is the player's own serve,**
