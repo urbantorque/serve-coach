@@ -107,7 +107,7 @@ export default function AppSheets({ sheet, onSheet, prefs, onPrefs, history, onI
         </Suspense>
       </Sheet>
 
-      <Sheet open={sheet === 'settings'} onClose={() => onSheet(null)} title="Settings">
+      <Sheet columns open={sheet === 'settings'} onClose={() => onSheet(null)} title="Settings">
         <HandednessPicker value={prefs.handedness} guess={handGuess} fromServes={serves > 0} onChange={(handedness) => save({ handedness })} />
         <Suspense fallback={null}>
           <SpeedUnitPicker value={prefs.speedUnit ?? defaultSpeedUnit()} onChange={(speedUnit) => save({ speedUnit })} />

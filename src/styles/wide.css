@@ -609,6 +609,17 @@
     margin-top: 0;
   }
 
+  /* Settings in two columns, top to bottom (Mirror M4.2): the choices first,
+     then the serves kept, the download and the pages. */
+  .sheet--columns .sheet-body {
+    columns: 2;
+    column-gap: 40px;
+  }
+
+  .sheet--columns .sheet-body > * {
+    break-inside: avoid;
+  }
+
   /* Today's session: the plan's rows on the left, what to do with it on the right. */
   .sheet--wide .session-today {
     display: grid;

@@ -405,7 +405,13 @@ read's clip held on the laptop court screen with real footage.
   fixed: the lesson's check paragraph took a 200 px height at both sizes,
   a row layout's `flex-basis` in a column box, so its box stood mostly
   empty. `laptopPanes.test.ts` holds the sheets and their panes.
-- [ ] **M4.2 Settings** in two columns on a laptop.
+- [x] **M4.2 Settings** in two columns on a laptop. `Sheet` takes
+  `columns`: a wide sheet whose rows flow top to bottom into two columns,
+  none split across them. Settings reads its choices on the left (hand,
+  speed unit, how often, sounds, the backup note) and what is kept on the
+  right (the history, the videos, the download, the guide and the pages).
+  Width use on a laptop 0.37 to 0.6, both the chosen and never-chosen
+  states. `laptopPanes.test.ts` holds it.
 - [ ] **M4.3 The filming guide** in two panes on a laptop.
 - [ ] **M4.4 The refused court screen** with its picture in the left pane.
 

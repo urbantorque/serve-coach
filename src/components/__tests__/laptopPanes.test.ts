@@ -31,4 +31,11 @@ check('the lesson and today’s session are wide sheets, each in two panes (M4.1
   assert(has('.sheet--wide .session-today > .session-blocks', /grid-column:\s*1/), 'the session’s rows don’t hold the left pane')
 })
 
+check('Settings flows into two columns on a laptop (M4.2)', () => {
+  const out = renderToStaticMarkup(createElement(Sheet, { open: true, onClose: () => {}, title: 'x', columns: true, children: 'y' }))
+  assert(out.includes('class="sheet sheet--wide sheet--columns"'), 'a columned sheet isn’t wide and columned')
+  assert(/<Sheet columns open=\{sheet === 'settings'\}/.test(read('src/components/AppSheets.tsx')), 'Settings isn’t columned')
+  assert(has('.sheet--columns .sheet-body', /columns:\s*2/) && has('.sheet--columns .sheet-body > *', /break-inside:\s*avoid/), 'Settings’ rows don’t flow into two columns whole')
+})
+
 report()

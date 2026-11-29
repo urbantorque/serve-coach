@@ -130,6 +130,8 @@ interface SheetProps {
   full?: boolean
   /** On a laptop, wide enough for two panes: a picture and its steps (Mirror M4.1). */
   wide?: boolean
+  /** On a laptop, a wide sheet whose rows flow into two columns: Settings (Mirror M4.2). */
+  columns?: boolean
 }
 
 /** How long a closing sheet stays on screen; matches `.is-leaving` in `states.css`. */
@@ -154,7 +156,7 @@ const FOCUSABLE = [
  * overlay and start operating controls they cannot see — the attribute has to
  * be backed by the behaviour, not just declared.
  */
-export function Sheet({ open, onClose, title, children, full, wide }: SheetProps) {
+export function Sheet({ open, onClose, title, children, full, wide, columns }: SheetProps) {
   const panel = useRef<HTMLDivElement>(null)
   // The phone's back gesture closes the sheet rather than the app.
   useBackLayer(open, onClose)
@@ -247,7 +249,7 @@ export function Sheet({ open, onClose, title, children, full, wide }: SheetProps
       aria-hidden={open ? undefined : true}
     >
       <div
-        className={full ? 'sheet sheet--full' : wide ? 'sheet sheet--wide' : 'sheet'}
+        className={full ? 'sheet sheet--full' : columns ? 'sheet sheet--wide sheet--columns' : wide ? 'sheet sheet--wide' : 'sheet'}
         ref={panel}
         tabIndex={-1}
         role="dialog"
