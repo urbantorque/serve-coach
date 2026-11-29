@@ -463,7 +463,7 @@ export default function Home({
           </p>
         ))}
 
-      <Sheet open={sheet === 'session'} onClose={() => setSheet(null)} title="Today’s session">
+      <Sheet wide open={sheet === 'session'} onClose={() => setSheet(null)} title="Today’s session">
         <Suspense fallback={null}>
           {programme && (
             <SessionBody

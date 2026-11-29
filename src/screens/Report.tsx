@@ -1358,7 +1358,7 @@ export default function Report({
         )}
       </div>
 
-      <Sheet open={lesson !== undefined} onClose={() => setLesson(undefined)} title={lesson !== undefined ? (plan[lesson]?.drill.name ?? first.drill.name) : ''}>
+      <Sheet wide open={lesson !== undefined} onClose={() => setLesson(undefined)} title={lesson !== undefined ? (plan[lesson]?.drill.name ?? first.drill.name) : ''}>
         {lesson !== undefined && plan[lesson] && (
           <DrillCard
             item={lesson === 0 ? { ...first, drill: firstDrill } : plan[lesson]}

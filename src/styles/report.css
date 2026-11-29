@@ -791,6 +791,11 @@
   line-height: 1.4;
 }
 
+/* A column here, so the row layout's 200 px basis would be a height (Mirror M4.1). */
+.drill-card .drill-check p {
+  flex: none;
+}
+
 .drill-ladder summary {
   display: flex;
   align-items: center;

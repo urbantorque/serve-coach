@@ -394,7 +394,17 @@ read's clip held on the laptop court screen with real footage.
 
 ## Wave 4: the laptop
 
-- [ ] **M4.1 The lesson and session sheets** in two panes on a laptop.
+- [x] **M4.1 The lesson and session sheets** in two panes on a laptop.
+  `Sheet` takes `wide`: on a laptop a wide sheet is 920 px, not the
+  shell's 560. The lesson holds its pictures (the player's serve and the
+  model's fix, or the model pair) in the left pane, sticky as the steps
+  scroll on the right. Today's session holds the plan's rows, with their
+  figures, on the left, and the time, the calendar, the note and its one
+  action on the right; it now fits one screen. Width use on a laptop: the
+  lesson 0.36 to 0.58, the session 0.38 to 0.61. Found on the way and
+  fixed: the lesson's check paragraph took a 200 px height at both sizes,
+  a row layout's `flex-basis` in a column box, so its box stood mostly
+  empty. `laptopPanes.test.ts` holds the sheets and their panes.
 - [ ] **M4.2 Settings** in two columns on a laptop.
 - [ ] **M4.3 The filming guide** in two panes on a laptop.
 - [ ] **M4.4 The refused court screen** with its picture in the left pane.

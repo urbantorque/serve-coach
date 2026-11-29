@@ -128,6 +128,8 @@ interface SheetProps {
   children: ReactNode
   /** Fills the screen, with no heading of its own: the camera. */
   full?: boolean
+  /** On a laptop, wide enough for two panes: a picture and its steps (Mirror M4.1). */
+  wide?: boolean
 }
 
 /** How long a closing sheet stays on screen; matches `.is-leaving` in `states.css`. */
@@ -152,7 +154,7 @@ const FOCUSABLE = [
  * overlay and start operating controls they cannot see — the attribute has to
  * be backed by the behaviour, not just declared.
  */
-export function Sheet({ open, onClose, title, children, full }: SheetProps) {
+export function Sheet({ open, onClose, title, children, full, wide }: SheetProps) {
   const panel = useRef<HTMLDivElement>(null)
   // The phone's back gesture closes the sheet rather than the app.
   useBackLayer(open, onClose)
@@ -245,7 +247,7 @@ export function Sheet({ open, onClose, title, children, full }: SheetProps) {
       aria-hidden={open ? undefined : true}
     >
       <div
-        className={full ? 'sheet sheet--full' : 'sheet'}
+        className={full ? 'sheet sheet--full' : wide ? 'sheet sheet--wide' : 'sheet'}
         ref={panel}
         tabIndex={-1}
         role="dialog"

@@ -583,6 +583,49 @@
     padding: 4px 24px 28px;
   }
 
+  /* Two panes where a sheet holds pictures and steps (Mirror M4.1): a phone's
+     column in the middle of a laptop used a third of its width. */
+  .sheet--wide {
+    max-width: 920px;
+  }
+
+  /* The lesson: the pictures held on the left, the drill's steps on the right. */
+  .sheet--wide .drill-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px 32px;
+    align-items: start;
+  }
+
+  .sheet--wide .drill-card > * {
+    grid-column: 2;
+  }
+
+  .sheet--wide .drill-card > .fault-demo {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    position: sticky;
+    top: 0;
+    margin-top: 0;
+  }
+
+  /* Today's session: the plan's rows on the left, what to do with it on the right. */
+  .sheet--wide .session-today {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 14px 32px;
+    align-items: start;
+  }
+
+  .sheet--wide .session-today > * {
+    grid-column: 2;
+  }
+
+  .sheet--wide .session-today > .session-blocks {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+  }
+
   /* ------------------------------------------------- when something goes wrong */
 
   /* On a phone the actions sit at the foot, under the thumb. On a laptop that

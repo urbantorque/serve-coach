@@ -1,0 +1,34 @@
+/**
+ * The laptop in two panes (Mirror Wave 4): the sheets and screens that sat in
+ * a phone's column in the middle of a laptop, a third of its width, lay a
+ * picture and its words side by side. Read off the sources and the laptop's
+ * stylesheet, since a test renders neither a width nor a style.
+ */
+// @ts-expect-error - node's fs, and this project carries no @types/node
+import fsUntyped from 'fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server.browser'
+import { Sheet } from '../primitives'
+import { assert, check, heading, report } from '../../lib/analysis/__tests__/harness'
+
+const fs = fsUntyped as { readFileSync: (p: string, e: string) => string }
+const read = (p: string) => fs.readFileSync(p, 'utf8')
+const wide = read('src/styles/wide.css').replace(/\/\*[\s\S]*?\*\//g, '')
+const has = (selector: string, decl: RegExp) => {
+  const at = wide.indexOf(`${selector} {`)
+  return at >= 0 && decl.test(wide.slice(at, wide.indexOf('}', at)))
+}
+
+heading('The laptop in two panes (Mirror Wave 4)')
+
+check('the lesson and today’s session are wide sheets, each in two panes (M4.1)', () => {
+  const out = renderToStaticMarkup(createElement(Sheet, { open: true, onClose: () => {}, title: 'x', wide: true, children: 'y' }))
+  assert(out.includes('class="sheet sheet--wide"'), 'a wide sheet isn’t marked wide')
+  assert(/<Sheet wide open=\{lesson !== undefined\}/.test(read('src/screens/Report.tsx')), 'the lesson isn’t a wide sheet')
+  assert(/<Sheet wide open=\{sheet === 'session'\}/.test(read('src/screens/Home.tsx')), 'today’s session isn’t a wide sheet')
+  assert(has('.sheet--wide', /max-width:\s*920px/), 'a wide sheet isn’t wider on a laptop')
+  assert(has('.sheet--wide .drill-card > .fault-demo', /grid-column:\s*1/), 'the lesson’s pictures don’t hold the left pane')
+  assert(has('.sheet--wide .session-today > .session-blocks', /grid-column:\s*1/), 'the session’s rows don’t hold the left pane')
+})
+
+report()
