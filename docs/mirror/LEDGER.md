@@ -427,6 +427,17 @@ read's clip held on the laptop court screen with real footage.
   too blurred) keeps its words alone at 0.43. `laptopPanes.test.ts` renders
   it at both widths.
 
+**Wave 4 closed.** Set `m4`, shot at d1065049: 52 shots, none failed, no
+console errors, one lime action at most everywhere. Before and after:
+`m3-m4-laptop-panes.jpg`. Width use on a laptop: the filming guide 0.36 to
+0.59, the lesson 0.48 to 0.58, today's session 0.38 to 0.61, Settings
+0.37 to 0.6 (both states), the body-not-seen refusal 0.37 to 0.72.
+Rescored, width: the filming guide, the lesson, today's session and both
+Settings states 6 to 8; the body-not-seen refusal 5 to 8. Means over the
+26 screens: width 6.9 to 7.4; the rest unchanged (purpose 8.1, action 8.1,
+mine 6.4, words 7.3, visuals 6.3, taps 9.1). Not verified: a real phone,
+and a laptop narrower than 1,440 px (the sheets are 920 px at most).
+
 ## Wave 5: words, purpose and the close
 
 - [ ] **M5.1 The court screen says why once** per fault per session.
