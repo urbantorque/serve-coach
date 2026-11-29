@@ -418,7 +418,14 @@ read's clip held on the laptop court screen with real footage.
   flexible second row, so the first row is only the drawing's height and
   the model serve sits right under it, not a list's height below. Width use
   on a laptop 0.36 to 0.59. `laptopPanes.test.ts` holds it.
-- [ ] **M4.4 The refused court screen** with its picture in the left pane.
+- [x] **M4.4 The refused court screen** with its picture in the left pane.
+  On a laptop a refusal with a drawn fix (M2.2) now puts the drawing in the
+  court screen's left pane, as a read serve's picture is, with its words
+  and the one action on the right; on a phone the drawing stays between the
+  title and the hints. The body-not-seen refusal's width use on a laptop
+  goes from 0.37 to 0.66. A refusal with nothing honest to draw (too short,
+  too blurred) keeps its words alone at 0.43. `laptopPanes.test.ts` renders
+  it at both widths.
 
 ## Wave 5: words, purpose and the close
 

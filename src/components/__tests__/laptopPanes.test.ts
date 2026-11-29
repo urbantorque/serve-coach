@@ -9,6 +9,8 @@ import fsUntyped from 'fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server.browser'
 import { Sheet } from '../primitives'
+import Glance from '../../screens/Glance'
+import { sampleAnalysis } from '../../dev/sampleAnalysis'
 import { assert, check, heading, report } from '../../lib/analysis/__tests__/harness'
 
 const fs = fsUntyped as { readFileSync: (p: string, e: string) => string }
@@ -42,6 +44,28 @@ check('the filming guide draws on the left and says its rules on the right (M4.3
   assert(/<Sheet\s+wide\s+open=\{sheet === 'guide'\}/.test(read('src/components/AppSheets.tsx')), 'the guide isn’t a wide sheet')
   assert(has('.sheet--wide .guide > .guide-diagram', /grid-column:\s*1/) && has('.sheet--wide .guide > .guide-model', /grid-column:\s*1/), 'the drawing and the model serve aren’t in the left pane')
   assert(has('.sheet--wide .guide', /grid-template-rows:\s*auto 1fr/) && has('.sheet--wide .guide > .guide-list', /grid-row:\s*1 \/ span 2/), 'the model serve would sit a list’s height under the drawing')
+})
+
+check('a refusal’s drawn fix takes the laptop’s left pane; a phone keeps it with the words (M4.4)', () => {
+  const live = sampleAnalysis()
+  const refused = { ...live, triage: { ...live.triage, status: 'rejected', reason: 'body_not_visible' } } as typeof live
+  const at = (wideScreen: boolean) => {
+    const g = globalThis as { localStorage?: unknown; window?: unknown }
+    const before = { storage: g.localStorage, window: g.window }
+    g.localStorage = { getItem: () => JSON.stringify({ handsFree: false }), setItem: () => {}, removeItem: () => {} }
+    g.window = { matchMedia: () => ({ matches: wideScreen }) }
+    try {
+      return renderToStaticMarkup(createElement(Glance, { analysis: refused, onOpenReport: () => {}, onBack: () => {} }))
+    } finally {
+      g.localStorage = before.storage
+      g.window = before.window
+    }
+  }
+  const laptop = at(true)
+  assert(laptop.includes('glance-figure glance-figure--refusal') && !laptop.includes('glance-picture'), 'on a laptop the fix isn’t in the left pane, or is drawn twice')
+  assert(laptop.indexOf('glance-figure--refusal') < laptop.indexOf('glance-body'), 'the left pane comes after the words')
+  const phone = at(false)
+  assert(phone.includes('glance-picture') && !phone.includes('glance-figure--refusal'), 'on a phone the fix left the words')
 })
 
 report()

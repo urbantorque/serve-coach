@@ -522,6 +522,11 @@
     height: 100%;
   }
 
+  /* A refusal's drawn fix in the left pane, at the size it is drawn for (M4.4). */
+  .glance-figure--refusal .guide-diagram {
+    max-width: 440px;
+  }
+
   .glance-figure figcaption {
     padding-top: 10px;
     font-size: 15px;

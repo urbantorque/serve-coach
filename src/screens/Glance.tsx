@@ -265,6 +265,9 @@ export default function Glance({
    */
   const figureFix = court && setLine && trip?.target ? { title: FAULT_NAME[trip.target], flaw: trip.target } : first
   const figurePaint = court && setLine ? setJudged === 'named' : !!first
+  // A refusal's fix, drawn where the reason is the camera (Mirror M2.2).
+  const refusedKind = refusal ? refusalPicture(refusal.reason) : null
+  const refusedPicture = refusedKind === 'framing' ? <FramingDiagram /> : refusedKind === 'placement' ? <PlacementDiagram /> : null
 
   // And then back to the camera, counted down where it can be seen, with any
   // touch of this screen — a tag, a scroll — keeping it here instead.
@@ -343,6 +346,9 @@ export default function Glance({
         )}
       </header>
 
+      {/* A refusal's drawn fix takes the laptop's left pane (Mirror M4.4), its
+          words and the one action the right, as a read serve's picture does. */}
+      {refusedPicture && laptop() && <figure className="glance-figure glance-figure--refusal">{refusedPicture}</figure>}
       {!refusal && laptop() && (
         <Suspense fallback={<figure className="glance-figure"><div className="glance-stage" /></figure>}>
           <GlanceFigure analysis={analysis} fix={figureFix} paint={figurePaint} clip={videoUrl || undefined} />
@@ -356,11 +362,7 @@ export default function Glance({
           </span>
           <h1 className="t-headline">{refusal.title}</h1>
           {/* The fix drawn, where the reason is the camera (Mirror M2.2). */}
-          {refusalPicture(refusal.reason) && (
-            <div className="glance-picture">
-              {refusalPicture(refusal.reason) === 'framing' ? <FramingDiagram /> : <PlacementDiagram />}
-            </div>
-          )}
+          {refusedPicture && !laptop() && <div className="glance-picture">{refusedPicture}</div>}
           {/* Every hint, not the first one. They are filming instructions in the
               order worth trying, and there are only ever two or three — cutting
               them to fit a small screen would drop the one that works. */}
