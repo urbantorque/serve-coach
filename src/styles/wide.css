@@ -620,6 +620,36 @@
     break-inside: avoid;
   }
 
+  /* The filming guide: where the phone goes and the model serve on the left,
+     the rules on the right (Mirror M4.3). */
+  .sheet--wide .guide {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    /* The rules span a flexible second row, so the first is only as tall as
+       the drawing and the model serve sits right under it. */
+    grid-template-rows: auto 1fr;
+    gap: 16px 32px;
+    align-items: start;
+  }
+
+  .sheet--wide .guide > * {
+    grid-column: 2;
+  }
+
+  .sheet--wide .guide > .guide-diagram {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .sheet--wide .guide > .guide-list {
+    grid-row: 1 / span 2;
+  }
+
+  .sheet--wide .guide > .guide-model {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
   /* Today's session: the plan's rows on the left, what to do with it on the right. */
   .sheet--wide .session-today {
     display: grid;

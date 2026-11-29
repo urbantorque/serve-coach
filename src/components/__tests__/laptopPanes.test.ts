@@ -38,4 +38,10 @@ check('Settings flows into two columns on a laptop (M4.2)', () => {
   assert(has('.sheet--columns .sheet-body', /columns:\s*2/) && has('.sheet--columns .sheet-body > *', /break-inside:\s*avoid/), 'Settings’ rows don’t flow into two columns whole')
 })
 
+check('the filming guide draws on the left and says its rules on the right (M4.3)', () => {
+  assert(/<Sheet\s+wide\s+open=\{sheet === 'guide'\}/.test(read('src/components/AppSheets.tsx')), 'the guide isn’t a wide sheet')
+  assert(has('.sheet--wide .guide > .guide-diagram', /grid-column:\s*1/) && has('.sheet--wide .guide > .guide-model', /grid-column:\s*1/), 'the drawing and the model serve aren’t in the left pane')
+  assert(has('.sheet--wide .guide', /grid-template-rows:\s*auto 1fr/) && has('.sheet--wide .guide > .guide-list', /grid-row:\s*1 \/ span 2/), 'the model serve would sit a list’s height under the drawing')
+})
+
 report()

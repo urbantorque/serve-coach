@@ -412,7 +412,12 @@ read's clip held on the laptop court screen with real footage.
   right (the history, the videos, the download, the guide and the pages).
   Width use on a laptop 0.37 to 0.6, both the chosen and never-chosen
   states. `laptopPanes.test.ts` holds it.
-- [ ] **M4.3 The filming guide** in two panes on a laptop.
+- [x] **M4.3 The filming guide** in two panes on a laptop. A wide sheet:
+  where the phone goes, drawn, and the model serve under it on the left;
+  the five rules, what to avoid and the note on the right. The rules span a
+  flexible second row, so the first row is only the drawing's height and
+  the model serve sits right under it, not a list's height below. Width use
+  on a laptop 0.36 to 0.59. `laptopPanes.test.ts` holds it.
 - [ ] **M4.4 The refused court screen** with its picture in the left pane.
 
 ## Wave 5: words, purpose and the close

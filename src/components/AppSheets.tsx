@@ -95,6 +95,7 @@ export default function AppSheets({ sheet, onSheet, prefs, onPrefs, history, onI
   return (
     <>
       <Sheet
+        wide
         open={sheet === 'guide'}
         onClose={() => {
           save({ seenFilmingGuide: true })
