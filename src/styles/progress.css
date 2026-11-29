@@ -512,6 +512,11 @@
   color: var(--fg-muted);
 }
 
+/* The screen's one answer, under the score (Mirror M5.2). */
+.shape-answer {
+  color: var(--fg);
+}
+
 .shape-head strong {
   font-size: 16px;
   font-weight: 640;

@@ -451,7 +451,15 @@ and a laptop narrower than 1,440 px (the sheets are 920 px at most).
   its why: by this rule the player hasn't heard it on this trip, and its
   warning is the point, so its words weren't cut. `courtScreen.test.ts`
   holds the three cases.
-- [ ] **M5.2 One answer first** on Progress, the basket and a practice
-  video.
+- [x] **M5.2 One answer first** on Progress, the basket and a practice
+  video. Looked at in `m4`: a practice video already leads with its one
+  answer ("As the session went on you started to meet the ball lower"),
+  and the basket is a report, which leads with its fix. Progress led with
+  the number and the details of its last day, and gave its answer ("6
+  weeks in, a typical serve scores 79, about where you started") as the
+  chart's caption, under the chart. It now says it first, under "Typical
+  flat serve", before the chart, which no longer repeats it. Words on the
+  first screen unchanged (75 on a phone): the same sentence, moved up.
+  `scoreRibbon.test.ts` holds the order.
 - [ ] **M5.3 The close.** Final tour, every screen rescored, `STATUS.md`
   updated.

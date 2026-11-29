@@ -13,6 +13,8 @@
  * now: the axis fits the player's own range, which is what the old nought to a
  * hundred could not do.
  */
+// @ts-expect-error - node's fs, and this project carries no @types/node
+import fsUntyped from 'fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server.browser'
 import { ScoreRibbon } from '../ProgressCharts'
@@ -137,6 +139,13 @@ check('one line of words under the chart at most, and none of them a hint (E2.4)
   assert(!quiet.includes('Tap the chart'), 'the tap hint is back')
   const noted = renderToStaticMarkup(createElement(ScoreRibbon, { points: series([70, 74]), note: '6 weeks in, a typical serve scores 74.' }))
   assert(caption(noted) === '6 weeks in, a typical serve scores 74.', `the note isn’t the one line: "${caption(noted)}"`)
+})
+
+check('Progress leads with its answer, read before the chart, not as its caption (Mirror M5.2)', () => {
+  const progress = (fsUntyped as { readFileSync: (p: string, e: string) => string }).readFileSync('src/screens/Progress.tsx', 'utf8')
+  const answer = progress.indexOf('<span className="shape-answer">{milestone}</span>')
+  assert(answer > 0 && answer < progress.indexOf('<ScoreRibbon'), 'the answer isn’t above the chart')
+  assert(!/<ScoreRibbon[^>]*note={milestone/.test(progress), 'the chart still says the answer under itself')
 })
 
 report()

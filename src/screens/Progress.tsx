@@ -307,6 +307,9 @@ function ProgressBody({
           <span className="t-score">{trip.overall}</span>
           <p>
             <strong>Typical {SERVE_TYPES[form.serveType].word} serve</strong>
+            {/* The answer first (Mirror M5.2): whether it is getting better,
+                read before the chart that shows it, not as its caption. */}
+            {milestone && <span className="shape-answer">{milestone}</span>}
             <span>{[tripDay(trip.createdAt), range].filter(Boolean).join(', ')}</span>
             {/* Above the chart, not under it (E2.4): what the line leaves out is part of what it is. */}
             {form.setAside > 0 && (
@@ -321,7 +324,7 @@ function ProgressBody({
             )}
           </p>
         </div>
-        <ScoreRibbon points={form.trips} note={milestone || undefined} />
+        <ScoreRibbon points={form.trips} />
 
         {(fig || sheetBestScore) && (
           <div className="record-tiles" id="progress-records">
