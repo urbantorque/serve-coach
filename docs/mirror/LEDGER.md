@@ -523,7 +523,8 @@ and a laptop narrower than 1,440 px (the sheets are 920 px at most).
     would cross `App.tsx`'s line rule.
   - *The laptop court screen's held clip* is proved by a test and in the
     browser pane, not on real footage: the real-footage route is a stored
-    report, which has no frames to place the body on the picture.
+    report, which has no frames to place the body on the picture. Reached
+    after the close: a stored report places it from its track (M6.2).
   - *"That's mine" is still the lowest mean* (6.4): the landing and the
     sample report show no serve of the player's own, and the tour's routes
     hold one real clip, so the screens that show a player's footage are
@@ -612,6 +613,51 @@ and a laptop narrower than 1,440 px (the sheets are 920 px at most).
   Not reached: on a phone the report's top picture is still the tracked
   figure, as for every reopened report with a kept clip, because the stage
   paints on the clip from the pose frames a stored report doesn't keep;
-  the clip plays in the fold below. "You" under the sample's figure and
-  the coaching voice speak as they would to the visitor. Not run on a
-  phone.
+  the clip plays in the fold below (done next, M6.2). "You" under the
+  sample's figure and the coaching voice speak as they would to the
+  visitor. Not run on a phone.
+
+- [x] **M6.2 A reopened report holds its kept clip at the top.** On the
+  owner's yes. The report's top picture on a phone, and the laptop court
+  screen, hold the player's clip at the fix's moment with the part to work
+  on painted on it, placing the body from the read's frames. A stored
+  report keeps no frames, so with its clip kept on the device both drew
+  the figure instead. It does keep its swing as a track: the engine's own
+  points for every frame from ready to finish, in the same levelled
+  picture units, rounded to a thousandth of the frame. That is every frame
+  the picture reads, so `lib/figure/pictureBody.ts` now places the body
+  from the frames or, failing those, from the track, and both screens use
+  it. What a track lacks is the 3D points, which the paint asks only which
+  side is nearer the camera; without them it answers from which way the
+  player faces. A row the tracker lost is skipped, a moment whose row was
+  lost is held unpainted, and a report pruned to its six poses still
+  draws the figure.
+
+  `storedClip.test.ts` holds it: on the rig, at all six moments, the track
+  places every point within 0.0005 of a frame height of where the frames
+  did, the same frames and the same crop; on a tilted clip both go back
+  on the raw picture the same way; on the landing's real footage the
+  stored track is the body the landing draws on its clip, 46 of 46
+  frames, within 0.0005. In the browser, the reopened real serve on a
+  phone holds its clip at the drop (1.429 s) with the hitting arm painted,
+  and "Play it again" replays from the toss at the slowed rate and comes
+  back to 1.429 s. M3.2's test said a stored report draws the figure; it
+  now says one with nothing to place the body does.
+
+  Tour, set `m7` (07b, 02 and 14b, both sizes;
+  `m5-m7-phone-A_report_on_real_footage.jpg`,
+  `m6-m7-phone-The_sample_report.jpg`,
+  `m5-m7-laptop-The_court_screen_on_real_footage.jpg`): the phone's
+  reopened report and sample now open on the footage, the laptop court
+  screen holds it; words, lime actions and screens unchanged. The tour
+  waits 6 s, not 3, on the court screen on real footage, for the clip's
+  first picture. Rescored: 07b Report on real footage mine 8 to 9 and
+  visuals 7 to 8; 14b Court screen on real footage mine 7 to 8 and
+  visuals 5 to 6. Means over the 26: mine 6.5 to 6.6, visuals 6.3 to 6.4.
+  This answers the close's "the laptop court screen's held clip is not
+  proved on real footage".
+
+  Not reached: a fresh read's paint asks the 3D read which side is nearer,
+  which decides only which painted limb is drawn in front; where that and
+  the way the player faces disagree, a reopened report layers its paint
+  the other way. Not run on a phone.

@@ -9,6 +9,7 @@
 import { useMemo } from 'react'
 import type { FlawId } from '../lib/analysis/flaws'
 import type { Analysis } from '../lib/analysis/types'
+import { pictureBody } from '../lib/figure/pictureBody'
 import { rowParts, swingOf, workParts } from '../lib/figure/swing'
 import { faultMoment } from '../lib/lookFor'
 import type { Session } from '../lib/storage/db'
@@ -24,7 +25,7 @@ interface Props {
   fix?: { title: string; flaw?: FlawId }
   /** Painted only when this serve had it. */
   paint?: boolean
-  /** The clip, for a fresh read: held at the moment, the part painted on it (Mirror M3.2). */
+  /** The clip: held at the moment, the part painted on it (Mirror M3.2), a reopened report's too (M6.2). */
   clip?: string
 }
 
@@ -40,9 +41,10 @@ export default function GlanceFigure({ analysis, fix, paint, clip }: Props) {
   return (
     <figure className="glance-figure">
       <div className="glance-stage">
-        {/* The player's own footage where there is a fresh read with its clip,
-            held as the report holds it (Mirror M3.2); their figure otherwise. */}
-        {clip && 'frames' in analysis ? (
+        {/* The player's own footage where the clip is here and the body can be
+            placed on it, held as the report holds it (Mirror M3.2, M6.2); their
+            figure otherwise. */}
+        {clip && pictureBody(analysis, moment) ? (
           <RevealStage
             analysis={analysis}
             swing={swing}

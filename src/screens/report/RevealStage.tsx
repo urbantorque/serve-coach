@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import AthleteCanvas from '../../components/AthleteCanvas'
-import { unlevelFrames } from '../../lib/analysis/spatial'
 import type { Analysis, PhaseId } from '../../lib/analysis/types'
 import { paintWorkOn } from '../../lib/figure/athlete'
+import { pictureBody, type PictureBody } from '../../lib/figure/pictureBody'
 import { cropOn } from '../../lib/figure/stage'
 import { nearSide, statureOf } from '../../lib/figure/shape'
 import type { Swing } from '../../lib/figure/swing'
@@ -34,13 +34,15 @@ const VIDEO_PATIENCE_MS = 2500
  * is about, with the part of the body it is about drawn on it.
  *
  * With a clip, the real footage: cropped to the player and graded down so the
- * words on it stay readable. Without one, the tracked body. Either way it plays
+ * words on it stay readable, the body placed from a fresh read's frames or a
+ * reopened report's stored track (Mirror M6.2). Without one, the tracked body. Either way it plays
  * through once for a report just made, then holds. A tap settles it at once, and
  * a player who asked for less motion arrives there directly.
  */
 export default function RevealStage({ analysis, swing, videoUrl, moment, work, reveal, onSettled, label }: Props) {
   const [videoFailed, setVideoFailed] = useState(false)
-  const useVideo = Boolean(videoUrl) && !videoFailed && Array.isArray((analysis as Analysis).frames)
+  const body = useMemo(() => (videoUrl ? pictureBody(analysis, moment) : undefined), [analysis, moment, videoUrl])
+  const useVideo = Boolean(videoUrl) && !videoFailed && Boolean(body)
   const settled = useRef(false)
   const settle = useRef(onSettled)
   settle.current = onSettled
@@ -64,9 +66,9 @@ export default function RevealStage({ analysis, swing, videoUrl, moment, work, r
   if (useVideo) {
     return (
       <VideoStage
-        analysis={analysis as Analysis}
+        analysis={analysis}
+        body={body!}
         url={videoUrl!}
-        moment={moment}
         work={work}
         reveal={moves}
         onSettled={done}
@@ -93,17 +95,17 @@ export default function RevealStage({ analysis, swing, videoUrl, moment, work, r
 
 function VideoStage({
   analysis,
+  body,
   url,
-  moment,
   work,
   reveal,
   onSettled,
   onFailed,
   label,
 }: {
-  analysis: Analysis
+  analysis: Analysis | Session
+  body: PictureBody
   url: string
-  moment: PhaseId
   work: string[]
   reveal: boolean
   onSettled: () => void
@@ -126,15 +128,9 @@ function VideoStage({
     canvas.height = H
 
     const aspect = analysis.video.width / Math.max(1, analysis.video.height)
-    // The picture is the raw recording, so the body goes back to its raw place.
-    const raw = analysis.tilt ? unlevelFrames(analysis.frames, analysis.tilt) : analysis.frames
-    const first = analysis.phases[0]?.frame ?? 0
-    const last = analysis.phases[analysis.phases.length - 1]?.frame ?? raw.length - 1
-    const crop = cropOn(raw.slice(first, last + 1), W / H, aspect)
+    const crop = cropOn(body.span, W / H, aspect)
     const place = (p: { x: number; y: number }) => ({ x: ((p.x - crop.x) / crop.w) * W, y: ((p.y - crop.y) / crop.h) * H })
-    const at = analysis.phases.find((p) => p.id === moment) ?? analysis.phases[analysis.phases.length - 1]
-    const start = analysis.phases.find((p) => p.id === 'toss') ?? analysis.phases[0]
-    const held = raw[at.frame]
+    const { at, start, held } = body
     const placed = held?.image.map(place)
     const stature = placed ? statureOf(placed) : 0
 
@@ -169,7 +165,7 @@ function VideoStage({
             racket: analysis.handedness,
             work,
             stature,
-            near: nearSide(placed, held.world),
+            near: nearSide(placed, held?.world),
             alpha: k,
           })
           if (k < 1) raf = requestAnimationFrame(fade)
@@ -177,7 +173,7 @@ function VideoStage({
         }
         if (reveal) raf = requestAnimationFrame(fade)
         else {
-          paintWorkOn(ctx, placed, { racket: analysis.handedness, work, stature, near: nearSide(placed, held.world), alpha: 1 })
+          paintWorkOn(ctx, placed, { racket: analysis.handedness, work, stature, near: nearSide(placed, held?.world), alpha: 1 })
           onSettled()
         }
       } else onSettled()

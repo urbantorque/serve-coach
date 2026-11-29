@@ -12,6 +12,7 @@ import GlanceFigure from '../GlanceFigure'
 import Glance from '../../screens/Glance'
 import { sampleAnalysis } from '../../dev/sampleAnalysis'
 import { faultMoment } from '../../lib/lookFor'
+import { keyframesFromTrack } from '../../lib/storage/poseTrack'
 import { assert, check, heading, note, report } from '../../lib/analysis/__tests__/harness'
 
 const fs = fsUntyped as { readFileSync: (p: string, e: string) => string }
@@ -65,13 +66,16 @@ check('a refused clip draws no body', () => {
   assert(!out.includes('glance-figure'), 'a refused clip was drawn')
 })
 
-check('a fresh read with its clip holds the player’s own footage; a stored one, the figure (Mirror M3.2)', () => {
+check('a read with its clip holds the player’s own footage; one with nothing to place the body, the figure (Mirror M3.2, M6.2)', () => {
   const clip = renderToStaticMarkup(createElement(GlanceFigure, { analysis: live, fix: { title: live.focus.title, flaw }, paint: true, clip: 'blob:clip' }))
   assert(clip.includes('class="stage-video"') && clip.includes('src="blob:clip"') && clip.includes('class="stage-canvas"'), 'the clip isn’t held on the laptop court screen')
   const { frames: _f, ...stored } = live
   void _f
+  // A stored report places the body from its track (M6.2); one pruned to its six poses has nothing to place it with.
   const reopened = renderToStaticMarkup(createElement(GlanceFigure, { analysis: stored as never, fix: { title: live.focus.title, flaw }, paint: true, clip: 'blob:clip' }))
-  assert(!reopened.includes('stage-video') && reopened.includes('<canvas'), 'a stored report, with no frames to place the body, drew the clip')
+  assert(reopened.includes('class="stage-video"'), 'a stored report with its track didn’t hold its clip')
+  const bare = renderToStaticMarkup(createElement(GlanceFigure, { analysis: { ...stored, track: undefined, poses: keyframesFromTrack(stored.track, stored.phases) } as never, fix: { title: live.focus.title, flaw }, paint: true, clip: 'blob:clip' }))
+  assert(!bare.includes('stage-video') && bare.includes('<canvas'), 'a stored report with nothing to place the body drew the clip')
   const app = fs.readFileSync('src/App.tsx', 'utf8')
   assert(/<Glance\s+analysis=\{view\.analysis\} videoUrl=\{view\.videoUrl\}/.test(app), 'the glance’s clip isn’t handed to the court screen')
 })

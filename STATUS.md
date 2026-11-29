@@ -76,10 +76,6 @@ phone.
 
 ## What is open
 
-- **On a phone, a reopened report's top picture is the tracked figure,**
-  even when its clip is kept, the sample report included (Mirror M3.1): the
-  stage paints on the clip from pose frames a stored report doesn't keep.
-  The clip plays in "Watch your whole serve" below; on a laptop it leads.
 - **Nothing has run on a real phone,** and nothing has decoded in Safari's
   engine or Firefox (the owner's yes to a 200 MB download).
 - **Real footage is thin:** four licensed tennis clips, all 640 by 480 or
@@ -143,13 +139,15 @@ the same way twice (M6.1, `scripts/read-repeat.mjs` measures it), which
 unblocked the one item that waited on it: "See a sample report" now opens
 the landing's real serve with its clip, credited and labelled a sample, and
 the landing's card says that read's 84 (M3.1; the simulated serve stands in
-offline).
+offline). And a reopened report with its clip kept now holds that clip at the
+top on a phone, and on the laptop court screen, the body placed from the
+stored track (M6.2, `lib/figure/pictureBody.ts`).
 
-The suite runs **2,502 checks** (2026-11-29, after M3.1). The last
+The suite runs **2,508 checks** (2026-11-29, after M6.2). The last
 loop tag is `loop-green-15`, from the August loop.
 
 The entry chunk budget is 132 kB gzip and 385 kB raw (`bundle.test.ts`); it is
-372.94 kB raw and 126.72 kB gzip after M3.1 (372.66 and 126.49 at Mirror's
+372.94 kB raw and 126.71 kB gzip after M6.2 (372.66 and 126.49 at Mirror's
 close, after M0.4 moved what the first screen doesn't use into the chunks that
 do). A module the entry already holds is imported statically: imported
 dynamically, every export it has stays in the entry. The split stylesheets are
