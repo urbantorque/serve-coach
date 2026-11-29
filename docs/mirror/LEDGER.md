@@ -440,7 +440,17 @@ and a laptop narrower than 1,440 px (the sheets are 920 px at most).
 
 ## Wave 5: words, purpose and the close
 
-- [ ] **M5.1 The court screen says why once** per fault per session.
+- [x] **M5.1 The court screen says why once** per fault per session. The
+  why under the fix is now left out when the last serve on this trip was
+  told about the same fault (the screen's `move`, whose own line says
+  whether it moved), and in a guided set, where the player chose the
+  drill. First-screen words where the why shows (hands-free off, as on a
+  laptop): the fault moving 119 to 93, the guided set 117 to 93, the passed
+  set 110 to 88. A phone opens these hands-free, where the why was already
+  left for the report, so its counts are unchanged. The strain screen keeps
+  its why: by this rule the player hasn't heard it on this trip, and its
+  warning is the point, so its words weren't cut. `courtScreen.test.ts`
+  holds the three cases.
 - [ ] **M5.2 One answer first** on Progress, the basket and a practice
   video.
 - [ ] **M5.3 The close.** Final tour, every screen rescored, `STATUS.md`

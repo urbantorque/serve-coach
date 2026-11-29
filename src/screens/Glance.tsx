@@ -265,6 +265,13 @@ export default function Glance({
    */
   const figureFix = court && setLine && trip?.target ? { title: FAULT_NAME[trip.target], flaw: trip.target } : first
   const figurePaint = court && setLine ? setJudged === 'named' : !!first
+  /*
+   * The why, said once (Mirror M5.1): not when the last serve on this trip
+   * was told about the same fault, which the line under it says moved or
+   * held, and not in a guided set, where the player chose the drill. Read
+   * between serves, a reason repeated is a paragraph in the way of the next.
+   */
+  const whySaid = Boolean(trip?.target) || (first?.flaw !== undefined && move?.flaw === first.flaw)
   // A refusal's fix, drawn where the reason is the camera (Mirror M2.2).
   const refusedKind = refusal ? refusalPicture(refusal.reason) : null
   const refusedPicture = refusedKind === 'framing' ? <FramingDiagram /> : refusedKind === 'placement' ? <PlacementDiagram /> : null
@@ -461,7 +468,7 @@ export default function Glance({
           {first ? (
             <>
               <h1 className={court ? 'sr-only' : 't-headline glance-fix'}>{first.title}</h1>
-              {!court && (
+              {!court && !whySaid && (
                 <p className="glance-why">
                   <TermCue text={first.why} />
                 </p>

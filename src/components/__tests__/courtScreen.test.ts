@@ -81,4 +81,29 @@ check('a serve with no graded fault is named by its card’s focus, on court and
   }
 })
 
+heading('The court screen says why once (Mirror M5.1)')
+
+check('the why shows the first time, not after the last serve was told it, nor in a guided set', () => {
+  const live = sampleAnalysis()
+  const flaw = live.triage?.status === 'ok' ? live.triage.primary_flaw?.flaw : undefined
+  assert(flaw !== undefined, 'the sample serve names no fault, so this proves nothing')
+  const g = globalThis as { localStorage?: unknown; window?: unknown }
+  const before = { storage: g.localStorage, window: g.window }
+  g.localStorage = { getItem: () => JSON.stringify({ handsFree: false }), setItem: noop, removeItem: noop }
+  g.window = { matchMedia: () => ({ matches: false }) }
+  const props = { analysis: live, onOpenReport: noop, onBack: noop }
+  try {
+    const first = renderToStaticMarkup(createElement(Glance, props))
+    assert(first.includes('class="glance-why"'), 'the first time, the why isn’t said')
+    const move = { flaw: flaw!, signal: 'x', before: 0.1, after: 0.06, floor: 0.012, verdict: 'closer' } as never
+    const again = renderToStaticMarkup(createElement(Glance, { ...props, move }))
+    assert(!again.includes('class="glance-why"'), 'the why is said again after the last serve was told it')
+    const set = renderToStaticMarkup(createElement(Glance, { ...props, trip: { ladder: { [flaw!]: 1 }, target: flaw } }))
+    assert(!set.includes('class="glance-why"'), 'a guided set says the why of a drill the player chose')
+  } finally {
+    g.localStorage = before.storage
+    g.window = before.window
+  }
+})
+
 report()
