@@ -461,5 +461,67 @@ and a laptop narrower than 1,440 px (the sheets are 920 px at most).
   flat serve", before the chart, which no longer repeats it. Words on the
   first screen unchanged (75 on a phone): the same sentence, moved up.
   `scoreRibbon.test.ts` holds the order.
-- [ ] **M5.3 The close.** Final tour, every screen rescored, `STATUS.md`
-  updated.
+- [x] **M5.3 The close.** Set `m5`, shot at e1469ebf: 52 shots at both
+  sizes, none failed, nothing clipped, nothing scrolling sideways, no text
+  under 14 px, no console errors, and no screen with more than one lime
+  action. The programme's before and after, any two sets side by side from
+  `gallery/index.html`: `m0-m5-phone.jpg` and `m0-m5-laptop.jpg`; each wave's
+  own sheets are named under its close above.
+
+  Every screen, from the baseline `m0` to the close (bold where it moved;
+  Wave 5 moved words on the court screens where the why is said once, and
+  Progress's purpose and words for its answer first):
+
+  | Screen | Purpose | Action | Mine | Width | Words | Visuals | Taps |
+  |---|---|---|---|---|---|---|---|
+  | 01 Landing | 9 | 8 | 5 | 7 | 7 | 5 | 9 |
+  | 02 Sample report | 8 | 6 → **7** | 4 | 7 | 7 | 7 | 9 |
+  | 03 Camera’s first-time card | 9 | 8 | – | 6 | 9 | 4 → **7** | 9 |
+  | 04 Filming guide | 9 | 8 | – | 6 → **8** | 8 | 8 | 7 |
+  | 05 Checking a clip | 9 | 9 | 5 → **8** | 5 → **6** | 7 | 6 → **7** | 10 |
+  | 06 Fresh report | 8 | 7 → **8** | 7 | 8 | 7 | 7 | 9 |
+  | 07 Report, reopened | 8 | 7 → **8** | 7 | 8 | 7 | 7 | 9 |
+  | 07b Report on real footage | 8 | 8 | 8 | 8 | 7 | 7 | 9 |
+  | 08 Lesson sheet | 8 | 7 | 4 → **7** | 6 → **8** | 8 | 8 → **9** | 7 |
+  | 09 Report after a drill | 8 | 6 → **7** | 7 | 8 | 7 | 6 | 9 |
+  | 10 Today | 8 | 8 → **9** | 6 | 7 | 8 | 6 | 9 |
+  | 11 Today’s session sheet | 8 | 8 | 5 → **6** | 6 → **8** | 7 | 4 → **7** | 9 |
+  | 12 Progress | 7 → **8** | 8 | 8 | 8 | 7 → **8** | 7 | 9 |
+  | 13 Settings | 8 | 9 | – | 6 → **8** | 8 | – | 9 |
+  | 13b Settings, never chosen | 8 | 9 | – | 6 → **8** | 8 | – | 9 |
+  | 14 Court screen | 8 | 8 | 6 | 8 | 7 | 5 | 10 |
+  | 14b Court screen on real footage | 6 → **8** | 8 | 7 | 7 | 5 → **7** | 5 | 10 |
+  | 15 Court, refused | 9 | 9 | – | 5 | 8 | 4 | 10 |
+  | 15b Court, refused: not all in the picture (new) | **9** | **9** | – | **8** | **8** | **7** | **10** |
+  | 16 Court, strain | 8 | 8 | 6 | 8 | 6 | 5 | 10 |
+  | 17 Court, a fault moving | 8 | 8 | 7 | 8 | 7 → **8** | 5 | 10 |
+  | 18 Guided set | 8 | 8 | 6 | 8 | 7 → **8** | 5 | 10 |
+  | 19 Guided set, passed | 7 | 8 | 6 | 8 | 6 → **7** | 5 | 9 |
+  | 20 Practice video, checked | 7 | 8 | 5 | 6 | 7 | 6 | 7 |
+  | 21 Practice video, before | 9 | 8 | – | 5 → **6** | 7 | 3 → **7** | 9 |
+  | 22 Basket | 7 | 7 → **8** | 6 | 8 | 7 | 6 | 9 |
+  | **Mean, the 25 screens of m0** | 8.0 → **8.1** | 7.8 → **8.1** | 6.1 → **6.4** | 6.9 → **7.4** | 7.2 → **7.4** | 5.7 → **6.2** | 9.0 → **9.0** |
+  | **Mean, all 26** | **8.2** | **8.1** | **6.4** | **7.4** | **7.4** | **6.3** | **9.1** |
+
+  The budgets at the close: the entry chunk 372.66 kB raw and 126.49 kB
+  gzip (of 385 and 132; it was 382.60 and 130.23 at the start); the entry
+  stylesheet 9.38 of 14 kB gzip; the split stylesheets 19.37 of 20. 2,495
+  checks pass.
+
+  What this programme did not reach, said plainly:
+  - *The sample report is still the simulated serve* (M3.1): the engine
+    reads the landing's clip differently run to run, and once graded a
+    collapsed swing with no warning. Both are written into `STATUS.md`'s
+    open items for the engine.
+  - *A practice video's and a basket's serves as figures* (M3.4): a
+    practice reads only three serves in full, and the basket's other reads
+    would cross `App.tsx`'s line rule.
+  - *The laptop court screen's held clip* is proved by a test and in the
+    browser pane, not on real footage: the real-footage route is a stored
+    report, which has no frames to place the body on the picture.
+  - *"That's mine" is still the lowest mean* (6.4): the landing and the
+    sample report show no serve of the player's own, and the tour's routes
+    hold one real clip, so the screens that show a player's footage are
+    scored mostly on the rig.
+  - *Nothing has run on a real phone,* as before.
+  - Owner steps: none added; `docs/next/OWNER-STEPS.md` is unchanged.

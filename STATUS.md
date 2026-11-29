@@ -2,10 +2,11 @@
 
 Serve Coach coaches a tennis serve from one phone clip, read entirely on the
 device. This page says what works, what is open, and what is the owner's call.
-The latest programme is Elevate: its brief is `docs/elevate/PROMPT.md` and its
-ledger `docs/elevate/LEDGER.md` (Waves 0 to 5, closed on 2026-11-26, every
-screen scored before and after). The one before it is `docs/apex/HANDOVER.md`
-with `docs/apex/LEDGER.md`. The visual rules are `DESIGN.md`, and `README.md`
+The latest programme is Mirror: its brief is `docs/mirror/PROMPT.md` and its
+ledger `docs/mirror/LEDGER.md` (Waves 0 to 5, closed on 2026-11-29, every
+screen scored before and after). Before it, Elevate (`docs/elevate/PROMPT.md`,
+`docs/elevate/LEDGER.md`) and Apex (`docs/apex/HANDOVER.md` with
+`docs/apex/LEDGER.md`). The visual rules are `DESIGN.md`, and `README.md`
 says how to run it.
 
 Finished ledgers from earlier loops are in `docs/history/` and `docs/next/`, with
@@ -75,6 +76,15 @@ phone.
 
 ## What is open
 
+- **The engine doesn't read a clip the same way twice** (Mirror M0.1, M3.1).
+  The landing's licensed clip has read 79, 83 and 84 on different runs: the
+  extractor seeks the clip and gives up on a slow seek, so the machine's load
+  changes the frames read. It blocks the sample report becoming the
+  landing's real serve (M3.1), which needs one read for both.
+- **A collapsed swing is graded with no warning** (Mirror M3.1). On one run
+  the trophy and the racket drop fell on the same instant, and "Racket drop"
+  led the report at confidence 0.90 with nothing to say the moment wasn't
+  seen. That breaks "never grade an unsupported reading": the engine's to fix.
 - **Nothing has run on a real phone,** and nothing has decoded in Safari's
   engine or Firefox (the owner's yes to a 200 MB download).
 - **Real footage is thin:** four licensed tennis clips, all 640 by 480 or
@@ -126,20 +136,23 @@ Apex closed on 2026-11-23 (tagged `apex-close`); its galleries are
 left is in "What is open" and "The owner's call" above. After the close, the
 laptop court screen drew the player's serve beside its reading (E5.7).
 
-**The next programme, Mirror, is written and not started.** Its brief is
-`docs/mirror/PROMPT.md` (Part 1 the review, Part 2 the prompt to paste) and
-its ledger `docs/mirror/LEDGER.md`, which starts from every screen's scores
-after E5.7. It is about pictures: the player's own serve wherever the app
-talks about it, and a picture wherever one can say honestly what words say
-now.
+**Mirror is closed** (2026-11-29), on `main` and pushed to `main` and
+`apex`. It was about pictures: the player's own serve wherever the app talks
+about it, and a picture wherever one can say honestly what words say. Five
+waves over 26 scored screens, with real footage in the tour for the first
+time (`?demo=real`, the landing's licensed serve as a stored report); the
+ledger's close has every screen's before and after scores, in sets `m0` to
+`m5` beside Elevate's in `docs/elevate/gallery/`. One item is blocked on the
+engine (M3.1) and two were measured and not adopted (M1.3, M3.4).
 
-The suite runs **2,474 checks** (2026-11-26, after E5.7). The last
+The suite runs **2,495 checks** (2026-11-29, at Mirror's close). The last
 loop tag is `loop-green-15`, from the August loop.
 
 The entry chunk budget is 132 kB gzip and 385 kB raw (`bundle.test.ts`); it is
-382.51 kB raw and 130.17 kB gzip at the close. The split stylesheets are at
-19.61 kB gzip of their 20 kB budget, and the entry stylesheet at 8.75 of 14,
-after Elevate took out rules nothing drew (E0.3, E2.0); a new screen style still
+372.66 kB raw and 126.49 kB gzip at Mirror's close, after M0.4 moved what the
+first screen doesn't use into the chunks that do. The split stylesheets are
+at 19.37 kB gzip of their 20 kB budget, and the entry stylesheet at 9.38 of
+14, after Elevate took out rules nothing drew (E0.3, E2.0); a new screen style still
 pays for itself from what it replaces. Run `npm run build` before trusting a
 size figure: `bundle.test.ts` reads `dist/`.
 
