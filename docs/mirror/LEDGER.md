@@ -324,7 +324,8 @@ isn't the bench's.
 
 ## Wave 3: the player's own serve
 
-- [ ] **M3.1 The sample report is the landing's real serve: blocked.** The
+- [x] **M3.1 The sample report is the landing's real serve: blocked here,**
+  **done after the close** (under "After the close" below). The
   sample has to be the same read as the landing's card, so the whole
   landing script was run once to write the clip, the card and the report
   from one read. That run read 83 with "Racket drop" first, and its trophy
@@ -515,7 +516,8 @@ and a laptop narrower than 1,440 px (the sheets are 920 px at most).
   - *The sample report is still the simulated serve* (M3.1): the engine
     read the landing's clip differently run to run. Fixed after the close
     (M6.1); the collapsed read it gave was the engine's reading of a serve
-    with no drop, not an unsupported grade (corrected under M3.1).
+    with no drop, not an unsupported grade (corrected under M3.1). Done
+    after the close too: the sample is now that serve.
   - *A practice video's and a basket's serves as figures* (M3.4): a
     practice reads only three serves in full, and the basket's other reads
     would cross `App.tsx`'s line rule.
@@ -560,3 +562,56 @@ and a laptop narrower than 1,440 px (the sheets are 920 px at most).
   numbers; a device that used to drop the refinement reads with it from
   now on. Unblocked: M3.1, which needs only the landing re-read once, and
   moves the landing's shown score from 79 to 84.
+
+- [x] **M3.1 The sample report is the landing's real serve.** On the
+  owner's yes, after M6.1. The landing script ran once more and wrote the
+  clip, the replay, the card and the stored report from one read: 84,
+  "Hitting elbow at drop", Overhead throws, 15 throws, the read every
+  repeat run gave in M6.1. The landing's card moves from 79 to 84; its fix
+  and drill are unchanged.
+
+  Found on the way: the first run filed the trimmed copy's start at
+  -250 ms from where it was asked, the very edge of the script's search. A
+  wider search with more probes put it at -283 ms, so the body points
+  drawn on the landing's clip would have sat a frame off its picture. The
+  search is wider now (-600 to +200 ms) and a best match on its edge
+  throws, writing nothing. The committed run matched at -275 ms, the same
+  as an independent check over 0.8 s either side with nine probes.
+
+  "See a sample report" opens that serve: `lib/sampleServe.ts` fetches
+  `landing/report.json` from the app's own origin (on the egress allow
+  list) and hands the report its clip. A browser saving data gets the
+  report without the clip. Neither file is precached, so offline the
+  simulated serve stands in, and says so. The report reads "Sample
+  report" and "This is a sample. I read a real serve filmed by Dardo 86 7
+  (CC BY-SA 3.0), to show what you get back.", the licence linking to the
+  clip's source. The clip plays in "Watch your whole serve", said to have
+  come with the app, and the fine print says nothing on the page is the
+  visitor's serve. On a laptop the clip leads the left pane. Fixed on the
+  way: the simulated serve's outline said "Your video never left your
+  phone… moving as you filmed it"; it now says nobody filmed it.
+  `sampleReport.test.ts` holds the card's read, the label and credit, the
+  clip played, none of a player's own claims, the stand-in's words, the
+  loader's answers online, saving data and offline, and the app opening
+  the real serve first. The entry chunk grows 279 bytes: the loader first
+  imported `storage/db` dynamically, which kept every export of `db` in
+  the entry whether used or not (1.6 kB), so it imports it statically, as
+  the entry already does.
+
+  Tour, set `m6` (the landing and the sample report;
+  `m5-m6-phone-The_landing_The_sample_report.jpg`,
+  `m5-m6-laptop-The_sample_report.jpg`): the sample report on a laptop
+  2.1 to 1.8 screens and 140 to 95 words on the first screen; on a phone
+  2.2 to 1.9 screens and 109 to 87 words. The plan below the first fix is
+  gone because this read names one fix, not by trimming. One lime action
+  each, nothing clipped, no console errors. Rescored, 02 Sample report:
+  mine 4 to 6 (a real filmed serve and its real read, but not the
+  visitor's), visuals 7 to 8 (the laptop leads with footage). Means over
+  the 26: mine 6.4 to 6.5, visuals 6.3 unchanged.
+
+  Not reached: on a phone the report's top picture is still the tracked
+  figure, as for every reopened report with a kept clip, because the stage
+  paints on the clip from the pose frames a stored report doesn't keep;
+  the clip plays in the fold below. "You" under the sample's figure and
+  the coaching voice speak as they would to the visitor. Not run on a
+  phone.

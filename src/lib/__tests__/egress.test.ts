@@ -117,6 +117,14 @@ const ALLOWED: (Site & { why: string })[] = [
       '`public/`. It sends nothing, and is skipped when the browser asks to save data.',
   },
   {
+    file: 'lib/sampleServe.ts',
+    pattern: 'fetch',
+    why:
+      "The sample report (Mirror M3.1): one GET of `landing/report.json` from this app's own " +
+      "origin (`BASE_URL`-relative), the landing's licensed serve as a stored report, only when " +
+      '"See a sample report" is pressed. Its clip plays from the same folder. It sends nothing.',
+  },
+  {
     file: 'dev/demoRoutes.ts',
     pattern: 'fetch',
     why:

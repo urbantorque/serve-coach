@@ -128,13 +128,13 @@ export type View =
   // A reopened report has no clip, so no `videoUrl` (N1.8).
   | { kind: 'glance'; analysis: Analysis | Session; videoUrl?: string; move?: FaultMove }
   /**
-   * `example` marks the simulated serve from "See an example report". It
-   * renders with none of the player's own history attached — no deltas
-   * against their last serve, no streak, no drill to log — because every one
-   * of those would be a real record compared with, or written from, a serve
-   * nobody hit.
+   * `example` marks the sample ("See a sample report"): the landing's real
+   * serve (`sample`, M3.1), or offline the simulated one. None of the
+   * player's own history attaches to it — no deltas, no streak, no drill to
+   * log — since each would be a real record compared with, or written from, a
+   * serve the player never hit.
    */
-  | { kind: 'saved'; session: Session; example?: boolean }
+  | { kind: 'saved'; session: Session; example?: boolean; sample?: import('./lib/sampleServe').SampleServe }
   | {
       kind: 'error'
       title: string
@@ -281,13 +281,12 @@ export default function App() {
   const cameraAppRef = useRef<HTMLInputElement>(null)
 
   /**
-   * Show a report built from a simulated serve.
-   *
-   * Dynamically imported so the rig that generates it stays out of the initial
-   * bundle — it is a few tens of kilobytes that most sessions never need, and
-   * the first load already has a pose model to fetch.
+   * The sample report: the landing's real serve and its clip (M3.1), or where
+   * they can't be fetched the simulated one, both out of the initial bundle.
    */
   const showExample = useCallback(async () => {
+    const real = await (await import('./lib/sampleServe')).loadSampleServe()
+    if (real) return setView({ kind: 'saved', session: real.session, example: true, sample: real })
     const { DEMO_DIALS, sampleAnalysis } = await import('./dev/sampleAnalysis')
     const { frames: _f, ...session } = sampleAnalysis(DEMO_DIALS.example)
     void _f
@@ -1057,6 +1056,7 @@ export default function App() {
               key={view.session.id}
               analysis={view.session}
               example
+              videoUrl={view.sample?.clip} sample={view.sample?.source}
               onBack={goHome}
               onAnalyzeAnother={goHome}
             />

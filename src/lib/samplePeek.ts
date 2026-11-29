@@ -9,7 +9,7 @@
  * change included.
  */
 export const LANDING_PEEK = {
-  score: 79,
+  score: 84,
   fix: 'Hitting elbow at drop',
   drill: 'Overhead throws',
   reps: '15 throws',

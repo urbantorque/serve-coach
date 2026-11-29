@@ -241,6 +241,18 @@
   color: var(--fg);
 }
 
+/* The sample's licence, a link to the clip's source (M3.1). */
+.hero-note a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .hero-note a:hover {
+    color: var(--fg);
+  }
+}
+
 /* ---------------------------------------------------------- what to do now */
 
 .now {

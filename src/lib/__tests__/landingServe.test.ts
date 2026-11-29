@@ -86,7 +86,7 @@ check('the points fit the clip: whole bodies, in time, upright, the moment insid
 
 heading('Small, credited, and not in every visitor’s download')
 
-check('the clip is small, and fetched only by the landing', () => {
+check('the clip is small, and fetched only by the landing and the sample report', () => {
   const clip = fs.readFileSync(at('public/landing/serve.mp4'))
   note(`serve.mp4 ${(clip.length / 1024).toFixed(0)} kB, serve.json ${(fs.readFileSync(at('public/landing/serve.json')).length / 1024).toFixed(0)} kB`)
   assert(clip.length < 200 * 1024, `the clip is ${clip.length} bytes`)

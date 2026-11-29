@@ -189,6 +189,8 @@ interface Props {
   fixtureExport?: boolean
   /** This is the example report, not the player's own serve. */
   example?: boolean
+  /** The example is the landing's real serve, credited so (M3.1); without it, the simulated one. */
+  sample?: { author: string; licence: string; url: string }
   /** The player's first serve, which any plan reads in full (N6.4). */
   firstServe?: boolean
 }
@@ -261,6 +263,7 @@ export default function Report({
   onFilmCheck,
   fixtureExport,
   example,
+  sample,
 }: Props) {
   const playerRef = useRef<HTMLDivElement>(null)
   const [seek, setSeek] = useState<{ phase: PhaseId; n: number }>()
@@ -311,6 +314,8 @@ export default function Report({
       ? 'A good score. Fix the warnings first.'
       : VERDICT[analysis.overallStatus]
   const live = isLive(analysis) && Boolean(videoUrl)
+  // The sample's clip plays as a kept one would (M3.1), but it came with the app.
+  const keptClip: typeof kept = kept ?? (sample && videoUrl ? { url: videoUrl } : undefined)
   // A laptop that shows the clip in its left pane (N7.6). The right pane's
   // picture would be a second copy of it, 300 px tall, between the warnings and
   // the fix; there the number sits on a panel and nothing replays.
@@ -318,7 +323,7 @@ export default function Report({
     () =>
       typeof window !== 'undefined' &&
       window.matchMedia?.('(min-width: 1024px)').matches === true &&
-      (live || Boolean(kept) || Boolean(analysis.track)),
+      (live || Boolean(keptClip) || Boolean(analysis.track)),
   )
   useEffect(() => {
     if (studio) setSettled(true)
@@ -567,7 +572,9 @@ export default function Report({
       </button>
       <span className="report-when">
         {example
-          ? 'Example report'
+          ? sample
+            ? 'Sample report'
+            : 'Example report'
           : new Date(analysis.createdAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
       </span>
       {!example ? (
@@ -794,7 +801,19 @@ export default function Report({
           )}
           {example && (
             <p className="hero-note">
-              <strong>This is an example.</strong> It comes from a simulated serve, so you can see what you get back.
+              {sample ? (
+                <>
+                  <strong>This is a sample.</strong> I read a real serve filmed by {sample.author} (
+                  <a href={sample.url} target="_blank" rel="noopener noreferrer">
+                    {sample.licence}
+                  </a>
+                  ), to show what you get back.
+                </>
+              ) : (
+                <>
+                  <strong>This is an example.</strong> It comes from a simulated serve, so you can see what you get back.
+                </>
+              )}
             </p>
           )}
         </div>
@@ -951,15 +970,15 @@ export default function Report({
         )}
 
       {!live &&
-        kept &&
+        keptClip &&
         watchBlock(
           <>
           <KeptVideo
-            url={kept.url}
+            url={keptClip.url}
             phases={analysis.phases}
             aspect={analysis.video.width / Math.max(1, analysis.video.height)}
             marks={marks}
-            others={(kept.others ?? []).map((o) => ({
+            others={(keptClip.others ?? []).map((o) => ({
               label: KEPT_LABEL[o.who](o.session.createdAt),
               url: o.url,
               phases: o.session.phases,
@@ -968,12 +987,16 @@ export default function Report({
             four={showCompare}
             racket={analysis.handedness}
           />
-          <p className="player-note">This video is saved on this {deviceNoun()}. It’s deleted with this report, or sooner if space runs short.</p>
+          <p className="player-note">
+            {sample
+              ? `This video came with the app, not from your ${deviceNoun()}.`
+              : `This video is saved on this ${deviceNoun()}. It’s deleted with this report, or sooner if space runs short.`}
+          </p>
           </>,
         )}
 
       {!live &&
-        !kept &&
+        !keptClip &&
         replay &&
         analysis.track &&
         watchBlock(
@@ -988,7 +1011,11 @@ export default function Report({
             fundamentals={analysis.fundamentals}
           />
           <p className="player-note">
-            {keepsClips
+            {example
+              ? sample
+                ? 'An outline of the serve, moving as it was filmed.'
+                : 'An outline of a simulated serve. Nobody filmed it.'
+              : keepsClips
               ? `This video wasn’t saved on your ${deviceNoun()}, so this is an outline of your body, moving as you filmed it.`
               : `Your video never left your ${deviceNoun()} and wasn’t saved, so this is an outline of your body, moving as you filmed it.`}
             {ghost
@@ -1329,7 +1356,9 @@ export default function Report({
 
       <p className="fineprint">
         {example
-          ? 'Built from a simulated serve. Nothing on this page was measured from a video.'
+          ? sample
+            ? 'I read this from an openly licensed video of someone else’s serve. Nothing on this page is about yours.'
+            : 'Built from a simulated serve. Nothing on this page was measured from a video.'
           : isLive(analysis)
             ? `Measured on this device from ${analysis.frames.length} tracked frames. Nothing was uploaded.` +
               (keepFailed ? ` I couldn’t keep this video on the ${deviceNoun()}, so it won’t play here later.` : '')

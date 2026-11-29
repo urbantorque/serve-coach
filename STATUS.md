@@ -76,11 +76,10 @@ phone.
 
 ## What is open
 
-- **The sample report is still the simulated serve** (Mirror M3.1). It was
-  blocked on the engine reading the landing's clip differently run to run,
-  which is fixed (M6.1: the refinement is no longer abandoned on a clock,
-  and the clip reads 84 every time). It waits only on re-reading the landing
-  once, which moves the landing's shown score from 79 to 84.
+- **On a phone, a reopened report's top picture is the tracked figure,**
+  even when its clip is kept, the sample report included (Mirror M3.1): the
+  stage paints on the clip from pose frames a stored report doesn't keep.
+  The clip plays in "Watch your whole serve" below; on a laptop it leads.
 - **Nothing has run on a real phone,** and nothing has decoded in Safari's
   engine or Firefox (the owner's yes to a 200 MB download).
 - **Real footage is thin:** four licensed tennis clips, all 640 by 480 or
@@ -141,15 +140,20 @@ ledger's close has every screen's before and after scores, in sets `m0` to
 `m5` beside Elevate's in `docs/elevate/gallery/`. Two items were measured and
 not adopted (M1.3, M3.4). After the close the engine was made to read a clip
 the same way twice (M6.1, `scripts/read-repeat.mjs` measures it), which
-unblocks the one item that waited on it (M3.1).
+unblocked the one item that waited on it: "See a sample report" now opens
+the landing's real serve with its clip, credited and labelled a sample, and
+the landing's card says that read's 84 (M3.1; the simulated serve stands in
+offline).
 
-The suite runs **2,497 checks** (2026-11-29, after M6.1). The last
+The suite runs **2,502 checks** (2026-11-29, after M3.1). The last
 loop tag is `loop-green-15`, from the August loop.
 
 The entry chunk budget is 132 kB gzip and 385 kB raw (`bundle.test.ts`); it is
-372.66 kB raw and 126.49 kB gzip at Mirror's close, after M0.4 moved what the
-first screen doesn't use into the chunks that do. The split stylesheets are
-at 19.37 kB gzip of their 20 kB budget, and the entry stylesheet at 9.38 of
+372.94 kB raw and 126.72 kB gzip after M3.1 (372.66 and 126.49 at Mirror's
+close, after M0.4 moved what the first screen doesn't use into the chunks that
+do). A module the entry already holds is imported statically: imported
+dynamically, every export it has stays in the entry. The split stylesheets are
+at 19.41 kB gzip of their 20 kB budget, and the entry stylesheet at 9.43 of
 14, after Elevate took out rules nothing drew (E0.3, E2.0); a new screen style still
 pays for itself from what it replaces. Run `npm run build` before trusting a
 size figure: `bundle.test.ts` reads `dist/`.

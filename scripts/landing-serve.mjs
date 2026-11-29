@@ -21,9 +21,12 @@
  * - `public/landing/report.json`: the same read as a stored report, its times
  *   on the copy's clock, for a report of this serve with its clip (Mirror).
  *
- * Each run is a new read, and the engine's read of this clip is not the same
- * on every run (79 when the landing was made, 83 and 84 on 2026-11-26): so
- * all four files are written from one run, never mixed across runs.
+ * Each run is a new read. The engine used to read this clip differently run
+ * to run (79 when the landing was made, 83 and 84 on 2026-11-26), until no
+ * clock decided its refinement (M6.1); it reads 84 every run now
+ * (`scripts/read-repeat.mjs`). All four files still come from one run, never
+ * mixed across runs, and the copy is re-recorded each run, so where it starts
+ * in the clip is found again each time.
  *
  * Dev tooling: nothing here ships but its output. The clip is
  * `bench-data/clips/Saque_con_pelota.webm` (attribution in that folder).
@@ -86,17 +89,27 @@ const out = await page.evaluate(
     const x = c.getContext('2d', { willReadFrequently: true })
     const grab = (el) => (x.drawImage(el, 0, 0, 160, 120), x.getImageData(0, 0, 160, 120).data)
     const differ = (p, q) => { let s = 0; for (let i = 0; i < p.length; i += 4) s += Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]); return s }
-    /** The lag, from `asked`, at which the copy's pictures best match the clip's. */
+    /**
+     * The lag, from `asked`, at which the copy's pictures best match the clip's.
+     * A best match on the edge of the search is not a match: the copy may start
+     * further out, and every point drawn on it would sit frames off its picture
+     * (2026-11-29: the recorder began 283 ms before the ask, and a search that
+     * stopped at 250 ms filed the body a frame late). So that throws, and
+     * nothing is written.
+     */
     const matchLag = async (copy, asked, span, lo, hi) => {
       const probes = [0.15, 0.3, 0.45, 0.55, 0.65, 0.8].map((k) => k * span)
       const shots = []
       for (const t of probes) { await seek(copy, t); shots.push(grab(copy)) }
-      let best = { lag: 0, d: Infinity }
-      for (let lag = lo; lag <= hi; lag += 1 / 120) {
+      const steps = Math.round((hi - lo) * 120)
+      let best = { lag: 0, d: Infinity, step: -1 }
+      for (let step = 0; step <= steps; step++) {
+        const lag = lo + step / 120
         let d = 0
         for (let i = 0; i < probes.length; i++) { await seek(v, asked + probes[i] + lag); d += differ(shots[i], grab(v)) }
-        if (d < best.d) best = { lag, d }
+        if (d < best.d) best = { lag, d, step }
       }
+      if (best.step === 0 || best.step === steps) throw new Error(`the copy matched the clip at the edge of the search (${(best.lag * 1000).toFixed(0)} ms): widen it`)
       return best.lag
     }
     const r4 = (n) => Math.round(n * 1e4) / 1e4
@@ -143,7 +156,7 @@ const out = await page.evaluate(
       copy.src = copyUrl
       copy.muted = true
       await new Promise((r) => (copy.oncanplaythrough = r))
-      const lag = await matchLag(copy, from, Math.min(to - from, copy.duration), -0.3, 0.2)
+      const lag = await matchLag(copy, from, Math.min(to - from, copy.duration), -0.6, 0.3)
       return { lag, start: from + lag, duration: copy.duration, report: storedReport(from + lag, copy.duration) }
     }
 
@@ -177,7 +190,7 @@ const out = await page.evaluate(
     copy.muted = true
     await new Promise((r) => (copy.oncanplaythrough = r))
     const asked = Number.isFinite(startedAt) ? startedAt : from
-    const best = { lag: await matchLag(copy, asked, to - asked, -0.25, 0.1) }
+    const best = { lag: await matchLag(copy, asked, to - asked, -0.6, 0.2) }
     const start = asked + best.lag
     window.__lag = best.lag
     const kept = a.frames.filter((f) => f.t >= start - 1e-3 && f.t <= to + 1e-3)
