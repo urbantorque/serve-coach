@@ -336,11 +336,14 @@ isn't the bench's.
   sample stays the simulated serve. Unblocked by the engine reading a clip
   the same way twice, which is engine work outside this programme.
 
-  The finding that matters more than the item: *a swing whose trophy and
-  drop collapse onto one frame is graded, and its "Racket drop" leads the
-  report, with nothing to say the moment wasn't seen.* That breaks
-  "never grade an unsupported reading". It is the engine's, and it is
-  written down here for the engine work that picks it up.
+  *Corrected after the close (M6.1):* this paragraph first said the
+  collapsed read broke "never grade an unsupported reading". It doesn't.
+  A trophy and drop on one instant is how the engine reads a serve whose
+  racket never drops (the beginner's commonest shape, held by
+  `collapsedSwing.test.ts`): it refuses the three readings that need a drop
+  of their own and keeps "Racket drop", the hand's height at the bottom of
+  the drop, which is the finding there. On this clip the first model missed
+  a drop the refinement sees; the cause was the same as the varying read.
 - [x] **M3.2 The laptop court screen holds the player's own clip** at the
   fix's moment when it has one. A fresh read opens the court screen with
   its clip (`videoUrl` on the glance view), which the screen never used.
@@ -510,9 +513,9 @@ and a laptop narrower than 1,440 px (the sheets are 920 px at most).
 
   What this programme did not reach, said plainly:
   - *The sample report is still the simulated serve* (M3.1): the engine
-    reads the landing's clip differently run to run, and once graded a
-    collapsed swing with no warning. Both are written into `STATUS.md`'s
-    open items for the engine.
+    read the landing's clip differently run to run. Fixed after the close
+    (M6.1); the collapsed read it gave was the engine's reading of a serve
+    with no drop, not an unsupported grade (corrected under M3.1).
   - *A practice video's and a basket's serves as figures* (M3.4): a
     practice reads only three serves in full, and the basket's other reads
     would cross `App.tsx`'s line rule.
@@ -525,3 +528,35 @@ and a laptop narrower than 1,440 px (the sheets are 920 px at most).
     scored mostly on the rig.
   - *Nothing has run on a real phone,* as before.
   - Owner steps: none added; `docs/next/OWNER-STEPS.md` is unchanged.
+
+## After the close
+
+- [x] **M6.1 The engine reads a clip the same way twice.** Asked for by the
+  owner after the close. `scripts/read-repeat.mjs` reads one clip N times
+  in one browser and prints each run's score, first fix, moments, how many
+  frames the refinement read, and fingerprints of the frame times and body
+  points. On the landing's licensed clip, five runs on a loaded machine all
+  read 83 with "Racket drop" and the trophy and drop on one instant, with
+  the refinement reading 0 of its frames: RTMPose's second read of the
+  toss-to-contact window was abandoned whole past six seconds of wall
+  clock, or when its first three frames projected past them. When the pass
+  finished, the same clip read 84 with its drop seen. So which model read a
+  serve depended on how busy the device was.
+
+  No clock decides it now: `refineSwing` reads the whole window whenever
+  the refinement model is on the device, and stops whole only for a cancel
+  or a seek that doesn't land. Measured after: five runs all 84, "Hitting
+  elbow at drop", 25 of 86 frames refined, the same frames and moments
+  (one run's toss 3 ms later, from point jitter that follows how warm the
+  engine is and never reached a score), in 52 to 62 s against 49 to 57 s
+  before; and three runs beside a busy loop all the same 84, in 60 to 69 s.
+  `refineRepeat.test.ts` holds that a pass on a slow, busy device reads
+  the whole window without reading the clock, and still stops whole for a
+  cancel or a failed seek.
+
+  Still read with the first model alone: a quick check made before the
+  refinement model is on the device, which the report already says is a
+  quick check, with "Check it again in full". Saved reports keep their
+  numbers; a device that used to drop the refinement reads with it from
+  now on. Unblocked: M3.1, which needs only the landing re-read once, and
+  moves the landing's shown score from 79 to 84.

@@ -76,15 +76,11 @@ phone.
 
 ## What is open
 
-- **The engine doesn't read a clip the same way twice** (Mirror M0.1, M3.1).
-  The landing's licensed clip has read 79, 83 and 84 on different runs: the
-  extractor seeks the clip and gives up on a slow seek, so the machine's load
-  changes the frames read. It blocks the sample report becoming the
-  landing's real serve (M3.1), which needs one read for both.
-- **A collapsed swing is graded with no warning** (Mirror M3.1). On one run
-  the trophy and the racket drop fell on the same instant, and "Racket drop"
-  led the report at confidence 0.90 with nothing to say the moment wasn't
-  seen. That breaks "never grade an unsupported reading": the engine's to fix.
+- **The sample report is still the simulated serve** (Mirror M3.1). It was
+  blocked on the engine reading the landing's clip differently run to run,
+  which is fixed (M6.1: the refinement is no longer abandoned on a clock,
+  and the clip reads 84 every time). It waits only on re-reading the landing
+  once, which moves the landing's shown score from 79 to 84.
 - **Nothing has run on a real phone,** and nothing has decoded in Safari's
   engine or Firefox (the owner's yes to a 200 MB download).
 - **Real footage is thin:** four licensed tennis clips, all 640 by 480 or
@@ -142,10 +138,12 @@ about it, and a picture wherever one can say honestly what words say. Five
 waves over 26 scored screens, with real footage in the tour for the first
 time (`?demo=real`, the landing's licensed serve as a stored report); the
 ledger's close has every screen's before and after scores, in sets `m0` to
-`m5` beside Elevate's in `docs/elevate/gallery/`. One item is blocked on the
-engine (M3.1) and two were measured and not adopted (M1.3, M3.4).
+`m5` beside Elevate's in `docs/elevate/gallery/`. Two items were measured and
+not adopted (M1.3, M3.4). After the close the engine was made to read a clip
+the same way twice (M6.1, `scripts/read-repeat.mjs` measures it), which
+unblocks the one item that waited on it (M3.1).
 
-The suite runs **2,495 checks** (2026-11-29, at Mirror's close). The last
+The suite runs **2,497 checks** (2026-11-29, after M6.1). The last
 loop tag is `loop-green-15`, from the August loop.
 
 The entry chunk budget is 132 kB gzip and 385 kB raw (`bundle.test.ts`); it is

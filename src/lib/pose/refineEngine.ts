@@ -10,8 +10,8 @@
  * The CPU (WASM) backend only. The WebGPU build is twice the download, and the
  * refinement reads thirty-odd frames, not the whole clip. Threads only where
  * the page is cross-origin isolated, which is what SharedArrayBuffer needs;
- * elsewhere it runs on one, and `refineSwing` keeps to its time budget either
- * way.
+ * elsewhere it runs on one. Either way `refineSwing` reads the whole window:
+ * no clock decides which model reads a serve.
  *
  * The ONNX Runtime library is imported dynamically, so none of it is in the
  * entry chunk: a player who never analyses a clip never parses it.

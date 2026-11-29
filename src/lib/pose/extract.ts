@@ -756,21 +756,24 @@ export type ReadPose = (
 ) => Promise<{ points: Pt[]; scores: number[] }>
 
 /**
- * Wall-clock the swing refinement may spend. Past it the pass is abandoned
- * whole — see `refineSwing`.
- */
-export const REFINE_BUDGET_MS = 6000
-
-/**
  * RTMPose's second read of the frames from `from` to `to`, folded in joint by
  * joint (see `rtmpose.ts`), or the frames untouched.
  *
  * ALL OR NOTHING. A window read half by one model and half by the other would
  * put a seam in the wrist path exactly where contact and the drop are timed —
  * the two models place a joint a percent or two of body height apart — so a
- * pass that runs out of time, or projects that it will from its first frames,
- * hands back the frames it was given and reports nothing refined. The budget
- * is what keeps a slow phone's analysis the length it was before this existed.
+ * pass that is cancelled, or whose seek does not land, hands back the frames
+ * it was given and reports nothing refined.
+ *
+ * NO CLOCK DECIDES IT. It used to be abandoned past six seconds of wall clock,
+ * or when its first frames projected past them, to keep a slow phone's
+ * analysis the length it was before this existed. That made which model read
+ * a serve depend on how busy the device was at that moment: the landing's
+ * licensed clip read 84 with its drop seen when the pass finished, and 83
+ * with the trophy and drop on one instant when it was abandoned, five times
+ * in five on a loaded machine (Mirror's engine finding). A player's serves are
+ * compared with each other, so they are read by the same model every time,
+ * however long it takes; the wait is said on screen ("Sharpening the swing").
  */
 export async function refineSwing(
   video: HTMLVideoElement,
@@ -778,20 +781,15 @@ export async function refineSwing(
   from: number,
   to: number,
   read: ReadPose,
-  opts: { signal?: AbortSignal; budgetMs?: number } = {},
+  opts: { signal?: AbortSignal } = {},
 ): Promise<{ frames: Frame[]; refined: number }> {
-  const budget = opts.budgetMs ?? REFINE_BUDGET_MS
   const lo = Math.max(0, from)
   const hi = Math.min(frames.length - 1, to)
   const total = hi - lo + 1
   if (total < 1) return { frames, refined: 0 }
   const out = frames.slice()
-  const started = performance.now()
   for (let i = lo; i <= hi; i++) {
     if (opts.signal?.aborted) throw new Cancelled()
-    const spent = performance.now() - started
-    const done = i - lo
-    if (spent > budget || (done >= 3 && (spent / done) * total > budget)) return { frames, refined: 0 }
     const at = await seekTo(video, frames[i].t)
     if (at === false) return { frames, refined: 0 }
     const { points, scores } = await read(video, boxFromFrame(frames[i], video.videoHeight))
