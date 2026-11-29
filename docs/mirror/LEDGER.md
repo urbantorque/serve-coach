@@ -379,6 +379,19 @@ isn't the bench's.
     which is at 1,198 of its 1,200 lines. Left for when the app's shell is
     split, rather than squeezed in under the line rule.
 
+**Wave 3 closed.** Set `m3`, shot at the M3.4 commit: 52 shots, none
+failed, no console errors, one lime action at most everywhere. Only the
+lesson sheet changed in the tour: its left figure is the player's own serve.
+The court screen's held clip shows only on a fresh read, which the tour's
+routes don't make, so it is proved by the test and the browser pane, not
+the shots. Before and after: `m2-m3-phone-lesson.jpg`. Rescored: the
+lesson sheet, mine 4 to 7 and visuals 8 to 9. Means over the 26 screens:
+mine 6.3 to 6.4, visuals 6.2 to 6.3; the rest unchanged (purpose 8.1,
+action 8.1, width 6.9, words 7.3, taps 9.1). Of the wave's four items, two
+landed (M3.2, M3.3), one is blocked on the engine (M3.1) and one was
+measured and not adopted (M3.4). Not verified: a real phone, and a fresh
+read's clip held on the laptop court screen with real footage.
+
 ## Wave 4: the laptop
 
 - [ ] **M4.1 The lesson and session sheets** in two panes on a laptop.
