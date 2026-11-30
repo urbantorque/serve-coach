@@ -38,6 +38,8 @@ export interface Prefs {
   seenFilmingGuide: boolean
   /** When Today's whole-practice tip was dismissed ("Got it"); absent until then. */
   practiceTipSeenAt?: number
+  /** When the first report's key to the page was dismissed (Teach T3.5); absent until then. */
+  reportKeySeenAt?: number
   /** Whether persistent storage has been requested from the browser. */
   askedToPersist: boolean
   /** When it last was, so a refusal can be asked about again in time (`protect.ts`). */

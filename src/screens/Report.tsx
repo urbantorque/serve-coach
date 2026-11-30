@@ -58,7 +58,7 @@ import { linkedPlan, missLinks } from '../lib/missLinks'
 import { guessLine, type ServeGuess } from '../lib/serveGuess'
 import type { InjuryFlag } from '../lib/analysis/triage'
 import { practiceHeadline, type PracticeFocus } from '../lib/practice'
-import { readPrefs, type ServeType } from '../lib/storage/prefs'
+import { readPrefs, writePrefs, type ServeType } from '../lib/storage/prefs'
 import {
   bestTripLine,
   deltasAgainst,
@@ -292,6 +292,8 @@ export default function Report({
   const allow = useCan()
   const openPage = useContext(PageNav)
   const fullRead = example || allow('breakdown', { firstServe })
+  const [keySeen, setKeySeen] = useState(() => Boolean(readPrefs().reportKeySeenAt))
+  const showKey = Boolean(firstServe) && !example && !keySeen
   const showCompare = example || allow('compare')
   const hadBasket = useRef(Boolean(consistency))
   useEffect(() => {
@@ -392,16 +394,20 @@ export default function Report({
    */
   const watchBlock = (body: ReactNode) =>
     studio ? (
-      <section className="watch" aria-labelledby="watch-title">
-        <h2 className="t-headline" id="watch-title">
-          Watch your serve
-        </h2>
-        <div className="watch" ref={playerRef}>
-          {body}
-        </div>
-        {/* On a laptop the moment sits under the clip, so the fix's one action stays on the first screen (Teach T1.7). */}
-        {momentCard}
-      </section>
+      // The laptop's left pane holds the pictures, the right the words (Teach T3.7): the clip,
+      // then its moment beside a good serve, following the clip's own row of moments.
+      <div className="report-pictures">
+        {keyNote}
+        <section className="watch" aria-labelledby="watch-title">
+          <h2 className="t-headline" id="watch-title">
+            Watch your serve
+          </h2>
+          <div className="watch" ref={playerRef}>
+            {body}
+          </div>
+        </section>
+        {comparison}
+      </div>
     ) : (
       <details className="report-more" open={watchOpen} onToggle={(e) => setWatchOpen((e.currentTarget as HTMLDetailsElement).open)}>
         <summary className="report-more-head">
@@ -523,9 +529,74 @@ export default function Report({
 
   // Fresh out of the analysis: played through once. Reopened, it opens at rest.
   const fresh = 'frames' in analysis && !example
-  // After the four answers, not between the number and the fix (N7.6); on a laptop, under the clip (Teach T1.7).
+  // After the four answers, not between the number and the fix (N7.6); on a laptop, under the one action (Teach T3.7).
   const momentCard = moment && (settled || !fresh) ? <MomentCard moment={moment} quiet /> : null
   const clip = videoUrl ?? kept?.url
+
+  // The fix's moment beside a good serve: under the fix on a phone; on a laptop in the
+  // left pane, under the clip whose row of moments it follows (Teach T3.7).
+  const comparison = (
+    <>
+      {besideModel && !showCompare && (
+        <Locked feature="compare">
+          <p>
+            Your <strong>{focusPhase!.label.toLowerCase()}</strong>, set beside a model serve's at the same moment.
+          </p>
+          {best && best.id !== analysis.id && (
+            <p>
+              Your best so far scored <strong className="tnum">{best.overall}</strong>.
+            </p>
+          )}
+        </Locked>
+      )}
+      {besideModel && showCompare && (
+        <SideBySide
+          swing={swing!}
+          moment={focusMoment!}
+          label={focusPhase!.label}
+          work={work}
+          racket={analysis.handedness}
+          checks={momentChecks(analysis.fundamentals, focusMoment!)}
+          best={best}
+          last={previous}
+          good={first.flaw ? ownGoodServe(sessions, analysis, first.flaw) : undefined}
+          look={lookAt}
+          analysis={analysis}
+          clip={clip}
+          timing={firstMiss ? measuredSpan(firstMiss, analysis) : undefined}
+          follow={watchChips ? watchAt : undefined}
+          chips={!watchChips}
+          sample={example}
+        />
+      )}
+    </>
+  )
+  // A key to the page, on a player's first report only, until they say they have it (Teach
+  // T3.5). It names the layout it is on: the picture over the words on a phone, the two panes
+  // on a laptop, where it leads the left pane so the fix's one action stays on the first screen.
+  const besideShown = besideModel && showCompare
+  const keyNote = showKey && (
+    <p className="hero-note report-key">
+      <strong>How to read this:</strong>{' '}
+      {studio
+        ? besideShown
+          ? 'On the left, your serve to play, then the moment that matters beside a good serve, with the part to fix in coral. On the right, what to work on and how.'
+          : 'On the left, your serve to play. On the right, what to work on and how.'
+        : besideShown
+          ? 'The picture is your serve at the moment that matters, with the part to work on in coral. Under it, what to work on and how; further down, your serve next to a good one.'
+          : 'The picture is your serve at the moment that matters, with the part to work on in coral. Under it, what to work on and how.'}{' '}
+      <button
+        type="button"
+        className="link-btn"
+        onClick={() => {
+          writePrefs({ reportKeySeenAt: Date.now() })
+          setKeySeen(true)
+        }}
+      >
+        Got it
+      </button>
+    </p>
+  )
   const speed = analysis.speed && 'speed' in analysis.speed ? analysis.speed.speed : undefined
   const unit = readPrefs().speedUnit ?? defaultSpeedUnit()
   const figures = speed ? speedFigures(speed, unit) : undefined
@@ -801,6 +872,7 @@ export default function Report({
               <Cue text={self.reward.line} />
             </p>
           )}
+          {!studio && keyNote}
           <span className="t-overline hero-kicker">Work on this next</span>
           <h1>{first.title}</h1>
           <p className="hero-why">
@@ -914,6 +986,8 @@ export default function Report({
         {two.follows && <p className="hero-note">{two.follows}</p>}
         {!studio && momentCard}
       </section>
+      {/* On a laptop, in the right pane under the fix's one action, which it no longer pushes down (Teach T1.7, T3.7). */}
+      {studio && momentCard}
 
       {/* The drills after the two on screen are part of the full breakdown (N6.4). */}
       {fullRead && rest.length > 0 && (
@@ -1003,38 +1077,7 @@ export default function Report({
         </section>
       )}
 
-      {besideModel && !showCompare && (
-        <Locked feature="compare">
-          <p>
-            Your <strong>{focusPhase!.label.toLowerCase()}</strong>, set beside a model serve's at the same moment.
-          </p>
-          {best && best.id !== analysis.id && (
-            <p>
-              Your best so far scored <strong className="tnum">{best.overall}</strong>.
-            </p>
-          )}
-        </Locked>
-      )}
-      {besideModel && showCompare && (
-        <SideBySide
-          swing={swing!}
-          moment={focusMoment!}
-          label={focusPhase!.label}
-          work={work}
-          racket={analysis.handedness}
-          checks={momentChecks(analysis.fundamentals, focusMoment!)}
-          best={best}
-          last={previous}
-          good={first.flaw ? ownGoodServe(sessions, analysis, first.flaw) : undefined}
-          look={lookAt}
-          analysis={analysis}
-          clip={clip}
-          timing={firstMiss ? measuredSpan(firstMiss, analysis) : undefined}
-          follow={watchChips ? watchAt : undefined}
-          chips={!watchChips}
-          sample={example}
-        />
-      )}
+      {!studio && comparison}
 
       {live &&
         watchBlock(

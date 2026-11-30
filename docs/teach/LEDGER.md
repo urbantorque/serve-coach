@@ -825,11 +825,92 @@ What the tour doesn't measure yet, and the review found by hand:
     first screen; the why and the how are one tap away in the report.
   - The lime "First serve filmed" card above it is older, a card rather than
     a button, so the lime count stays at one.
-- [ ] **T3.5 A key to the first report.** Three lines, on the first report
+- [x] **T3.5 A key to the first report.** Three lines, on the first report
   only.
-- [ ] **T3.6 Headings that answer a player's questions.**
-- [ ] **T3.7 The laptop report uses its width.** Proof: the width measure
+
+  Above "Work on this next", a player's first report now says how to read it:
+  "How to read this: The picture is your serve at the moment that matters,
+  with the part to work on in coral. Under it, what to work on and how;
+  further down, your serve next to a good one."
+  - **"Got it"** puts it away for good (`reportKeySeenAt` in prefs).
+  - **It never shows** on a second report or on the sample.
+  - **It takes no lime.** It is a note with a link button, so the page keeps
+    one lime action.
+  - **It names the layout it is on.** A laptop shows no picture over the fix,
+    so there it reads "On the left, your serve to play, then the moment that
+    matters beside a good serve, with the part to fix in coral. On the right,
+    what to work on and how." It leads the left pane (T3.7). Over the fix it
+    had pushed "Start the drill" to 923 px, under a 900 px screen.
+  - **Without a comparison** (locked, or no moment to compare), the key drops
+    its clause about one.
+
+  Proof: `reportKey.test.ts`.
+  - A first report has the key above the fix, in two sentences that pass the
+    copy rules, with "Got it".
+  - It is gone on a second report, once put away, and on the sample.
+  - On a laptop it names both panes, passes the copy rules, and heads the
+    left pane, once.
+  - Seen at phone size on the landing's real serve: three lines under the
+    paused picture, then the fix. Clean console.
+  - Its cost: phone first reports grow 0.1 to 0.2 screens (06: 2.8 → 3,
+    07b: 2.6 → 2.8).
+- [x] **T3.6 Headings that answer a player's questions.**
+
+  The Wave 1 and 2 headings already answer them, in the order a player asks:
+  - what to work on: "Work on this next";
+  - how to do it: "What to do now";
+  - how mine compares: "Your contact next to a good serve" (or whichever
+    moment is chosen);
+  - everything else: "Everything I measured".
+
+  This item pins that order, so a later heading can't break it. Proof:
+  `reportKey.test.ts` finds the four headings in that order on the landing's
+  real serve.
+- [x] **T3.7 The laptop report uses its width.** Proof: the width measure
   rises, and no column is empty for a screen.
+
+  **The pictures sit on the left, the words on the right.** The left pane had
+  the clip, held in view, then nothing below it. The comparison sat in the
+  right pane, under the fix, a screen away from the row of moments that moves
+  it (T2.6).
+  - **The left pane** now holds the clip, then "Your racket drop next to a
+    good serve" under it, so the chips that move both sit between them.
+  - **The right pane** holds the number, the fix, the one action, and "First
+    serve filmed". That card no longer pushes the action down, so it is back
+    beside it.
+  - **The left pane is held in view only when it fits.** With the comparison
+    in it, a pane taller than the window would keep its foot out of reach, so
+    it scrolls with the page (`:not(:has(> .side))`).
+
+  **The width measure did not rise, and can't.** On a laptop the report
+  already spans the 1200 px its container allows: 0.81 of 1440, against a
+  ceiling of 0.83. What the empty column cost was height. The tour now
+  measures it as "panes off by": how far, in screens, one pane runs past the
+  other, read off the page's layout.
+
+  Tour `t3`, laptop, before → after (each one lime, nothing cut, no console
+  errors):
+
+  | Shot | Screens tall | Panes off by |
+  |---|---|---|
+  | 02-sample-report | 2.2 → 1.7 | 0.5 |
+  | 06-report-fresh | 2.3 → 2.2 | 0.8 |
+  | 07-report-reopened | 2.3 → 2.2 | 0.8 |
+  | 07b-report-real | 2.2 → 1.8 | 0.4, from 1.2 |
+  | 09-report-after-drill | 2.7 → 2.2 | 0.6 |
+
+  No pane runs a screen past the other. Width use holds at 0.79 to 0.81.
+
+  Proof:
+  - `reportKey.test.ts`: on a laptop the comparison is under the clip in the
+    left pane, after "Watch your serve", and the fix is not in it. A phone
+    keeps the comparison under "What to do now". The stylesheet puts the
+    pane in column 1, and holds it in view only without the comparison.
+  - In the dev app at 1440 by 900 on the landing's real serve:
+    - "Start the drill" ends at 814 px;
+    - the page is 1626 px tall, from 2108;
+    - the left pane ends at 1570, the right at 1175;
+    - the console is clean.
 - [ ] **T3.8 Progress in plain words.**
 - [ ] **T3.9 The first-time path is a test.** It walks from an empty device,
   inside `npm run release`.

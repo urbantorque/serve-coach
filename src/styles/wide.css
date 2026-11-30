@@ -262,11 +262,25 @@
     grid-column: 2;
   }
 
-  .report > .watch {
+  /* The pictures on the left, the words on the right (Teach T3.7): the clip,
+     then its moment beside a good serve. Held in view only while that fits a
+     screen; a pane taller than the window would keep its foot out of reach. */
+  .report > .report-pictures {
     grid-column: 1;
     grid-row: 1 / span 12;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+
+  .report > .report-pictures:not(:has(> .side)) {
     position: sticky;
     top: 24px;
+  }
+
+  .report-pictures > .report-key {
+    margin: 0;
   }
 
   /* The header runs across the top of both panes. Positioned absolutely, it

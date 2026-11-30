@@ -18,7 +18,8 @@
  * Each shot logs the page's own measure of itself: how many screens tall,
  * its controls, its words, how many lime actions sit on the first screen
  * (DESIGN.md: one), any text under the 14 px floor, any sideways scroll, how
- * much of a laptop's width the content spans, and every console error,
+ * much of a laptop's width the content spans, how far one of its two panes
+ * runs past the other (Teach T3.7), and every console error,
  * warning and page error. And what is cut off (Teach T0.1): words a box clips
  * on any side, a dotted word's meaning cut when it is opened, and a row that
  * scrolls sideways with an item cut and no fade to say there is more. Over an open sheet, the first screen's words,
@@ -293,6 +294,24 @@ function measure() {
     }
   }
   const clipped = clippedText.size
+  // How far one pane runs on past the other (Teach T3.7): on a screen laid out
+  // in two panes, the stretch, in screens, where one has nothing beside the
+  // other. Read off the page's layout, so a pane held in view still counts.
+  let paneRun = 0
+  for (const grid of document.querySelectorAll('.shell > *')) {
+    const g = getComputedStyle(grid)
+    if (g.display !== 'grid' || g.gridTemplateColumns.split(' ').length < 2 || !visible(grid)) continue
+    const box = grid.getBoundingClientRect()
+    const ends = [0, 0]
+    for (const kid of grid.children) {
+      if (!visible(kid) || getComputedStyle(kid).position === 'absolute' || getComputedStyle(kid).position === 'fixed') continue
+      const r = kid.getBoundingClientRect()
+      if (r.width > box.width * 0.7) continue
+      const side = r.left + r.width / 2 < box.left + box.width / 2 ? 0 : 1
+      ends[side] = Math.max(ends[side], r.bottom - box.top)
+    }
+    if (ends[0] && ends[1]) paneRun = Math.max(paneRun, Math.abs(ends[0] - ends[1]) / innerHeight)
+  }
   return {
     screens: +(height / innerHeight).toFixed(1),
     clipped,
@@ -305,6 +324,7 @@ function measure() {
     underFloor: [...small].slice(0, 12),
     sideways: doc.scrollWidth > innerWidth + 1,
     widthUse: +span.toFixed(2),
+    paneRun: +paneRun.toFixed(1),
   }
 }
 
@@ -422,7 +442,7 @@ async function shoot(browser, set, sizeName, screen) {
       `${sizeName} ${screen.name}: ${entry.screens} screens, ${entry.firstScreenWords} words first, ` +
         `${entry.limeActions} lime, ${entry.underFloor.length} under 14px${entry.sideways ? ', SIDEWAYS' : ''}${entry.clipped ? `, ${entry.clipped} CLIPPED` : ''}` +
         `${entry.meaningsCut.length ? `, ${entry.meaningsCut.length} MEANING CUT` : ''}${entry.rowsCut.length ? `, ${entry.rowsCut.length} ROW CUT` : ''}` +
-        `, width ${entry.widthUse}${console_.some((c) => c.type === 'error' || c.type === 'pageerror') ? ', CONSOLE ERRORS' : ''}`,
+        `, width ${entry.widthUse}${entry.paneRun ? `, panes off by ${entry.paneRun}` : ''}${console_.some((c) => c.type === 'error' || c.type === 'pageerror') ? ', CONSOLE ERRORS' : ''}`,
     )
     for (const what of [...(entry.clippedText ?? []), ...entry.meaningsCut, ...entry.rowsCut]) console.log(`    cut: ${what}`)
   } catch (e) {
@@ -499,6 +519,7 @@ function cell(shot) {
   const cuts = [...(shot.clippedText || []), ...(shot.meaningsCut || []), ...(shot.rowsCut || [])];
   if (cuts.length) notes.push('<span class="bad" title="' + esc(cuts.join('\\n')) + '">' + cuts.length + ' cut off</span>');
   if (shot.size === 'laptop') notes.push('spans ' + Math.round(shot.widthUse * 100) + '% of the width');
+  if (shot.paneRun >= 0.5) notes.push((shot.paneRun >= 1 ? '<span class="bad">' : '<span>') + 'one pane runs ' + shot.paneRun + ' screens past the other</span>');
   const errors = shot.console.filter((c) => c.type === 'error' || c.type === 'pageerror');
   return '<figure><a href="' + (shot.full || shot.shot) + '"><img loading="lazy" src="' + shot.shot + '" alt="' + esc(shot.title) + '"></a>' +
     '<figcaption>' + notes.join(', ') + (shot.full ? ', <a href="' + shot.full + '">whole page</a>' : '') + '</figcaption>' +
