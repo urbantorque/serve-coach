@@ -565,9 +565,33 @@ What the tour doesn't measure yet, and the review found by hand:
   heading, the look line and the lab caption are on the report; no look line
   without a row; and the choices say what they are. `lookFor.test.ts` and
   `render.test.ts` read the new heading.
-- [ ] **T2.2 Your own video on the left.** The player's own frame, cropped and
+- [x] **T2.2 Your own video on the left.** The player's own frame, cropped and
   painted; the mannequin only as a stated fallback. Proof: rendering tests
   and the tour on the real report.
+
+  Where the clip is on the device (fresh, kept or the sample's) and the read
+  places the body on it (`pictureBody`), the comparison's left picture is the
+  player's own frame at the chosen moment.
+  - It is `RevealStage` reused: the same crop to the body, the grade, and the
+    fix's part painted coral, keyed by moment so a chip re-seeks it.
+  - It is captioned "You, from your video".
+  - Otherwise it is the tracked body, captioned "You". With a clip kept but
+    nothing to place the body on it (a report pruned to its poses), it says
+    "You, as tracked".
+  - While both serves play together, the tracked body moves with the other
+    one.
+
+  Proof: `comparison.test.ts` (2 more checks).
+  - A kept clip draws the player's own frame, captioned theirs.
+  - No clip draws the tracked body.
+  - A pruned report with a clip draws the tracked body, said as tracked.
+
+  Seen in the dev app on the real-footage report at phone size: the racket
+  drop on the player's own video, the elbow painted, beside the good serve.
+  The Trophy chip re-seeks it and the heading follows. Clean console.
+
+  The model is still drawn from the app's own camera, not from where the
+  phone stood (T2.3).
 - [ ] **T2.3 The model from where your phone stood.** Turned to the player's
   view and scaled to them. Proof: three camera angles on the rig.
 - [ ] **T2.4 A ghost, measured before adopting.** The model's outline over the

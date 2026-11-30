@@ -12,6 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server.browser'
 import { normalise, type Session } from '../../lib/storage/db'
 import { swingOf } from '../../lib/figure/swing'
 import { momentChecks } from '../../lib/lookFor'
+import { keyframesFromTrack } from '../../lib/storage/poseTrack'
 import Report from '../../screens/Report'
 import SideBySide from '../../screens/report/SideBySide'
 import { assert, check, heading, note, report } from '../../lib/analysis/__tests__/harness'
@@ -43,6 +44,32 @@ check('no line to look at when the fix’s row is in its band, or the serve besi
   const look = { label: 'Hitting elbow at drop', readout: 'Arm swings straight', target: 'Arm folded in an L' }
   const withBest = words(renderToStaticMarkup(createElement(SideBySide, { ...props, look, best: { ...serve, id: 'serve-best', createdAt: serve.createdAt - 86_400_000 } })))
   assert(withBest.includes('Compare it with:') && withBest.includes('A good serve') && withBest.includes('Your best'), 'the choices don’t say what they are')
+})
+
+heading('Your own video on the left (T2.2)')
+
+/** The comparison's left picture and its caption, as the report draws them. */
+function leftCell(analysis: Session, kept?: { url: string }): { stage: string; caption: string } {
+  const html = renderToStaticMarkup(createElement(Report, { analysis, kept, onBack: noop, onAnalyzeAnother: noop }))
+  const side = html.slice(html.indexOf('class="side"'))
+  const cell = side.slice(side.indexOf('class="side-cell"'), side.indexOf('</figure>'))
+  return { stage: cell, caption: words(cell.slice(cell.indexOf('<figcaption>'))) }
+}
+
+check('with the clip kept, the left picture is the player’s own frame, said as theirs', () => {
+  const { stage, caption } = leftCell(landing(), { url: 'blob:kept' })
+  assert(stage.includes('class="stage-video"') && stage.includes('src="blob:kept"'), 'the left picture isn’t the player’s clip')
+  assert(caption.includes('You, from your video'), `the caption: ${caption}`)
+})
+
+check('with no clip, or nothing to place the body on it, the tracked body, and the caption says which', () => {
+  const none = leftCell(landing())
+  assert(!none.stage.includes('stage-video') && none.stage.includes('as the tracked body'), 'no clip, and not the tracked body')
+  // A report pruned to its six poses: a body to draw, nothing to place it on the clip with.
+  const kept = landing()
+  const bare = leftCell({ ...kept, track: undefined, poses: keyframesFromTrack(kept.track, kept.phases) }, { url: 'blob:kept' })
+  assert(!bare.stage.includes('stage-video'), 'a clip with no body placed on it was drawn')
+  assert(bare.caption.includes('You, as tracked'), `a kept clip not used isn’t said: ${bare.caption}`)
 })
 
 report()

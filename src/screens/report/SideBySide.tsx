@@ -3,7 +3,9 @@ import AthleteCanvas from '../../components/AthleteCanvas'
 import { Icon } from '../../components/primitives'
 import Term from '../../components/Term'
 import type { GlossaryId } from '../../lib/glossary'
-import type { PhaseId } from '../../lib/analysis/types'
+import type { Analysis, PhaseId } from '../../lib/analysis/types'
+import { pictureBody } from '../../lib/figure/pictureBody'
+import RevealStage from './RevealStage'
 import { swingOf, type Swing } from '../../lib/figure/swing'
 import { PHASE_ORDER, syncedFrame } from '../../lib/figure/syncPhases'
 import type { MomentCheck } from '../../lib/lookFor'
@@ -30,6 +32,13 @@ interface Props {
    * serve did beside what a good one does, from this read's own measurement.
    */
   look?: { label: string; readout: string; target: string }
+  /**
+   * The read and its clip, live or kept (Teach T2.2): with both, the left
+   * picture is the player's own frame at the moment, cropped and painted as
+   * the top of the report is. Without, the tracked body, and it says so.
+   */
+  analysis?: Analysis | Session
+  clip?: string
 }
 
 type Beside = 'good' | 'model' | 'best' | 'last'
@@ -46,6 +55,8 @@ const PHASE_NAME: Record<PhaseId, string> = {
 /** The moments with a meaning a tap away, named where the heading uses them (E3.4). */
 const TERM_OF: Partial<Record<PhaseId, GlossaryId>> = { trophy: 'trophy', drop: 'racketDrop' }
 
+const noop = () => {}
+
 /** A label or readout inside a sentence: "Hitting elbow at drop" reads "hitting elbow at drop". */
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
@@ -60,7 +71,7 @@ const reducedMotion = () =>
  * matters: a real model serve, their own best, or their last. One picture and
  * one choice, and the same scale either side so the difference is the serve.
  */
-export default function SideBySide({ swing, moment, label, work, racket, checks, best, last, good, look }: Props) {
+export default function SideBySide({ swing, moment, label, work, racket, checks, best, last, good, look, analysis, clip }: Props) {
   // Their own serve that had it right leads, where there is one (E4.1); the model otherwise.
   const [beside, setBeside] = useState<Beside>(good ? 'good' : 'model')
   const [model, setModel] = useState<Swing | null>()
@@ -137,6 +148,12 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
   const frameOf = (s: Swing) => (playU !== null ? Math.round(syncedFrame(s.moments, playU)) : (s.moments[at] ?? 0))
   const phases = PHASE_ORDER.filter((p) => swing.moments[p] !== undefined)
   const canPlay = !reducedMotion() && !!chosen.swing
+  /*
+   * The player's own footage on the left, held at the moment (T2.2): where the
+   * clip is on the device and the read places the body on it. While both
+   * serves play together, the tracked body moves with the other one.
+   */
+  const footage = Boolean(clip && analysis && playU === null && pictureBody(analysis, at))
   const fit = { height: 0.66, feet: 0.93, across: 0.5 }
   /*
    * One picture, one idea (E2.5): at the fix's moment, the part is coral on
@@ -163,9 +180,23 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
       <div className="side-pair">
         <figure className="side-cell">
           <div className="side-stage">
-            <AthleteCanvas swing={swing} mode="pose" at={frameOf(swing)} work={at === moment ? work : undefined} fit={fit} label={`Your ${name}, as the tracked body`} />
+            {footage ? (
+              <RevealStage
+                key={at}
+                analysis={analysis!}
+                swing={swing}
+                videoUrl={clip}
+                moment={at}
+                work={at === moment ? work : []}
+                reveal={false}
+                onSettled={noop}
+                label={`Your ${name}, from your own video`}
+              />
+            ) : (
+              <AthleteCanvas swing={swing} mode="pose" at={frameOf(swing)} work={at === moment ? work : undefined} fit={fit} label={`Your ${name}, as the tracked body`} />
+            )}
           </div>
-          <figcaption>You</figcaption>
+          <figcaption>{footage ? 'You, from your video' : clip ? 'You, as tracked' : 'You'}</figcaption>
         </figure>
         <figure className="side-cell">
           <div className="side-stage">

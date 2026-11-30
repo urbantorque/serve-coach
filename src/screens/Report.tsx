@@ -1023,6 +1023,8 @@ export default function Report({
           last={previous}
           good={first.flaw ? ownGoodServe(sessions, analysis, first.flaw) : undefined}
           look={lookAt}
+          analysis={analysis}
+          clip={clip}
         />
       )}
 
