@@ -51,6 +51,8 @@ interface Props {
   follow?: PhaseId
   /** This pair's own moment chips. Off where the page has one row of them already. */
   chips?: boolean
+  /** The serve is someone else's: the sample, or the simulated example. Its footage isn't the player's. */
+  sample?: boolean
 }
 
 type Beside = 'good' | 'model' | 'best' | 'last'
@@ -90,7 +92,7 @@ const reducedMotion = () =>
  * matters: a real model serve, their own best, or their last. One picture and
  * one choice, and the same scale either side so the difference is the serve.
  */
-export default function SideBySide({ swing, moment, label, work, racket, checks, best, last, good, look, analysis, clip, timing, follow, chips = true }: Props) {
+export default function SideBySide({ swing, moment, label, work, racket, checks, best, last, good, look, analysis, clip, timing, follow, chips = true, sample = false }: Props) {
   // Their own serve that had it right leads, where there is one (E4.1); the model otherwise.
   const [beside, setBeside] = useState<Beside>(good ? 'good' : 'model')
   const [model, setModel] = useState<Swing | null>()
@@ -240,7 +242,7 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
               <AthleteCanvas swing={swing} mode="pose" at={frameOf(swing, timing?.factor)} work={at === moment ? shown : undefined} fit={fit} label={`Your ${name}, as the tracked body`} />
             )}
           </div>
-          <figcaption>{footage ? 'You, from your video' : clip ? 'You, as tracked' : 'You'}</figcaption>
+          <figcaption>{footage ? (sample ? 'This serve, from its video' : 'You, from your video') : clip ? 'You, as tracked' : 'You'}</figcaption>
         </figure>
         <figure className="side-cell">
           <div className="side-stage">

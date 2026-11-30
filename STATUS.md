@@ -14,15 +14,21 @@ The current programme is **Teach** (`docs/teach/PROMPT.md`, ledger
 the app end to end, then works through coaching a player can act on, a
 comparison on their own footage, and a clearer first-time path.
 
-Waves 0 and 1 are done and live (2026-11-30, at 609a9721):
+Waves 0, 1 and 2 are done and live (2026-11-30):
 - **The tour.** It catches cut-off boxes.
 - **The coaching.** Every one of the 29 graded misses has a full fix:
   ladder, lesson, and causes read off the same serve.
 - **The report.** It shows up to two things to work on, with the lesson
   under the fix.
 - **Today.** It carries a first serve's fix.
+- **The comparison.** It says what it is next to and what to look at. It
+  shows the player's own video beside a good serve filmed from their
+  phone's view. A timing fault gets real-time play with time bars, and a
+  check row lights its part.
+- **The ghost** over the player's video was measured and left out (T2.4).
 
-Next is Wave 2, the side-by-side comparison.
+Next is Wave 3: cut-off text, one name per fault, Today after a first serve,
+and the first-time path.
 
 Finished ledgers from earlier loops are in `docs/history/` and `docs/next/`, with
 the full design record that used to be the README

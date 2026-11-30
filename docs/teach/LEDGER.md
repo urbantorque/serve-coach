@@ -592,6 +592,12 @@ What the tour doesn't measure yet, and the review found by hand:
 
   The model is still drawn from the app's own camera, not from where the
   phone stood (T2.3).
+
+  Found on the live site after Wave 2: the sample report's left picture said
+  "You, from your video" over someone else's serve. Its footage is now
+  captioned "This serve, from its video" (`sample`), and
+  `comparison.test.ts` holds that the sample's caption never says "your
+  video".
 - [x] **T2.3 The model from where your phone stood.** Turned to the player's
   view and scaled to them. Proof: three camera angles on the rig.
 

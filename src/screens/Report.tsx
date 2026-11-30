@@ -1032,6 +1032,7 @@ export default function Report({
           timing={firstMiss ? measuredSpan(firstMiss, analysis) : undefined}
           follow={watchChips ? watchAt : undefined}
           chips={!watchChips}
+          sample={example}
         />
       )}
 

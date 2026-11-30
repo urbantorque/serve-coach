@@ -17,6 +17,7 @@ import { frameAfter, spanOf } from '../../lib/figure/realTime'
 import { sampleAnalysis } from '../../dev/sampleAnalysis'
 import { keyframesFromTrack } from '../../lib/storage/poseTrack'
 import Report from '../../screens/Report'
+import { SAMPLE_SOURCE } from '../../lib/sampleServe'
 import SideBySide from '../../screens/report/SideBySide'
 import { assert, check, heading, note, report } from '../../lib/analysis/__tests__/harness'
 
@@ -148,6 +149,16 @@ check('with the clip kept, the left picture is the player’s own frame, said as
   const { stage, caption } = leftCell(landing(), { url: 'blob:kept' })
   assert(stage.includes('class="stage-video"') && stage.includes('src="blob:kept"'), 'the left picture isn’t the player’s clip')
   assert(caption.includes('You, from your video'), `the caption: ${caption}`)
+})
+
+check('the sample report’s footage is someone else’s, and its caption never says it is the player’s', () => {
+  const html = renderToStaticMarkup(
+    createElement(Report, { analysis: landing(), example: true, sample: SAMPLE_SOURCE, videoUrl: 'blob:sample', onBack: noop, onAnalyzeAnother: noop }),
+  )
+  const side = html.slice(html.indexOf('class="side"'))
+  const caption = words(side.slice(side.indexOf('<figcaption>'), side.indexOf('</figcaption>')))
+  assert(side.includes('src="blob:sample"'), 'the sample’s footage isn’t on the left')
+  assert(caption.includes('This serve, from its video') && !caption.includes('your video'), `the sample’s caption: ${caption}`)
 })
 
 check('with no clip, or nothing to place the body on it, the tracked body, and the caption says which', () => {
