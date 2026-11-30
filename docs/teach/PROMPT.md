@@ -383,10 +383,12 @@ column.
 
 ### Wave 3: a first-time player knows where they are (point 3)
 
-- **T3.1 Meanings are never cut off.** A dotted word's meaning opens in the
-  top layer (a popover or a portal), out of every box's overflow. Near an
-  edge, it flips above or to the left. *Done when* T0.1 reports no clipped
-  meaning on any shot, the laptop score card included.
+- **T3.1 Nothing is cut off.** A dotted word's meaning opens in the top layer
+  (a popover or a portal), out of every box's overflow. Near an edge, it
+  flips above or to the left. The "Everything I measured" cards' headlines,
+  clipped mid-sentence on a phone (found by T0.1), show in full. *Done when*
+  T0.1 reports no clipped meaning and no clipped words on any shot, the
+  laptop score card included.
 - **T3.2 A row that scrolls says there's more.** It gets an edge fade and
   snaps so no card is cut mid-word, or it wraps where there are few items
   (the lesson sheet's moments). *Done when* T0.1 reports no cut item without

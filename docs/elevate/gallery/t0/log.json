@@ -1,6 +1,6 @@
 {
   "takenAt": "2026-11-30T00:25:56.951Z",
-  "commit": "4a3e7245",
+  "commit": "f90a9601",
   "shots": [
     {
       "name": "01-landing",
@@ -9,6 +9,7 @@
       "size": "laptop",
       "screens": 1.9,
       "clipped": 0,
+      "clippedText": [],
       "controls": 16,
       "firstScreenControls": 8,
       "words": 234,
@@ -17,8 +18,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.79,
-      "shot": "c0/laptop/01-landing.jpg",
-      "full": "c0/laptop/01-landing-full.jpg",
+      "shot": "t0/laptop/01-landing.jpg",
+      "full": "t0/laptop/01-landing-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -28,6 +31,7 @@
       "size": "laptop",
       "screens": 1.8,
       "clipped": 0,
+      "clippedText": [],
       "controls": 25,
       "firstScreenControls": 12,
       "words": 179,
@@ -36,8 +40,12 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.81,
-      "shot": "c0/laptop/02-sample-report.jpg",
-      "full": "c0/laptop/02-sample-report-full.jpg",
+      "shot": "t0/laptop/02-sample-report.jpg",
+      "full": "t0/laptop/02-sample-report-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage"
+      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -47,6 +55,7 @@
       "size": "laptop",
       "screens": 1.9,
       "clipped": 0,
+      "clippedText": [],
       "controls": 9,
       "firstScreenControls": 9,
       "words": 227,
@@ -55,16 +64,18 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 1,
-      "shot": "c0/laptop/03-camera-first-time.jpg",
-      "full": "c0/laptop/03-camera-first-time-full.jpg",
+      "shot": "t0/laptop/03-camera-first-time.jpg",
+      "full": "t0/laptop/03-camera-first-time-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": [
         {
           "type": "engine-log",
-          "text": "W1130 00:23:53.040000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
+          "text": "W1130 00:41:16.885000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
         },
         {
           "type": "engine-log",
-          "text": "W1130 00:23:54.251000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
+          "text": "W1130 00:41:18.164000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
         }
       ]
     },
@@ -75,6 +86,7 @@
       "size": "laptop",
       "screens": 1.9,
       "clipped": 0,
+      "clippedText": [],
       "controls": 2,
       "firstScreenControls": 2,
       "words": 234,
@@ -83,8 +95,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.59,
-      "shot": "c0/laptop/04-filming-guide.jpg",
-      "full": "c0/laptop/04-filming-guide-full.jpg",
+      "shot": "t0/laptop/04-filming-guide.jpg",
+      "full": "t0/laptop/04-filming-guide-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -94,6 +108,7 @@
       "size": "laptop",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 1,
       "firstScreenControls": 1,
       "words": 62,
@@ -102,15 +117,17 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.87,
-      "shot": "c0/laptop/05-checking.jpg",
+      "shot": "t0/laptop/05-checking.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": [
         {
           "type": "engine-log",
-          "text": "W1130 00:24:03.329000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
+          "text": "W1130 00:41:23.274000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
         },
         {
           "type": "engine-log",
-          "text": "W1130 00:24:03.590000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
+          "text": "W1130 00:41:23.504000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
         },
         {
           "type": "engine-log",
@@ -118,7 +135,7 @@
         },
         {
           "type": "engine-log",
-          "text": "W1130 00:24:05.267000 1905760 landmark_projection_calculator.cc:189] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
+          "text": "W1130 00:41:25.296000 1905760 landmark_projection_calculator.cc:189] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
         }
       ]
     },
@@ -129,6 +146,7 @@
       "size": "laptop",
       "screens": 2.1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 54,
       "firstScreenControls": 21,
       "words": 248,
@@ -137,8 +155,13 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.79,
-      "shot": "c0/laptop/06-report-fresh.jpg",
-      "full": "c0/laptop/06-report-fresh-full.jpg",
+      "shot": "t0/laptop/06-report-fresh.jpg",
+      "full": "t0/laptop/06-report-fresh-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage",
+        "“Likely” by .hero-stage"
+      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -148,6 +171,7 @@
       "size": "laptop",
       "screens": 2.1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 42,
       "firstScreenControls": 20,
       "words": 252,
@@ -156,8 +180,13 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.79,
-      "shot": "c0/laptop/07-report-reopened.jpg",
-      "full": "c0/laptop/07-report-reopened-full.jpg",
+      "shot": "t0/laptop/07-report-reopened.jpg",
+      "full": "t0/laptop/07-report-reopened-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage",
+        "“Likely” by .hero-stage"
+      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -167,6 +196,7 @@
       "size": "laptop",
       "screens": 2,
       "clipped": 0,
+      "clippedText": [],
       "controls": 34,
       "firstScreenControls": 13,
       "words": 187,
@@ -175,8 +205,12 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.81,
-      "shot": "c0/laptop/07b-report-real.jpg",
-      "full": "c0/laptop/07b-report-real-full.jpg",
+      "shot": "t0/laptop/07b-report-real.jpg",
+      "full": "t0/laptop/07b-report-real-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage"
+      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -186,6 +220,7 @@
       "size": "laptop",
       "screens": 2.1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 12,
       "firstScreenControls": 12,
       "words": 252,
@@ -194,8 +229,12 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.58,
-      "shot": "c0/laptop/08-lesson-sheet.jpg",
-      "full": "c0/laptop/08-lesson-sheet-full.jpg",
+      "shot": "t0/laptop/08-lesson-sheet.jpg",
+      "full": "t0/laptop/08-lesson-sheet-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [
+        ".watch-moments: “Trophy”"
+      ],
       "console": []
     },
     {
@@ -205,6 +244,7 @@
       "size": "laptop",
       "screens": 2.3,
       "clipped": 0,
+      "clippedText": [],
       "controls": 43,
       "firstScreenControls": 18,
       "words": 318,
@@ -213,8 +253,13 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.81,
-      "shot": "c0/laptop/09-report-after-drill.jpg",
-      "full": "c0/laptop/09-report-after-drill-full.jpg",
+      "shot": "t0/laptop/09-report-after-drill.jpg",
+      "full": "t0/laptop/09-report-after-drill-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage",
+        "“Likely” by .hero-stage"
+      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -224,6 +269,7 @@
       "size": "laptop",
       "screens": 1.2,
       "clipped": 0,
+      "clippedText": [],
       "controls": 17,
       "firstScreenControls": 17,
       "words": 167,
@@ -232,8 +278,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.86,
-      "shot": "c0/laptop/10-today.jpg",
-      "full": "c0/laptop/10-today-full.jpg",
+      "shot": "t0/laptop/10-today.jpg",
+      "full": "t0/laptop/10-today-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -243,6 +291,7 @@
       "size": "laptop",
       "screens": 1.2,
       "clipped": 0,
+      "clippedText": [],
       "controls": 7,
       "firstScreenControls": 7,
       "words": 167,
@@ -251,8 +300,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.61,
-      "shot": "c0/laptop/11-session-sheet.jpg",
-      "full": "c0/laptop/11-session-sheet-full.jpg",
+      "shot": "t0/laptop/11-session-sheet.jpg",
+      "full": "t0/laptop/11-session-sheet-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -262,6 +313,7 @@
       "size": "laptop",
       "screens": 1.7,
       "clipped": 0,
+      "clippedText": [],
       "controls": 19,
       "firstScreenControls": 11,
       "words": 279,
@@ -270,8 +322,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.84,
-      "shot": "c0/laptop/12-progress.jpg",
-      "full": "c0/laptop/12-progress-full.jpg",
+      "shot": "t0/laptop/12-progress.jpg",
+      "full": "t0/laptop/12-progress-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -281,6 +335,7 @@
       "size": "laptop",
       "screens": 1.2,
       "clipped": 0,
+      "clippedText": [],
       "controls": 21,
       "firstScreenControls": 16,
       "words": 167,
@@ -289,8 +344,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.6,
-      "shot": "c0/laptop/13-settings.jpg",
-      "full": "c0/laptop/13-settings-full.jpg",
+      "shot": "t0/laptop/13-settings.jpg",
+      "full": "t0/laptop/13-settings-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -300,6 +357,7 @@
       "size": "laptop",
       "screens": 1.2,
       "clipped": 0,
+      "clippedText": [],
       "controls": 21,
       "firstScreenControls": 16,
       "words": 167,
@@ -308,8 +366,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.6,
-      "shot": "c0/laptop/13b-settings-new.jpg",
-      "full": "c0/laptop/13b-settings-new-full.jpg",
+      "shot": "t0/laptop/13b-settings-new.jpg",
+      "full": "t0/laptop/13b-settings-new-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -319,6 +379,7 @@
       "size": "laptop",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 13,
       "firstScreenControls": 13,
       "words": 77,
@@ -327,7 +388,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.67,
-      "shot": "c0/laptop/14-glance.jpg",
+      "shot": "t0/laptop/14-glance.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -337,6 +400,7 @@
       "size": "laptop",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 14,
       "firstScreenControls": 14,
       "words": 40,
@@ -345,7 +409,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.71,
-      "shot": "c0/laptop/14b-glance-real.jpg",
+      "shot": "t0/laptop/14b-glance-real.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -355,6 +421,7 @@
       "size": "laptop",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 4,
       "firstScreenControls": 4,
       "words": 47,
@@ -363,7 +430,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.43,
-      "shot": "c0/laptop/15-glance-refused.jpg",
+      "shot": "t0/laptop/15-glance-refused.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -373,15 +442,18 @@
       "size": "laptop",
       "screens": 1,
       "clipped": 0,
-      "controls": 3,
-      "firstScreenControls": 3,
-      "words": 49,
-      "firstScreenWords": 49,
+      "clippedText": [],
+      "controls": 4,
+      "firstScreenControls": 4,
+      "words": 51,
+      "firstScreenWords": 51,
       "limeActions": 1,
       "underFloor": [],
       "sideways": false,
-      "widthUse": 0.66,
-      "shot": "c0/laptop/15b-glance-refused-frame.jpg",
+      "widthUse": 0.72,
+      "shot": "t0/laptop/15b-glance-refused-frame.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -391,6 +463,7 @@
       "size": "laptop",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 13,
       "firstScreenControls": 13,
       "words": 88,
@@ -399,7 +472,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.67,
-      "shot": "c0/laptop/16-glance-strain.jpg",
+      "shot": "t0/laptop/16-glance-strain.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -409,15 +484,18 @@
       "size": "laptop",
       "screens": 1,
       "clipped": 0,
-      "controls": 13,
-      "firstScreenControls": 13,
-      "words": 64,
-      "firstScreenWords": 93,
+      "clippedText": [],
+      "controls": 14,
+      "firstScreenControls": 14,
+      "words": 66,
+      "firstScreenWords": 95,
       "limeActions": 1,
       "underFloor": [],
       "sideways": false,
-      "widthUse": 0.67,
-      "shot": "c0/laptop/17-glance-move.jpg",
+      "widthUse": 0.73,
+      "shot": "t0/laptop/17-glance-move.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -427,6 +505,7 @@
       "size": "laptop",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 13,
       "firstScreenControls": 13,
       "words": 62,
@@ -435,7 +514,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.68,
-      "shot": "c0/laptop/18-guided.jpg",
+      "shot": "t0/laptop/18-guided.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -445,6 +526,7 @@
       "size": "laptop",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 14,
       "firstScreenControls": 14,
       "words": 57,
@@ -453,7 +535,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.66,
-      "shot": "c0/laptop/19-guided-done.jpg",
+      "shot": "t0/laptop/19-guided-done.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -463,6 +547,7 @@
       "size": "laptop",
       "screens": 2.1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 4,
       "firstScreenControls": 1,
       "words": 198,
@@ -471,8 +556,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.73,
-      "shot": "c0/laptop/20-practice.jpg",
-      "full": "c0/laptop/20-practice-full.jpg",
+      "shot": "t0/laptop/20-practice.jpg",
+      "full": "t0/laptop/20-practice-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -482,6 +569,7 @@
       "size": "laptop",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 5,
       "firstScreenControls": 5,
       "words": 113,
@@ -490,7 +578,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.69,
-      "shot": "c0/laptop/21-practice-plan.jpg",
+      "shot": "t0/laptop/21-practice-plan.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -500,6 +590,7 @@
       "size": "laptop",
       "screens": 2.3,
       "clipped": 0,
+      "clippedText": [],
       "controls": 56,
       "firstScreenControls": 21,
       "words": 274,
@@ -508,8 +599,13 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.79,
-      "shot": "c0/laptop/22-basket.jpg",
-      "full": "c0/laptop/22-basket-full.jpg",
+      "shot": "t0/laptop/22-basket.jpg",
+      "full": "t0/laptop/22-basket-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage",
+        "“Likely” by .hero-stage"
+      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -519,6 +615,7 @@
       "size": "phone",
       "screens": 2.3,
       "clipped": 0,
+      "clippedText": [],
       "controls": 16,
       "firstScreenControls": 8,
       "words": 234,
@@ -527,8 +624,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 1,
-      "shot": "c0/phone/01-landing.jpg",
-      "full": "c0/phone/01-landing-full.jpg",
+      "shot": "t0/phone/01-landing.jpg",
+      "full": "t0/phone/01-landing-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -537,7 +636,10 @@
       "group": "First run",
       "size": "phone",
       "screens": 1.9,
-      "clipped": 0,
+      "clipped": 1,
+      "clippedText": [
+        "“through the drop, so the racket circles ” in .fcard-headline"
+      ],
       "controls": 27,
       "firstScreenControls": 7,
       "words": 175,
@@ -546,8 +648,12 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 1,
-      "shot": "c0/phone/02-sample-report.jpg",
-      "full": "c0/phone/02-sample-report-full.jpg",
+      "shot": "t0/phone/02-sample-report.jpg",
+      "full": "t0/phone/02-sample-report-full.jpg",
+      "meaningsCut": [
+        "“racket drop” by .hero-stage"
+      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -557,6 +663,7 @@
       "size": "phone",
       "screens": 2.3,
       "clipped": 0,
+      "clippedText": [],
       "controls": 9,
       "firstScreenControls": 9,
       "words": 227,
@@ -565,16 +672,18 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 1,
-      "shot": "c0/phone/03-camera-first-time.jpg",
-      "full": "c0/phone/03-camera-first-time-full.jpg",
+      "shot": "t0/phone/03-camera-first-time.jpg",
+      "full": "t0/phone/03-camera-first-time-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": [
         {
           "type": "engine-log",
-          "text": "W1130 00:21:43.554000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
+          "text": "W1130 00:39:08.944000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
         },
         {
           "type": "engine-log",
-          "text": "W1130 00:21:43.736000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
+          "text": "W1130 00:39:09.146000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
         }
       ]
     },
@@ -585,6 +694,7 @@
       "size": "phone",
       "screens": 2.3,
       "clipped": 0,
+      "clippedText": [],
       "controls": 2,
       "firstScreenControls": 1,
       "words": 234,
@@ -593,8 +703,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.92,
-      "shot": "c0/phone/04-filming-guide.jpg",
-      "full": "c0/phone/04-filming-guide-full.jpg",
+      "shot": "t0/phone/04-filming-guide.jpg",
+      "full": "t0/phone/04-filming-guide-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -604,6 +716,7 @@
       "size": "phone",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 1,
       "firstScreenControls": 1,
       "words": 62,
@@ -612,15 +725,17 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 1,
-      "shot": "c0/phone/05-checking.jpg",
+      "shot": "t0/phone/05-checking.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": [
         {
           "type": "engine-log",
-          "text": "W1130 00:21:49.845000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
+          "text": "W1130 00:39:16.304000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
         },
         {
           "type": "engine-log",
-          "text": "W1130 00:21:50.018000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
+          "text": "W1130 00:39:16.589000 1905760 gl_context.cc:1060] OpenGL error checking is disabled"
         },
         {
           "type": "engine-log",
@@ -628,7 +743,7 @@
         },
         {
           "type": "engine-log",
-          "text": "W1130 00:21:54.783000 1905760 landmark_projection_calculator.cc:189] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
+          "text": "W1130 00:39:23.508000 1905760 landmark_projection_calculator.cc:189] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
         }
       ]
     },
@@ -638,7 +753,11 @@
       "group": "The report",
       "size": "phone",
       "screens": 2.4,
-      "clipped": 0,
+      "clipped": 2,
+      "clippedText": [
+        "“, your front shoulder follows it, and yo” in .fcard-headline",
+        "“before the swing, so your legs have litt” in .fcard-headline"
+      ],
       "controls": 50,
       "firstScreenControls": 8,
       "words": 224,
@@ -647,8 +766,15 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 1,
-      "shot": "c0/phone/06-report-fresh.jpg",
-      "full": "c0/phone/06-report-fresh-full.jpg",
+      "shot": "t0/phone/06-report-fresh.jpg",
+      "full": "t0/phone/06-report-fresh-full.jpg",
+      "meaningsCut": [
+        "“trophy” by .hero-stage",
+        "“Platform stance” by the screen"
+      ],
+      "rowsCut": [
+        ".watch-moments: “On target. Racket drop”"
+      ],
       "console": []
     },
     {
@@ -657,7 +783,11 @@
       "group": "The report",
       "size": "phone",
       "screens": 2.3,
-      "clipped": 0,
+      "clipped": 2,
+      "clippedText": [
+        "“, your front shoulder follows it, and yo” in .fcard-headline",
+        "“before the swing, so your legs have litt” in .fcard-headline"
+      ],
       "controls": 43,
       "firstScreenControls": 7,
       "words": 215,
@@ -666,8 +796,15 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 1,
-      "shot": "c0/phone/07-report-reopened.jpg",
-      "full": "c0/phone/07-report-reopened-full.jpg",
+      "shot": "t0/phone/07-report-reopened.jpg",
+      "full": "t0/phone/07-report-reopened-full.jpg",
+      "meaningsCut": [
+        "“trophy” by .hero-stage",
+        "“Platform stance” by the screen"
+      ],
+      "rowsCut": [
+        ".watch-moments: “On target. Racket drop”"
+      ],
       "console": []
     },
     {
@@ -676,7 +813,10 @@
       "group": "The report",
       "size": "phone",
       "screens": 2,
-      "clipped": 0,
+      "clipped": 1,
+      "clippedText": [
+        "“through the drop, so the racket circles ” in .fcard-headline"
+      ],
       "controls": 36,
       "firstScreenControls": 8,
       "words": 175,
@@ -685,8 +825,12 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 1,
-      "shot": "c0/phone/07b-report-real.jpg",
-      "full": "c0/phone/07b-report-real-full.jpg",
+      "shot": "t0/phone/07b-report-real.jpg",
+      "full": "t0/phone/07b-report-real-full.jpg",
+      "meaningsCut": [
+        "“racket drop” by .hero-stage"
+      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -695,7 +839,11 @@
       "group": "The report",
       "size": "phone",
       "screens": 2.3,
-      "clipped": 0,
+      "clipped": 2,
+      "clippedText": [
+        "“, your front shoulder follows it, and yo” in .fcard-headline",
+        "“before the swing, so your legs have litt” in .fcard-headline"
+      ],
       "controls": 12,
       "firstScreenControls": 9,
       "words": 215,
@@ -704,8 +852,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.94,
-      "shot": "c0/phone/08-lesson-sheet.jpg",
-      "full": "c0/phone/08-lesson-sheet-full.jpg",
+      "shot": "t0/phone/08-lesson-sheet.jpg",
+      "full": "t0/phone/08-lesson-sheet-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -714,7 +864,10 @@
       "group": "The report",
       "size": "phone",
       "screens": 2.6,
-      "clipped": 0,
+      "clipped": 1,
+      "clippedText": [
+        "“, your front shoulder follows it, and yo” in .fcard-headline"
+      ],
       "controls": 44,
       "firstScreenControls": 7,
       "words": 281,
@@ -723,8 +876,15 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 1,
-      "shot": "c0/phone/09-report-after-drill.jpg",
-      "full": "c0/phone/09-report-after-drill-full.jpg",
+      "shot": "t0/phone/09-report-after-drill.jpg",
+      "full": "t0/phone/09-report-after-drill-full.jpg",
+      "meaningsCut": [
+        "“trophy” by .hero-stage",
+        "“Platform stance” by the screen"
+      ],
+      "rowsCut": [
+        ".watch-moments: “On target. Racket drop”"
+      ],
       "console": []
     },
     {
@@ -734,6 +894,7 @@
       "size": "phone",
       "screens": 1.5,
       "clipped": 0,
+      "clippedText": [],
       "controls": 16,
       "firstScreenControls": 15,
       "words": 159,
@@ -742,8 +903,12 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.96,
-      "shot": "c0/phone/10-today.jpg",
-      "full": "c0/phone/10-today-full.jpg",
+      "shot": "t0/phone/10-today.jpg",
+      "full": "t0/phone/10-today-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [
+        ".serve-cards: “Tossing arm again78Nov 27, 85 ”"
+      ],
       "console": []
     },
     {
@@ -753,6 +918,7 @@
       "size": "phone",
       "screens": 1.5,
       "clipped": 0,
+      "clippedText": [],
       "controls": 7,
       "firstScreenControls": 7,
       "words": 159,
@@ -761,8 +927,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.92,
-      "shot": "c0/phone/11-session-sheet.jpg",
-      "full": "c0/phone/11-session-sheet-full.jpg",
+      "shot": "t0/phone/11-session-sheet.jpg",
+      "full": "t0/phone/11-session-sheet-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -772,6 +940,7 @@
       "size": "phone",
       "screens": 2.8,
       "clipped": 0,
+      "clippedText": [],
       "controls": 18,
       "firstScreenControls": 6,
       "words": 279,
@@ -780,8 +949,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.92,
-      "shot": "c0/phone/12-progress.jpg",
-      "full": "c0/phone/12-progress-full.jpg",
+      "shot": "t0/phone/12-progress.jpg",
+      "full": "t0/phone/12-progress-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -791,6 +962,7 @@
       "size": "phone",
       "screens": 1.5,
       "clipped": 0,
+      "clippedText": [],
       "controls": 21,
       "firstScreenControls": 10,
       "words": 159,
@@ -799,8 +971,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.9,
-      "shot": "c0/phone/13-settings.jpg",
-      "full": "c0/phone/13-settings-full.jpg",
+      "shot": "t0/phone/13-settings.jpg",
+      "full": "t0/phone/13-settings-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -810,6 +984,7 @@
       "size": "phone",
       "screens": 1.5,
       "clipped": 0,
+      "clippedText": [],
       "controls": 21,
       "firstScreenControls": 10,
       "words": 159,
@@ -818,8 +993,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.9,
-      "shot": "c0/phone/13b-settings-new.jpg",
-      "full": "c0/phone/13b-settings-new-full.jpg",
+      "shot": "t0/phone/13b-settings-new.jpg",
+      "full": "t0/phone/13b-settings-new-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -829,6 +1006,7 @@
       "size": "phone",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 14,
       "firstScreenControls": 14,
       "words": 66,
@@ -837,7 +1015,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.96,
-      "shot": "c0/phone/14-glance.jpg",
+      "shot": "t0/phone/14-glance.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -847,6 +1027,7 @@
       "size": "phone",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 14,
       "firstScreenControls": 14,
       "words": 34,
@@ -855,7 +1036,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.88,
-      "shot": "c0/phone/14b-glance-real.jpg",
+      "shot": "t0/phone/14b-glance-real.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -865,6 +1048,7 @@
       "size": "phone",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 5,
       "firstScreenControls": 5,
       "words": 56,
@@ -873,7 +1057,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.88,
-      "shot": "c0/phone/15-glance-refused.jpg",
+      "shot": "t0/phone/15-glance-refused.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -883,15 +1069,18 @@
       "size": "phone",
       "screens": 1,
       "clipped": 0,
-      "controls": 5,
-      "firstScreenControls": 5,
-      "words": 60,
-      "firstScreenWords": 60,
+      "clippedText": [],
+      "controls": 4,
+      "firstScreenControls": 4,
+      "words": 58,
+      "firstScreenWords": 58,
       "limeActions": 1,
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.92,
-      "shot": "c0/phone/15b-glance-refused-frame.jpg",
+      "shot": "t0/phone/15b-glance-refused-frame.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -901,6 +1090,7 @@
       "size": "phone",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 13,
       "firstScreenControls": 13,
       "words": 75,
@@ -909,7 +1099,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.96,
-      "shot": "c0/phone/16-glance-strain.jpg",
+      "shot": "t0/phone/16-glance-strain.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -919,6 +1111,7 @@
       "size": "phone",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 14,
       "firstScreenControls": 14,
       "words": 77,
@@ -927,7 +1120,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.96,
-      "shot": "c0/phone/17-glance-move.jpg",
+      "shot": "t0/phone/17-glance-move.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -937,6 +1132,7 @@
       "size": "phone",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 14,
       "firstScreenControls": 14,
       "words": 73,
@@ -945,7 +1141,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.96,
-      "shot": "c0/phone/18-guided.jpg",
+      "shot": "t0/phone/18-guided.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -955,15 +1153,18 @@
       "size": "phone",
       "screens": 1,
       "clipped": 0,
-      "controls": 13,
-      "firstScreenControls": 13,
-      "words": 59,
-      "firstScreenWords": 90,
+      "clippedText": [],
+      "controls": 14,
+      "firstScreenControls": 14,
+      "words": 61,
+      "firstScreenWords": 92,
       "limeActions": 1,
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.96,
-      "shot": "c0/phone/19-guided-done.jpg",
+      "shot": "t0/phone/19-guided-done.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -973,6 +1174,7 @@
       "size": "phone",
       "screens": 2.1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 4,
       "firstScreenControls": 1,
       "words": 198,
@@ -981,8 +1183,10 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.9,
-      "shot": "c0/phone/20-practice.jpg",
-      "full": "c0/phone/20-practice-full.jpg",
+      "shot": "t0/phone/20-practice.jpg",
+      "full": "t0/phone/20-practice-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -992,6 +1196,7 @@
       "size": "phone",
       "screens": 1,
       "clipped": 0,
+      "clippedText": [],
       "controls": 5,
       "firstScreenControls": 5,
       "words": 113,
@@ -1000,7 +1205,9 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 0.92,
-      "shot": "c0/phone/21-practice-plan.jpg",
+      "shot": "t0/phone/21-practice-plan.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -1009,7 +1216,11 @@
       "group": "Practice",
       "size": "phone",
       "screens": 2.5,
-      "clipped": 0,
+      "clipped": 2,
+      "clippedText": [
+        "“, your front shoulder follows it, and yo” in .fcard-headline",
+        "“before the swing, so your legs have litt” in .fcard-headline"
+      ],
       "controls": 52,
       "firstScreenControls": 8,
       "words": 250,
@@ -1018,8 +1229,15 @@
       "underFloor": [],
       "sideways": false,
       "widthUse": 1,
-      "shot": "c0/phone/22-basket.jpg",
-      "full": "c0/phone/22-basket-full.jpg",
+      "shot": "t0/phone/22-basket.jpg",
+      "full": "t0/phone/22-basket-full.jpg",
+      "meaningsCut": [
+        "“trophy” by .hero-stage",
+        "“Platform stance” by the screen"
+      ],
+      "rowsCut": [
+        ".watch-moments: “On target. Racket drop”"
+      ],
       "console": []
     }
   ]

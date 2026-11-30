@@ -19,7 +19,9 @@
  * its controls, its words, how many lime actions sit on the first screen
  * (DESIGN.md: one), any text under the 14 px floor, any sideways scroll, how
  * much of a laptop's width the content spans, and every console error,
- * warning and page error. Over an open sheet, the first screen's words,
+ * warning and page error. And what is cut off (Teach T0.1): words a box clips
+ * on any side, a dotted word's meaning cut when it is opened, and a row that
+ * scrolls sideways with an item cut and no fade to say there is more. Over an open sheet, the first screen's words,
  * controls, lime actions and width are the sheet's own (Mirror M0.2).
  * `index.html` pairs any two sets, screen by screen.
  *
@@ -246,16 +248,43 @@ function measure() {
     if (visible(el) && !(rail && rail.contains(el)) && el.getBoundingClientRect().width > 24) cover(el.getBoundingClientRect())
   }
   const span = bins.length ? bins.reduce((a, b) => a + b, 0) / bins.length : 0
-  // Text cut off by a box that hides its overflow: words the player can't read.
-  const clipped = [...document.querySelectorAll('body *')].filter((el) => {
-    if (!visible(el) || !el.textContent.trim()) return false
-    const s = getComputedStyle(el)
-    // Not screen-reader-only text, which is clipped to a pixel on purpose.
-    return /hidden|clip/.test(s.overflowX) && el.clientWidth > 2 && el.scrollWidth > el.clientWidth + 1
-  }).length
+  // Text cut off by a box that hides its overflow, on either side (Teach
+  // T0.1): every line of words is held against each box round it that hides
+  // or scrolls past its edge. It looked only sideways, at a box's own text, and
+  // passed a line cut at a card's foot. A row that scrolls is `rowsCut`'s.
+  const clippers = (el) => {
+    const out = []
+    for (let a = el; a && a !== document.body && a !== doc; a = a.parentElement) {
+      const s = getComputedStyle(a)
+      const x = /hidden|clip/.test(s.overflowX)
+      const y = /hidden|clip/.test(s.overflowY)
+      // Not screen-reader-only text, which is clipped to a pixel on purpose.
+      if ((x || y) && a.clientWidth > 2 && a.clientHeight > 2) out.push({ a, x, y })
+    }
+    return out
+  }
+  const clippedText = new Map()
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+    if (!n.textContent.trim() || !n.parentElement || !visible(n.parentElement)) continue
+    const boxes = clippers(n.parentElement)
+    if (!boxes.length) continue
+    range.selectNodeContents(n)
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0)
+    for (const { a, x, y } of boxes) {
+      const b = a.getBoundingClientRect()
+      const cut = rects.some((r) => (x && (r.left < b.left - 1 || r.right > b.right + 1)) || (y && (r.top < b.top - 1 || r.bottom > b.bottom + 1)))
+      if (cut && !clippedText.has(n.parentElement)) {
+        clippedText.set(n.parentElement, `“${n.textContent.trim().slice(0, 40)}” in .${String(a.className).split(' ')[0] || a.tagName.toLowerCase()}`)
+        break
+      }
+    }
+  }
+  const clipped = clippedText.size
   return {
     screens: +(height / innerHeight).toFixed(1),
     clipped,
+    clippedText: [...clippedText.values()].slice(0, 8),
     controls: controls.length,
     firstScreenControls: controls.filter(onFirst).length,
     words,
@@ -265,6 +294,72 @@ function measure() {
     sideways: doc.scrollWidth > innerWidth + 1,
     widthUse: +span.toFixed(2),
   }
+}
+
+/**
+ * What only shows when the player opens it, or scrolls (Teach T0.1). Runs in
+ * the page, after the shot and its measure, because it presses things.
+ *
+ * - `meaningsCut`: every dotted word on the top layer is opened in turn, and
+ *   its meaning held against each box round it that hides its overflow, and
+ *   against the screen's sides. The score card cut "A solid serve to build
+ *   on" off at its foot on a laptop, and nothing measured it.
+ * - `rowsCut`: a row that scrolls sideways with an item cut at its edge, and
+ *   nothing (a fade, a mask) to say there is more.
+ */
+async function probeCuts() {
+  const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+  const doc = document.documentElement
+  const visible = (el) => {
+    const r = el.getBoundingClientRect()
+    const s = getComputedStyle(el)
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05
+  }
+  const name = (el) => `.${String(el.className).split(' ')[0] || el.tagName.toLowerCase()}`
+  const modals = [...document.querySelectorAll('[role=dialog][aria-modal=true], dialog[open]')].filter(visible)
+  const layer = modals[modals.length - 1] ?? document.body
+
+  const meaningsCut = []
+  for (const word of [...layer.querySelectorAll('.term-word')].filter(visible)) {
+    word.click()
+    await frame()
+    const meaning = word.parentElement?.querySelector('.term-meaning')
+    if (meaning) {
+      const m = meaning.getBoundingClientRect()
+      let by = m.left < -1 || m.right > innerWidth + 1 ? 'the screen' : undefined
+      for (let a = meaning.parentElement; !by && a && a !== document.body && a !== doc; a = a.parentElement) {
+        const s = getComputedStyle(a)
+        const x = !/visible/.test(s.overflowX)
+        const y = !/visible/.test(s.overflowY)
+        if (!x && !y) continue
+        const b = a.getBoundingClientRect()
+        if ((x && (m.left < b.left - 1 || m.right > b.right + 1)) || (y && (m.top < b.top - 1 || m.bottom > b.bottom + 1))) by = name(a)
+      }
+      if (by) meaningsCut.push(`“${word.textContent.trim().slice(0, 40)}” by ${by}`)
+      word.click()
+      await frame()
+    }
+  }
+
+  const masked = (el) => {
+    for (let a = el, i = 0; a && i < 3; a = a.parentElement, i++) {
+      const s = getComputedStyle(a)
+      if ((s.maskImage && s.maskImage !== 'none') || (s.webkitMaskImage && s.webkitMaskImage !== 'none')) return true
+    }
+    return false
+  }
+  const rowsCut = []
+  for (const row of layer.querySelectorAll('*')) {
+    const s = getComputedStyle(row)
+    if (!/auto|scroll/.test(s.overflowX) || row.scrollWidth <= row.clientWidth + 1 || !visible(row) || masked(row)) continue
+    const b = row.getBoundingClientRect()
+    const cut = [...row.children].find((c) => {
+      const r = c.getBoundingClientRect()
+      return visible(c) && c.textContent.trim() && ((r.left < b.right - 8 && r.right > b.right + 8) || (r.right > b.left + 8 && r.left < b.left - 8))
+    })
+    if (cut) rowsCut.push(`${name(row)}: “${cut.textContent.trim().replace(/\s+/g, ' ').slice(0, 30)}”`)
+  }
+  return { meaningsCut, rowsCut }
 }
 
 async function shoot(browser, set, sizeName, screen) {
@@ -308,11 +403,15 @@ async function shoot(browser, set, sizeName, screen) {
       await page.screenshot({ path: join(dir, full), type: 'jpeg', quality: 62, fullPage: true })
       entry.full = `${set}/${sizeName}/${full}`
     }
+    // Last, because it presses things: the shots are of the screen as it opened.
+    Object.assign(entry, await page.evaluate(probeCuts))
     console.log(
       `${sizeName} ${screen.name}: ${entry.screens} screens, ${entry.firstScreenWords} words first, ` +
         `${entry.limeActions} lime, ${entry.underFloor.length} under 14px${entry.sideways ? ', SIDEWAYS' : ''}${entry.clipped ? `, ${entry.clipped} CLIPPED` : ''}` +
+        `${entry.meaningsCut.length ? `, ${entry.meaningsCut.length} MEANING CUT` : ''}${entry.rowsCut.length ? `, ${entry.rowsCut.length} ROW CUT` : ''}` +
         `, width ${entry.widthUse}${console_.some((c) => c.type === 'error' || c.type === 'pageerror') ? ', CONSOLE ERRORS' : ''}`,
     )
+    for (const what of [...(entry.clippedText ?? []), ...entry.meaningsCut, ...entry.rowsCut]) console.log(`    cut: ${what}`)
   } catch (e) {
     entry.failed = String(e).slice(0, 300)
     console.log(`${sizeName} ${screen.name}: FAILED ${entry.failed}`)
@@ -384,6 +483,8 @@ function cell(shot) {
   const notes = [shot.screens + ' screens', shot.firstScreenWords + ' words on the first screen', shot.limeActions + ' lime'];
   if (shot.underFloor.length) notes.push('<span class="bad">' + shot.underFloor.length + ' under 14 px</span>');
   if (shot.sideways) notes.push('<span class="bad">scrolls sideways</span>');
+  const cuts = [...(shot.clippedText || []), ...(shot.meaningsCut || []), ...(shot.rowsCut || [])];
+  if (cuts.length) notes.push('<span class="bad" title="' + esc(cuts.join('\\n')) + '">' + cuts.length + ' cut off</span>');
   if (shot.size === 'laptop') notes.push('spans ' + Math.round(shot.widthUse * 100) + '% of the width');
   const errors = shot.console.filter((c) => c.type === 'error' || c.type === 'pageerror');
   return '<figure><a href="' + (shot.full || shot.shot) + '"><img loading="lazy" src="' + shot.shot + '" alt="' + esc(shot.title) + '"></a>' +

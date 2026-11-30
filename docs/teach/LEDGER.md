@@ -59,15 +59,113 @@ What the tour doesn't measure yet, and the review found by hand:
 
 ## Wave 0: measure what the owner saw
 
-- [ ] **T0.1 The tour catches cut-off boxes.** It opens every dotted word and
+- [x] **T0.1 The tour catches cut-off boxes.** It opens every dotted word and
   flags a meaning clipped by an ancestor, and a sideways row cut with no fade.
   Proof: the laptop report's score card is flagged on a re-shot `t0`.
-- [ ] **T0.2 A coaching coverage report.** It lists the parts of a fix each of
+
+  `scripts/tour.mjs` now measures three things. Each shot logs them as
+  CLIPPED, MEANING CUT and ROW CUT, with what was cut, and `index.html` shows
+  a count of what was cut off.
+  - Clipped text: every line of words is held against each box round it that
+    hides its overflow, on both axes. Before, it looked only sideways, at a
+    box's own text.
+  - A cut meaning (`probeCuts`, run after the shot because it presses
+    things): every dotted word on the top layer is opened in turn, and its
+    meaning held against those boxes and the screen's sides.
+  - A cut row: a row that scrolls sideways with an item cut at its edge and
+    no mask to say there is more.
+
+  `t0` re-shot at f90a9601, the same app: 52 shots, no console errors. The
+  laptop report flags "A solid serve to build on" by `.hero-stage`, the
+  owner's screenshot. In all, 15 shots have something cut:
+  - Meanings cut, laptop: "A solid serve to build on" and "Likely", by
+    `.hero-stage`, on every report.
+  - Meanings cut, phone: "trophy" and "racket drop" in the top picture's
+    caption, by `.hero-stage`; "Platform stance" off the screen's edge.
+  - Words clipped: the "Everything I measured" cards' headlines,
+    `.fcard-headline`, on a phone ("through the drop, so the racket circles…"
+    and two others).
+  - Rows cut: the moment chips (`.watch-moments`) on the phone report and the
+    laptop lesson sheet, and Today's serve cards (`.serve-cards`).
+
+  T3.1 and T3.2 are measured against these.
+- [x] **T0.2 A coaching coverage report.** It lists the parts of a fix each of
   the 29 misses has, any drill that repeats its fix, and any drill given for
   both sides of one measurement. It starts as notes and becomes a failing
   check after Wave 1.
-- [ ] **T0.3 The baseline scores.** `t0`'s 26 screens scored on all eight
+
+  `coachingCoverage.test.ts`, four checks. Each list is a ratchet: a miss may
+  leave it but never join it, and one that leaves is a note asking for its
+  line to go.
+  - **Complete:** 8 of 29. The other 21 have one line and one drill: no
+    feel, steps, easier way in, mistake, bar, or why.
+  - **Repeats its fix:** one, `loadRatio/high`, "Speed up after the trophy",
+    which adds no word its fix doesn't say.
+    - A share of shared words couldn't separate this. "Loose arm serve"
+      shares three quarters of its words with its fix and is still a drill.
+    - What separates them is the words a drill's "how" adds: none for this
+      one, three or more for every other.
+  - **One drill for both sides:** 12 measurements. Two of them contradict
+    their own fix:
+    - `loadRatio/low` ("you rush the swing from the trophy") is handed
+      "Speed up after the trophy";
+    - `tossArmHold/high`, told to pull the tossing arm in, is handed "Point
+      and hold".
+    - `tossPeakHeight` gives one ladder, toss_height, for a toss too low and
+      one too high; its cue says to toss higher. That is for T1.4 to settle.
+- [x] **T0.3 The baseline scores.** `t0`'s 26 screens scored on all eight
   questions.
+
+  The seven come from Mirror's close (`docs/mirror/LEDGER.md`), with the
+  three screens rescored after it: 02 for M3.1, and 07b and 14b for M6.2.
+  The app hasn't changed since. "Act on it" is new, and scored from `t0`'s
+  shots, both sizes. A dash is a screen with nothing to act on.
+
+  | Screen | Purpose | Action | Mine | Width | Words | Visuals | Taps | Act on it |
+  |---|---|---|---|---|---|---|---|---|
+  | 01 Landing | 9 | 8 | 5 | 7 | 7 | 5 | 9 | 8 |
+  | 02 Sample report | 8 | 7 | 6 | 7 | 7 | 8 | 9 | **3** |
+  | 03 Camera’s first-time card | 9 | 8 | – | 6 | 9 | 7 | 9 | 8 |
+  | 04 Filming guide | 9 | 8 | – | 8 | 8 | 8 | 7 | 8 |
+  | 05 Checking a clip | 9 | 9 | 8 | 6 | 7 | 7 | 10 | – |
+  | 06 Fresh report | 8 | 8 | 7 | 8 | 7 | 7 | 9 | **5** |
+  | 07 Report, reopened | 8 | 8 | 7 | 8 | 7 | 7 | 9 | **5** |
+  | 07b Report on real footage | 8 | 8 | 9 | 8 | 7 | 8 | 9 | **3** |
+  | 08 Lesson sheet | 8 | 7 | 7 | 8 | 8 | 9 | 7 | 7 |
+  | 09 Report after a drill | 8 | 7 | 7 | 8 | 7 | 6 | 9 | 6 |
+  | 10 Today | 8 | 9 | 6 | 7 | 8 | 6 | 9 | 7 |
+  | 11 Today’s session sheet | 8 | 8 | 6 | 8 | 7 | 7 | 9 | 7 |
+  | 12 Progress | 8 | 8 | 8 | 8 | 8 | 7 | 9 | **4** |
+  | 13 Settings | 8 | 9 | – | 8 | 8 | – | 9 | – |
+  | 13b Settings, never chosen | 8 | 9 | – | 8 | 8 | – | 9 | – |
+  | 14 Court screen | 8 | 8 | 6 | 8 | 7 | 5 | 10 | 6 |
+  | 14b Court screen on real footage | 8 | 8 | 8 | 7 | 7 | 6 | 10 | **4** |
+  | 15 Court, refused | 9 | 9 | – | 5 | 8 | 4 | 10 | 8 |
+  | 15b Court, refused: not all in the picture | 9 | 9 | – | 8 | 8 | 7 | 10 | 9 |
+  | 16 Court, strain | 8 | 8 | 6 | 8 | 6 | 5 | 10 | 6 |
+  | 17 Court, a fault moving | 8 | 8 | 7 | 8 | 8 | 5 | 10 | 7 |
+  | 18 Guided set | 8 | 8 | 6 | 8 | 8 | 5 | 10 | 8 |
+  | 19 Guided set, passed | 7 | 8 | 6 | 8 | 7 | 5 | 9 | 8 |
+  | 20 Practice video, checked | 7 | 8 | 5 | 6 | 7 | 6 | 7 | 5 |
+  | 21 Practice video, before | 9 | 8 | – | 6 | 7 | 7 | 9 | 7 |
+  | 22 Basket | 7 | 8 | 6 | 8 | 7 | 6 | 9 | 5 |
+  | **Mean** | **8.2** | **8.1** | **6.6** | **7.4** | **7.4** | **6.4** | **9.1** | **6.3** |
+
+  Why the lowest "Act on it" scores are low:
+  - **02 and 07b, the landing's real serve (3).** "Hitting elbow at drop" has
+    no ladder: one line, then "Overhead throws, 15 throws" with no how on
+    the page, no why and no steps. The side by side doesn't say what to look
+    at.
+  - **06 and 07 (5).** The fix has a ladder, but on the page it is a title, a
+    line, and step 1's name. The how is a tap away; the why and the steps are
+    in closed folds.
+  - **12 Progress (4).** What changed is plain, but not what to do about it:
+    "Gone on 0 of your last 6. A drill check needs 4."
+  - **14b (4).** The court screen gives the ladder-less fix's one line.
+
+  Not in the tour, and worse than any of these: Today after a first serve
+  whose fix has no ladder. It shows numbers and no next step, which would
+  score 2. T3.4 adds that shot.
 
 ## Wave 1: coaching you can act on
 
@@ -112,8 +210,9 @@ What the tour doesn't measure yet, and the review found by hand:
 
 ## Wave 3: a first-time player knows where they are
 
-- [ ] **T3.1 Meanings are never cut off.** Proof: T0.1 reports none, on any
-  shot.
+- [ ] **T3.1 Nothing is cut off.** Meanings open in the top layer, and the
+  "Everything I measured" cards' headlines aren't clipped mid-sentence.
+  Proof: T0.1 reports no meaning cut and no words clipped, on any shot.
 - [ ] **T3.2 A row that scrolls says there's more.** Proof: T0.1 reports no cut
   item without a fade.
 - [ ] **T3.3 One name per fault, everywhere.** Proof: a test finds every
