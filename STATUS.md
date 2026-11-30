@@ -9,6 +9,11 @@ screen scored before and after). Before it, Elevate (`docs/elevate/PROMPT.md`,
 `docs/apex/LEDGER.md`). The visual rules are `DESIGN.md`, and `README.md`
 says how to run it.
 
+The next programme is **Teach**, written on 2026-11-30 and not started: a
+review of the app end to end, then coaching a player can act on, a comparison
+on their own footage, and a clearer first-time path (`docs/teach/PROMPT.md`,
+ledger `docs/teach/LEDGER.md`, baseline tour set `t0`).
+
 Finished ledgers from earlier loops are in `docs/history/` and `docs/next/`, with
 the full design record that used to be the README
 (`docs/history/README-design-record.md`). Source comments cite them by their old

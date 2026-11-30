@@ -89,6 +89,17 @@ Two things to know before step 8:
   may not hold on real footage; a few of your own serves, filmed by the guide,
   would say.
 
+## For the Teach programme (`docs/teach/`)
+
+- **A coach's review of the fixes Teach writes.** The drill library has never
+  had a full one, and Wave 1 roughly doubles it: a full fix for each of the
+  29 ways a graded measurement can miss, with its causes and steps.
+- **A few of your own serves filmed at 60 fps.** The stop at the top of the
+  swing is only read at 60 fps and above, and the timing picture (T2.5) is
+  clearest there.
+- **Whether you want the model's outline over your own video (T2.4),** once
+  its tour shots are in.
+
 ## A design question
 
 - **The laptop rail.** Settled in the Apex round (W6.3), as its handover asked:
