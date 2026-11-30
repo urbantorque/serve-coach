@@ -34,6 +34,7 @@ import { targetDrawn } from '../lib/analysis/targetShape'
 import TargetShape from '../components/TargetShape'
 import { progressionFor, rungFor, startingRung } from '../lib/analysis/progressions'
 import { ladderOfFix, measuredLine, missOfFocus } from '../lib/analysis/fixPlan'
+import { causeOn } from '../lib/analysis/causes'
 import { ownGoodLine, ownGoodServe } from '../lib/ownGood'
 import { LOOP_VERDICT, drillLoop, loopNext } from '../lib/drillLoop'
 import TrackPlayer from '../components/TrackPlayer'
@@ -450,6 +451,8 @@ export default function Report({
   const firstLadder = ladderOfFix(first, firstMiss)
   // What I saw, in the player's own seconds, for a fix about timing (T1.2).
   const measured = firstMiss ? measuredLine(firstMiss, analysis) : undefined
+  // What this serve shows as its cause, when it shows one (T1.5).
+  const cause = causeOn(analysis, first.flaw ?? firstMiss)
   const firstRung = rungOf(first)
   const firstDrill = firstLadder && firstRung >= 0 ? firstLadder.steps[firstRung] : first.drill
 
@@ -771,6 +774,7 @@ export default function Report({
             <Cue text={first.why} />
           </p>
           {measured && <p className="hero-note">{measured}</p>}
+          {cause && <p className="hero-note">{cause.line}</p>}
           {below && tally}
           {/* The shape to aim for, under the fix it belongs to (B1.1), where the
               studio's clip has the picture. */}
@@ -1409,6 +1413,7 @@ export default function Report({
             item={lesson === 0 ? { ...first, drill: firstDrill } : plan[lesson]}
             miss={missOf(plan[lesson])}
             measured={lesson === 0 ? measured : undefined}
+            cause={lesson === 0 ? cause?.line : undefined}
             racket={analysis.handedness}
             own={example ? undefined : analysis}
             ownGood={plan[lesson].flaw ? ownGoodLine(sessions, analysis, plan[lesson].flaw!) : undefined}

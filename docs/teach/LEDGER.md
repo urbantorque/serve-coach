@@ -373,9 +373,45 @@ What the tour doesn't measure yet, and the review found by hand:
   - `TWO_SIDED` names the toss height as the one shared ladder on purpose,
     and asserts its cue says neither "higher" nor "lower".
   - The ladder, lesson, guided set, programme, landing and copy suites pass.
-- [ ] **T1.5 The cause, from the same serve.** A cited table of partner
+- [x] **T1.5 The cause, from the same serve.** A cited table of partner
   readings. Proof: a high toss on the rig makes the rhythm fix name the toss;
   no partner is named that the serve didn't show.
+
+  `lib/analysis/causes.ts`: eight pairs, each how coaches read the serve,
+  marked as such, from the research brief.
+  - **Slow after the trophy**, in this order:
+    - a toss higher than needed: "Your toss went higher than it needs to, so
+      you waited for it at the top. Fix the toss height first.";
+    - the ball let fall far;
+    - a stop at the top, the ungraded hitch reading.
+  - **Low contact** (the fault and the ball's row) and **a bent arm at the
+    hit**: a low toss.
+  - **Steep shoulders**: a toss behind.
+  - **A short swing from the drop**: a shallow drop.
+
+  A partner counts only when this serve shows it:
+  - a card row graded, outside its band on the named side, and not soft;
+  - or the stop, read at 60 fps and above, standing still for a tenth of the
+    motion or more. A tenth separates the rig's no-stop serves (95th
+    percentile 0.061) from a 0.15 s stop (5th percentile 0.107).
+
+  The stop's line says "I don’t grade that". The report says the cause under
+  the fix and in the lesson, after the player's own time.
+
+  Proof: `causes.test.ts` (4 checks).
+  - Every pair names a graded miss with a fix on that side, or a fault, and
+    keeps the copy rules. The ungraded stop says it is ungraded.
+  - On the landing's real serve, the swing slow after the trophy with the
+    toss row filed high: the fix names the toss first, on the report's page.
+    - The landing's ball wasn't tracked, so the toss row is added as the
+      engine files one.
+    - The rig has no toss-height dial, so this half of the done-when is
+      proved on real footage's card instead of the rig.
+  - Nothing is named with the toss in its band, the toss soft, or the toss
+    low; and with no cause, the page names none.
+  - On the rig at 60 fps a 0.3 s stop at the trophy reads 0.158 of the
+    motion and is named; a flowing serve reads 0.000 and isn't; at 32 fps
+    no stop is read, so none is said.
 - [ ] **T1.6 Up to two things to work on.** A second fix only when the first
   doesn't cause it. Proof: two independent faults show two, a dependent pair
   shows one and a follow line, never three, one lime action.

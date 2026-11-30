@@ -39,6 +39,8 @@ interface Props {
   miss?: MissKey
   /** What I saw, in the player's own seconds, for a fix about timing. */
   measured?: string
+  /** What this serve shows as the fix's cause (Teach T1.5). */
+  cause?: string
 }
 
 /**
@@ -48,7 +50,7 @@ interface Props {
  * Moving a step is always the player's tap. A ladder that moved itself would be
  * a ladder nobody trusted.
  */
-export default function DrillCard({ item, racket, check, rung, onLadderStep, drilled, onFilmCheck, season, ownGood, own, miss, measured }: Props) {
+export default function DrillCard({ item, racket, check, rung, onLadderStep, drilled, onFilmCheck, season, ownGood, own, miss, measured, cause }: Props) {
   const ladder = ladderOfFix(item, miss)
   const onLadder = Boolean(ladder) && rung >= 0
   const drill = ladder && onLadder ? ladder.steps[rung] : item.drill
@@ -75,6 +77,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
     <div className="drill-card focus-drill">
       <p className="drill-for">{item.title}</p>
       {measured && <p className="drill-note">{measured}</p>}
+      {cause && <p className="drill-note">{cause}</p>}
       {onLadder && ladder && (
         <p className="drill-step-of">
           Step {rung + 1} of {ladder.steps.length}
