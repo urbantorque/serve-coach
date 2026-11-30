@@ -187,7 +187,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       costs: [
         {
           kind: 'timing',
-          text: 'Skilled servers take about a third of a second from the trophy to the hit, and children still learning about half a second.',
+          text: 'Skilled servers take about a third of a second from the trophy to the hit.',
           from: 'tubez2021',
         },
         {
@@ -584,7 +584,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       costs: [
         {
           kind: 'timing',
-          text: 'Beginners wait at the top for the toss to come down, and pausing there takes some power out of the arm.',
+          text: 'Waiting at the top for the toss to come down takes some power out of the arm.',
           from: ['newton2025', 'elliott2006'],
         },
       ],

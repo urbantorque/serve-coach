@@ -152,7 +152,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
               </li>
             ))}
             <li>
-              <span className="drill-step-name">What good looks like</span>
+              <span className="drill-step-name">When it’s right</span>
               <span className="drill-step-how">{lesson.good.text}</span>
               <span className="drill-step-reps">{fromLine(lesson.good.from)}</span>
             </li>

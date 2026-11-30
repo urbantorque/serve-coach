@@ -255,7 +255,7 @@ function Accuracy({ onPage }: { onPage: Go }) {
           <strong className="tnum">
             {SCORE_ON_SMALL_CLIPS[0]} to {SCORE_ON_SMALL_CLIPS[1]}
           </strong>{' '}
-          points. A change of a few points can come from the camera, not your serve.
+          points. A change of a few points can come from the camera rather than your serve.
         </p>
         <p>No coach or ranking has checked what a score means for a real player. Compare it with your own serves, not anyone else&apos;s.</p>
       </Section>
@@ -300,7 +300,7 @@ function Accuracy({ onPage }: { onPage: Go }) {
               <li key={b.id}>{b.label}</li>
             ))}
           </ul>
-          <p>My test serves come from a lab with no ball in it, so I haven’t tested how reliable these are.</p>
+          <p>My test serves come from a sports lab with no ball, so I haven’t tested how reliable these are.</p>
         </Section>
       )}
 
@@ -380,7 +380,7 @@ function Terms({ onPage }: { onPage: Go }) {
   return (
     <>
       <Section title="What this is">
-        <p>Serve Coach checks a tennis serve from a video and suggests what to work on. It’s a coaching aid, not a coach.</p>
+        <p>Serve Coach checks a tennis serve from a video and suggests what to work on. It helps you coach yourself; it doesn’t replace a coach.</p>
         {SITE.operator && <p>{SITE.operator} runs Serve Coach.</p>}
       </Section>
       <Section title="How far to trust it">

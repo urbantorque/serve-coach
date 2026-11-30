@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2496 lines in 165 files.
+2477 lines in 163 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -16,8 +16,8 @@ each. `{…}` is a value filled in when the line is shown.
 | A practice video | 1 | 44 |
 | Information pages | 1 | 122 |
 | Shared components and sheets | 59 | 507 |
-| Coaching and grading tables | 24 | 875 |
-| Other words from src/lib | 70 | 617 |
+| Coaching and grading tables | 24 | 877 |
+| Other words from src/lib | 68 | 596 |
 
 ## The report
 
@@ -39,7 +39,7 @@ each. `{…}` is a value filled in when the line is shown.
 - The picture is your serve, paused where the problem shows, with the problem area marked. Below it is what to work on and how.
 - Got it
 - Your serve at {…}{…}.
-- , with the part to work on picked out
+- , with the problem area marked
 - {…} out of 100
 - Serve speed
 - about
@@ -82,9 +82,9 @@ each. `{…}` is a value filled in when the line is shown.
 - . Not you?
 - Compared with your usual serve
 - . Usually:
-- The dashed outline is your best serve so far, lined up at the moment you hit the ball.
-- The dashed outline is your last serve, lined up at the moment you hit the ball.
-- This video came with the app, not from your {…}.
+- Your best serve so far is drawn in dashes, lined up at the moment you hit the ball.
+- Your last serve is drawn in dashes, lined up at the moment you hit the ball.
+- This video came with the app. It isn’t from your {…}.
 - This video is saved on this {…}. It’s deleted with this report, or sooner if space runs short.
 - An outline of the serve, moving as it was filmed.
 - An outline of a simulated serve. Nobody filmed it.
@@ -149,7 +149,7 @@ each. `{…}` is a value filled in when the line is shown.
 - I can do this, move up a step
 - Film serves to check it
 - Why it matters
-- What good looks like
+- When it’s right
 - All
 - steps
 - Now
@@ -172,7 +172,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Making your clip…
 - A slow-motion clip
 - It records as it plays, about ten seconds.
-- An animated drawing of your swing, not your video.
+- An animated drawing of your swing, so your video stays private.
 - Ready to send
 - A page for my coach
 - Part of Plus: every measurement, the plan, and what to look at.
@@ -274,7 +274,7 @@ each. `{…}` is a value filled in when the line is shown.
 - , still on this device.
 - Progress
 - Film two serves and this shows whether your changes are working.
-- Your usual score each time you play, as a range, not one lucky serve.
+- Your usual score each time you play, as a range across your serves.
 - The faults you have fixed, and any that keep coming back.
 - Your serve then and now, set at the same moment.
 - Film a serve
@@ -295,7 +295,7 @@ each. `{…}` is a value filled in when the line is shown.
 - serves recorded
 - After a dozen serves over three sessions, I can compare each new serve with your usual one.
 - Faults, serve by serve
-- Each square is a serve, oldest first. Green means the fault wasn’t there; the box holds your last six.
+- Each square is a serve, oldest first, and the ones without the fault are green. The box holds your last six.
 - with a speed to compare.
 - Serve speed
 - Your typical first serve speed each session, in
@@ -305,7 +305,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Injury warnings that keep coming back
 - Injury warnings that have stopped
 - What your best serves have in common
-- Based on your own serves, and more often than chance. It shows what goes together, not what causes what.
+- Found in your own serves, more often than chance would give. It shows what tends to go together; it can’t say what causes what.
 - More detail
 - First and second serves
 - s:
@@ -478,7 +478,7 @@ each. `{…}` is a value filled in when the line is shown.
 - points or fewer, nine times in ten.
 - On copies of two small, dark real videos, it moved
 - to
-- points. A change of a few points can come from the camera, not your serve.
+- points. A change of a few points can come from the camera rather than your serve.
 - No coach or ranking has checked what a score means for a real player. Compare it with your own serves, not anyone else&apos;s.
 - What I grade, and how reliable it is
 - For each measurement: how much it changes when I check the same serve again, and how often an unchanged serve keeps its grade.
@@ -488,7 +488,7 @@ each. `{…}` is a value filled in when the line is shown.
 - On two small, dark public clips
 - Graded against:
 - Graded, but not yet tested for accuracy
-- My test serves come from a lab with no ball in it, so I haven’t tested how reliable these are.
+- My test serves come from a sports lab with no ball, so I haven’t tested how reliable these are.
 - Shown, never graded
 - Hip and shoulder turn. One camera can’t see them well enough to grade, so I show them and say so.
 - Serve speed comes as a likely range, worked out from your racket and body. No radar has checked it.
@@ -529,7 +529,7 @@ each. `{…}` is a value filled in when the line is shown.
 - about anything on this page.
 - Last changed
 - What this is
-- Serve Coach checks a tennis serve from a video and suggests what to work on. It’s a coaching aid, not a coach.
+- Serve Coach checks a tennis serve from a video and suggests what to work on. It helps you coach yourself; it doesn’t replace a coach.
 - runs Serve Coach.
 - How far to trust it
 - Every number comes with how sure I am, and
@@ -930,7 +930,7 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/components/ModelServe.tsx
 
-- A real serve from a motion capture lab, with the ball drawn in. A good one to learn from, not the only right one.
+- A real serve recorded in a motion-capture lab, with the ball drawn in. Good serves vary, and this is one to learn from.
 
 ### src/components/PlacementDiagram.tsx
 
@@ -943,9 +943,9 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/components/PlanStrip.tsx
 
-- Your video as about {…} serves in a row: a sample checks {…}, spread over the start, middle and end. Every serve checks them all.
+- Your video as about {…} serves in a row: a sample checks {…} of them, from the start, middle and end. Checking every serve reads them all.
 - the
-- a sample checks
+- serves a sample checks
 
 ### src/components/PlayerControls.tsx
 
@@ -986,7 +986,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Getting worse
 - Score across the last {…} serves: {…}
 - Practise this
-- average over
+- on average, over
 - serves
 - recently
 - Same drill as above:
@@ -1005,8 +1005,8 @@ each. `{…}` is a value filled in when the line is shown.
 - Serve practice
 - Add to calendar
 - Film a serve to see where you are.
-- Small figures: the model at each drill’s moment
-- , and your last serve by the check
+- The small figures show each drill on a model serve
+- , with your last serve beside the check
 - Show the drill full screen
 - Film a serve
 - Rather work on something else?
@@ -1180,7 +1180,7 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/components/Trend.tsx
 
-- A dash means the change is too small to count: filming the same serve twice could give it. Some areas need a bigger change than others to count.
+- A dash means the change is too small to trust: filming the same serve twice could move it that much.
 - ≈ marks an area measured differently on the two serves, so its change isn’t counted.
 - Typical score for each session, with the lowest and highest
 - , with sessions scored the old way marked
@@ -1190,7 +1190,7 @@ each. `{…}` is a value filled in when the line is shown.
 - · scored the old way
 - {…}, {…} to {…}
 - I changed how I score serves partway through. Older serves use a different scale, so a jump there is the scoring, not you.
-- A longer bar means steadier serves: it grows as your best and worst serve in one video get closer. The number is the score gap between them
+- A longer bar means your serves in that video were more alike. The number is the gap between your best and worst score
 - , showing your last {…}
 
 ### src/components/WarmupNote.tsx
@@ -1697,7 +1697,7 @@ each. `{…}` is a value filled in when the line is shown.
 - On a flat serve, skilled servers meet the ball about a third of their height in front of the front foot.
 - Junior players who served palm up put more twist through the shoulder and more strain on the elbow, for no extra speed.
 - The racket edge leads up to the ball, with the palm facing the side fence at the top.
-- Beginners wait at the top for the toss to come down, and pausing there takes some power out of the arm.
+- Waiting at the top for the toss to come down takes some power out of the arm.
 - A toss too low makes you bend the arm or hurry the swing to catch it.
 - Skilled servers let the ball fall from its peak before they hit it, about half a metre to a metre.
 - When the toss goes to a different spot, skilled servers bend the elbow differently to reach it, so the swing changes every serve.
@@ -1713,7 +1713,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Skilled servers who served with no leg drive swung the racket about a tenth slower.
 - Professional servers’ bodies rise about a sixth of their height from the knee bend to the hit.
 - Meeting the ball a hand’s width higher lets a serve land about a foot shorter in the box and still clear the net.
-- Elite servers meet the ball at about one and a half times their height, beginners lower.
+- Strong servers meet the ball at about one and a half times their height.
 - Coaches teach this; no study has measured it.
 
 ### src/lib/analysis/metrics.ts
@@ -1766,7 +1766,7 @@ each. `{…}` is a value filled in when the line is shown.
 - From the baseline at half pace, keep the one, two, three on every serve, out loud or in your head.
 - Start with the racket already up behind your head and go straight into the drop and swing, so there is no top to wait at.
 - Holding the trophy pose to get it right. The trophy is a moment you swing through, never a place to wait.
-- Skilled servers take about a third of a second from the trophy to the hit, and children still learning about half a second.
+- Skilled servers take about a third of a second from the trophy to the hit.
 - A swing that slows at the top starts again from still, and loses the speed your legs built.
 - The racket keeps moving from the toss to the hit: slow at the top, fastest at the ball.
 - Let the ball leave your fingers as your knees bend, then push up and swing in one go.
@@ -1853,7 +1853,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Swing as it peaks
 - Toss lower to start with, so the ball is still near its peak when the racket gets there.
 - Tossing high to buy time. A high toss makes you wait, and waiting breaks the swing’s rhythm.
-- Beginners wait at the top for the toss to come down, and pausing there takes some power out of the arm.
+- Waiting at the top for the toss to come down takes some power out of the arm.
 - Skilled servers let the ball fall from its peak before they hit it, about half a metre to a metre.
 - Bend only as far as you can push up from quickly, like a spring, never a squat.
 - Quick bend, quick push
@@ -2121,10 +2121,12 @@ each. `{…}` is a value filled in when the line is shown.
 - Your upper body tips sideways as you hit. That bend loads your lower back, serve after serve.
 - Watch your shoulder
 - You reach high without letting the racket fall behind you first, so your shoulder does the extra work.
+- each of your last {…} sessions
+- {…} of your last {…} sessions
 - Your palm has faced the sky under the racket
 - Your upper body has tipped sideways as you hit
 - You have reached high without the racket falling behind you
-- {…} in {…} of your last {…} sessions.
+- {…} in {…}.
 - Your palm has stopped facing the sky under the racket
 - Your upper body has stayed upright as you hit
 - Your racket has fallen behind you before you reach
@@ -2132,7 +2134,7 @@ each. `{…}` is a value filled in when the line is shown.
 - your elbow and wrist
 - your lower back
 - your shoulder
-- That’s {…} in {…} of your last {…} sessions.
+- I’ve warned you about {…} in {…}.
 - Also in {…} of your {…} before this one.
 - Your legs pushed up first and your arm followed, so your legs added speed to the racket.
 - Your legs and arm moved at almost the same moment, too close for me to say which went first.
@@ -2168,7 +2170,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Your tossing arm comes down early
 - Your front shoulder follows it down, so you meet the ball lower. Keep the arm pointing at the ball until the racket starts up.
 - You hit the ball over your head
-- The toss goes up over you, not in front. Toss further forward, so you reach out to hit.
+- The toss goes up over your head instead of in front. Toss further forward, so you reach out to hit.
 - One other thing shows up in this serve. It often clears once you fix these, so start here.
 - {…} other things show up in this serve. They often clear once you fix these, so start here.
 - a player still learning
@@ -2183,7 +2185,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Still there.
 - Worse this time.
 - This fault is gone since your last serve.
-- This fault is closer to fixed than on your last serve.
+- This fault is smaller than on your last serve.
 - This fault looks the same as on your last serve.
 - This fault is worse than on your last serve.
 - Last serve: {…}. {…}
@@ -2309,7 +2311,7 @@ each. `{…}` is a value filled in when the line is shown.
 
 - After {…}, this serve moved towards the target, past your usual spread. A good sign, so film a few more to be sure.
 - After {…}, this serve moved away from the target, past your usual spread. One serve can, so film a few more.
-- After {…}, this serve moved past your usual spread but stayed on target. A change, not a fix.
+- After {…}, this serve moved past your usual spread but stayed on target. It changed, but the fault is still there.
 - After {…}, this serve sits inside your usual spread. No change I can trust yet, so keep going.
 - After {…}, I don’t know your usual spread for this yet, so this is one serve’s read.
 - After {…}, this serve came back clean of it. I don’t know your usual spread yet, so it is one serve.
@@ -2317,7 +2319,7 @@ each. `{…}` is a value filled in when the line is shown.
 - After {…}, I couldn’t read this on this serve, so I can’t say if the drill moved it.
 - Moving the right way
 - Moving the wrong way
-- A change, not a fix yet
+- Changed, but still there
 - No change yet
 - Too soon to tell
 - Gone on this serve
@@ -2339,18 +2341,6 @@ each. `{…}` is a value filled in when the line is shown.
 - I couldn’t start the coach
 - Reload the page and try again.
 - If it happens again, check this browser is allowed to store data for this site.
-
-### src/lib/faultDemoDials.ts
-
-- the racket head
-- the hitting elbow
-- the tossing hand
-- the ball
-- the hips
-- the head and shoulders
-- Seen from behind the baseline, where this fault shows.
-- the order the hips and shoulders fire in: a timing fault has no shape
-- a turn of the trunk about its own axis: under 0.05 body heights from the side, a corner or behind
 
 ### src/lib/faultRows.ts
 
@@ -2381,21 +2371,6 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/lib/fixGoal.ts
 
 - Because {…}.
-
-### src/lib/fixturePlan.ts
-
-- A right-handed serve, filmed side-on, at 30 fps.
-- The everyday case. If this one disagrees, nothing after it matters.
-- The same player, same spot, in slow motion.
-- Says whether the engine reads one serve the same way at two frame rates.
-- The same player again, this time face-on or from behind.
-- Says whether the app leaves out the readings it can’t take, rather than guessing them.
-- A left-handed serve, filmed side-on, at 30 fps.
-- A left-hander isn’t a right-hander mirrored. The torso hides the other arm.
-- The left-hander, face-on or angled, at 60 fps.
-- The second hand from the second view, which no other clip covers.
-- A right-handed serve, side-on, with the feet out of frame.
-- Heights should come back marked approximate. That’s this clip passing.
 
 ### src/lib/framing/access.ts
 
@@ -2439,9 +2414,9 @@ each. `{…}` is a value filled in when the line is shown.
 - Firing order
 - Which parts of your body reach their top speed first, from the legs up through the hips and shoulders to the racket arm.
 - Your score
-- Every area of your serve against published serves, in one number. Set it against your own serves; no coach has checked it.
+- Every part of your serve, checked against studies and put into one number. A good serve scores about {…}; no coach has reviewed the scale.
 - Likely range
-- Where your speed off the racket, the one a radar reads, likely sits. Simulated serves fell inside nineteen times in twenty; no radar checked it.
+- The speed a radar would read off your racket probably falls in this range. On simulated serves it did, nineteen times in twenty.
 - A good serve
 - A real serve recorded in a sports lab, turned to face the way you did in your video. That player’s serves score about {…} here.
 - A real serve recorded in a sports lab and shown from the side. That player’s serves score about {…} here.
@@ -2550,7 +2525,7 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/lib/planCopy.ts
 
 - Everything I measured
-- Every part of your serve scored, every measurement and every drill, not only the first fix.
+- Every part of your serve scored, with every measurement and every drill as well as the first fix.
 - Side by side
 - Your serve beside a model serve or your own best, at the same moment.
 - A plan in steps

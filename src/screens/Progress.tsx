@@ -266,7 +266,7 @@ function ProgressBody({
               sentence on an empty field (N5.2). Each line is a section the
               full screen has: the ribbon, Fixed lately, then and now. */}
           <ul className="progress-promise">
-            <li>Your usual score each time you play, as a range, not one lucky serve.</li>
+            <li>Your usual score each time you play, as a range across your serves.</li>
             <li>The faults you have fixed, and any that keep coming back.</li>
             <li>Your serve then and now, set at the same moment.</li>
           </ul>
@@ -364,7 +364,7 @@ function ProgressBody({
         <section className="block">
           <h2 className="block-title">Faults, serve by serve</h2>
           <FaultGrid faults={faults} />
-          <p className="progress-foot">Each square is a serve, oldest first. Green means the fault wasn’t there; the box holds your last six.</p>
+          <p className="progress-foot">Each square is a serve, oldest first, and the ones without the fault are green. The box holds your last six.</p>
         </section>
       )}
 
@@ -438,7 +438,7 @@ function ProgressBody({
                   <Cue text={l.line} />
                 </p>
               ))}
-              <p className="progress-foot">Based on your own serves, and more often than chance. It shows what goes together, not what causes what.</p>
+              <p className="progress-foot">Found in your own serves, more often than chance would give. It shows what tends to go together; it can’t say what causes what.</p>
             </div>
           )}
         </section>

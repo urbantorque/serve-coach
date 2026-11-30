@@ -52,7 +52,7 @@ check('a guided set’s big line names the set’s fault and this serve’s verd
 
 check('on court, a strain warning leads, above the numbers', () => {
   // The line the app works out from the player's sessions (`glanceStrainLine`), handed in as it is there.
-  const strain = 'That’s your lower back in 3 of your last 3 sessions.'
+  const strain = 'I’ve warned you about your lower back in each of your last 3 sessions.'
   const sore = sampleAnalysis({ spineLean: DEMO_DIALS.injury.spineLean, cameraYaw: DEMO_DIALS.injury.cameraYaw })
   const out = onCourt(() => renderToStaticMarkup(createElement(Glance, { analysis: sore, onOpenReport: noop, onBack: noop, onRecordAnother: noop, strain })))
   assert(out.includes('glance-strain') && out.includes('court-readout'), 'the court layout or the warning went missing')

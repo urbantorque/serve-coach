@@ -611,7 +611,7 @@ export default function Report({
   // The row the fix reads, for the target shape on the held frame (B1.1).
   const leadMetric = faultMetric(analysis.fundamentals, first.flaw)
   const heldTarget = leadMetric && targetDrawn(leadMetric) ? leadMetric : undefined
-  const stageLabel = `Your serve at ${(focusPhase?.label ?? 'contact').toLowerCase()}${work.length ? ', with the part to work on picked out' : ''}.`
+  const stageLabel = `Your serve at ${(focusPhase?.label ?? 'contact').toLowerCase()}${work.length ? ', with the problem area marked' : ''}.`
 
   // The score and the speed: on the picture beside the studio's clip, and on a
   // phone under the fix, so the held frame carries the correction (B2.1). Under
@@ -1094,8 +1094,8 @@ export default function Report({
           {ghost && !analysis.tilt && (
             <p className="player-note">
               {ghost.who === 'best'
-                ? 'The dashed outline is your best serve so far, lined up at the moment you hit the ball.'
-                : 'The dashed outline is your last serve, lined up at the moment you hit the ball.'}
+                ? 'Your best serve so far is drawn in dashes, lined up at the moment you hit the ball.'
+                : 'Your last serve is drawn in dashes, lined up at the moment you hit the ball.'}
             </p>
           )}
           </>,
@@ -1122,7 +1122,7 @@ export default function Report({
           />
           <p className="player-note">
             {sample
-              ? `This video came with the app, not from your ${deviceNoun()}.`
+              ? `This video came with the app. It isn’t from your ${deviceNoun()}.`
               : `This video is saved on this ${deviceNoun()}. It’s deleted with this report, or sooner if space runs short.`}
           </p>
           </>,
@@ -1154,8 +1154,8 @@ export default function Report({
               : `Your video never left your ${deviceNoun()} and wasn’t saved, so this is an outline of your body, moving as you filmed it.`}
             {ghost
               ? ghost.who === 'best'
-                ? ' The dashed outline is your best serve so far, lined up at the moment you hit the ball.'
-                : ' The dashed outline is your last serve, lined up at the moment you hit the ball.'
+                ? ' Your best serve so far is drawn in dashes, lined up at the moment you hit the ball.'
+                : ' Your last serve is drawn in dashes, lined up at the moment you hit the ball.'
               : ''}
           </p>
           </>,

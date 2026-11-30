@@ -40,7 +40,7 @@ export default function ShareChoice({ card, onCard, coach, onCoach, clip, onClip
           </span>
           <span>
             <strong>{clip === 'working' ? 'Making your clip…' : clip === 'done' ? 'Saved' : 'A slow-motion clip'}</strong>
-            <span>{clip === 'working' ? 'It records as it plays, about ten seconds.' : 'An animated drawing of your swing, not your video.'}</span>
+            <span>{clip === 'working' ? 'It records as it plays, about ten seconds.' : 'An animated drawing of your swing, so your video stays private.'}</span>
           </span>
         </button>
       )}

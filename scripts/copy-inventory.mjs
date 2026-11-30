@@ -78,6 +78,13 @@ function importsOf(file, src) {
  * `src/main.tsx`. A file under `src/lib` that only a test or a labelling tool
  * imports is not words a player reads.
  */
+/**
+ * Reached by the app, but never on a player's screen: the fixture plan shows only
+ * behind `?fixture`, a developer's switch, and a fault's reason for having no demo
+ * is never rendered.
+ */
+const NOT_SHOWN = new Set(['src/lib/fixturePlan.ts', 'src/lib/faultDemoDials.ts'])
+
 function sources() {
   const parsed = new Map(files().map((f) => [f, ts.createSourceFile(f, readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true, f.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)]))
   const reached = new Set()
@@ -88,7 +95,7 @@ function sources() {
     reached.add(f)
     queue.push(...importsOf(f, parsed.get(f)))
   }
-  return [...reached].sort()
+  return [...reached].filter((f) => !NOT_SHOWN.has(relative(root, f).split(sep).join('/'))).sort()
 }
 
 /** The literal's words, a template's expressions written as `{…}`. */

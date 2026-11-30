@@ -109,7 +109,7 @@ export function SessionBody({
           </li>
         ))}
       </ol>
-      {posed && <p className="programme-note">Small figures: the model at each drill’s moment{ownCheck ? ', and your last serve by the check' : ''}.</p>}
+      {posed && <p className="programme-note">The small figures show each drill on a model serve{ownCheck ? ', with your last serve beside the check' : ''}.</p>}
       <button type="button" className="btn btn--primary btn--big btn--full" onClick={first ? () => setCard(true) : onFilmCheck}>
         {first ? 'Show the drill full screen' : 'Film a serve'}
       </button>

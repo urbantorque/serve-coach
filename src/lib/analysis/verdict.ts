@@ -191,6 +191,10 @@ export function injuryNotes(triage: Triage | undefined): InjuryNote[] {
  * and the verb, so the reader knows which body part the number is about without
  * having to go and reopen a report from three weeks ago.
  */
+/** "each of your last 3 sessions" when it was every one, else "3 of your last 6 sessions" (Voice V1.4). */
+const sessionsSaid = (r: { trips: number; of: number }) =>
+  r.trips === r.of ? `each of your last ${r.of} sessions` : `${r.trips} of your last ${r.of} sessions`
+
 const RECURRING: Record<InjuryFlag, string> = {
   wrist_strain_forced_pronation: 'Your palm has faced the sky under the racket',
   lumbar_load_posture_collapse: 'Your upper body has tipped sideways as you hit',
@@ -212,7 +216,7 @@ const RECURRING: Record<InjuryFlag, string> = {
 export function strainLine(record: Pick<StrainRecord, 'flag' | 'trips' | 'of'>): string | undefined {
   const subject = RECURRING[record.flag]
   if (!subject) return undefined
-  return cue(`${subject} in ${record.trips} of your last ${record.of} sessions.`)
+  return cue(`${subject} in ${sessionsSaid(record)}.`)
 }
 
 /**
@@ -280,7 +284,8 @@ export function strainGlanceLine(
 ): string | undefined {
   const joint = JOINT[record.flag]
   if (!joint) return undefined
-  return cue(`That’s ${joint} in ${record.trips} of your last ${record.of} sessions.`)
+  // Who is speaking and why (Voice V1.4): it read "That’s your lower back in 3 of your last 3 sessions."
+  return cue(`I’ve warned you about ${joint} in ${sessionsSaid(record)}.`)
 }
 
 /**
@@ -434,7 +439,7 @@ const FLAW_COPY: Record<FlawId, FlawCopy> = {
   },
   contact_behind: {
     title: 'You hit the ball over your head',
-    low: 'The toss goes up over you, not in front. Toss further forward, so you reach out to hit.',
+    low: 'The toss goes up over your head instead of in front. Toss further forward, so you reach out to hit.',
   },
 }
 
@@ -672,7 +677,7 @@ const MOVE_COPY: Record<MoveVerdict, string> = {
  */
 const MOVE_AGAIN_COPY: Record<MoveVerdict, string> = {
   cleared: 'This fault is gone since your last serve.',
-  closer: 'This fault is closer to fixed than on your last serve.',
+  closer: 'This fault is smaller than on your last serve.',
   same: 'This fault looks the same as on your last serve.',
   wider: 'This fault is worse than on your last serve.',
 }

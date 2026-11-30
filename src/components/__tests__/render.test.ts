@@ -566,7 +566,7 @@ check('a live report draws the best serve under the video, and says so (L4.8)', 
   const analysis = sampleAnalysis(DEMO_DIALS.example)
   const best = { ...stored(sampleAnalysis()), id: 'serve-best-0', createdAt: analysis.createdAt - 86_400_000 }
   const live = html(createElement(Report, { analysis, videoUrl: 'blob:clip', best, onBack: noop, onAnalyzeAnother: noop }))
-  assert(live.includes('The dashed outline is your best serve so far'), 'the live report doesn’t draw the best serve')
+  assert(live.includes('Your best serve so far is drawn in dashes'), 'the live report doesn’t draw the best serve')
   const alone = html(createElement(Report, { analysis, videoUrl: 'blob:clip', onBack: noop, onAnalyzeAnother: noop }))
   assert(!alone.includes('The dashed outline is'), 'a dashed body was promised with no serve to draw')
 })

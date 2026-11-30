@@ -161,7 +161,7 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
     costs: [
       {
         kind: 'timing',
-        text: 'Beginners wait at the top for the toss to come down, and pausing there takes some power out of the arm.',
+        text: 'Waiting at the top for the toss to come down takes some power out of the arm.',
         from: ['newton2025', 'elliott2006'],
       },
       {
@@ -256,7 +256,7 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
       },
     ],
     good: {
-      text: 'Elite servers meet the ball at about one and a half times their height, beginners lower.',
+      text: 'Strong servers meet the ball at about one and a half times their height.',
       from: 'girard2005',
     },
   },

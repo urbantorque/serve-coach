@@ -44,8 +44,8 @@ export default function ModelServe({ racket, serve: given }: Props) {
         <div className="fault-demo-wait" aria-busy="true" />
       )}
       <p className="player-note">
-        A real serve from a motion capture lab, with the ball drawn in. A good one to learn from, not
-        the only right one.
+        A real serve recorded in a motion-capture lab, with the ball drawn in. Good serves vary, and
+        this is one to learn from.
       </p>
     </div>
   )

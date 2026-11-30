@@ -42,7 +42,7 @@ check('COPY.md is the app’s own words today, read from every kind of place a l
   note(out.trim())
   const lines = inventory().map((l) => l.line)
   // The words between tags, a template with a value, a glossary meaning and a coaching table's line.
-  for (const line of ['Film my serve', 'Your best so far scored', 'Where your speed off the racket, the one a radar reads, likely sits. Simulated serves fell inside nineteen times in twenty; no radar checked it.']) {
+  for (const line of ['Film my serve', 'Your best so far scored', 'The speed a radar would read off your racket probably falls in this range. On simulated serves it did, nineteen times in twenty.']) {
     assert(lines.includes(line), `the inventory has no “${line}”`)
   }
   assert(lines.some((l) => l.includes('{…}')), 'no template line, with its values marked')
@@ -77,22 +77,26 @@ check('each habit is caught on the owner’s examples, and none on lines a coach
   for (const line of human) assert(machineIssues(line).length === 0, `“${line}” flagged: ${machineIssues(line).map((i) => `${i.habit} (${i.words})`).join(', ')}`)
 })
 
-check('the baseline: how many lines show each habit today, and where (warnings until V1.6)', () => {
+heading('The lint turns on (V1.6)')
+
+/*
+ * From 33 lines at V0.2 to none: the gate now holds every line a player reads
+ * to them. A new line with one of the habits fails here, naming the line and
+ * its file, before it reaches a screen.
+ */
+check('no line a player can read shows one of the machine’s habits', () => {
   const rows = inventory()
   const byHabit = new Map<Habit, number>(HABIT_NAMES.map((h) => [h, 0]))
-  const byArea = new Map<string, number>()
-  let flagged = 0
-  for (const { area, line } of rows) {
+  const found: string[] = []
+  for (const { file, line } of rows) {
     const issues = machineIssues(line)
     if (!issues.length) continue
-    flagged++
-    byArea.set(area, (byArea.get(area) ?? 0) + 1)
+    found.push(`${file}: “${line}” (${issues.map((i) => `${i.habit}: ${i.words}`).join('; ')})`)
     for (const { habit } of issues) byHabit.set(habit, byHabit.get(habit)! + 1)
   }
-  note(`${flagged} of ${rows.length} lines show a habit`)
-  note(HABIT_NAMES.map((h) => `${h} ${byHabit.get(h)}`).join(', '))
-  note([...byArea].sort((a, b) => b[1] - a[1]).map(([a, n]) => `${a} ${n}`).join(', '))
+  note(`${found.length} of ${rows.length} lines show a habit`)
   assert(rows.length > 2000, `the inventory read only ${rows.length} lines`)
+  assert(found.length === 0, `${found.length} lines read as machine-written:\n      ${found.slice(0, 8).join('\n      ')}`)
 })
 
 report()

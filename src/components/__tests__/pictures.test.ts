@@ -95,7 +95,7 @@ check('today’s session shows each drill’s key position on the model, and the
   const own = renderToStaticMarkup(createElement(OwnPose, { session: last as never, flaw: sideOn[0] }))
   assert(own.includes('aria-label="Your last serve at'), 'the check’s figure doesn’t say it is the player’s')
   const sheet = code('components/ProgrammeSheets.tsx')
-  assert(sheet.includes('<ModelPose') && sheet.includes('<OwnPose') && sheet.includes('Small figures: the model'), 'the sheet doesn’t draw them, or doesn’t say which is the model')
+  assert(sheet.includes('<ModelPose') && sheet.includes('<OwnPose') && sheet.includes('The small figures show each drill on a model serve'), 'the sheet doesn’t draw them, or doesn’t say which is the model')
 })
 
 check('checking a clip shows the player’s own video from the start, in place of a stand-in (M2.5)', () => {

@@ -684,7 +684,7 @@ check('one warning, never a list, and it is the worst-recurring one', () => {
 
 check('the court sentence is the shortest of the three, and passes the editor', () => {
   const line = strainGlanceLine({ flag: BACK, trips: 3, of: 6 })
-  assert(line === 'That’s your lower back in 3 of your last 6 sessions.', `read "${line}"`)
+  assert(line === 'I’ve warned you about your lower back in 3 of your last 6 sessions.', `read "${line}"`)
   assert(cueIssues(line!).length === 0, cueIssues(line!).join('; '))
   const long = strainLine({ flag: BACK, trips: 3, of: 6 })
   assert(wordCount(line!) < wordCount(long!), 'the glance form must be shorter than the sheet form')

@@ -51,7 +51,7 @@ export function DeltaBars({ deltas }: { deltas: AreaDelta[] }) {
         )
       })}
       <li className="dbars-note">
-        A dash means the change is too small to count: filming the same serve twice could give it. Some areas need a bigger change than others to count.
+        A dash means the change is too small to trust: filming the same serve twice could move it that much.
         {deltas.some((d) => deltaStatus(d.delta, d.id, d.alike) === 'soft') &&
           ' ≈ marks an area measured differently on the two serves, so its change isn’t counted.'}
       </li>
@@ -159,8 +159,8 @@ export function GapTrend({ points }: { points: ConsistencyPoint[] }) {
       {/* "Points" read as tennis points here, and "gap" was already doing duty
           for the scoring break two blocks up in the same sheet. */}
       <li className="gaps-note">
-        A longer bar means steadier serves: it grows as your best and worst serve in one video get closer. The
-        number is the score gap between them
+        A longer bar means your serves in that video were more alike. The number is the gap between your best and
+        worst score
         {points.length > shown.length ? `, showing your last ${shown.length}` : ''}.
       </li>
     </ul>

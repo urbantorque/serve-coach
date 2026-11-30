@@ -83,7 +83,7 @@ export default function PracticeCard({ focus, onLogDrill, onUndoDrill, sameAsFoc
         <span className="practice-figures tnum">
           <strong>{focus.average}</strong>
           <span>
-            average over {focus.sessionsConsidered} serves
+            on average, over {focus.sessionsConsidered} serves
             {/* Only print the trend once it is big enough to have earned a
                 verdict. "+1 recently" beside a "Not moving" badge is the card
                 contradicting itself over what we already called noise. */}

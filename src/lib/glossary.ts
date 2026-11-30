@@ -26,11 +26,11 @@ export const GLOSSARY = {
   // serves, steady to a few points, and never checked against a coach.
   score: {
     word: 'Your score',
-    meaning: 'Every area of your serve against published serves, in one number. Set it against your own serves; no coach has checked it.',
+    meaning: `Every part of your serve, checked against studies and put into one number. A good serve scores about ${LAB_SERVES.median}; no coach has reviewed the scale.`,
   },
   likelyRange: {
     word: 'Likely range',
-    meaning: 'Where your speed off the racket, the one a radar reads, likely sits. Simulated serves fell inside nineteen times in twenty; no radar checked it.',
+    meaning: 'The speed a radar would read off your racket probably falls in this range. On simulated serves it did, nineteen times in twenty.',
   },
   // The comparison's good serve (Voice V1.1): where it comes from and which way it faces, said
   // once, here, instead of glued to its caption. Only on that caption, so `auto` is false and

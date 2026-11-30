@@ -19,10 +19,10 @@ export default function PlanStrip({ serves }: { serves: number }) {
       className="guide-diagram plan-strip"
       viewBox="0 0 320 76"
       role="img"
-      aria-label={`Your video as about ${n} serves in a row: a sample checks ${size}, spread over the start, middle and end. Every serve checks them all.`}
+      aria-label={`Your video as about ${n} serves in a row: a sample checks ${size} of them, from the start, middle and end. Checking every serve reads them all.`}
     >
       <text x="14" y="14" className="guide-diagram-label guide-diagram-label--strong">
-        the {size} a sample checks
+        the {size} serves a sample checks
       </text>
       <path d="M14 38 H306" stroke="var(--hairline)" strokeWidth="1" />
       <g stroke="var(--fg-faint)" strokeWidth="1" strokeDasharray="2 3">

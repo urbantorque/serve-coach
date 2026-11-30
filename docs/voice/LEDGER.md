@@ -310,9 +310,100 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - `missCoaching`, `lessonOnPage`, `render` and `reportKey` hold the new
     lines.
   - The habit count falls from 28 to 23.
-- [ ] **V1.4 Today, Progress and the court screen.**
+- [x] **V1.4 Today, Progress and the court screen.**
+
+  | Before | After |
+  |---|---|
+  | That's your lower back in 3 of your last 3 sessions. | I've warned you about your lower back in each of your last 3 sessions. |
+  | Your upper body has tipped sideways as you hit in 3 of your last 3 sessions. | … in each of your last 3 sessions. ("3 of your last 6" stays as it is.) |
+  | This fault is closer to fixed than on your last serve. | This fault is smaller than on your last serve. |
+  | Your usual score each time you play, as a range, not one lucky serve. | Your usual score each time you play, as a range across your serves. |
+  | Based on your own serves, and more often than chance. It shows what goes together, not what causes what. | Found in your own serves, more often than chance would give. It shows what tends to go together; it can't say what causes what. |
+  | A dash means the change is too small to count: filming the same serve twice could give it. Some areas need a bigger change than others to count. | A dash means the change is too small to trust: filming the same serve twice could move it that much. |
+  | A longer bar means steadier serves: it grows as your best and worst serve in one video get closer. The number is the score gap between them. | A longer bar means your serves in that video were more alike. The number is the gap between your best and worst score. |
+  | 46 average over 19 serves | 46 on average, over 19 serves |
+  | Small figures: the model at each drill's moment, and your last serve by the check. | The small figures show each drill on a model serve, with your last serve beside the check. |
+  | the 12 a sample checks | the 12 serves a sample checks |
+
+  Today's and the court screen's other lines already read as a coach's
+  (V0.3: 7 and 8).
+
+  Proof: `courtScreen`, `progress`, `progressDashboard` and `pictures`
+  hold the new lines.
+- [x] **V1.5 The glossary.**
+
+  Two meanings described the app rather than the serve. The rest already
+  read as a coach's.
+
+  | Word | Before | After |
+  |---|---|---|
+  | Your score | Every area of your serve against published serves, in one number. Set it against your own serves; no coach has checked it. | Every part of your serve, checked against studies and put into one number. A good serve scores about 85; no coach has reviewed the scale. |
+  | Likely range | Where your speed off the racket, the one a radar reads, likely sits. Simulated serves fell inside nineteen times in twenty; no radar checked it. | The speed a radar would read off your racket probably falls in this range. On simulated serves it did, nineteen times in twenty. |
+
+  The good serve's two meanings are new with V1.1. Every meaning passes the
+  copy rules (`glossary`, 25 words at most).
 - [ ] **V1.5 The glossary.**
-- [ ] **V1.6 The lint turns on.**
+- [x] **V1.6 The lint turns on.**
+
+  The last 21 lines are rewritten, or found not to be a player's:
+
+  | Before | After |
+  |---|---|
+  | The dashed outline is your best serve so far, lined up at the moment you hit the ball. | Your best serve so far is drawn in dashes, lined up at the moment you hit the ball. |
+  | Each square is a serve, oldest first. Green means the fault wasn't there; … | Each square is a serve, oldest first, and the ones without the fault are green. … |
+  | This video came with the app, not from your phone. | This video came with the app. It isn't from your phone. |
+  | What good looks like (a lesson's heading) | When it's right |
+  | An animated drawing of your swing, not your video. | An animated drawing of your swing, so your video stays private. |
+  | It's a coaching aid, not a coach. | It helps you coach yourself; it doesn't replace a coach. |
+  | A real serve from a motion capture lab, … A good one to learn from, not the only right one. | A real serve recorded in a motion-capture lab, … Good serves vary, and this is one to learn from. |
+  | Skilled servers take about a third of a second from the trophy to the hit, and children still learning about half a second. | Skilled servers take about a third of a second from the trophy to the hit. |
+  | Beginners wait at the top for the toss to come down, and pausing there takes some power out of the arm. | Waiting at the top for the toss to come down takes some power out of the arm. |
+  | Elite servers meet the ball at about one and a half times their height, beginners lower. | Strong servers meet the ball at about one and a half times their height. |
+  | The toss goes up over you, not in front. | The toss goes up over your head instead of in front. |
+  | A change, not a fix yet | Changed, but still there |
+
+  Four more are reworded the same way, among them the accuracy page's "from
+  a lab" (now "from a sports lab", after the editor refused "were recorded" as passive) and "the camera, not your serve", and the plans page's "not only the
+  first fix".
+
+  **Two files are left out of the inventory, with the reason in the
+  script.** The fixture plan shows only behind `?fixture`, a developer's
+  switch. A fault's reason for having no demo is never rendered.
+
+  **"Changed, but not fixed yet" was refused** by `drillLoop.test`, which
+  bans "fixed" from a one-serve verdict, so it reads "Changed, but still
+  there".
+
+  Proof: `copyVoice.test.ts` now fails the gate on any line in `COPY.md`
+  with a habit, naming the line and its file. 0 of 2477 lines show one,
+  from 33 at V0.2.
+
+**Wave 1, closed.** Set `v1` in `docs/elevate/gallery/`, the whole tour at
+both sizes: 54 shots, none failed. Each has one lime action or none,
+nothing cut or clipped, no text under 14 px and no console errors.
+
+"Sounds like a coach", rescored from `v1`'s words, phone size:
+
+| Screen | `t4` | `v1` | What moved it |
+|---|---|---|---|
+| 01 Landing | 7 | 8 | the fix is said as a miss |
+| 02, 06, 07, 07b, 09, 22 Reports | 4 | 6 | the key, the names, the comparison's captions and times, the level line, the fine print |
+| 08 Lesson sheet | 6 | 7 | "When it's right"; the coaching mark |
+| 10b Today after a first serve | 6 | 8 | "Your goal: Bend the elbow", with its because line |
+| 11 Today's session sheet | 7 | 8 | the small figures' note |
+| 12 Progress | 5 | 7 | the fault rows' key, the change and steadiness keys |
+| 14b Court screen on real footage | 7 | 8 | the miss, and its first move (T4.2) |
+| 16 Court, strain | 6 | 8 | "I've warned you about your lower back in each of your last 3 sessions." |
+| 17 Court, a fault moving | 7 | 8 | "This fault is smaller than on your last serve." |
+| 21 Practice video, before | 6 | 7 | "the 12 serves a sample checks" |
+| **Mean, all 27 screens** | **6.4** | **7.3** | |
+
+**What holds the reports at 6 is Wave 2's work:**
+- "Why it matters" lines such as "Skilled servers told to lower the tossing
+  arm at a different time met the ball with a more bent hitting arm.";
+- the line under a headline saying it a second time ("Your arm stays
+  straight through the drop…");
+- coaching that names a drill without what you'd feel or how you'd know.
 
 ## Wave 2: coaching a player can use on court
 

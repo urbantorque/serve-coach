@@ -7,7 +7,7 @@ import type { Feature } from './plans'
 
 /** What each feature is, in words a paywall and the plans page share. */
 export const FEATURE_COPY: Record<Feature, { name: string; line: string }> = {
-  breakdown: { name: 'Everything I measured', line: 'Every part of your serve scored, every measurement and every drill, not only the first fix.' },
+  breakdown: { name: 'Everything I measured', line: 'Every part of your serve scored, with every measurement and every drill as well as the first fix.' },
   compare: { name: 'Side by side', line: 'Your serve beside a model serve or your own best, at the same moment.' },
   pathway: { name: 'A plan in steps', line: 'Your goal broken into steps, the next session on court, and when to move up.' },
   sessions: { name: 'Whole practices', line: 'A long practice video checked serve by serve, with numbers for the whole practice.' },

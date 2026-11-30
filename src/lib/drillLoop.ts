@@ -50,7 +50,7 @@ export function flawOfDrill(log: Pick<PracticeLog, 'drill' | 'metricId'>): FlawI
 const LINES: Record<LoopOutcome, (drill: string) => string> = {
   towards: (d) => `After ${d}, this serve moved towards the target, past your usual spread. A good sign, so film a few more to be sure.`,
   away: (d) => `After ${d}, this serve moved away from the target, past your usual spread. One serve can, so film a few more.`,
-  level: (d) => `After ${d}, this serve moved past your usual spread but stayed on target. A change, not a fix.`,
+  level: (d) => `After ${d}, this serve moved past your usual spread but stayed on target. It changed, but the fault is still there.`,
   within: (d) => `After ${d}, this serve sits inside your usual spread. No change I can trust yet, so keep going.`,
   no_usual: (d) => `After ${d}, I don’t know your usual spread for this yet, so this is one serve’s read.`,
   no_usual_clean: (d) => `After ${d}, this serve came back clean of it. I don’t know your usual spread yet, so it is one serve.`,
@@ -66,7 +66,7 @@ const LINES: Record<LoopOutcome, (drill: string) => string> = {
 export const LOOP_VERDICT: Record<LoopOutcome, string> = {
   towards: 'Moving the right way',
   away: 'Moving the wrong way',
-  level: 'A change, not a fix yet',
+  level: 'Changed, but still there',
   within: 'No change yet',
   no_usual: 'Too soon to tell',
   no_usual_clean: 'Gone on this serve',
