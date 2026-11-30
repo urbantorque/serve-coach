@@ -399,7 +399,8 @@ export default function Home({
           <span className="momentum-stat">
             <span className="t-figure tnum">{form.latestTrip.overall}</span>
             <span>
-              typical score{' '}
+              {/* A typical score needs serves to be typical of (Teach T3.4): under three, it is the score so far. */}
+              {sessions.length < 3 ? 'score so far' : 'typical score'}{' '}
               {form.tripDelta !== undefined && deltaStatus(form.tripDelta, 'trip') !== 'flat' && <DeltaChip delta={form.tripDelta} scope="trip" />}
             </span>
           </span>

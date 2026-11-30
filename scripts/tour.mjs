@@ -120,6 +120,18 @@ const SCREENS = [
 
   // Today and Progress
   { group: 'Today and Progress', name: '10-today', title: 'Today, with a season behind it', url: '/?demo=history', wait: 2400 },
+  // Today after one serve (Teach T3.4): the landing's real serve as a stored report, then back.
+  {
+    group: 'Today and Progress',
+    name: '10b-today-first',
+    title: 'Today after a first serve',
+    url: '/?demo=real',
+    wait: 4000,
+    steps: async (p) => {
+      await p.getByRole('button', { name: 'Back' }).first().click()
+      await p.waitForTimeout(1800)
+    },
+  },
   {
     group: 'Today and Progress',
     name: '11-session-sheet',

@@ -55,6 +55,14 @@ check('one stored serve whose fix had no fault: its fix is the goal, its step wh
   assert(text.includes('See how to do it'), 'Today has no way into the fix')
 })
 
+check('after one serve Today says its score so far, never a typical score, and its card opens the report (T3.4)', () => {
+  const one = today([landing()])
+  assert(one.includes('score so far') && !one.includes('typical score'), 'one serve called typical')
+  assert(one.includes('See how to do it'), 'no way back to the report')
+  const several = today(Array.from({ length: 3 }, (_, i) => ({ ...landing(), id: `serve-landing-${i}`, createdAt: Date.now() - (i + 1) * 3_600_000 })))
+  assert(several.includes('typical score'), 'three serves and still not typical')
+})
+
 check('a planned goal keeps its own card: the fallback never doubles it', () => {
   const text = today([stored(sampleAnalysis(DEMO_DIALS.example), 'serve-rig-0')])
   assert((text.match(/Your goal/g) ?? []).length === 1, 'two goal cards')

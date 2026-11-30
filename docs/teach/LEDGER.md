@@ -804,8 +804,27 @@ What the tour doesn't measure yet, and the review found by hand:
 
   Tour `t3`: Today shows the line under the goal, one lime action, nothing
   cut.
-- [ ] **T3.4 Today after the first serve.** It shows the next step and the way
+- [x] **T3.4 Today after the first serve.** It shows the next step and the way
   back to the report, and no "typical" until three serves.
+
+  - **The next step and the way back** came with T1.8's card. "Your goal:
+    Hitting elbow at drop", "Next on court: Swing from behind your back, 10
+    swings, step 2 of 5", and "See how to do it" opens that report.
+  - **"Typical score"** needs serves to be typical of. Under three it reads
+    "score so far".
+  - **The tour** has the shot T0.3 said it lacked: `10b-today-first`, the
+    landing's real serve stored, then back to Today.
+
+  Proof:
+  - `firstFixToday.test.ts`: one serve shows "score so far" and no "typical
+    score", plus the way to the report; three serves show "typical score".
+  - Tour `t3`, `10b-today-first`: phone 1.4 screens and 66 words on the
+    first screen, laptop one screen. One lime action, nothing cut, no
+    console errors.
+  - Scored: Act on it 2 → 7. The next step and its first move are on the
+    first screen; the why and the how are one tap away in the report.
+  - The lime "First serve filmed" card above it is older, a card rather than
+    a button, so the lime count stays at one.
 - [ ] **T3.5 A key to the first report.** Three lines, on the first report
   only.
 - [ ] **T3.6 Headings that answer a player's questions.**
