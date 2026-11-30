@@ -177,14 +177,13 @@ export function FaultGrid({ faults }: { faults: readonly FaultTrend[] }) {
         const older = f.sequence.slice(0, f.sequence.length - recent.length)
         const gone = recent.filter((named) => !named).length
         const need = progressionFor(f.flaw)?.pass
-        const line = faultRowLine(gone, recent.length, need, f.direction)
+        const line = faultRowLine(gone, recent.length, need, f.direction, f.step)
         return (
           <div className="fault-row" key={f.flaw}>
             <div className="fault-row-head">
               <strong>{f.title}</strong>
               <span className={gone >= (need ?? Infinity) || f.direction === 'fewer' ? 'is-better' : undefined}>
                 {line}
-                {f.step ? `, step ${f.step.at} of ${f.step.of}` : ''}
               </span>
             </div>
             <div className="fault-cells" role="img" aria-label={`${f.title}: seen on ${f.named} of ${f.judged} serves, oldest first. ${line}`}>

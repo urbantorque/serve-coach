@@ -7,11 +7,15 @@
  *      immutable, the service worker and `index.html` never cached;
  *   3. a browser: the manifest parses and names its icons, the service worker
  *      takes control, and with the network cut a reload still opens home, and
- *      the example report still opens from it.
+ *      the example report still opens from it;
+ *   4. the first-time path (Teach T3.9): from an empty device, the landing,
+ *      the sample, a real serve uploaded and read, its report, then Today,
+ *      each screen with a heading, one lime action at most, a way back and
+ *      the next step named (`scripts/first-time-path.mjs`).
  *
  * Any gate failing stops the release and says which. `RELEASE_BREAK=<gate>`
  * breaks one on purpose, to prove the gate can fail: typecheck, manifest,
- * worker, offline.
+ * worker, offline, first-time path.
  *
  * The browser is the Playwright that `playwright-cli` installs; this project
  * carries no browser of its own.
@@ -19,8 +23,8 @@
 import { spawnSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { extname, join, normalize } from 'node:path'
+import { playwright, walkFirstTime } from './first-time-path.mjs'
 
 const root = process.cwd()
 const dist = join(root, 'dist')
@@ -74,10 +78,7 @@ const base = `http://127.0.0.1:${server.address().port}`
 console.log(`serving dist at ${base}`)
 
 /* 3. the browser ---------------------------------------------------------- */
-let pw
-for (const p of [join(process.env.APPDATA ?? '', 'npm/node_modules/@playwright/cli/node_modules/playwright'), 'playwright']) {
-  try { pw = createRequire(join(root, 'package.json'))(p); break } catch {}
-}
+const pw = playwright()
 if (!pw) { server.close(); gate('a browser to check with', false, 'install playwright-cli') }
 
 const browser = await pw.chromium.launch({ channel: 'chrome' }).catch(() => pw.chromium.launch())
@@ -113,6 +114,10 @@ try {
     example = await page.waitForSelector('text=This is an example', { timeout: 20000 }).then(() => true, () => false)
   }
   gate('offline', home && example, `home ${home ? 'opened' : 'did not open'}, example ${example ? 'opened' : 'did not open'} with the network off`)
+
+  /* 4. the first-time path ------------------------------------------------ */
+  const path = await walkFirstTime(browser, base, (line) => console.log(`  ${line}`))
+  gate('first-time path', path.ok, path.ok ? `${path.screens.length} screens, each with a heading, one lime at most, a way back and the next step` : path.failures.join('; '))
 } finally {
   await browser.close()
   server.close()

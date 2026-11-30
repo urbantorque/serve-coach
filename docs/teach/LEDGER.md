@@ -911,9 +911,67 @@ What the tour doesn't measure yet, and the review found by hand:
     - the page is 1626 px tall, from 2108;
     - the left pane ends at 1570, the right at 1175;
     - the console is clean.
-- [ ] **T3.8 Progress in plain words.**
-- [ ] **T3.9 The first-time path is a test.** It walks from an empty device,
+- [x] **T3.8 Progress in plain words.**
+
+  Read through on the history demo, two of Progress's lines read as a code
+  rather than as something a player says, and one ran on past its full stop:
+  - **The fault rows.** "Gone on 0 of your last 6. A drill check needs 4."
+    is now "Still there on all of your last 6 serves. Gone on 4 of 6 in a
+    check moves you up a step."
+    - With the mark reached: "Film a check: 4 of 6 like this moves you up a
+      step."
+    - A row never claims a pass, since only a check moves a step.
+  - **The fault rows' step.** A player on a ladder had ", step 2 of 5" tacked
+    on after the line's full stop ("…needs 4., step 2 of 5"). The step is now
+    inside the sentence: "…moves you up from step 2 of 5."
+  - **The grid's key.** "I frame your last six" is now "the box holds your
+    last six".
+
+  The chart's "New scoring" label stays. The sentence under the chart already
+  says what it means. The rest of Progress already reads as sentences, for
+  example "Friday, your 4 serves scored 78 to 82" and "Fastest serve: about
+  85 mph, likely 79 to 90".
+
+  Proof:
+  - `faultRows.test.ts`: every line over 1, 2 and 6 serves, every mark,
+    trend and step (100 lines) is whole sentences, at most 25 words each,
+    within the copy rules, with no "drill check" and no bare "of your last 6".
+    The plan's own example comes out word for word.
+  - Tour `t3`, `12-progress`: phone 2.8 screens, laptop 1.7. One lime,
+    nothing cut. Seen in the dev app at phone size. Clean console.
+- [x] **T3.9 The first-time path is a test.** It walks from an empty device,
   inside `npm run release`.
+
+  `scripts/first-time-path.mjs` walks it in a fresh browser at phone size:
+  the landing, the sample report, back, a real serve uploaded and read, its
+  report, back, then Today.
+  - **The serve** is the landing's own clip (`landing/serve.mp4`, the
+    licensed bench serve), so the walk needs nothing outside the build.
+  - **It asks of every screen** what a first-time player needs:
+    - a heading that says where you are;
+    - one lime action at most;
+    - the next step named in words;
+    - a way back, on every screen under the first.
+  - **It is the fourth gate of `npm run release`**, after offline, and runs
+    on its own against the dev server. `RELEASE_BREAK=first-time path` fails
+    it on purpose, as the other gates do.
+
+  Proof:
+  - `npm run release` passes every gate: "✓ first-time path — 5 screens,
+    each with a heading, one lime at most, a way back and the next step".
+    That is on the built app, with the real read of the uploaded serve.
+  - The probe can fail. With the headings removed and the lime action
+    cloned, it read no heading and two lime actions.
+
+  The walk, on the built app:
+
+  | Screen | Heading | Lime | Way back | Next step |
+  |---|---|---|---|---|
+  | The landing | "Film one serve. See what to fix first." | Film my serve | (the first) | "Film my serve" |
+  | The sample report | "Hitting elbow at drop" | Film your serve | Back | "What to do now: Swing from behind your back" |
+  | The check | "Checking your serve" | none | Cancel | "About a minute or two" |
+  | Its report | "Hitting elbow at drop" | Start the drill | Back | "What to do now: Swing from behind your back" |
+  | Today | "Today" | See how to do it | (the first) | "Next on court: Swing from behind your back" |
 
 ## Wave 4: the close
 
