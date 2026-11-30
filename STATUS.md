@@ -9,7 +9,26 @@ screen scored before and after). Before it, Elevate (`docs/elevate/PROMPT.md`,
 `docs/apex/LEDGER.md`). The visual rules are `DESIGN.md`, and `README.md`
 says how to run it.
 
-The latest programme is **Teach** (`docs/teach/PROMPT.md`, ledger
+The current programme is **Voice** (`docs/voice/PROMPT.md`, ledger
+`docs/voice/LEDGER.md`, tour sets `t4` before and `v1` after Wave 1). It
+works on the words a player reads, the coaching's practicality and what the
+score means.
+- **Wave 0 measured it.** `docs/voice/COPY.md` holds every line a player
+  can read: 2477 of them, checked in the gate. Every screen was scored on
+  "Sounds like a coach", and the lab serves on the app's own scale: about
+  85, so none reaches 100 (`LAB_SERVES`).
+- **Wave 1 is done and live (2026-12-01):**
+  - the comparison says "A good serve", with its source a tap away;
+  - times read as a player would ("about half a second");
+  - each measurement is named as "Your …", and a fix from a row is headed
+    by its miss;
+  - Today's goal says what to do;
+  - the gate fails on any line that reads as machine-written.
+  "Sounds like a coach" rose from 6.4 to 7.3.
+- **Next is Wave 2:** every fix answering six questions, starting with the
+  timing fault. Wave 3 then explains the score.
+
+Before it, **Teach** (`docs/teach/PROMPT.md`, ledger
 `docs/teach/LEDGER.md`, tour sets `t0` before and `t4` after). It started
 from a review of the app end to end, then worked through coaching a player
 can act on, a comparison on their own footage, and a clearer first-time
