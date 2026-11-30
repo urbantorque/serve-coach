@@ -323,7 +323,8 @@ async function probeCuts() {
   for (const word of [...layer.querySelectorAll('.term-word')].filter(visible)) {
     word.click()
     await frame()
-    const meaning = word.parentElement?.querySelector('.term-meaning')
+    // By the id it controls: the meaning may be drawn on the page's top layer, away from the word (T3.1).
+    const meaning = document.getElementById(word.getAttribute('aria-controls') ?? '') ?? word.parentElement?.querySelector('.term-meaning')
     if (meaning) {
       const m = meaning.getBoundingClientRect()
       let by = m.left < -1 || m.right > innerWidth + 1 ? 'the screen' : undefined

@@ -62,14 +62,12 @@
   letter-spacing: var(--tr-title);
 }
 
+/* In full (Teach T3.1): clamped to two lines, it stopped mid-sentence, and the
+   player read "so the racket circles" with nothing after it. */
 .fcard-headline {
   font-size: 14px;
   line-height: var(--lh-snug);
   color: var(--fg-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .fcard-chevron {

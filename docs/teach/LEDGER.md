@@ -730,9 +730,28 @@ What the tour doesn't measure yet, and the review found by hand:
 
 ## Wave 3: a first-time player knows where they are
 
-- [ ] **T3.1 Nothing is cut off.** Meanings open in the top layer, and the
+- [x] **T3.1 Nothing is cut off.** Meanings open in the top layer, and the
   "Everything I measured" cards' headlines aren't clipped mid-sentence.
   Proof: T0.1 reports no meaning cut and no words clipped, on any shot.
+
+  - **`Term`'s meaning** is drawn on the page's top layer, a portal to
+    `body` positioned fixed by the word. It sits under the word, or above
+    where there is no room below, and is moved in from either side to stay 8
+    px inside the screen. It follows on scroll and resize.
+    - The box that cut it no longer contains it: the score card, the
+      picture's caption, a word at the right edge.
+  - **The card headlines** lost their two-line clamp and show in full.
+  - **The tour's probe** finds a meaning by the id its word controls, so a
+    meaning drawn away from its word is still measured.
+
+  Proof: set `t3` re-shoots every screen T0.1 flagged.
+  - The reports (02, 06, 07, 07b, 09), the lesson, the basket and Today, at
+    both sizes, show no meaning cut and no words clipped. That covers "A
+    solid serve to build on", "Likely", "trophy", "racket drop", "Platform
+    stance" and the `.fcard-headline` lines.
+  - The rows cut are T3.2's.
+  - Seen at 1440 by 900: the score's meaning opens in full under the card,
+    on `body`, with a clean console.
 - [ ] **T3.2 A row that scrolls says there's more.** Proof: T0.1 reports no cut
   item without a fade.
 - [ ] **T3.3 One name per fault, everywhere.** Proof: a test finds every
