@@ -7,6 +7,7 @@ import { momentsFor, weekRecap } from '../lib/moments'
 import MomentCard from '../components/MomentCard'
 import FirstFixCard from '../components/FirstFixCard'
 import { programmeFor } from '../lib/programme'
+import { becauseLine } from '../lib/analysis/verdict'
 import { LANDING_PEEK } from '../lib/samplePeek'
 import { practiceHeadline, type PracticeFocus } from '../lib/practice'
 import { faultForMetric, filmable } from '../lib/analysis/progressions'
@@ -349,6 +350,8 @@ export default function Home({
             <span className="next-title t-headline" id="next-title">
               {programme.title}
             </span>
+            {/* The fault's own name, as the report and Progress say it (Teach T3.3). */}
+            {programme.goal.kind === 'fault' && <span className="next-meta">{becauseLine(programme.goal.flaw)}</span>}
             <span className="next-road" aria-label={`${current.label} of ${programme.weeks.length}`}>
               {programme.weeks.map((w) => (
                 <span key={w.label} className={`next-tick next-tick--${w.state}`} />

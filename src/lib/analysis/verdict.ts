@@ -702,6 +702,18 @@ export function faultMoveLine(move: FaultMove, alreadyNamed = false): string | u
 const lowerFirst = (s: string): string =>
   /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s
 
+/**
+ * Why a goal is the goal, in the fault's own name (Teach T3.3): "Because your
+ * tossing arm comes down early." Today's goal says what to do ("Keep your
+ * tossing arm up"), the report, the court screen and Progress what is wrong;
+ * this line under the goal is the same title they use, so a player can see
+ * the four places are about one thing.
+ */
+export function becauseLine(flaw: FlawId): string | undefined {
+  const title = FLAW_COPY[flaw]?.title
+  return title ? `Because ${lowerFirst(title)}.` : undefined
+}
+
 /* ------------------------------------------------------------ for the lint -- */
 
 /**

@@ -775,8 +775,35 @@ What the tour doesn't measure yet, and the review found by hand:
   The gate caught the mask written as `#000`: a colour is named only in
   `tokens.css` (`styleTokens.test.ts`). A mask reads only opacity, so it
   uses `var(--ink)`. Split stylesheets stay at 19.38 kB gzip of 20.
-- [ ] **T3.3 One name per fault, everywhere.** Proof: a test finds every
+- [x] **T3.3 One name per fault, everywhere.** Proof: a test finds every
   screen's words agree, for every fault.
+
+  The three names already came from three tables:
+  - what's wrong: `VERDICT_TABLES.flaws[flaw].title`, which the report, the
+    court screen and Progress lead with;
+  - what to do: `GOAL_TITLE`, Today's goal;
+  - what was measured: the row's label, in the check rows, with the body's
+    readout beside it.
+
+  The gap was Today. Its goal never said which fault it was for, so "Keep
+  your tossing arm up" and "Your tossing arm comes down early" read as two
+  things. Under the goal, Today now says "Because your tossing arm comes down
+  early." (`becauseLine`). That is the same title, from the same table the
+  first screen already loads.
+  - A fix from a card row was already one name: Today's card, the report's
+    title and the check row all use the row's label.
+  - Its drill names are drills, and T1.2 removed the one that repeated its
+    fix.
+
+  Proof: `faultNames.test.ts` (2 checks).
+  - Every fault with a goal has a because line in its own title, within the
+    copy rules.
+  - For the rig's planned fault (toss arm), the report, the court screen,
+    Today (goal and because line) and Progress all carry "Your tossing arm
+    comes down early".
+
+  Tour `t3`: Today shows the line under the goal, one lime action, nothing
+  cut.
 - [ ] **T3.4 Today after the first serve.** It shows the next step and the way
   back to the report, and no "typical" until three serves.
 - [ ] **T3.5 A key to the first report.** Three lines, on the first report
