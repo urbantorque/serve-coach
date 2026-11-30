@@ -138,7 +138,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
 
       {/* Why the drill is worth a week (C1.3): what the fault costs, and good, cited or marked. */}
       {lesson && (
-        <details className="drill-ladder drill-lesson">
+        <details className="drill-ladder drill-lesson" open>
           <summary>
             Why it matters
             <Icon name="chevron" size={14} />
@@ -162,7 +162,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
       )}
 
       {ladder && onLadder && (
-        <details className="drill-ladder">
+        <details className="drill-ladder" open>
           <summary>
             All {ladder.steps.length} steps
             <Icon name="chevron" size={14} />

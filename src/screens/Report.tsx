@@ -33,7 +33,8 @@ import { faultMetric, faultMoment, momentChecks } from '../lib/lookFor'
 import { targetDrawn } from '../lib/analysis/targetShape'
 import TargetShape from '../components/TargetShape'
 import { progressionFor, rungFor, startingRung } from '../lib/analysis/progressions'
-import { ladderOfFix, measuredLine, missOfFocus } from '../lib/analysis/fixPlan'
+import { ladderOfFix, lessonOfFix, measuredLine, missOfFocus } from '../lib/analysis/fixPlan'
+import { fromLine } from '../lib/analysis/lessons'
 import { causeOn } from '../lib/analysis/causes'
 import { secondFix } from '../lib/analysis/twoFixes'
 import { ownGoodLine, ownGoodServe } from '../lib/ownGood'
@@ -394,6 +395,8 @@ export default function Report({
         <div className="watch" ref={playerRef}>
           {body}
         </div>
+        {/* On a laptop the moment sits under the clip, so the fix's one action stays on the first screen (Teach T1.7). */}
+        {momentCard}
       </section>
     ) : (
       <details className="report-more" open={watchOpen} onToggle={(e) => setWatchOpen((e.currentTarget as HTMLDetailsElement).open)}>
@@ -470,6 +473,9 @@ export default function Report({
   }
   const firstDrill = drillOf(first)
   const secondDrill = two.item ? drillOf(two.item) : undefined
+  // Why the first fix matters, cited or marked, and the steps after this one (T1.7).
+  const firstCost = lessonOfFix(first, firstMiss)?.costs[0]
+  const thenSteps = firstLadder && firstRung >= 0 ? firstLadder.steps.slice(firstRung + 1).map((s) => s.name) : []
 
   // A basket judged against the fix on screen, or against the fault the player
   // was drilling when that is no longer this report's first fix.
@@ -507,6 +513,8 @@ export default function Report({
 
   // Fresh out of the analysis: played through once. Reopened, it opens at rest.
   const fresh = 'frames' in analysis && !example
+  // After the four answers, not between the number and the fix (N7.6); on a laptop, under the clip (Teach T1.7).
+  const momentCard = moment && (settled || !fresh) ? <MomentCard moment={moment} quiet /> : null
   const clip = videoUrl ?? kept?.url
   const speed = analysis.speed && 'speed' in analysis.speed ? analysis.speed.speed : undefined
   const unit = readPrefs().speedUnit ?? defaultSpeedUnit()
@@ -788,8 +796,22 @@ export default function Report({
           <p className="hero-why">
             <Cue text={first.why} />
           </p>
-          {measured && <p className="hero-note">{measured}</p>}
+          {/* The lesson on the page (T1.7): what I saw, what causes it, why it matters. */}
+          {measured ? (
+            <p className="hero-note">{measured}</p>
+          ) : (
+            focusRow?.insight && (
+              <p className="hero-note">
+                <Cue text={focusRow.insight} />
+              </p>
+            )
+          )}
           {cause && <p className="hero-note">{cause.line}</p>}
+          {firstCost && (
+            <p className="hero-note">
+              <strong>Why it matters:</strong> {firstCost.text} {fromLine(firstCost.from)}
+            </p>
+          )}
           {below && tally}
           {/* The shape to aim for, under the fix it belongs to (B1.1), where the
               studio's clip has the picture. */}
@@ -856,9 +878,15 @@ export default function Report({
               {firstDrill.reps}
               {firstLadder && firstRung >= 0 ? `, step ${firstRung + 1} of ${firstLadder.steps.length}` : ''}
             </span>
+            <span className="now-meta">{firstDrill.how}</span>
           </span>
           <Icon name="chevron" size={20} />
         </button>
+        {thenSteps.length > 0 && (
+          <p className="hero-note">
+            <strong>Next steps:</strong> {thenSteps.join(', ')}.
+          </p>
+        )}
         {/* The second thing to work on, on the report's own screen (T1.6): never a third. */}
         {two.item && secondDrill && (
           <button className="plan-item" onClick={() => setLesson(secondAt)}>
@@ -874,8 +902,7 @@ export default function Report({
           </button>
         )}
         {two.follows && <p className="hero-note">{two.follows}</p>}
-        {/* After the four answers, not between the number and the fix (N7.6). */}
-        {moment && (settled || !fresh) && <MomentCard moment={moment} quiet />}
+        {!studio && momentCard}
       </section>
 
       {/* The drills after the two on screen are part of the full breakdown (N6.4). */}

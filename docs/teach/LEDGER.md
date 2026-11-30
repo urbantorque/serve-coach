@@ -455,9 +455,55 @@ What the tour doesn't measure yet, and the review found by hand:
 
   Memory "two to four drills" now reads "up to two in full" (the owner,
   2026-11-30).
-- [ ] **T1.7 The fix is a lesson on the page.** What I saw, why it matters,
+- [x] **T1.7 The fix is a lesson on the page.** What I saw, why it matters,
   try this and then, on the report itself. Proof: a rendering test, and the
   phone's first screen.
+
+  Under the first fix's title, on the report itself:
+  - **What I saw.** The player's own time, or the row's own line of what the
+    body did ("Your arm stays straight through the drop, so the racket
+    circles round your side").
+  - **The cause**, when the serve shows one.
+  - **Why it matters.** The lesson's first cost, with its source or its
+    coaching mark.
+  - **"What to do now"**, which now carries the step's how.
+  - **Next steps**, the rungs after this one ("Next steps: Racket arm a beat
+    behind, Half pace, keep the count, Play ten points").
+
+  The lesson sheet opens with "Why it matters" and "All 5 steps" open. A
+  closed fold had hidden the whole lesson on a first look.
+
+  Found on the tour (`t1`): the longer fix pushed the laptop report's one
+  lime action, "Start the drill", below the first screen on 06 and 07.
+  - The moment card ("First serve filmed") now sits under the clip in the
+    left pane on a laptop, which also fills that pane's empty foot (review
+    3g); on a phone it stays where N7.6 put it.
+  - Laptop lime is back to one on every report.
+
+  Tour `t1` against `t0`, all with one lime action and no console errors:
+
+  | Shot | Phone: screens, first-screen words | Laptop: screens, first-screen words |
+  |---|---|---|
+  | 02 Sample report | 1.9 → 2.3, 87 → 137 | 1.8 → 2.1, 95 → 185 |
+  | 06 Fresh report | 2.4 → 2.6, 100 → 128 | 2.1 → 2.2, 128 → 166 |
+  | 07 Reopened | 2.3 → 2.5, 97 → 125 | 2.1 → 2.2, 132 → 170 |
+  | 07b Real footage | 2.0 → 2.4, 81 → 132 | 2.0 → 2.1, 97 → 187 |
+  | 09 After a drill | 2.6 → 2.8, 124 → 145 | 2.3 → 2.5, 183 → 201 |
+
+  The words went up because the owner asked for the why and the how, and they
+  are now on the page. The phone's first screen of the real report holds the
+  title, the fix, what I saw, why it matters, the score and "What to do now"
+  with the step's name. The step's how sits under the fold, and the fixed
+  "Start the drill" bar half covers the step's name.
+
+  Proof:
+  - `lessonOnPage.test.ts` (3 checks): a timing fix (own time, why cited to
+    Tubez, the how, next steps), the landing's real fix (what I saw, why
+    marked as coaching, next steps), and a named fault on the rig (its
+    lesson's why, its ladder's next steps).
+  - `render.test.ts`: the lesson's folds start open.
+
+  The cut meanings from T0.1 are unchanged; they are T3.1's.
 - [ ] **T1.8 Today carries the fix from the first serve.** Proof: Today with
   the landing's serve stored shows "Your goal" and "Next on court".
 

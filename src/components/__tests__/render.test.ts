@@ -504,7 +504,7 @@ check('the report answers on its first screen, then the plan, the serve, and one
   assert(!out.includes('Send to my coach') && !out.includes('Save or share this report'), 'the three stacked exits came back')
 })
 
-check('a fix opens to a lesson: the feel, how the step is passed, the ladder folded (L4.2, lift)', () => {
+check('a fix opens to a lesson: the feel, how the step is passed, the ladder and why open (L4.2, Teach T1.7)', () => {
   const analysis = sampleAnalysis(DEMO_DIALS.injury)
   const escaped = (s: string) => s.replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;')
   const plan = causalPlan(analysis.triage, analysis.diagnosis)
@@ -513,8 +513,10 @@ check('a fix opens to a lesson: the feel, how the step is passed, the ladder fol
   const rung = ladder.steps.findIndex((s) => s.name === plan[0].drill.name)
   const step = ladder.steps[rung]
   const lesson = html(createElement(DrillCard, { item: plan[0], racket: 'right', rung, onLadderStep: noop }))
-  // The ladder starts folded; the feel does not.
-  assert(/<details class="drill-ladder">/.test(lesson), 'the ladder started open')
+  // The ladder and the why start open (Teach T1.7): the lesson is what the
+  // player opened the sheet for, and a fold hid all of it on a first look.
+  assert(/<details class="drill-ladder" open="">/.test(lesson), 'the ladder started folded')
+  assert(/<details class="drill-ladder drill-lesson" open="">/.test(lesson), 'why it matters started folded')
   assert(lesson.includes(escaped(ladder.cue)), 'the feel is folded away')
   assert(lesson.includes(escaped(stepCheckLine(ladder, step))), 'the step doesn’t say how it is passed')
   assert(
