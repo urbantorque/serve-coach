@@ -1,0 +1,319 @@
+{
+  "takenAt": "2026-11-30T05:01:14.674Z",
+  "commit": "5569ef49",
+  "shots": [
+    {
+      "name": "02-sample-report",
+      "title": "The sample report",
+      "group": "First run",
+      "size": "laptop",
+      "screens": 2.2,
+      "clipped": 0,
+      "clippedText": [],
+      "controls": 21,
+      "firstScreenControls": 12,
+      "words": 290,
+      "firstScreenWords": 186,
+      "limeActions": 1,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 0.81,
+      "shot": "t2/laptop/02-sample-report.jpg",
+      "full": "t2/laptop/02-sample-report-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage"
+      ],
+      "rowsCut": [],
+      "console": []
+    },
+    {
+      "name": "06-report-fresh",
+      "title": "A fresh report",
+      "group": "The report",
+      "size": "laptop",
+      "screens": 2.3,
+      "clipped": 0,
+      "clippedText": [],
+      "controls": 51,
+      "firstScreenControls": 21,
+      "words": 327,
+      "firstScreenWords": 166,
+      "limeActions": 1,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 0.79,
+      "shot": "t2/laptop/06-report-fresh.jpg",
+      "full": "t2/laptop/06-report-fresh-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage",
+        "“Likely” by .hero-stage"
+      ],
+      "rowsCut": [],
+      "console": []
+    },
+    {
+      "name": "07-report-reopened",
+      "title": "A report reopened",
+      "group": "The report",
+      "size": "laptop",
+      "screens": 2.3,
+      "clipped": 0,
+      "clippedText": [],
+      "controls": 39,
+      "firstScreenControls": 20,
+      "words": 328,
+      "firstScreenWords": 171,
+      "limeActions": 1,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 0.79,
+      "shot": "t2/laptop/07-report-reopened.jpg",
+      "full": "t2/laptop/07-report-reopened-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage",
+        "“Likely” by .hero-stage"
+      ],
+      "rowsCut": [],
+      "console": []
+    },
+    {
+      "name": "07b-report-real",
+      "title": "A report on real footage",
+      "group": "The report",
+      "size": "laptop",
+      "screens": 2.2,
+      "clipped": 0,
+      "clippedText": [],
+      "controls": 30,
+      "firstScreenControls": 13,
+      "words": 298,
+      "firstScreenWords": 209,
+      "limeActions": 1,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 0.81,
+      "shot": "t2/laptop/07b-report-real.jpg",
+      "full": "t2/laptop/07b-report-real-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage"
+      ],
+      "rowsCut": [],
+      "console": []
+    },
+    {
+      "name": "08-lesson-sheet",
+      "title": "The lesson sheet",
+      "group": "The report",
+      "size": "laptop",
+      "screens": 2.3,
+      "clipped": 0,
+      "clippedText": [],
+      "controls": 12,
+      "firstScreenControls": 11,
+      "words": 328,
+      "firstScreenWords": 174,
+      "limeActions": 0,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 0.58,
+      "shot": "t2/laptop/08-lesson-sheet.jpg",
+      "full": "t2/laptop/08-lesson-sheet-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [
+        ".watch-moments: “Trophy”"
+      ],
+      "console": []
+    },
+    {
+      "name": "09-report-after-drill",
+      "title": "The report after a drill",
+      "group": "The report",
+      "size": "laptop",
+      "screens": 2.7,
+      "clipped": 0,
+      "clippedText": [],
+      "controls": 40,
+      "firstScreenControls": 18,
+      "words": 402,
+      "firstScreenWords": 201,
+      "limeActions": 1,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 0.79,
+      "shot": "t2/laptop/09-report-after-drill.jpg",
+      "full": "t2/laptop/09-report-after-drill-full.jpg",
+      "meaningsCut": [
+        "“A solid serve to build on” by .hero-stage",
+        "“Likely” by .hero-stage"
+      ],
+      "rowsCut": [],
+      "console": []
+    },
+    {
+      "name": "02-sample-report",
+      "title": "The sample report",
+      "group": "First run",
+      "size": "phone",
+      "screens": 2.4,
+      "clipped": 1,
+      "clippedText": [
+        "“through the drop, so the racket circles ” in .fcard-headline"
+      ],
+      "controls": 29,
+      "firstScreenControls": 6,
+      "words": 293,
+      "firstScreenWords": 137,
+      "limeActions": 1,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 1,
+      "shot": "t2/phone/02-sample-report.jpg",
+      "full": "t2/phone/02-sample-report-full.jpg",
+      "meaningsCut": [
+        "“racket drop” by .hero-stage"
+      ],
+      "rowsCut": [],
+      "console": []
+    },
+    {
+      "name": "06-report-fresh",
+      "title": "A fresh report",
+      "group": "The report",
+      "size": "phone",
+      "screens": 2.8,
+      "clipped": 2,
+      "clippedText": [
+        "“, your front shoulder follows it, and yo” in .fcard-headline",
+        "“before the swing, so your legs have litt” in .fcard-headline"
+      ],
+      "controls": 53,
+      "firstScreenControls": 8,
+      "words": 310,
+      "firstScreenWords": 128,
+      "limeActions": 1,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 1,
+      "shot": "t2/phone/06-report-fresh.jpg",
+      "full": "t2/phone/06-report-fresh-full.jpg",
+      "meaningsCut": [
+        "“trophy” by .hero-stage",
+        "“Platform stance” by the screen"
+      ],
+      "rowsCut": [
+        ".watch-moments: “On target. Racket drop”"
+      ],
+      "console": []
+    },
+    {
+      "name": "07-report-reopened",
+      "title": "A report reopened",
+      "group": "The report",
+      "size": "phone",
+      "screens": 2.8,
+      "clipped": 2,
+      "clippedText": [
+        "“, your front shoulder follows it, and yo” in .fcard-headline",
+        "“before the swing, so your legs have litt” in .fcard-headline"
+      ],
+      "controls": 46,
+      "firstScreenControls": 7,
+      "words": 298,
+      "firstScreenWords": 125,
+      "limeActions": 1,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 1,
+      "shot": "t2/phone/07-report-reopened.jpg",
+      "full": "t2/phone/07-report-reopened-full.jpg",
+      "meaningsCut": [
+        "“trophy” by .hero-stage",
+        "“Platform stance” by the screen"
+      ],
+      "rowsCut": [
+        ".watch-moments: “On target. Racket drop”"
+      ],
+      "console": []
+    },
+    {
+      "name": "07b-report-real",
+      "title": "A report on real footage",
+      "group": "The report",
+      "size": "phone",
+      "screens": 2.6,
+      "clipped": 1,
+      "clippedText": [
+        "“through the drop, so the racket circles ” in .fcard-headline"
+      ],
+      "controls": 38,
+      "firstScreenControls": 7,
+      "words": 293,
+      "firstScreenWords": 132,
+      "limeActions": 1,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 1,
+      "shot": "t2/phone/07b-report-real.jpg",
+      "full": "t2/phone/07b-report-real-full.jpg",
+      "meaningsCut": [
+        "“racket drop” by .hero-stage"
+      ],
+      "rowsCut": [],
+      "console": []
+    },
+    {
+      "name": "08-lesson-sheet",
+      "title": "The lesson sheet",
+      "group": "The report",
+      "size": "phone",
+      "screens": 2.8,
+      "clipped": 2,
+      "clippedText": [
+        "“, your front shoulder follows it, and yo” in .fcard-headline",
+        "“before the swing, so your legs have litt” in .fcard-headline"
+      ],
+      "controls": 12,
+      "firstScreenControls": 9,
+      "words": 298,
+      "firstScreenWords": 70,
+      "limeActions": 0,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 0.94,
+      "shot": "t2/phone/08-lesson-sheet.jpg",
+      "full": "t2/phone/08-lesson-sheet-full.jpg",
+      "meaningsCut": [],
+      "rowsCut": [],
+      "console": []
+    },
+    {
+      "name": "09-report-after-drill",
+      "title": "The report after a drill",
+      "group": "The report",
+      "size": "phone",
+      "screens": 3.1,
+      "clipped": 1,
+      "clippedText": [
+        "“, your front shoulder follows it, and yo” in .fcard-headline"
+      ],
+      "controls": 47,
+      "firstScreenControls": 6,
+      "words": 372,
+      "firstScreenWords": 145,
+      "limeActions": 1,
+      "underFloor": [],
+      "sideways": false,
+      "widthUse": 1,
+      "shot": "t2/phone/09-report-after-drill.jpg",
+      "full": "t2/phone/09-report-after-drill-full.jpg",
+      "meaningsCut": [
+        "“trophy” by .hero-stage",
+        "“Platform stance” by the screen"
+      ],
+      "rowsCut": [
+        ".watch-moments: “On target. Racket drop”"
+      ],
+      "console": []
+    }
+  ]
+}
