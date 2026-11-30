@@ -975,5 +975,87 @@ What the tour doesn't measure yet, and the review found by hand:
 
 ## Wave 4: the close
 
-- [ ] **T4.1 The close.** Re-shoot the tour, rescore every screen on the
+- [x] **T4.1 The close.** Re-shoot the tour, rescore every screen on the
   eight questions, update `STATUS.md`, push, and check the live site.
+
+  Set `t4` in `docs/elevate/gallery/`, the whole tour at both sizes: 54 shots,
+  none failed. On every shot:
+  - one lime action or none;
+  - nothing cut off, by a box, a meaning or a row;
+  - no text under 14 px, and nothing scrolls sideways;
+  - no console errors;
+  - no laptop pane runs a screen past the other (the most is 0.8).
+
+  **Against `t0`**, the shots Teach changed:
+
+  | Shot | Phone: screens, first-screen words | Laptop: screens |
+  |---|---|---|
+  | 02 Sample report | 1.9 → 2.4, 87 → 137 | 1.8 → 1.7 |
+  | 06 Fresh report | 2.4 → 3, 100 → 141 | 2.1 → 2.2 |
+  | 07 Reopened | 2.3 → 2.9, 97 → 138 | 2.1 → 2.2 |
+  | 07b Real footage | 2.0 → 2.8, 81 → 138 | 2.0 → 1.8 |
+  | 08 Lesson sheet | 2.3 → 2.9, 70 | 2.1 → 2.2 |
+  | 09 After a drill | 2.6 → 3.1, 124 → 145 | 2.3 → 2.2 |
+  | 10b Today after a first serve | new: 1.4, 66 | new: 1 |
+  | 22 Basket | 2.5 → 3.1, 100 → 141 | 2.3 → 2.2 |
+
+  The cost is on the phone: a report is half a screen to most of a screen
+  taller. That is the coaching now on the page: the lesson under the fix, a
+  second fix, and a comparison that says what it shows. A laptop report is
+  as tall as before or shorter, since the pictures moved beside the words
+  (T3.7).
+
+  **The rescore.** Every screen on all eight questions, from `t4`'s shots at
+  both sizes. The seven carry over from `t0` where Teach didn't touch the
+  screen. A bold number is changed.
+
+  | Screen | Purpose | Action | Mine | Width | Words | Visuals | Taps | Act on it |
+  |---|---|---|---|---|---|---|---|---|
+  | 01 Landing | 9 | 8 | 5 | 7 | 7 | 5 | 9 | 8 |
+  | 02 Sample report | 8 → **9** | 7 | 6 | 7 → **8** | 7 | 8 | 9 | 3 → **7** |
+  | 03 Camera’s first-time card | 9 | 8 | – | 6 | 9 | 7 | 9 | 8 |
+  | 04 Filming guide | 9 | 8 | – | 8 | 8 | 8 | 7 | 8 |
+  | 05 Checking a clip | 9 | 9 | 8 | 6 | 7 | 7 | 10 | – |
+  | 06 Fresh report | 8 → **9** | 8 | 7 → **8** | 8 → **9** | 7 | 7 → **8** | 9 | 5 → **8** |
+  | 07 Report, reopened | 8 → **9** | 8 | 7 → **8** | 8 → **9** | 7 | 7 → **8** | 9 | 5 → **8** |
+  | 07b Report on real footage | 8 → **9** | 8 | 9 | 8 → **9** | 7 | 8 → **9** | 9 | 3 → **8** |
+  | 08 Lesson sheet | 8 | 7 | 7 | 8 | 8 | 9 | 7 → **8** | 7 → **8** |
+  | 09 Report after a drill | 8 → **9** | 7 | 7 | 8 → **9** | 7 | 6 → **7** | 9 | 6 → **8** |
+  | 10 Today | 8 | 9 | 6 → **7** | 7 | 8 | 6 | 9 | 7 → **8** |
+  | 10b Today, after a first serve | 8 | 9 | 7 | 7 | 8 | 6 | 9 | 7 |
+  | 11 Today’s session sheet | 8 | 8 | 6 | 8 | 7 | 7 | 9 | 7 |
+  | 12 Progress | 8 | 8 | 8 | 8 | 8 → **9** | 7 | 9 | 4 → **6** |
+  | 13 Settings | 8 | 9 | – | 8 | 8 | – | 9 | – |
+  | 13b Settings, never chosen | 8 | 9 | – | 8 | 8 | – | 9 | – |
+  | 14 Court screen | 8 | 8 | 6 | 8 | 7 | 5 | 10 | 6 |
+  | 14b Court screen on real footage | 8 | 8 | 8 | 7 | 7 | 6 | 10 | 4 |
+  | 15 Court, refused | 9 | 9 | – | 5 | 8 | 4 | 10 | 8 |
+  | 15b Court, refused: not all in the picture | 9 | 9 | – | 8 | 8 | 7 | 10 | 9 |
+  | 16 Court, strain | 8 | 8 | 6 | 8 | 6 | 5 | 10 | 6 |
+  | 17 Court, a fault moving | 8 | 8 | 7 | 8 | 8 | 5 | 10 | 7 |
+  | 18 Guided set | 8 | 8 | 6 | 8 | 8 | 5 | 10 | 8 |
+  | 19 Guided set, passed | 7 | 8 | 6 | 8 | 7 | 5 | 9 | 8 |
+  | 20 Practice video, checked | 7 | 8 | 5 | 6 | 7 | 6 | 7 | 5 |
+  | 21 Practice video, before | 9 | 8 | – | 6 | 7 | 7 | 9 | 7 |
+  | 22 Basket | 7 | 8 | 6 | 8 | 7 | 6 | 9 | 5 → **7** |
+  | **Mean** | **8.3** | **8.1** | **6.8** | **7.6** | **7.5** | **6.5** | **9.1** | **7.3** |
+
+  `t0`'s means were 8.2, 8.1, 6.6, 7.4, 7.4, 6.4, 9.1 and 6.3. "Act on it"
+  rises from 6.3 to 7.3. The four reports that scored 3 to 6 now score 7
+  or 8. Each now says what to work on, why it matters, what to do now with
+  its first step and the steps after it, and what to look at beside a good
+  serve.
+  - **Words hold at 7 on the reports.** The lines are plainer, but there
+    are more of them on a phone's first screen (about 140 from 80 to 100).
+  - **Progress (4 → 6)** now says what moves you up. Its rows still have no
+    button of their own.
+
+  **Still open:**
+  - **The court screen on real footage (14b, Act on it 4).** With no drill
+    under way it names the fault, "Hitting elbow at drop", and not its
+    first move. The report's cue, "Bend the elbow and lead up with it",
+    would fit under the title.
+  - **The width measure.** The report sits at its container's ceiling,
+    0.81 of 0.83 on a 1440 px laptop (T3.7).
+  - **The coach's read** of the 21 new lessons and ladders, and 60 fps
+    serves, are the owner's (`docs/next/OWNER-STEPS.md`).

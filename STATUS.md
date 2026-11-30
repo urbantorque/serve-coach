@@ -9,12 +9,14 @@ screen scored before and after). Before it, Elevate (`docs/elevate/PROMPT.md`,
 `docs/apex/LEDGER.md`). The visual rules are `DESIGN.md`, and `README.md`
 says how to run it.
 
-The current programme is **Teach** (`docs/teach/PROMPT.md`, ledger
-`docs/teach/LEDGER.md`, baseline tour set `t0`). It starts from a review of
-the app end to end, then works through coaching a player can act on, a
-comparison on their own footage, and a clearer first-time path.
+The latest programme is **Teach** (`docs/teach/PROMPT.md`, ledger
+`docs/teach/LEDGER.md`, tour sets `t0` before and `t4` after). It started
+from a review of the app end to end, then worked through coaching a player
+can act on, a comparison on their own footage, and a clearer first-time
+path. All four waves are done and live (2026-11-30). Every screen was
+rescored on eight questions, and "Act on it" rose from 6.3 to 7.3.
 
-Waves 0, 1 and 2 are done and live (2026-11-30):
+Waves 0, 1 and 2:
 - **The tour.** It catches cut-off boxes.
 - **The coaching.** Every one of the 29 graded misses has a full fix:
   ladder, lesson, and causes read off the same serve.
@@ -27,8 +29,23 @@ Waves 0, 1 and 2 are done and live (2026-11-30):
   check row lights its part.
 - **The ghost** over the player's video was measured and left out (T2.4).
 
-Next is Wave 3: cut-off text, one name per fault, Today after a first serve,
-and the first-time path.
+Wave 3, a first-time player knows where they are:
+- **Nothing is cut off.** Meanings sit on the top layer, and a row that
+  scrolls fades at its edge.
+- **One name per fault** on every screen. Today's goal says "Because …" with
+  the fault's own name.
+- **Today after a first serve** shows its next step, and says "score so
+  far" until there are three serves.
+- **A first report has a key** to the page, until "Got it". The report's
+  headings follow a player's questions.
+- **On a laptop** the report's pictures sit on the left and its words on the
+  right.
+- **Progress** says its fault rows in a player's words.
+- **`npm run release`** walks the first-time path from an empty device.
+
+Still open from Teach:
+- the court screen on real footage names the fault but not its first move;
+- the coach's read of the new lessons (`docs/next/OWNER-STEPS.md`).
 
 Finished ledgers from earlier loops are in `docs/history/` and `docs/next/`, with
 the full design record that used to be the README
