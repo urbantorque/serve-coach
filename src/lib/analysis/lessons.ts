@@ -89,6 +89,11 @@ export const SOURCES = {
     short: 'Kibler, 1995, as Kovacs reports it',
     ref: 'Kibler WB 1995, reported in Kovacs M, Ellenbecker T. Sports Health 2011;3:504-513. doi:10.1177/1941738111414175',
   },
+  // The band `loadRatio` is graded against already cites it (`coaching.ts`).
+  tubez2021: {
+    short: 'Tubez and others, 2021',
+    ref: 'Tubez F, et al. Evolution of the trophy position along the tennis serve player’s development. Sports Biomech 2021. PMID 30689538',
+  },
 } as const satisfies Record<string, Source>
 
 export type SourceId = keyof typeof SOURCES

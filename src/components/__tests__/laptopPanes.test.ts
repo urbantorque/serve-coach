@@ -26,7 +26,7 @@ heading('The laptop in two panes (Mirror Wave 4)')
 check('the lesson and today’s session are wide sheets, each in two panes (M4.1)', () => {
   const out = renderToStaticMarkup(createElement(Sheet, { open: true, onClose: () => {}, title: 'x', wide: true, children: 'y' }))
   assert(out.includes('class="sheet sheet--wide"'), 'a wide sheet isn’t marked wide')
-  assert(/<Sheet wide open=\{lesson !== undefined\}/.test(read('src/screens/Report.tsx')), 'the lesson isn’t a wide sheet')
+  assert(/<Sheet\s+wide\s+open=\{lesson !== undefined\}/.test(read('src/screens/Report.tsx')), 'the lesson isn’t a wide sheet')
   assert(/<Sheet wide open=\{sheet === 'session'\}/.test(read('src/screens/Home.tsx')), 'today’s session isn’t a wide sheet')
   assert(has('.sheet--wide', /max-width:\s*920px/), 'a wide sheet isn’t wider on a laptop')
   assert(has('.sheet--wide .drill-card > .fault-demo', /grid-column:\s*1/), 'the lesson’s pictures don’t hold the left pane')

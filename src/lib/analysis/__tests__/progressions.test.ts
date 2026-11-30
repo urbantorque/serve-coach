@@ -29,9 +29,16 @@ import { drillIdFor } from '../triage'
 import { causalPlan, drillFor } from '../verdict'
 import type { Severity } from '../tiers'
 import { cueIssues } from '../voice'
+import { MISS_COACHING } from '../missCoaching'
 import { assert, check, heading, note, report } from './harness'
 
 const named = FLAWS.filter((f) => !f.notNamed).map((f) => f.flaw)
+
+/** Every ladder a player can be handed: a fault's, and a miss's own (Teach T1.2). */
+const everyLadder = () => [
+  ...everyProgression(),
+  ...Object.entries(MISS_COACHING).map(([miss, c]) => [miss, c!.ladder] as const),
+]
 
 heading('Every fault the engine names has a ladder')
 
@@ -84,8 +91,8 @@ check('cues, steps, the easier way in and the mistake all pass the lint', () => 
 check('no step asks for a pause or a freeze in the swing', () => {
   // Holding a position mid-serve is how a player learns to stop at the top and
   // start again from still — the hitch. The coaching sources that use holds say
-  // so, and the ladders were written without them.
-  for (const [flaw, p] of everyProgression()) {
+  // so, and the ladders were written without them. A miss's own ladder too (Teach T1.2).
+  for (const [flaw, p] of everyLadder()) {
     for (const s of p.steps) {
       assert(!/\b(pause|freeze|stop)\b/i.test(s.how), `${flaw}: "${s.name}" asks the swing to stop`)
     }
@@ -94,7 +101,7 @@ check('no step asks for a pause or a freeze in the swing', () => {
 
 check('"drop" is only ever the racket drop', () => {
   // The app owns the word: the ball falls, the racket drops.
-  for (const [flaw, p] of everyProgression()) {
+  for (const [flaw, p] of everyLadder()) {
     for (const line of [p.cue, p.easier, p.mistake, ...p.steps.map((s) => s.how)]) {
       assert(!/\bball (drops|dropping)\b|\bdrop the ball\b/i.test(line), `${flaw}: "${line}" drops a ball`)
     }
@@ -164,7 +171,7 @@ check('no drill the app can hand out asks the swing to stop', () => {
   const reachable: [string, Drill][] = [
     ...Object.entries(DRILLS).map(([k, d]) => [`DRILLS.${k}`, d] as [string, Drill]),
     ...Object.entries(FUNDAMENTALS).map(([k, f]) => [`area ${k}`, f.drill] as [string, Drill]),
-    ...everyProgression().flatMap(([flaw, p]) => p.steps.map((s) => [`${flaw} ladder`, s] as [string, Drill])),
+    ...everyLadder().flatMap(([key, p]) => p.steps.map((s) => [`${key} ladder`, s] as [string, Drill])),
   ]
   for (const id of Object.keys(METRICS)) {
     for (const type of Object.keys(SERVE_TYPES) as ServeType[]) {

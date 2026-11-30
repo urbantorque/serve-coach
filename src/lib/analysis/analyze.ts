@@ -1134,10 +1134,14 @@ export function pickFocus(fundamentals: Fundamental[]): Analysis['focus'] {
   // exercise for the row: the practice card keeps a kick's drill the same way.
   const own = worst.metric.drill ?? worst.area.drill
   const typed = worst.metric.drill && worst.metric.drill.name !== METRICS[worst.metric.id]?.drill.name
+  // A miss with its own ladder (Teach T1.2) hands out its step, and says which
+  // miss it is, so the lesson can show the rest of that ladder.
+  const resolved = typed ? { drill: own } : drillForMetric(worst.metric.id, own, undefined, undefined, missSide(worst.metric))
   return {
     title: worst.metric.label,
     why: worst.metric.fix ?? worst.metric.insight,
-    drill: typed ? own : drillForMetric(worst.metric.id, own, undefined, undefined, missSide(worst.metric)).drill,
+    drill: resolved.drill,
+    ...('miss' in resolved && resolved.miss ? { miss: resolved.miss } : {}),
   }
 }
 

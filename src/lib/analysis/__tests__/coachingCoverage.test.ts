@@ -15,6 +15,7 @@
  */
 import { METRICS } from '../coaching'
 import { everyMissPlan, fixPlanForMiss, partsOf as planParts } from '../fixPlan'
+import { POINTS, THREE_DEPTHS } from '../ladderSteps'
 import { fromLine } from '../lessons'
 import { drillForMetric, stepCheckLine, type MissSide } from '../progressions'
 import { cueIssues } from '../voice'
@@ -34,19 +35,15 @@ const SHORT = new Set([
   'elbowAtDrop/low',
   'elbowAtDrop/high',
   'handUnderElbow/low',
-  'dropToContact/low',
-  'dropToContact/high',
   'contactHeight/high',
   'ballContactHeight/low',
   'ballContactHeight/high',
   'armExtension/low',
   'armExtension/high',
-  'loadRatio/low',
-  'loadRatio/high',
 ])
 
-/** Misses whose drill says the fix again in other words, and so gives nothing to do. */
-const REPEATS = new Set(['loadRatio/high'])
+/** Misses whose drill says the fix again in other words, and so gives nothing to do. Emptied by T1.2. */
+const REPEATS = new Set<string>([])
 
 /** Measurements whose two sides hand out the same drill, for opposite problems. */
 const BOTH_SIDES = new Set([
@@ -57,11 +54,9 @@ const BOTH_SIDES = new Set([
   'shoulderTilt',
   'dropDepth',
   'elbowAtDrop',
-  'dropToContact',
   'contactHeight',
   'ballContactHeight',
   'armExtension',
-  'loadRatio',
 ])
 
 interface Miss {
@@ -94,7 +89,13 @@ function adds(fix: string, drill: { how: string }): string[] {
 }
 
 /** Every drill a side of a measurement can hand out: its plan's steps. */
-const drillsFor = (metric: string, side: MissSide): Set<string> => new Set(fixPlanForMiss(metric, side)!.steps.map((s) => s.name))
+const drillsFor = (metric: string, side: MissSide): Set<string> =>
+  new Set(
+    fixPlanForMiss(metric, side)!
+      .steps // The match steps that close many ladders aren't a drill for either problem.
+      .filter((s) => s !== POINTS && s !== THREE_DEPTHS)
+      .map((s) => s.name),
+  )
 
 heading('Every graded miss, and what it is coached with')
 

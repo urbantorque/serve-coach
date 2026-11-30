@@ -46,7 +46,8 @@ import { DRILLS, FUNDAMENTALS } from './coaching'
 import type { BodyAxis } from './axes'
 import type { Diagnosis } from './diagnose'
 import { FLAWS, MIN_EVIDENCE, type FlawId } from './flaws'
-import { MISS_COACHING, missKey, type MissKey } from './missCoaching'
+import { ENGINE, POINTS, THREE_DEPTHS, selfChecked, served } from './ladderSteps'
+import { MISS_ALIASES, MISS_COACHING, missKey, type MissKey } from './missCoaching'
 import { CARD_SIGNAL, SIGNALS, type Severity } from './tiers'
 import type { Triage } from './triage'
 import type { Drill, FundamentalId } from './types'
@@ -62,10 +63,6 @@ export type StepCheck = { by: 'engine' } | { by: 'self'; bar: string }
 
 /** A rung: a drill that says how it is passed. The type is what makes every step declare one. */
 export type Step = Drill & { check: StepCheck }
-
-const ENGINE: StepCheck = { by: 'engine' }
-const served = (drill: Drill): Step => ({ ...drill, check: ENGINE })
-const selfChecked = (drill: Drill, bar: string): Step => ({ ...drill, check: { by: 'self', bar } })
 
 export interface Progression {
   /** One thing to feel, about the ball, the racket or the court. */
@@ -88,21 +85,6 @@ export interface Progression {
 
 /** How many serves a check is made over: one short basket. */
 export const CHECK_SERVES = 6
-
-/** Steps that close several ladders, written once. */
-const POINTS: Step = {
-  name: 'Play ten points',
-  how: 'Play ten points, two serves each, and keep the change you have been working on in every serve.',
-  reps: '10 points',
-  check: ENGINE,
-}
-
-const THREE_DEPTHS: Step = {
-  name: 'Serve to three lengths',
-  how: 'Serve two into the box, two past the service line and two to the back fence. Repeat three times.',
-  reps: '3 rounds',
-  check: ENGINE,
-}
 
 const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
   // The tossing arm let down early (L5.4): held up with no swing first, then
@@ -547,7 +529,18 @@ export function progressionFor(flaw: FlawId, axis?: BodyAxis): Progression | und
  */
 export function progressionForMiss(metric: string, side: MissSide): Progression | undefined {
   const flaw = faultForMetric(metric, side)
-  return (flaw ? progressionFor(flaw) : undefined) ?? MISS_COACHING[missKey(metric, side)]?.ladder
+  return (flaw ? progressionFor(flaw) : undefined) ?? ladderForMiss(missKey(metric, side))
+}
+
+/**
+ * A miss's own ladder (Teach T1.2): written for it in `missCoaching.ts`, or the
+ * fault's that its own line names (`MISS_ALIASES`). Borrowed, not shared: the
+ * player's rung on it is the miss's, and nothing judges serves against that
+ * fault for it, because the engine never named the fault on this serve.
+ */
+export function ladderForMiss(miss: MissKey): Progression | undefined {
+  const alias = MISS_ALIASES[miss]
+  return alias ? progressionFor(alias) : MISS_COACHING[miss]?.ladder
 }
 
 /**
@@ -679,7 +672,7 @@ export function drillForMetric(
   const ladder = flaw ? progressionFor(flaw) : undefined
   if (flaw && ladder) return { drill: ladder.steps[rungFor(flaw, ladder, rungs, severity)], flaw }
   const miss = side ? missKey(metricId, side) : undefined
-  const mine = miss ? MISS_COACHING[miss]?.ladder : undefined
+  const mine = miss ? ladderForMiss(miss) : undefined
   if (!miss || !mine) return { drill: own }
   return { drill: mine.steps[rungFor(miss, mine, rungs, severity)], miss }
 }

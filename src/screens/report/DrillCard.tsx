@@ -2,14 +2,20 @@ import { useState, type ReactNode } from 'react'
 import FaultDemoPanel from '../../components/FaultDemoPanel'
 import { Cue, Icon } from '../../components/primitives'
 import type { DrillCheck } from '../../lib/analysis/progressions'
-import { CHECK_SERVES, drillCheckLine, filmable, progressionFor, stepCheckLine } from '../../lib/analysis/progressions'
+import { CHECK_SERVES, drillCheckLine, filmable, stepCheckLine } from '../../lib/analysis/progressions'
 import type { Analysis } from '../../lib/analysis/types'
 import type { Session } from '../../lib/storage/db'
 import { hasDemo } from '../../lib/faultDemoDials'
-import { COST_NAME, LESSONS, fromLine } from '../../lib/analysis/lessons'
+import { COST_NAME, fromLine } from '../../lib/analysis/lessons'
+import { ladderOfFix, lessonOfFix } from '../../lib/analysis/fixPlan'
+import type { MissKey } from '../../lib/analysis/missCoaching'
 import { MOVE_UP } from '../../lib/phrases'
 
 type PlanItem = Analysis['focus']
+
+/** A miss's served step: filmed, and passed by the player against the reports. */
+const missStepLine = (ladder: { pass: number }) =>
+  `Film ${CHECK_SERVES} serves on this step, and move up when ${ladder.pass} of their reports no longer name this.`
 
 interface Props {
   item: PlanItem
@@ -29,6 +35,10 @@ interface Props {
   ownGood?: string
   /** The serve this lesson is about, for its own figure beside the model's fix (Mirror M3.3). */
   own?: Analysis | Session
+  /** The card row and side a fix with no fault came from: its own ladder and lesson (Teach T1.2). */
+  miss?: MissKey
+  /** What I saw, in the player's own seconds, for a fix about timing. */
+  measured?: string
 }
 
 /**
@@ -38,17 +48,25 @@ interface Props {
  * Moving a step is always the player's tap. A ladder that moved itself would be
  * a ladder nobody trusted.
  */
-export default function DrillCard({ item, racket, check, rung, onLadderStep, drilled, onFilmCheck, season, ownGood, own }: Props) {
-  const ladder = item.flaw ? progressionFor(item.flaw, item.axis) : undefined
+export default function DrillCard({ item, racket, check, rung, onLadderStep, drilled, onFilmCheck, season, ownGood, own, miss, measured }: Props) {
+  const ladder = ladderOfFix(item, miss)
   const onLadder = Boolean(ladder) && rung >= 0
   const drill = ladder && onLadder ? ladder.steps[rung] : item.drill
   const [movedTo, setMovedTo] = useState<number>()
   const flaw = item.flaw
-  const lesson = flaw ? LESSONS[flaw] : undefined
+  // The rung is kept by the fault, or by the miss whose own ladder this is.
+  const key = flaw ?? miss
+  const lesson = lessonOfFix(item, miss)
+  /*
+   * A miss's served steps aren't counted from a filmed basket yet: the checks
+   * judge a named fault. So the player moves up on any of its steps, against
+   * its reports, and the bar says so rather than promising a count.
+   */
+  const selfMoved = (step: { check: { by: string } }) => step.check.by === 'self' || !flaw
 
   const move = (to: number) => {
-    if (!flaw || !onLadderStep) return
-    onLadderStep(flaw, to, rung)
+    if (!key || !onLadderStep) return
+    onLadderStep(key, to, rung)
     setMovedTo(to)
   }
   const now = movedTo !== undefined && ladder ? `Now on step ${movedTo + 1} of ${ladder.steps.length}: ${ladder.steps[movedTo].name}.` : undefined
@@ -56,6 +74,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
   return (
     <div className="drill-card focus-drill">
       <p className="drill-for">{item.title}</p>
+      {measured && <p className="drill-note">{measured}</p>}
       {onLadder && ladder && (
         <p className="drill-step-of">
           Step {rung + 1} of {ladder.steps.length}
@@ -95,8 +114,8 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
 
       {!check && ladder && onLadder && (
         <div className="drill-check">
-          <p>{now ?? stepCheckLine(ladder, ladder.steps[rung])}</p>
-          {onLadderStep && flaw && movedTo === undefined && ladder.steps[rung].check.by === 'self' && rung < ladder.steps.length - 1 && (
+          <p>{now ?? (flaw || ladder.steps[rung].check.by === 'self' ? stepCheckLine(ladder, ladder.steps[rung]) : missStepLine(ladder))}</p>
+          {onLadderStep && key && movedTo === undefined && selfMoved(ladder.steps[rung]) && rung < ladder.steps.length - 1 && (
             <button className="btn btn--ghost btn--full" onClick={() => move(rung + 1)}>
               I can do this, move up a step
             </button>
@@ -154,7 +173,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
                 </span>
                 <span className="drill-step-how">{step.how}</span>
                 <span className="drill-step-reps">
-                  {step.reps}, {step.check.by === 'engine' ? 'film it to check' : 'check it yourself'}
+                  {step.reps}, {step.check.by === 'engine' ? (flaw ? 'film it to check' : 'film it and check its reports') : 'check it yourself'}
                 </span>
               </li>
             ))}
@@ -166,7 +185,9 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
             <strong>Watch for:</strong> <Cue text={ladder.mistake} />
           </p>
           <p className="drill-note">
-            For a step you film, you move up when {ladder.pass} of {CHECK_SERVES} serves show none of this fault.
+            {flaw
+              ? `For a step you film, you move up when ${ladder.pass} of ${CHECK_SERVES} serves show none of this fault.`
+              : missStepLine(ladder)}
           </p>
         </details>
       )}

@@ -7,6 +7,7 @@ import type { BodyAxis } from './axes'
 import type { Stretch } from './slowMotion'
 import type { CameraSettings } from '../framing/camera'
 import type { DrillCheck } from './progressions'
+import type { MissKey } from './missCoaching'
 import type { RacketEstimate } from './racket'
 import type { Triage as TriageResult } from './triage'
 import type { ContactRead } from './contact'
@@ -328,8 +329,12 @@ export interface Analysis {
    * `flaw` and `axis` name the fault it came from, when it came from one —
    * absent for the measurement-ranking fallback and for every report saved
    * before they were carried. Only the fault demonstration reads them.
+   *
+   * `miss` names the card row and side the fallback came from (Teach T1.2),
+   * so the lesson can hand out that miss's own ladder and lesson. A report
+   * saved before it is read back by the row's label (`missOfFocus`).
    */
-  focus: { title: string; why: string; drill: Drill; flaw?: FlawId; axis?: BodyAxis }
+  focus: { title: string; why: string; drill: Drill; flaw?: FlawId; axis?: BodyAxis; miss?: MissKey }
   /**
    * The six keyframes as a tracked body — see `storage/poseTrack.ts`.
    *

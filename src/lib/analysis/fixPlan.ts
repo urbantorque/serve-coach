@@ -18,9 +18,10 @@
 import { METRICS } from './coaching'
 import type { FlawId } from './flaws'
 import { LESSONS, type Lesson } from './lessons'
-import { MISS_COACHING, missKey, type MissKey } from './missCoaching'
-import { drillForMetric, faultForMetric, progressionFor, progressionForMiss, type MissSide, type Progression } from './progressions'
-import type { Drill } from './types'
+import { MISS_ALIASES, MISS_COACHING, missKey, type MissKey } from './missCoaching'
+import { drillForMetric, faultForMetric, ladderForMiss, missSide, progressionFor, progressionForMiss, type MissSide, type Progression } from './progressions'
+import { SOFT_MEASUREMENT } from './softness'
+import type { Analysis, Drill, Fundamental, PhaseId } from './types'
 
 export interface FixPlan {
   /** The named fault whose ladder this is, where the miss reaches one. */
@@ -61,16 +62,75 @@ export function fixPlanForMiss(metric: string, side: MissSide): FixPlan | undefi
   const ladder = progressionForMiss(metric, side)
   const lesson = lessonForMiss(metric, side)
   const flaw = faultForMetric(metric, side)
-  // Keyed by the fault where its ladder coaches the miss, so a rung moved on one is the other's.
+  // Keyed by the fault where the row shares its number, so a rung moved on one is the other's.
   const keyed = flaw && progressionFor(flaw) ? { flaw } : { miss: missKey(metric, side) }
   if (ladder) return { ...keyed, saw, fix, steps: ladder.steps, ladder, lesson }
   return { ...keyed, saw, fix, steps: [drillForMetric(metric, copy.drill, undefined, undefined, side).drill], lesson }
 }
 
-/** What a miss costs and what good looks like: its fault's lesson, or its own. */
+/** What a miss costs and what good looks like: the fault's it shares a number with, or its own. */
 export function lessonForMiss(metric: string, side: MissSide): Lesson | undefined {
   const flaw = faultForMetric(metric, side)
-  return (flaw ? LESSONS[flaw] : undefined) ?? MISS_COACHING[missKey(metric, side)]?.lesson
+  return (flaw ? LESSONS[flaw] : undefined) ?? lessonForMissKey(missKey(metric, side))
+}
+
+/** A miss's own lesson: written for it, or the fault's its own line names (`MISS_ALIASES`). */
+export function lessonForMissKey(miss: MissKey): Lesson | undefined {
+  const alias = MISS_ALIASES[miss]
+  return alias ? LESSONS[alias] : MISS_COACHING[miss]?.lesson
+}
+
+/**
+ * Which miss a report's fix is about (Teach T1.2): the one it names, or, for a
+ * report saved before fixes named one, the row its title is the label of, on
+ * the side its value fell. Undefined for a fix from a named fault.
+ */
+export function missOfFocus(focus: Analysis['focus'], fundamentals: readonly Fundamental[]): MissKey | undefined {
+  if (focus.flaw) return undefined
+  if (focus.miss) return focus.miss
+  const row = fundamentals.flatMap((f) => f.metrics).find((m) => m.label === focus.title)
+  const side = row ? missSide(row) : undefined
+  return row && side ? missKey(row.id, side) : undefined
+}
+
+/** A fix's ladder: its fault's, or its miss's own. */
+export const ladderOfFix = (item: Analysis['focus'], miss?: MissKey): Progression | undefined =>
+  item.flaw ? progressionFor(item.flaw, item.axis) : miss ? ladderForMiss(miss) : undefined
+
+/** A fix's lesson: its fault's, or its miss's own. */
+export const lessonOfFix = (item: Analysis['focus'], miss?: MissKey): Lesson | undefined =>
+  item.flaw ? LESSONS[item.flaw] : miss ? lessonForMissKey(miss) : undefined
+
+/** The timings a miss is about, from one moment to another, and how a player says the span. */
+const SPANS: Partial<Record<string, { from: PhaseId; to: PhaseId; said: string }>> = {
+  loadRatio: { from: 'trophy', to: 'contact', said: 'From the trophy to the hit' },
+  dropToContact: { from: 'drop', to: 'contact', said: 'From the racket drop to the hit' },
+}
+
+/**
+ * What I saw, in the player's own seconds (Teach T1.2): "From the trophy to
+ * the hit took you about 0.62 s, give or take 0.03 s."
+ *
+ * On the serve's clock, not the file's: a slow-motion clip's stretch is taken
+ * out. "Give or take" is one sampled frame, the most the two moments can be
+ * placed apart by when each is placed to the nearest frame. Nothing when the
+ * row itself is soft, which is also how a clip that looked slowed down with no
+ * stretch to undo it is hedged (`confidence.ts`, `realTime`).
+ */
+export function measuredLine(miss: MissKey, a: Pick<Analysis, 'phases' | 'quality' | 'fundamentals' | 'stretch'>): string | undefined {
+  const metric = miss.slice(0, miss.lastIndexOf('/'))
+  const span = SPANS[metric]
+  if (!span) return undefined
+  const row = a.fundamentals.flatMap((f) => f.metrics).find((m) => m.id === metric)
+  if (!row || (row.confidence ?? 1) < SOFT_MEASUREMENT) return undefined
+  const from = a.phases.find((p) => p.id === span.from)
+  const to = a.phases.find((p) => p.id === span.to)
+  const fps = a.quality?.sampledFps
+  if (!from || !to || !fps || fps <= 0) return undefined
+  const factor = a.stretch?.factor && a.stretch.factor > 0 ? a.stretch.factor : 1
+  const seconds = (to.t - from.t) / factor
+  if (!(seconds > 0 && seconds < 3)) return undefined
+  return `${span.said} took you about ${seconds.toFixed(2)} s, give or take ${(1 / fps / factor).toFixed(2)} s.`
 }
 
 /** Every graded miss's plan, in card order: the 29 the coverage test counts. */

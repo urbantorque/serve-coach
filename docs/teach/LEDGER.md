@@ -201,9 +201,76 @@ What the tour doesn't measure yet, and the review found by hand:
     lesson line with its source.
 
   Nothing a player sees changed: the table is empty.
-- [ ] **T1.2 Timing first: the owner's fix.** Trophy to contact and drop to
+- [x] **T1.2 Timing first: the owner's fix.** Trophy to contact and drop to
   contact, both ways, with the player's own time beside Tubez 2021's. Proof:
   complete in T0.2; the drill no longer repeats the fix.
+
+  `missCoaching.ts` now has full coaching for three misses, each with a
+  ladder (feel, five steps, easier way in, mistake, bar) and a lesson. Every
+  claim is cited or marked as coaching. They come from the research brief's
+  faults 11 and 12 and its drop drills:
+  - **Slow after the trophy**, `loadRatio/high`, the owner's fix:
+    - Ball in a sock, then Count it out loud (one, two, three), then
+      Racket arm a beat behind, then Half pace, keep the count, then Play
+      ten points.
+    - Easier: start with the racket up behind your head.
+    - Watch for: holding the trophy pose.
+    - Why: Tubez 2021 (a third of a second in skilled servers, half in
+      children, now in `SOURCES`) and coaching.
+  - **Rushed after the trophy**, `loadRatio/low`: Bend as you toss, Hop the
+    line, a counted service-line serve, three lengths, points. Watch for:
+    the double knee bend.
+  - **A slow swing from the drop**, `dropToContact/high`: Loose overarm
+    throws, Swish at the ball, Loose arm serve, three lengths, points.
+    Watch for: squeezing the grip.
+
+  **A short swing from the drop**, `dropToContact/low`, borrows the racket
+  drop's ladder and lesson (`MISS_ALIASES`), because its own line says to
+  let the racket fall first.
+  - It keeps its own rung.
+  - It is never judged as that fault, because the engine didn't name the
+    fault on the serve.
+
+  `ladderSteps.ts` holds the step builders and the two closing steps, so
+  "Play ten points" is one object everywhere.
+
+  **What the player sees.** The fallback fix now names its miss
+  (`focus.miss`). A report kept from before finds its miss by the row's
+  label (`missOfFocus`); its old drill isn't on the ladder, so it starts
+  where a new one would.
+  - The report says the player's own time under the fix: "From the trophy
+    to the hit took you about 0.42 s, give or take 0.03 s." (`measuredLine`)
+    - It is on the serve's clock, with slow motion's stretch taken out.
+    - Give or take one sampled frame.
+    - Nothing when the row is soft.
+  - "What to do now" reads "Count it out loud, 10 swings, step 2 of 5".
+  - The lesson shows the time, the step, the feel, the bar, the why with
+    its sources, all five steps, the easier way in and the mistake.
+  - A miss's served steps aren't counted from a filmed basket yet: the
+    checks judge named faults. So the player moves up on any step, and the
+    bar says "Film 6 serves on this step, and move up when 4 of their
+    reports no longer name this". No filmed check is offered.
+
+  **Proof.** `coachingCoverage.test.ts`: 12 of 29 complete, no drill
+  repeating its fix, both-sides down to 10. The match steps that close many
+  ladders aren't counted as a drill for either side.
+  - `progressions.test.ts`: its no-stopping, no-pause and "drop" lints now
+    cover the miss ladders.
+  - `missCoaching.test.ts` (5 checks): on the landing's real serve made slow
+    after the trophy, the fix names its miss and hands out "Count it out
+    loud", step 2 of 5.
+    - A report kept from before finds its miss and starts on the ladder.
+    - The time reads 0.42 s, give or take 0.03 s, and the same at four
+      times slow motion, give or take 0.01 s.
+    - A soft row gives no time.
+    - The lesson shows every part, and offers no filmed check.
+
+  Seen in the dev app at phone size, with a fresh load: no console errors.
+
+  Not reached:
+  - Today still has no goal from a ladder-less fix (T1.8).
+  - The report's page still shows one line under the fix; the lesson's
+    parts move onto it in T1.7.
 - [ ] **T1.3 The arm and the racket.** Elbow at the drop, hand under the
   elbow, a drop too deep, the arm at contact, shoulder tilt.
 - [ ] **T1.4 The legs and the toss.** Knee bend, release height, the ball

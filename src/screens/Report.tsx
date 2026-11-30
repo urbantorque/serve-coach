@@ -32,7 +32,8 @@ import Term from '../components/Term'
 import { faultMetric, faultMoment, momentChecks } from '../lib/lookFor'
 import { targetDrawn } from '../lib/analysis/targetShape'
 import TargetShape from '../components/TargetShape'
-import { progressionFor, rungFor } from '../lib/analysis/progressions'
+import { progressionFor, rungFor, startingRung } from '../lib/analysis/progressions'
+import { ladderOfFix, measuredLine, missOfFocus } from '../lib/analysis/fixPlan'
 import { ownGoodLine, ownGoodServe } from '../lib/ownGood'
 import { LOOP_VERDICT, drillLoop, loopNext } from '../lib/drillLoop'
 import TrackPlayer from '../components/TrackPlayer'
@@ -431,15 +432,24 @@ export default function Report({
     ),
   )
 
+  /** The miss a fix is about, where it came from a card row (Teach T1.2). */
+  const missOf = (item: Analysis['focus']) => missOfFocus(item, analysis.fundamentals)
   /** Where one fix's drill sits on its ladder, or -1 where it has none. */
   const rungOf = (item: Analysis['focus']): number => {
-    const own = item.flaw ? progressionFor(item.flaw, item.axis) : undefined
-    if (!own || !item.flaw) return -1
+    const miss = missOf(item)
+    const own = ladderOfFix(item, miss)
+    const key = item.flaw ?? miss
+    if (!own || !key) return -1
     const at = own.steps.findIndex((s) => s.name === item.drill.name)
-    const stored = rungs?.[item.flaw]
-    return stored !== undefined && Number.isInteger(stored) && stored >= 0 && stored < own.steps.length ? stored : at
+    const stored = rungs?.[key]
+    if (stored !== undefined && Number.isInteger(stored) && stored >= 0 && stored < own.steps.length) return stored
+    // A report kept from before its miss had a ladder named a drill that isn't on it: start where a new one would.
+    return at >= 0 || item.flaw ? at : startingRung(own)
   }
-  const firstLadder = first.flaw ? progressionFor(first.flaw, first.axis) : undefined
+  const firstMiss = missOf(first)
+  const firstLadder = ladderOfFix(first, firstMiss)
+  // What I saw, in the player's own seconds, for a fix about timing (T1.2).
+  const measured = firstMiss ? measuredLine(firstMiss, analysis) : undefined
   const firstRung = rungOf(first)
   const firstDrill = firstLadder && firstRung >= 0 ? firstLadder.steps[firstRung] : first.drill
 
@@ -760,6 +770,7 @@ export default function Report({
           <p className="hero-why">
             <Cue text={first.why} />
           </p>
+          {measured && <p className="hero-note">{measured}</p>}
           {below && tally}
           {/* The shape to aim for, under the fix it belongs to (B1.1), where the
               studio's clip has the picture. */}
@@ -1387,10 +1398,17 @@ export default function Report({
         )}
       </div>
 
-      <Sheet wide open={lesson !== undefined} onClose={() => setLesson(undefined)} title={lesson !== undefined ? (plan[lesson]?.drill.name ?? first.drill.name) : ''}>
+      <Sheet
+        wide
+        open={lesson !== undefined}
+        onClose={() => setLesson(undefined)}
+        title={lesson === 0 ? firstDrill.name : lesson !== undefined ? (plan[lesson]?.drill.name ?? first.drill.name) : ''}
+      >
         {lesson !== undefined && plan[lesson] && (
           <DrillCard
             item={lesson === 0 ? { ...first, drill: firstDrill } : plan[lesson]}
+            miss={missOf(plan[lesson])}
+            measured={lesson === 0 ? measured : undefined}
             racket={analysis.handedness}
             own={example ? undefined : analysis}
             ownGood={plan[lesson].flaw ? ownGoodLine(sessions, analysis, plan[lesson].flaw!) : undefined}
