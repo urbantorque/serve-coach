@@ -169,8 +169,38 @@ What the tour doesn't measure yet, and the review found by hand:
 
 ## Wave 1: coaching you can act on
 
-- [ ] **T1.1 One shape for a fix** (`FixPlan`). Proof: every one of the 29
+- [x] **T1.1 One shape for a fix** (`FixPlan`). Proof: every one of the 29
   misses builds one, and every line passes `voice.ts`.
+
+  `lib/analysis/fixPlan.ts`. A plan holds:
+  - what I saw, and the fix;
+  - the steps, most guided first;
+  - the rest of a ladder: feel, easier way in, mistake, bar;
+  - the lesson: what it costs and what good looks like.
+
+  `partsOf` names which of the seven parts a plan has. Every graded miss
+  resolves to one plan, from one of two places:
+  - the fault it shares a number with, whose ladder and lesson are already
+    written (8 misses, keyed by the fault, so a rung moved on one is the
+    other's);
+  - the miss's own coaching, keyed `metric/side`, in the new
+    `lib/analysis/missCoaching.ts` (21 misses, empty until T1.2).
+
+  A plan with no ladder keeps its one drill as its only step.
+  - `progressions.ts` gains `progressionForMiss`.
+  - `drillForMetric` hands out a miss's own ladder step, on the player's rung
+    for that miss, once one exists. `rungFor` takes a miss key as well as a
+    fault.
+  - Runtime imports go one way: `progressions.ts` reads `missCoaching.ts`,
+    which takes only types back.
+
+  Proof: `coachingCoverage.test.ts` now reads every part through the plans.
+  - 29 plans for 29 misses, 8 keyed by a fault and 21 by the miss.
+  - All 274 lines a plan can show pass `cueIssues`: what I saw, the fix,
+    every step's name, how and bar, the feel, easier and mistake, and every
+    lesson line with its source.
+
+  Nothing a player sees changed: the table is empty.
 - [ ] **T1.2 Timing first: the owner's fix.** Trophy to contact and drop to
   contact, both ways, with the player's own time beside Tubez 2021's. Proof:
   complete in T0.2; the drill no longer repeats the fix.

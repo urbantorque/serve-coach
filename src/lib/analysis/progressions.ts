@@ -46,6 +46,7 @@ import { DRILLS, FUNDAMENTALS } from './coaching'
 import type { BodyAxis } from './axes'
 import type { Diagnosis } from './diagnose'
 import { FLAWS, MIN_EVIDENCE, type FlawId } from './flaws'
+import { MISS_COACHING, missKey, type MissKey } from './missCoaching'
 import { CARD_SIGNAL, SIGNALS, type Severity } from './tiers'
 import type { Triage } from './triage'
 import type { Drill, FundamentalId } from './types'
@@ -540,6 +541,16 @@ export function progressionFor(flaw: FlawId, axis?: BodyAxis): Progression | und
 }
 
 /**
+ * The ladder for a graded miss (Teach T1.1): the fault's, where the row shares
+ * its number with one, or the miss's own (`missCoaching.ts`). Undefined for a
+ * miss with neither, which keeps its one drill.
+ */
+export function progressionForMiss(metric: string, side: MissSide): Progression | undefined {
+  const flaw = faultForMetric(metric, side)
+  return (flaw ? progressionFor(flaw) : undefined) ?? MISS_COACHING[missKey(metric, side)]?.ladder
+}
+
+/**
  * Where a ladder starts for a fault this bad (L4.2), until the player moves.
  *
  * A fault the engine calls serious starts on the most guided step, a medium
@@ -633,12 +644,13 @@ export function areaOfFault(flaw: FlawId): FundamentalId | undefined {
  * this ladder has it, or else where the fault's severity starts it (L4.2).
  */
 export function rungFor(
-  flaw: FlawId,
+  /** The fault, or the miss (`metric/side`) whose own ladder this is (Teach T1.1). */
+  key: FlawId | MissKey,
   ladder: Progression,
   rungs?: Partial<Record<string, number>>,
   severity?: Severity,
 ): number {
-  const stored = rungs?.[flaw]
+  const stored = rungs?.[key]
   if (stored !== undefined && Number.isInteger(stored) && stored >= 0 && stored < ladder.steps.length) {
     return stored
   }
@@ -651,8 +663,10 @@ export function rungFor(
  * A row that reads the same number as a fault hands out that fault's ladder,
  * on the player's rung, so the practice card, the fallback focus and the
  * report's plan cannot give three exercises for one fault. A row with no
- * fault keeps its own drill, which the caller passes in already resolved for
- * the serve type.
+ * fault hands out its miss's own ladder where it has one (Teach T1.1,
+ * `missCoaching.ts`), on the player's rung for that miss; otherwise it keeps
+ * its own drill, which the caller passes in already resolved for the serve
+ * type.
  */
 export function drillForMetric(
   metricId: string,
@@ -660,11 +674,14 @@ export function drillForMetric(
   rungs?: Partial<Record<string, number>>,
   severity?: Severity,
   side?: MissSide,
-): { drill: Drill; flaw?: FlawId } {
+): { drill: Drill; flaw?: FlawId; miss?: MissKey } {
   const flaw = faultForMetric(metricId, side)
   const ladder = flaw ? progressionFor(flaw) : undefined
-  if (!flaw || !ladder) return { drill: own }
-  return { drill: ladder.steps[rungFor(flaw, ladder, rungs, severity)], flaw }
+  if (flaw && ladder) return { drill: ladder.steps[rungFor(flaw, ladder, rungs, severity)], flaw }
+  const miss = side ? missKey(metricId, side) : undefined
+  const mine = miss ? MISS_COACHING[miss]?.ladder : undefined
+  if (!miss || !mine) return { drill: own }
+  return { drill: mine.steps[rungFor(miss, mine, rungs, severity)], miss }
 }
 
 /**

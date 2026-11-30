@@ -14,8 +14,10 @@
  * and Teach's Wave 1 empties them.
  */
 import { METRICS } from '../coaching'
-import { LESSONS } from '../lessons'
-import { drillForMetric, faultForMetric, progressionFor, type MissSide } from '../progressions'
+import { everyMissPlan, fixPlanForMiss, partsOf as planParts } from '../fixPlan'
+import { fromLine } from '../lessons'
+import { drillForMetric, stepCheckLine, type MissSide } from '../progressions'
+import { cueIssues } from '../voice'
 import { assert, check, heading, note, report } from './harness'
 
 /** Misses with one line and one drill: no ladder, no lesson. */
@@ -73,22 +75,8 @@ const misses: Miss[] = Object.entries(METRICS).flatMap(([metric, m]) =>
   (['low', 'high'] as const).filter((side) => m.fix[side]).map((side) => ({ key: `${metric}/${side}`, metric, side, fix: m.fix[side] })),
 )
 
-/** The parts of a fix a miss has, by name. */
-function partsOf(miss: Miss): Record<string, boolean> {
-  const m = METRICS[miss.metric]
-  const flaw = faultForMetric(miss.metric, miss.side)
-  const ladder = flaw ? progressionFor(flaw) : undefined
-  const lesson = flaw ? LESSONS[flaw] : undefined
-  return {
-    saw: Boolean(m.insight[miss.side]),
-    why: Boolean(lesson?.costs.length),
-    feel: Boolean(ladder?.cue),
-    steps: (ladder?.steps.length ?? 0) >= 3,
-    easier: Boolean(ladder?.easier),
-    mistake: Boolean(ladder?.mistake),
-    bar: (ladder?.pass ?? 0) > 0,
-  }
-}
+/** The parts of a fix a miss has, by name, read through its plan (T1.1). */
+const partsOf = (miss: Miss): Record<string, boolean> => planParts(fixPlanForMiss(miss.metric, miss.side)!)
 
 const STOP = new Set('a an the to of and or your you it its from on in at with so as all way then this that is be by for'.split(' '))
 const content = (s: string) => new Set(s.toLowerCase().replace(/\*\*/g, '').match(/[a-z’']+/g)?.filter((w) => !STOP.has(w)) ?? [])
@@ -105,19 +93,37 @@ function adds(fix: string, drill: { how: string }): string[] {
   return [...content(drill.how)].filter((w) => !said.has(w))
 }
 
-/** Every drill a side of a measurement can hand out: its ladder's steps, or its own. */
-function drillsFor(metric: string, side: MissSide): Set<string> {
-  const flaw = faultForMetric(metric, side)
-  const ladder = flaw ? progressionFor(flaw) : undefined
-  if (ladder) return new Set(ladder.steps.map((s) => s.name))
-  return new Set([drillForMetric(metric, METRICS[metric].drill, undefined, undefined, side).drill.name])
-}
+/** Every drill a side of a measurement can hand out: its plan's steps. */
+const drillsFor = (metric: string, side: MissSide): Set<string> => new Set(fixPlanForMiss(metric, side)!.steps.map((s) => s.name))
 
 heading('Every graded miss, and what it is coached with')
 
-check('29 ways to miss, every one with a line of what I saw', () => {
+check('29 ways to miss, every one with a plan and a line of what I saw (T1.1)', () => {
   assert(misses.length === 29, `${misses.length} graded misses; the lists below were drawn for 29`)
+  const plans = everyMissPlan()
+  assert(plans.length === misses.length, `${plans.length} plans for ${misses.length} misses`)
   for (const miss of misses) assert(partsOf(miss).saw, `${miss.key} has a fix and no line of what I saw`)
+  const keyed = plans.filter((p) => p.flaw).length
+  note(`${keyed} plans keyed by a fault’s ladder, ${plans.length - keyed} by the miss itself`)
+})
+
+check('every line a plan can show keeps the copy rules', () => {
+  let lines = 0
+  for (const plan of everyMissPlan()) {
+    const shown = [
+      plan.saw,
+      plan.fix,
+      ...plan.steps.flatMap((s) => [s.name, s.how]),
+      ...(plan.ladder ? [plan.ladder.cue, plan.ladder.easier, plan.ladder.mistake, ...plan.ladder.steps.map((s) => stepCheckLine(plan.ladder!, s))] : []),
+      ...(plan.lesson ? [...plan.lesson.costs.flatMap((c) => [c.text, fromLine(c.from)]), plan.lesson.good.text, fromLine(plan.lesson.good.from)] : []),
+    ]
+    for (const text of shown) {
+      lines++
+      const issues = cueIssues(text)
+      assert(issues.length === 0, `${plan.metric}/${plan.side}: “${text}”: ${issues.join(', ')}`)
+    }
+  }
+  note(`${lines} lines`)
 })
 
 check('a miss with one line and one drill is on the list, and the list only shrinks', () => {
