@@ -9,9 +9,10 @@
  * ladder had those; the rest had one line and one drill, and the owner, on
  * their own serve, got "Speed up after the trophy" and nothing to do with it.
  *
- * Each list below is a ratchet: a miss may leave it, never join it. A miss
- * that leaves is a note asking for its line to go, so the lists only shrink,
- * and Teach's Wave 1 empties them.
+ * Each list below was a ratchet: a miss could leave it, never join it, and
+ * Teach's Wave 1 emptied them (T1.4). Empty, each is now a plain failing
+ * check: a graded miss with a fix and no full coaching fails the suite, as
+ * does a drill that says its fix again or one drill for opposite problems.
  */
 import { METRICS } from '../coaching'
 import { drillForRow, everyMissPlan, fixPlanForMiss, partsOf as planParts } from '../fixPlan'
@@ -21,31 +22,23 @@ import { stepCheckLine, type MissSide } from '../progressions'
 import { cueIssues } from '../voice'
 import { assert, check, heading, note, report } from './harness'
 
-/** Misses with one line and one drill: no ladder, no lesson. */
-const SHORT = new Set([
-  'releaseHeight/low',
-  'releaseHeight/high',
-  'tossArmHold/high',
-  'contactBelowPeak/high',
-  'kneeBend/low',
-  'kneeBend/high',
-  'contactHeight/high',
-  'ballContactHeight/low',
-  'ballContactHeight/high',
-])
+/** Misses with one line and one drill: no ladder, no lesson. Emptied by T1.4. */
+const SHORT = new Set<string>([])
 
 /** Misses whose drill says the fix again in other words, and so gives nothing to do. Emptied by T1.2. */
 const REPEATS = new Set<string>([])
 
-/** Measurements whose two sides hand out the same drill, for opposite problems. */
-const BOTH_SIDES = new Set([
-  'releaseHeight',
-  'tossArmHold',
-  'tossPeakHeight',
-  'kneeBend',
-  'contactHeight',
-  'ballContactHeight',
-])
+/** Measurements whose two sides hand out the same drill, for opposite problems. Emptied by T1.4. */
+const BOTH_SIDES = new Set<string>([])
+
+/**
+ * Measurements whose two sides share a ladder on purpose: one aimed at a
+ * height, not a direction. The toss height's steps toss to a rail set a
+ * racket length above the reach, which corrects a toss too low and one too
+ * high alike, and its cue says the height (T1.4). Its lesson names both
+ * costs: waiting for a high toss, and hurrying for a low one.
+ */
+const TWO_SIDED = new Set(['tossPeakHeight'])
 
 interface Miss {
   key: string
@@ -154,6 +147,13 @@ check('a drill handed out for both sides of one measurement is on the list, and 
     if (!m.fix.low || !m.fix.high) continue
     const low = drillsFor(metric, 'low')
     const shared = [...drillsFor(metric, 'high')].filter((d) => low.has(d))
+    if (TWO_SIDED.has(metric)) {
+      assert(shared.length > 0, `${metric} no longer shares a ladder: take it off TWO_SIDED`)
+      // A shared ladder has to say a height, not a direction.
+      const cue = fixPlanForMiss(metric, 'low')!.ladder!.cue
+      assert(!/\b(higher|lower)\b/i.test(cue), `${metric}’s shared cue points one way: “${cue}”`)
+      continue
+    }
     if (!shared.length) {
       if (BOTH_SIDES.has(metric)) note(`${metric} no longer gives one drill for both sides: take it off BOTH_SIDES`)
       continue

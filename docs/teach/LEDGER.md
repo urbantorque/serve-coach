@@ -332,9 +332,47 @@ What the tour doesn't measure yet, and the review found by hand:
       fixture's fix were rewritten from `pickFocus` itself. That is the
       engine's own answer, not a hand edit. The clip was not read again: the
       fix comes from the stored card, and only the drill changed.
-- [ ] **T1.4 The legs and the toss.** Knee bend, release height, the ball
+- [x] **T1.4 The legs and the toss.** Knee bend, release height, the ball
   falling far, contact at the top of the reach, the tossing arm held too
   long. Proof: T0.2 fails on a gap, and passes.
+
+  The last nine misses complete.
+  - **Borrowed ladders,** each where the row's own line names that fault's
+    fix:
+    - Knees that barely bend (`kneeBend/low`) take the leg push's ladder.
+    - A ball met below reach (`ballContactHeight/low`) takes low contact's.
+    - A hit at or past the top of the reach (`contactHeight/high`,
+      `ballContactHeight/high`, "keep the toss in front so you never lean
+      back") takes contact in front's.
+  - **Ladders of their own:**
+    - Release too low: fingertip release, then the fence rail, then a swing
+      at every toss.
+    - Release too high, up on the toes: toss from a bend, then bend as you
+      toss, then counted serves.
+    - The tossing arm held up through the swing: tuck as you swing, then
+      half pace, tuck the arm. This replaces "Point and hold", which told the
+      player the opposite of the fix.
+    - The ball falling far: the fence rail, then start the swing at the
+      peak, then a swing at every toss. Why: the toss height's cited lesson,
+      which measured both the waiting and the fall.
+    - Knees bent too deep: hop the line, then a quick bend and throw, then
+      counted serves.
+  - **The toss height ladder** coaches a toss too low and one too high alike.
+    Its steps aim at one height, and its lesson names both costs. Its cue
+    pointed one way, "so it rises higher than your racket can reach". It now
+    says the height: "so it peaks about a racket length above your reach".
+    Its spoken line went from "Toss above your reach" to "Toss to one
+    height".
+
+  Proof: `coachingCoverage.test.ts` has 29 of 29 complete, and all 690 lines
+  a plan can show keep the copy rules (one used "dropping" for the tossing
+  arm and was reworded).
+  - All three lists are empty, so each is now a plain failing check. A
+    graded miss without full coaching fails the suite, as does a drill that
+    repeats its fix, or one drill for opposite problems.
+  - `TWO_SIDED` names the toss height as the one shared ladder on purpose,
+    and asserts its cue says neither "higher" nor "lower".
+  - The ladder, lesson, guided set, programme, landing and copy suites pass.
 - [ ] **T1.5 The cause, from the same serve.** A cited table of partner
   readings. Proof: a high toss on the rig makes the rhythm fix name the toss;
   no partner is named that the serve didn't show.

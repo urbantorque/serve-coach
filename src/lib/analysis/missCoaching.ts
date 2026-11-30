@@ -69,6 +69,34 @@ const SEATED = selfChecked(
   { name: 'Seated serves', how: 'Sit side-on on a bench and serve into the fence with the racket already up.', reps: '15 serves' },
   'Move up when twelve of fifteen reach the fence from the bench.',
 )
+const BEND_AS_YOU_TOSS = selfChecked(
+  {
+    name: 'Bend as you toss',
+    how: 'Swing without a ball, slowly. Bend your knees as the tossing arm goes up, then push up and swing in one move.',
+    reps: '10 swings',
+  },
+  'Move up when the push and the swing start together, with no wait between them.',
+)
+const HOP_THE_LINE = selfChecked(
+  {
+    name: 'Hop the line',
+    how: 'Stand behind a line and swing without a ball, hopping over it: a quick bend, then a quick push up and over.',
+    reps: '10 swings',
+  },
+  'Move up when you land over the line on every swing in one bounce.',
+)
+const COUNTED_SERVES = served({
+  name: 'Service line, one, two, three',
+  how: 'From the service line, count one as you toss, two as you bend, three as you push and hit. Keep the gaps even.',
+  reps: '20 serves',
+})
+/** The toss height ladder's third step, in its words (`progressions.ts`). */
+const EVERY_TOSS = served({
+  name: 'Swing at every toss',
+  how: 'From the service line at half pace, swing at every toss, even the bad ones. Hit the ball as it starts to come down.',
+  reps: '20 serves',
+})
+const RAIL_TOSS = selfChecked(DRILLS.rail_height_toss, 'Move up when sixteen of twenty tosses peak level with the rail.')
 const TOSS_IN_FRONT = selfChecked(
   {
     name: 'Toss in front',
@@ -98,12 +126,22 @@ export interface MissCoaching {
  * - a hand sunk far below the shoulder says "keep the elbow up so the racket
  *   stays behind your back": the collapsed elbow's (T1.3);
  * - an arm still bent at the hit says "reach up to the ball with a straight
- *   arm": low contact's, whose cue is the arm fully stretched (T1.3).
+ *   arm": low contact's, whose cue is the arm fully stretched (T1.3);
+ * - knees that barely bend say "bend your knees ... then push straight up":
+ *   the leg push's ladder, which starts with exactly that (T1.4);
+ * - a ball met below full reach says "reach up and hit at the top": low
+ *   contact's, the row beside it reading the hand (T1.4);
+ * - a hit at or past the top of the reach says "keep the toss in front so
+ *   you never lean back to reach it": contact in front's (T1.4).
  */
 export const MISS_ALIASES: Partial<Record<MissKey, FlawId>> = {
   'dropToContact/low': 'shallow_drop',
   'dropDepth/high': 'collapsed_elbow',
   'armExtension/low': 'low_contact',
+  'kneeBend/low': 'no_leg_drive',
+  'ballContactHeight/low': 'low_contact',
+  'contactHeight/high': 'contact_behind',
+  'ballContactHeight/high': 'contact_behind',
 }
 
 export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
@@ -174,31 +212,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
     ladder: {
       cue: 'Let the ball leave your fingers as your knees bend, then push up and swing in one go.',
       say: 'Bend, then push and swing',
-      steps: [
-        selfChecked(
-          {
-            name: 'Bend as you toss',
-            how: 'Swing without a ball, slowly. Bend your knees as the tossing arm goes up, then push up and swing in one move.',
-            reps: '10 swings',
-          },
-          'Move up when the push and the swing start together, with no wait between them.',
-        ),
-        selfChecked(
-          {
-            name: 'Hop the line',
-            how: 'Stand behind a line and swing without a ball, hopping over it: a quick bend, then a quick push up and over.',
-            reps: '10 swings',
-          },
-          'Move up when you land over the line on every swing in one bounce.',
-        ),
-        served({
-          name: 'Service line, one, two, three',
-          how: 'From the service line, count one as you toss, two as you bend, three as you push and hit. Keep the gaps even.',
-          reps: '20 serves',
-        }),
-        THREE_DEPTHS,
-        POINTS,
-      ],
+      steps: [BEND_AS_YOU_TOSS, HOP_THE_LINE, COUNTED_SERVES, THREE_DEPTHS, POINTS],
       easier: 'Serve at half pace with your weight on your back leg only, so there is one leg to time instead of two.',
       mistake: 'Bending your knees twice: down, partway up, then down again. Bend once, and push up from there.',
       pass: 4,
@@ -431,6 +445,193 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
         text: 'Your body stays straight and tilts as one piece, one shoulder above the other, rather than bending at the waist.',
         from: COACHING,
       },
+    },
+  },
+
+  /*
+   * The legs and the toss (T1.4). The ball let go below eye level: the
+   * brief's fault 2, with Kovacs's straight-arm release between eye level and
+   * the top of the head (K2) as the row's own drill, the fence-rail target
+   * (TTT3, TTT4) and a swing at every toss (ITF1).
+   */
+  'releaseHeight/low': {
+    ladder: {
+      cue: 'Lift the ball with a straight arm and let it roll off your fingertips at head height or above.',
+      say: 'Straight arm, let go high',
+      steps: [
+        selfChecked(METRICS.releaseHeight.drill, 'Move up when twelve of fifteen leave your fingers at head height or above.'),
+        RAIL_TOSS,
+        EVERY_TOSS,
+        THREE_DEPTHS,
+        POINTS,
+      ],
+      easier: 'Toss something heavier, like a small water bottle, to feel a slow lift instead of a flick.',
+      mistake: 'Flicking the ball from a bent elbow or wrist. Lift with a straight arm and let the ball leave your fingers.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'timing',
+          text: 'A ball let go low has further to climb, so a small error in your arm grows into a wandering toss.',
+          from: COACHING,
+        },
+      ],
+      good: { text: 'The ball leaves your fingers between eye level and the top of your head, your arm straight.', from: COACHING },
+    },
+  },
+
+  /*
+   * The ball let go at the top of the reach: up on the toes before the ball
+   * left the hand. The row's own fix keeps the heels down until the knees
+   * have bent; the steps are the counted bend and push the rushed swing uses
+   * (FT14, TTT1), with the back-leg serve as the way in (K4).
+   */
+  'releaseHeight/high': {
+    ladder: {
+      cue: 'Let the ball go as your knees bend, heels down, then push up after it.',
+      say: 'Let go, then push up',
+      steps: [
+        selfChecked(
+          {
+            name: 'Toss from a bend',
+            how: 'Bend your knees with your heels down, toss from there, and catch the ball without rising.',
+            reps: '15 tosses',
+          },
+          'Move up when your heels stay down until the ball has left your fingers on twelve of fifteen.',
+        ),
+        BEND_AS_YOU_TOSS,
+        COUNTED_SERVES,
+        THREE_DEPTHS,
+        POINTS,
+      ],
+      easier: 'Toss with your weight on your back leg only, so there is one heel to keep down.',
+      mistake: 'Rising onto your toes to make the toss go higher. Lift higher with your arm, and let your legs wait their turn.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'timing',
+          text: 'Rising before the ball leaves your hand spends the push of your legs before the swing can use it.',
+          from: COACHING,
+        },
+      ],
+      good: { text: 'The ball leaves your fingers while your knees bend and your heels stay down.', from: COACHING },
+    },
+  },
+
+  /*
+   * The tossing arm held up through the swing. The row's own fix pulls it in
+   * as the racket swings up; holding it up until the racket starts, and no
+   * longer, is Kovacs's timing (K1) and the brief's fault 16.
+   */
+  'tossArmHold/high': {
+    ladder: {
+      cue: 'As the racket starts up, pull your tossing hand down into your chest, as if tucking it away.',
+      say: 'Tuck the tossing arm',
+      steps: [
+        selfChecked(
+          {
+            name: 'Tuck as you swing',
+            how: 'Swing without a ball. As the racket starts up, pull your tossing hand down into your chest.',
+            reps: '10 swings',
+          },
+          'Move up when your tossing hand reaches your chest as the racket passes your head, every swing.',
+        ),
+        served({
+          name: 'Half pace, tuck the arm',
+          how: 'From the service line at half pace, pull your tossing hand into your chest as the racket swings up.',
+          reps: '20 serves',
+        }),
+        HALF_PACE,
+        THREE_DEPTHS,
+        POINTS,
+      ],
+      easier: 'Swing without a racket, throwing an imaginary ball, and let your other hand fold in as the throwing hand goes up.',
+      mistake: 'Letting the tossing arm fall before the racket starts up. Keep it pointing at the ball until then, then tuck it.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'pace',
+          text: 'A tossing arm left up holds your shoulders back, so they turn less into the hit.',
+          from: COACHING,
+        },
+      ],
+      good: { text: 'The tossing arm points at the ball until the racket starts up, then folds into your chest.', from: COACHING },
+    },
+  },
+
+  /*
+   * The ball allowed to fall a long way before the hit. A toss higher than
+   * needed makes the player wait (the brief's fault 2, and the hitch it
+   * feeds, fault 11): toss to the rail, start the swing at the peak (the
+   * row's own drill) and swing at every toss (ITF1). Its lesson is the toss
+   * height's, which measured both the waiting and the fall.
+   */
+  'contactBelowPeak/high': {
+    ladder: {
+      cue: 'Toss to about a racket length above your reach, and start the swing as the ball peaks.',
+      say: 'Swing as it peaks',
+      steps: [RAIL_TOSS, served(METRICS.contactBelowPeak.drill), EVERY_TOSS, THREE_DEPTHS, POINTS],
+      easier: 'Toss lower to start with, so the ball is still near its peak when the racket gets there.',
+      mistake: 'Tossing high to buy time. A high toss makes you wait, and waiting breaks the swing’s rhythm.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'timing',
+          text: 'Beginners wait at the top for the toss to come down, and pausing there takes some power out of the arm.',
+          from: ['newton2025', 'elliott2006'],
+        },
+      ],
+      good: {
+        text: 'Skilled servers let the ball fall from its peak before they hit it, about half a metre to a metre.',
+        from: ['newton2025', 'gao2026'],
+      },
+    },
+  },
+
+  /*
+   * Knees bent deep before the swing. The row's own fix: pushing up fast
+   * matters more than bending deep. A quick bend and drive with no wait at
+   * the bottom (TTT1, TTT3) and a counted rhythm (FT5); Kovacs stresses the
+   * push's timing over its size (K8).
+   */
+  'kneeBend/high': {
+    ladder: {
+      cue: 'Bend only as far as you can push up from quickly, like a spring, never a squat.',
+      say: 'Quick bend, quick push',
+      steps: [
+        HOP_THE_LINE,
+        selfChecked(
+          {
+            name: 'Quick bend and throw',
+            how: 'Stand side-on, dip your knees quickly, and push up straight away into an overhead throw.',
+            reps: '10 throws',
+          },
+          'Move up when every throw starts the moment your knees reach the bottom.',
+        ),
+        COUNTED_SERVES,
+        THREE_DEPTHS,
+        POINTS,
+      ],
+      easier: 'Swing without a ball with your knees softly bent, and feel the push come from there.',
+      mistake: 'Sinking deep and sitting at the bottom. A deep, slow bend lets the spring fade before you push.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'timing',
+          text: 'A deep bend takes longer to push up from, so the legs can finish pushing before the swing begins.',
+          from: COACHING,
+        },
+      ],
+      good: { text: 'A quick bend, knees over your toes, and a fast push straight up into the ball.', from: COACHING },
     },
   },
 }

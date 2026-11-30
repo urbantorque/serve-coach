@@ -181,8 +181,10 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
   },
 
   toss_height: {
-    cue: 'Lift the ball straight up and let go with open fingers, so it rises higher than your racket can reach.',
-    say: 'Toss above your reach',
+    // Aimed at one height, not a direction (Teach T1.4): the same ladder
+    // coaches a toss too low and one too high, as the rail step does.
+    cue: 'Lift the ball straight up and let go with open fingers, so it peaks about a racket length above your reach.',
+    say: 'Toss to one height',
     steps: [
       {
         name: 'Lift and let go',
