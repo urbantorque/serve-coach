@@ -10,7 +10,7 @@
  */
 export const LANDING_PEEK = {
   score: 84,
-  fix: 'Hitting elbow at drop',
+  fix: 'Your arm stays straight in the racket drop',
   drill: 'Swing from behind your back',
   reps: '10 swings',
 } as const

@@ -615,12 +615,20 @@ export function suppressedNote(
  * absolutes somebody had decided. Saying it out loud is also what makes the
  * level control worth having: a player who sees the wrong rung can move it.
  */
+const PLAYER_AT: Record<string, string> = {
+  'still learning': 'a player still learning',
+  'club level': 'a club player',
+  'solid club': 'a strong club player',
+  'league or open': 'a league player',
+}
+
 export function tierLabel(triage: Triage | undefined): string | undefined {
   if (!triage?.tier) return undefined
   // What the level does, said plainly (L3.9, N7.3): it orders the plan. Every
   // named fault's band is flat across levels since N2.12, so "faults pointed
   // out for" a level claimed a choice the level no longer makes.
-  return `Fixes ordered for ${rungName(triage.tier.current)}`
+  // Who the order is for, as a player says it (Voice V1.3): it read "Fixes ordered for club level".
+  return `I’ve put the fixes in order for ${PLAYER_AT[rungName(triage.tier.current)] ?? 'your level'}`
 }
 
 /* --------------------------------------------------- did the last one move -- */

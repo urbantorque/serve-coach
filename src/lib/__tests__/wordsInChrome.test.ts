@@ -76,7 +76,7 @@ heading('Renamed, and one narrator')
 
 check('the coil row is named for what it shows', () => {
   const label = READINGS.hipShoulderSeparation.label
-  assert(label === 'Shoulders turned past the hips', `still "${label}"`)
+  assert(label === 'Your hip and shoulder turn', `still "${label}"`)
   for (const m of [...Object.values(METRICS), ...Object.values(READINGS)]) assert(!/separation/i.test(m.label), `${m.id} is labelled "${m.label}"`)
 })
 

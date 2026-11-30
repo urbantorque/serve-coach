@@ -32,7 +32,7 @@ function inventory(): { area: string; file: string; line: string }[] {
 
 heading('Every line a player can read, in one place (V0.1)')
 
-check('COPY.md is the app’s own words today, and has the lines the owner flagged', () => {
+check('COPY.md is the app’s own words today, read from every kind of place a line can live', () => {
   let out = ''
   try {
     out = cp.execSync('node scripts/copy-inventory.mjs --check', { encoding: 'utf8', stdio: 'pipe' })
@@ -41,9 +41,11 @@ check('COPY.md is the app’s own words today, and has the lines the owner flagg
   }
   note(out.trim())
   const lines = inventory().map((l) => l.line)
-  for (const flagged of ['A good serve, from a lab{…}', 'Count it out loud', 'Coral is what I saw on you. Lime is where to get to.', 'Film my serve']) {
-    assert(lines.includes(flagged), `the inventory has no “${flagged}”`)
+  // The words between tags, a template with a value, a glossary meaning and a coaching table's line.
+  for (const line of ['Film my serve', 'Your best so far scored', 'Where your speed off the racket, the one a radar reads, likely sits. Simulated serves fell inside nineteen times in twenty; no radar checked it.']) {
+    assert(lines.includes(line), `the inventory has no “${line}”`)
   }
+  assert(lines.some((l) => l.includes('{…}')), 'no template line, with its values marked')
 })
 
 heading('The machine’s habits, as lint (V0.2)')

@@ -14,7 +14,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server.browser'
 import { pickFocus } from '../../lib/analysis/analyze'
 import { METRICS } from '../../lib/analysis/coaching'
-import { fixPlanForMiss, ladderForMiss, ladderOfFix, measuredLine, missOfFocus } from '../../lib/analysis/fixPlan'
+import { fixPlanForMiss, ladderForMiss, ladderOfFix, measuredLine, measuredSpan, missOfFocus } from '../../lib/analysis/fixPlan'
 import { MISS_ALIASES } from '../../lib/analysis/missCoaching'
 import { progressionFor, startingRung } from '../../lib/analysis/progressions'
 import type { Fundamental } from '../../lib/analysis/types'
@@ -45,7 +45,7 @@ heading('A timing miss hands out its own ladder')
 check('the report’s fix names its miss and hands out a step of the miss’s ladder, not the fix said again', () => {
   const serve = slowAfterTrophy()
   const ladder = ladderForMiss('loadRatio/high')!
-  assert(serve.focus.title === 'Time from trophy to contact', `the fix is “${serve.focus.title}”`)
+  assert(serve.focus.title === METRICS.loadRatio.title!.high && serve.focus.row === 'loadRatio', `the fix is “${serve.focus.title}”`)
   assert(serve.focus.miss === 'loadRatio/high', `the fix names ${serve.focus.miss}`)
   assert(serve.focus.drill === ladder.steps[startingRung(ladder)], `“${serve.focus.drill.name}” isn’t the ladder’s starting step`)
   assert(serve.focus.drill.name !== 'Speed up after the trophy', 'still the drill that said its fix again')
@@ -70,16 +70,18 @@ check('a short swing from the drop borrows the racket drop’s ladder, and keeps
 
 heading('What the player sees')
 
-check('the report says the player’s own time, on the serve’s clock, give or take a frame', () => {
+check('the report says the player’s own time, on the serve’s clock, as a player would say it', () => {
   const serve = slowAfterTrophy()
   const line = measuredLine('loadRatio/high', serve)!
   note(line)
-  assert(line === 'From the trophy to the hit took you about 0.42 s, give or take 0.03 s.', `“${line}”`)
+  assert(line === 'From the trophy to the hit, you took about four tenths of a second.', `“${line}”`)
+  assert(Math.abs(measuredSpan('loadRatio/high', serve)!.err - 0.03) < 0.005, 'the span’s error isn’t a frame')
   // A clip in slow motion four times over: the file's seconds are four of the
   // serve's, at the same frames a file second, so a frame is a quarter as long.
   const slowed = { ...serve, phases: serve.phases.map((p) => ({ ...p, t: p.t * 4 })), stretch: { factor: 4, source: 'file' as const } }
   const slowLine = measuredLine('loadRatio/high', slowed)
-  assert(slowLine === 'From the trophy to the hit took you about 0.42 s, give or take 0.01 s.', `slow motion read as “${slowLine}”`)
+  assert(slowLine === line, `slow motion read as “${slowLine}”`)
+  assert(Math.abs(measuredSpan('loadRatio/high', slowed)!.err - 0.01) < 0.005, 'slow motion’s frame isn’t a quarter as long')
   // A soft row says nothing in seconds.
   const soft = { ...serve, fundamentals: serve.fundamentals.map((f) => ({ ...f, metrics: f.metrics.map((m) => (m.id === 'loadRatio' ? { ...m, confidence: 0.3 } : m)) })) }
   assert(measuredLine('loadRatio/high', soft) === undefined, 'a soft row gave a time')
@@ -102,12 +104,12 @@ check('the lesson shows the steps, the easier way in, the mistake and the why wi
     'Feel:',
     'Why it matters',
     'Tubez and others, 2021',
-    'How coaches teach it, not a measurement.',
+    'Coaches teach this; no study has measured it.',
     'All 5 steps',
     'Ball in a sock',
     'Too hard?',
     'Watch for:',
-    'took you about 0.42 s',
+    'you took about four tenths of a second',
     'I can do this, move up a step',
   ]) {
     assert(text.includes(want), `the lesson doesn’t show “${want}”`)

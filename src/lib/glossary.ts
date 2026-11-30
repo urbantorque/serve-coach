@@ -3,6 +3,8 @@
  * defined in one sentence a tap away. Said in the narrator's own voice and
  * held to the copy rules like every other line (`jsxCopy.test.ts`).
  */
+import { LAB_SERVES } from './scoreScale'
+
 export const GLOSSARY = {
   trophy: {
     word: 'Trophy',
@@ -30,9 +32,25 @@ export const GLOSSARY = {
     word: 'Likely range',
     meaning: 'Where your speed off the racket, the one a radar reads, likely sits. Simulated serves fell inside nineteen times in twenty; no radar checked it.',
   },
+  // The comparison's good serve (Voice V1.1): where it comes from and which way it faces, said
+  // once, here, instead of glued to its caption. Only on that caption, so `auto` is false and
+  // "a good serve" in other lines stays plain.
+  goodServe: {
+    word: 'A good serve',
+    meaning: `A real serve recorded in a sports lab, turned to face the way you did in your video. That player’s serves score about ${LAB_SERVES.median} here.`,
+    auto: false,
+  },
+  goodServeSide: {
+    word: 'A good serve',
+    meaning: `A real serve recorded in a sports lab and shown from the side. That player’s serves score about ${LAB_SERVES.median} here.`,
+    auto: false,
+  },
 } as const
 
 export type GlossaryId = keyof typeof GLOSSARY
+
+/** The words a line links to their meaning by itself: every entry but those kept to one caption. */
+const LINKED = (Object.keys(GLOSSARY) as GlossaryId[]).filter((id) => !('auto' in GLOSSARY[id]))
 
 /**
  * A sentence cut into plain runs and glossary words (N3.4): the first mention
@@ -40,7 +58,7 @@ export type GlossaryId = keyof typeof GLOSSARY
  * line that says "trophy" twice offers one tap, not two.
  */
 export function termSpans(text: string): ({ text: string } | { text: string; id: GlossaryId })[] {
-  const ids = Object.keys(GLOSSARY) as GlossaryId[]
+  const ids = LINKED
   const words = ids.map((id) => GLOSSARY[id].word.toLowerCase()).join('|')
   const pattern = new RegExp('\\b(' + words + ')\\b', 'gi')
   const seen = new Set<GlossaryId>()

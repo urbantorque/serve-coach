@@ -6,6 +6,7 @@
  * fence and keeps its one column. Loaded on a laptop only, so a phone never
  * fetches the figure.
  */
+import { focusRowOf } from '../lib/analysis/fixPlan'
 import { useMemo } from 'react'
 import type { FlawId } from '../lib/analysis/flaws'
 import type { Analysis } from '../lib/analysis/types'
@@ -22,7 +23,7 @@ const noop = () => {}
 interface Props {
   analysis: Analysis | Session
   /** The fix the screen's line names: its moment is the one held. */
-  fix?: { title: string; flaw?: FlawId }
+  fix?: { title: string; flaw?: FlawId; row?: string }
   /** Painted only when this serve had it. */
   paint?: boolean
   /** The clip: held at the moment, the part painted on it (Mirror M3.2), a reopened report's too (M6.2). */
@@ -34,7 +35,7 @@ export default function GlanceFigure({ analysis, fix, paint, clip }: Props) {
   if (!swing) return null
   // As the report holds its frame (W5.3, W6.4): a named fault at its own row's
   // moment, a fix led by a card row (Mirror M1.4) at that row's, each with its part.
-  const row = fix && !fix.flaw ? analysis.fundamentals.flatMap((f) => f.metrics).find((m) => m.label === fix.title) : undefined
+  const row = fix ? focusRowOf(fix, analysis.fundamentals ?? []) : undefined
   const moment = (fix?.flaw && faultMoment(analysis.fundamentals ?? [], fix.flaw)) || row?.phase || 'contact'
   const at = swing.moments[moment] ?? swing.moments.contact ?? swing.frames.length - 1
   const work = !paint ? undefined : fix?.flaw ? workParts(fix.flaw, swing.racket) : row ? rowParts(row.id, swing.racket) : undefined

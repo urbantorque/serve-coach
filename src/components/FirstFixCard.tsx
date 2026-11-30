@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { startingRung } from '../lib/analysis/progressions'
 import type { Drill } from '../lib/analysis/types'
 import type { Session } from '../lib/storage/db'
+import { goalOfFix } from '../lib/fixGoal'
 
 interface Props {
   /** The newest report with a fix to work on. */
@@ -27,6 +28,7 @@ interface Props {
  */
 export default function FirstFixCard({ session, rungs, onOpen }: Props) {
   const focus = session.focus
+  const { goal, because } = goalOfFix(focus)
   const [step, setStep] = useState<{ drill: Drill; at?: number; of?: number }>({ drill: focus.drill })
 
   useEffect(() => {
@@ -56,8 +58,9 @@ export default function FirstFixCard({ session, rungs, onOpen }: Props) {
       <button className="next-goal" onClick={onOpen}>
         <span className="next-label">Your goal</span>
         <span className="next-title t-headline" id="next-title">
-          {focus.title}
+          {goal}
         </span>
+        {because && <span className="next-meta">{because}</span>}
       </button>
       <div className="next-today">
         <span className="next-label">Next on court</span>

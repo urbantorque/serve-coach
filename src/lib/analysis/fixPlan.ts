@@ -15,6 +15,7 @@
  * only step, and says which parts it lacks, so `coachingCoverage.test.ts` can
  * count what is left to write.
  */
+import { secondsSaid } from '../spokenTime'
 import { METRICS } from './coaching'
 import type { FlawId } from './flaws'
 import { LESSONS, type Lesson } from './lessons'
@@ -129,6 +130,17 @@ export function lessonForMissKey(miss: MissKey): Lesson | undefined {
 }
 
 /**
+ * The card row a fix from a row is about: by its id (Voice V1.2), or, for a
+ * report saved before fixes carried one, the row its title is the label of.
+ * Undefined for a fix from a named fault.
+ */
+export function focusRowOf(focus: Pick<Analysis['focus'], 'flaw' | 'title' | 'row'>, fundamentals: readonly Fundamental[]): Fundamental['metrics'][number] | undefined {
+  if (focus.flaw) return undefined
+  const rows = fundamentals.flatMap((f) => f.metrics)
+  return (focus.row ? rows.find((m) => m.id === focus.row) : undefined) ?? rows.find((m) => m.label === focus.title)
+}
+
+/**
  * Which miss a report's fix is about (Teach T1.2): the one it names, or, for a
  * report saved before fixes named one, the row its title is the label of, on
  * the side its value fell. Undefined for a fix from a named fault.
@@ -136,7 +148,7 @@ export function lessonForMissKey(miss: MissKey): Lesson | undefined {
 export function missOfFocus(focus: Analysis['focus'], fundamentals: readonly Fundamental[]): MissKey | undefined {
   if (focus.flaw) return undefined
   if (focus.miss) return focus.miss
-  const row = fundamentals.flatMap((f) => f.metrics).find((m) => m.label === focus.title)
+  const row = focusRowOf(focus, fundamentals)
   const side = row ? missSide(row) : undefined
   return row && side ? missKey(row.id, side) : undefined
 }
@@ -167,7 +179,9 @@ const SPANS: Partial<Record<string, { from: PhaseId; to: PhaseId; said: string }
  */
 export function measuredLine(miss: MissKey, a: Pick<Analysis, 'phases' | 'quality' | 'fundamentals' | 'stretch'>): string | undefined {
   const s = measuredSpan(miss, a)
-  return s ? `${s.said} took you about ${s.seconds.toFixed(2)} s, give or take ${s.err.toFixed(2)} s.` : undefined
+  // Said as a player would (Voice V1.3): "about four tenths of a second" rounds past the read's own
+  // error, a frame, so "about" carries it; the span's exact time and error stay in `measuredSpan`.
+  return s ? `${s.said}, you took ${secondsSaid(s.seconds)}.` : undefined
 }
 
 /** A timing miss's span on the serve's clock: what `measuredLine` says, and the timing picture draws (T2.5). */

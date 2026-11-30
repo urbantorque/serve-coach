@@ -4,11 +4,11 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2456 lines in 163 files.
+2496 lines in 165 files.
 
 | Where | Files | Lines |
 |---|---|---|
-| The report | 6 | 193 |
+| The report | 6 | 185 |
 | Today | 1 | 35 |
 | Progress | 1 | 60 |
 | The court screen | 1 | 26 |
@@ -16,8 +16,8 @@ each. `{…}` is a value filled in when the line is shown.
 | A practice video | 1 | 44 |
 | Information pages | 1 | 122 |
 | Shared components and sheets | 59 | 507 |
-| Coaching and grading tables | 24 | 843 |
-| Other words from src/lib | 68 | 601 |
+| Coaching and grading tables | 24 | 875 |
+| Other words from src/lib | 70 | 617 |
 
 ## The report
 
@@ -33,10 +33,10 @@ each. `{…}` is a value filled in when the line is shown.
 - , set beside a model serve's at the same moment.
 - Your best so far scored
 - How to read this:
-- On the left, your serve to play, then the moment that matters beside a good serve, with the part to fix in coral. On the right, what to work on and how.
+- On the left, your serve to play, then it next to a good serve, paused where the problem shows. On the right, what to work on and how.
 - On the left, your serve to play. On the right, what to work on and how.
-- The picture is your serve at the moment that matters, with the part to work on in coral. Under it, what to work on and how; further down, your serve next to a good one.
-- The picture is your serve at the moment that matters, with the part to work on in coral. Under it, what to work on and how.
+- The picture is your serve, paused where the problem shows, with the problem area marked. Below it is what to work on and how, then your serve next to a good one.
+- The picture is your serve, paused where the problem shows, with the problem area marked. Below it is what to work on and how.
 - Got it
 - Your serve at {…}{…}.
 - , with the part to work on picked out
@@ -50,7 +50,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Example report
 - Share this serve
 - No score for this clip
-- I measured this video, but I don’t trust the results. Numbers from footage this hard to see look like real ones.
+- I measured this video, but the footage was too hard to see for me to trust the numbers.
 - Show me the numbers anyway
 - Film it again
 - Injury risk
@@ -78,8 +78,8 @@ each. `{…}` is a value filled in when the line is shown.
 - Then work on
 - After those, in order
 - Your level
-- Fixes ordered for club level
-- . Not your level?
+- I’ve put the fixes in order for a club player
+- . Not you?
 - Compared with your usual serve
 - . Usually:
 - The dashed outline is your best serve so far, lined up at the moment you hit the ball.
@@ -129,11 +129,11 @@ each. `{…}` is a value filled in when the line is shown.
 - {…} things left before it counts as ground truth.
 - I read this from an openly licensed video of someone else’s serve. Nothing on this page is about yours.
 - Built from a simulated serve. Nothing on this page was measured from a video.
-- Measured on this device from {…} tracked frames. Nothing was uploaded.
+- Measured on this {…}. Nothing was uploaded.
 - I couldn’t keep this video on the {…}, so it won’t play here later.
-- Measured on this device. Nothing was uploaded, and the video is kept on this {…} only.
-- Measured on this device. Nothing was uploaded, and this video wasn’t kept.
-- Measured on this device. Nothing was uploaded, and the video itself was never saved.
+- Measured on this {…}. Nothing was uploaded, and the video stays on this {…}.
+- Measured on this {…}. Nothing was uploaded, and this video wasn’t kept.
+- Measured on this {…}. Nothing was uploaded, and the video was never saved.
 - Film your serve
 - Start the drill
 - Film another serve
@@ -184,10 +184,9 @@ each. `{…}` is a value filled in when the line is shown.
 
 - Racket drop
 - Done right
-- Yours, {…}, without this fault
+- You on {…}, without this fault
 - when you had it right
 - A good serve
-- A good serve, from a lab{…}
 - a good serve
 - Your best
 - Your best, {…}
@@ -202,17 +201,11 @@ each. `{…}` is a value filled in when the line is shown.
 - . A good serve:
 - Your {…}, from your own video
 - Your {…}, as the tracked body
-- This serve, from its video
-- You, from your video
-- You, as tracked
+- The sample serve
+- You, traced from your video
 - {…}, at the {…}
 - The other serve
-- {…}: you about {…} s, {…} about {…} s
-- : about
-- s
-- , give or take {…} s
-- Coral is what I saw on this serve. Lime is the same part on your own serve that had it right.
-- Coral is what I saw on you. Lime is where to get to.
+- {…}: you {…}, {…} {…}
 - Pause both serves
 - Play both serves in real time
 - Play both serves together
@@ -221,7 +214,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Compare your serve with
 - On target:
 - Off target:
-- The good serve is a real one, captured in a lab: one to learn from, not the only right one.
 
 ### src/screens/report/heldMoment.tsx
 
@@ -1429,7 +1421,9 @@ each. `{…}` is a value filled in when the line is shown.
 - Put a ball in a long sock, or hold a towel, and swing it through a whole serve without stopping.
 - Swing up from the service line
 - Serve from the service line and swing up towards the far fence, not down at the net. Let the racket bring the ball down.
-- Release height
+- Your release point
+- You let go of the ball too low
+- You let go of the ball too high
 - You let the ball go **below eye level**, so it climbs further and wanders more on the way.
 - You let go **at head height or higher**, so the ball has a short, steady climb.
 - You release at the **top** of your reach.
@@ -1437,7 +1431,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Keep **both heels down** until your knees have bent, and let go of the ball from there.
 - Fingertip release
 - Toss slowly. Let the ball roll off your fingertips only when your tossing arm is fully straight.
-- Tossing arm timing
+- Your tossing arm
 - Your tossing arm **comes down early**, your front shoulder follows it, and you meet the ball lower.
 - You **keep the tossing arm up** until the swing starts, so your shoulders stay side-on.
 - You hold the tossing arm up **through** the swing.
@@ -1445,14 +1439,16 @@ each. `{…}` is a value filled in when the line is shown.
 - **Pull the tossing arm into your chest** as the racket swings up. Left up, it stops your shoulders turning.
 - Point and hold
 - Toss, then hold a finger pointing at the ball until the racket starts up.
-- Toss path steadiness
+- Your toss path
 - Your tossing hand goes **perfectly straight** up.
 - Your tossing hand goes **straight** up and stays on one line.
 - Your tossing hand **moves off a straight line** as it lifts, so the ball goes up somewhere new each serve.
 - **Keep your wrist still** and lift with your whole arm. Toss straight up so the ball comes back down into your hand.
 - Toss and catch
 - Toss, keep your feet still, and catch the ball back in the hand that threw it.
-- Toss height
+- Your toss height
+- Your toss is too low
+- Your toss is too high
 - Your toss **peaks below** where your racket reaches, so you cut the swing short to meet it.
 - The ball **peaks above** where you hit it, so it is moving slowly as you meet it.
 - Your toss goes **far above** where you hit it, so the ball falls fast and is hard to time.
@@ -1460,20 +1456,25 @@ each. `{…}` is a value filled in when the line is shown.
 - **Toss lower**, so it peaks about a racket length above your reach. A ball falling from that high is hard to time.
 - Toss to a fence rail
 - Pick a fence rail about a racket length above your racket at full stretch, and toss to that height.
-- How far the ball falls first
+- Your timing on the toss
+- The ball falls a long way before you hit it
 - You strike the ball at the **top** of its flight, where it barely moves.
 - You hit the ball **as it falls** from its peak, the way strong servers time it.
 - You let the ball **fall a long way** before you hit it, so you meet it lower than you could have.
 - **Start the swing earlier** so you meet the ball soon after it peaks. Check your toss height first.
 - Start the swing at the peak
 - Toss and start your swing as the ball reaches the top, so you meet it soon after it starts to fall.
-- Knee bend at trophy
+- Your knee bend
+- Your knees barely bend
+- You bend your knees too deep
 - Your knees **barely bend** before the swing, so your legs have little to push up with.
 - Your knees **bend enough** to push up hard, but not so deep that it slows you.
 - You **bend your knees deep** before the swing.
 - **Bend your knees** until they sit over your toes, then push straight up.
 - **Bend your knees less**. Pushing up fast matters more than bending deep.
-- Shoulder tilt
+- Your shoulder tilt
+- Your shoulders stay level
+- Your shoulders tilt too steeply
 - Your hitting shoulder sits **level or high**, so the racket comes down across the ball instead of up at it.
 - Hitting shoulder **down**, tossing shoulder up. That tilt sends the racket up at the ball.
 - Your shoulders **tilt steeply**, so the racket swings sharply upward.
@@ -1481,14 +1482,17 @@ each. `{…}` is a value filled in when the line is shown.
 - **Tilt from the shoulders**, not the lower back. Arching your back moves contact behind your head.
 - Point high and swing
 - Without a ball, point your tossing arm high so your hitting shoulder sinks below it. Then swing through without stopping.
-- Leg push
+- Your leg push
+- You never push up out of the knee bend
 - You bent your knees but **never pushed up** out of the bend.
 - You **push up** out of the knee bend, so your legs help the swing.
 - Your legs **push you up hard** into the ball.
 - **Push up** off the ground into the ball, so you land inside the baseline: up first, forward second.
 - Push up, land inside
 - Serve and push up off the ground into the ball, so you land inside the baseline every time.
-- Racket drop
+- Your racket drop
+- Your racket hand stays too high in the drop
+- Your racket hand sinks too low in the drop
 - Your racket hand **stays high**, so the racket head never falls behind your back.
 - The racket head **falls behind your back** before you swing up, and that is where racket speed comes from.
 - Your hand sinks **well below your shoulder**, which can leave the racket by your side instead of behind you.
@@ -1496,18 +1500,22 @@ each. `{…}` is a value filled in when the line is shown.
 - **Keep the elbow up** so the racket stays behind your back, not down by your side.
 - Let the racket fall
 - Serve at half pace. Let the racket head fall behind your back, elbow up, then swing up.
-- Hitting elbow at drop
+- Your elbow in the racket drop
+- Your elbow folds too tight in the racket drop
+- Your arm stays straight in the racket drop
 - Your hitting arm **bends too tightly**, with the racket jammed against your back.
 - Your hitting arm bends into an **L**: elbow up, racket head down behind you.
 - Your arm stays **straight** through the drop, so the racket circles round your side instead of falling behind your back.
 - **Bend the elbow less**, so the racket has room to fall behind your back.
 - **Bend the elbow** and lead up with it, racket head down behind your back.
-- Hand under the elbow
+- Your hand under the elbow
 - Your hand **never gets under your elbow**, so the arm pushes the ball instead of throwing it.
 - Your hand **gets under your elbow** on the way up, so the racket swings up from below.
 - Your hand **hangs under your elbow** for a long stretch of the swing.
 - **Let the hand hang under your elbow** as the arm goes up. Keep the grip loose.
-- Time from racket drop to contact
+- Your swing up from the drop
+- Your swing up from the drop is short
+- You swing up slowly from the drop
 - Your swing from the racket drop to the ball is **short**. Check the racket falls fully behind you first.
 - Your racket **swings up fast** from the drop to the ball, with no pause.
 - Your racket **moves slowly** from the drop to the ball, as if you’re steering it.
@@ -1515,30 +1523,39 @@ each. `{…}` is a value filled in when the line is shown.
 - **Stop steering the racket**. Serve at easy pace with a loose grip, and straighten the arm only at the ball.
 - Loose arm serve
 - Serve at easy pace with a light grip. Let your arm straighten only as you reach the ball.
-- Hand height at contact
+- Your reach at the hit
+- You hit below full reach
+- You hit too high above your head
 - You strike **below full reach**, so the ball has less room to clear the net and still land in.
 - You strike at **full stretch**, which gives the ball the most room over the net.
 - You strike at the **top of your reach**.
 - **Reach up** and hit at the top. Let your legs push you up into the ball.
 - **Keep the toss in front** so you never lean back to reach it.
-- Ball height at contact
+- Your contact height
+- You meet the ball below full reach
+- You meet the ball too high
 - You meet the ball **below full reach**, so it has less room to clear the net and still land in.
 - You meet the ball at **full stretch**, which gives it the most room over the net.
 - You meet the ball at the **top of your reach**.
-- Arm extension at contact
+- Your arm at the hit
+- Your arm is still bent when you hit
+- Your arm locks straight at the hit
 - Your hitting arm is still **bent** when you hit, so you lose height and power.
 - Your hitting arm is **straight** when you hit the ball.
 - Your hitting arm **locks fully straight** at the ball, which can slow the racket head.
 - **Reach up** to the ball with a straight arm. Toss higher so you stretch up instead of pulling down.
 - **Keep the elbow loose**. A locked arm slows the racket head at the ball.
-- Contact point in front
+- Your contact point
+- You hit the ball over or behind your head
 - You strike **over or behind** your head, which sends serves into the net and arches your back.
 - You strike **in front** of your body, with your weight moving into the court.
 - You strike **far in front** of your body.
 - **Toss further in front**, so you move up and forward into the ball. Hit it ahead of your front foot.
 - Toss into the court
 - Toss so the ball would land about a racket length inside the baseline. Move up and forward to hit it.
-- Time from trophy to contact
+- Your swing after the trophy
+- You rush the swing after the trophy
+- Your racket pauses at the top of the swing
 - You take **most of your time before the trophy**, then rush the swing from there to the ball.
 - Your timing is **right**: a slow start up to the trophy, then a fast swing to the ball.
 - You **slow down or pause after the trophy**, so the swing to the ball loses speed.
@@ -1550,7 +1567,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Rise off the court
 - Time for the whole serve
 - Arms in sync
-- Shoulders turned past the hips
+- Your hip and shoulder turn
 - Baseline toss
 - Stand a racket length behind the baseline. Toss without swinging and let the ball land on the line.
 - Fence line toss
@@ -1629,7 +1646,7 @@ each. `{…}` is a value filled in when the line is shown.
 
 - From the trophy to the hit
 - From the racket drop to the hit
-- {…} took you about {…} s, give or take {…} s.
+- {…}, you took {…}.
 
 ### src/lib/analysis/ladderSteps.ts
 
@@ -1697,7 +1714,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Professional servers’ bodies rise about a sixth of their height from the knee bend to the hit.
 - Meeting the ball a hand’s width higher lets a serve land about a foot shorter in the box and still clear the net.
 - Elite servers meet the ball at about one and a half times their height, beginners lower.
-- How coaches teach it, not a measurement.
+- Coaches teach this; no study has measured it.
 
 ### src/lib/analysis/metrics.ts
 
@@ -2078,7 +2095,8 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/lib/analysis/twoFixes.ts
 
-- Fix your {…} first. {…} often follows from it.
+- This is also why {…}. Fix this first, and that often sorts itself out.
+- Fix this first: it often sorts out {…} too.
 
 ### src/lib/analysis/verdict.ts
 
@@ -2153,7 +2171,13 @@ each. `{…}` is a value filled in when the line is shown.
 - The toss goes up over you, not in front. Toss further forward, so you reach out to hit.
 - One other thing shows up in this serve. It often clears once you fix these, so start here.
 - {…} other things show up in this serve. They often clear once you fix these, so start here.
-- Fixes ordered for {…}
+- a player still learning
+- a club player
+- a strong club player
+- league or open
+- a league player
+- I’ve put the fixes in order for {…}
+- your level
 - Not on this one.
 - Better this time.
 - Still there.
@@ -2354,6 +2378,10 @@ each. `{…}` is a value filled in when the line is shown.
 - seen from an end of the court
 - seen at an angle
 
+### src/lib/fixGoal.ts
+
+- Because {…}.
+
 ### src/lib/fixturePlan.ts
 
 - A right-handed serve, filmed side-on, at 30 fps.
@@ -2414,6 +2442,9 @@ each. `{…}` is a value filled in when the line is shown.
 - Every area of your serve against published serves, in one number. Set it against your own serves; no coach has checked it.
 - Likely range
 - Where your speed off the racket, the one a radar reads, likely sits. Simulated serves fell inside nineteen times in twenty; no radar checked it.
+- A good serve
+- A real serve recorded in a sports lab, turned to face the way you did in your video. That player’s serves score about {…} here.
+- A real serve recorded in a sports lab and shown from the side. That player’s serves score about {…} here.
 
 ### src/lib/graduation.ts
 
@@ -2676,7 +2707,7 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/lib/samplePeek.ts
 
-- Hitting elbow at drop
+- Your arm stays straight in the racket drop
 - Swing from behind your back
 
 ### src/lib/sampleServe.ts
@@ -2813,8 +2844,8 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/lib/session/sessionCopy.ts
 
 - As the session went on you started to {…}.
-- Your {…} went from {…} at the start to {…} by the end.
-- Your {…} {…} from the start of the session to the end.
+- {…} went from {…} at the start to {…} by the end.
+- {…} {…} from the start of the session to the end.
 - I couldn’t see any of these serves clearly enough to check them.
 - One serve checked.
 - {…} {…} on {…} of them.
@@ -2927,6 +2958,21 @@ each. `{…}` is a value filled in when the line is shown.
 - Fastest serve {…}. Typical serve {…}, over {…} serves.
 - Fastest serve {…}.
 - I couldn’t get a speed from any serve in this practice. Hold the phone sideways, move it further back and leave clear space on the net side.
+
+### src/lib/spokenTime.ts
+
+- a tenth of a second
+- an eighth of a second
+- a sixth of a second
+- a fifth of a second
+- a quarter of a second
+- a third of a second
+- half a second
+- two thirds of a second
+- three quarters of a second
+- a second
+- no time at all
+- about {…} tenths of a second
 
 ### src/lib/storage/db.ts
 

@@ -5,6 +5,7 @@
  * The proof the roadmap asks for: the shares add up to the overall, on every
  * serve the demos draw, and every line passes the copy lint.
  */
+import { METRICS } from '../coaching'
 import { breakdownLines, scoreBreakdown } from '../breakdown'
 import { DEMO_DIALS, sampleAnalysis } from '../../../dev/sampleAnalysis'
 import { cueIssues } from '../voice'
@@ -65,7 +66,7 @@ check('rows this clip couldn’t grade, or read only roughly, are named', () => 
   note(`swing dropped: ${swing.dropped.join(', ')}`)
   assert(swing.dropped.length > 0, 'the collapsed swing named no rows left out')
   const contact = scoreBreakdown(a.fundamentals).find((p) => p.id === 'contact')!
-  assert(contact.dropped.some((l) => /ball/i.test(l) || /peak/i.test(l)), `contact dropped: ${contact.dropped.join(', ')}`)
+  assert(contact.dropped.some((l) => l === METRICS.ballContactHeight.label || l === METRICS.contactBelowPeak.label), `contact dropped: ${contact.dropped.join(', ')}`)
   const soft = scoreBreakdown([
     { id: 'toss', score: 70, metrics: [{ id: 'releaseHeight', label: 'Release height', score: 70, weight: 1, confidence: 0.4 }] },
   ] as unknown as Fundamental[])[0]

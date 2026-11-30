@@ -1350,7 +1350,9 @@ check('every practice headline passes the editor, for every label and every bran
         const line = practiceHeadline(f)
         const issues = cueIssues(line)
         if (issues.length) failures.push(`${m.id} ${type} ${JSON.stringify(b)}: ${issues.join('; ')}\n        "${line}"`)
-        if (/^Your [a-z]/.test(line)) failures.push(`${m.id}: the label is behind a possessive: "${line}"`)
+        // The label leads as it is; labels now open with "Your" themselves (Voice V1.2), so a
+        // "Your" glued in front of one shows as a doubled one, or one ahead of a label that has none.
+        if (/^Your your\b/i.test(line) || (/^Your [a-z]/.test(line) && !line.startsWith(m.label))) failures.push(`${m.id}: the label is behind a possessive: "${line}"`)
       }
     }
   }

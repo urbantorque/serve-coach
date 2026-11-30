@@ -41,6 +41,13 @@ export interface MetricCopy {
   /** What the band stands on. A row with nothing to cite is a reading instead (`READINGS`). */
   source: BandSource
   insight: { low: string; ok: string; high: string }
+  /**
+   * The miss said as a player would, for the report's headline when this row
+   * leads the fixes (Voice V1.2): "Your arm stays straight in the racket drop",
+   * where the row's own name, "Elbow in the racket drop", only says where to
+   * look. One per side that has a fix.
+   */
+  title?: { low?: string; high?: string }
   fix: { low: string; high: string }
   drill: Drill
 }
@@ -112,7 +119,8 @@ export const METRICS: Record<string, MetricCopy> = {
   /* ------------------------------------------------------------------- toss */
   releaseHeight: {
     id: 'releaseHeight',
-    label: 'Release height',
+    label: 'Your release point',
+    title: { low: 'You let go of the ball too low', high: 'You let go of the ball too high' },
     unit: '×',
     phase: 'toss',
     source: {
@@ -150,7 +158,7 @@ export const METRICS: Record<string, MetricCopy> = {
     // A name, not a sentence (L1.5). "Tossing arm stays up" read as praise at
     // the head of the plan ("Work on this next: Tossing arm stays up") and broke
     // every sentence built round it ("Your tossing arm stays up has lost…").
-    label: 'Tossing arm timing',
+    label: 'Your tossing arm',
     unit: '%',
     phase: 'trophy',
     source: {
@@ -178,7 +186,7 @@ export const METRICS: Record<string, MetricCopy> = {
   },
   tossPathWobble: {
     id: 'tossPathWobble',
-    label: 'Toss path steadiness',
+    label: 'Your toss path',
     unit: '%',
     phase: 'toss',
     source: {
@@ -245,7 +253,8 @@ export const METRICS: Record<string, MetricCopy> = {
    */
   tossPeakHeight: {
     id: 'tossPeakHeight',
-    label: 'Toss height',
+    label: 'Your toss height',
+    title: { low: 'Your toss is too low', high: 'Your toss is too high' },
     unit: '×',
     phase: 'toss',
     source: {
@@ -285,7 +294,8 @@ export const METRICS: Record<string, MetricCopy> = {
   },
   contactBelowPeak: {
     id: 'contactBelowPeak',
-    label: 'How far the ball falls first',
+    label: 'Your timing on the toss',
+    title: { high: 'The ball falls a long way before you hit it' },
     // Metres, from the clock (L5.6): `ballFallMetres`, ½·g·t² from the apex to
     // contact, which needs no scale and has no perspective. The published
     // drops are in metres too, so the band is theirs with no conversion.
@@ -331,7 +341,8 @@ export const METRICS: Record<string, MetricCopy> = {
   /* ---------------------------------------------------------------- loading */
   kneeBend: {
     id: 'kneeBend',
-    label: 'Knee bend at trophy',
+    label: 'Your knee bend',
+    title: { low: 'Your knees barely bend', high: 'You bend your knees too deep' },
     unit: '°',
     phase: 'trophy',
     source: {
@@ -369,7 +380,8 @@ export const METRICS: Record<string, MetricCopy> = {
   },
   shoulderTilt: {
     id: 'shoulderTilt',
-    label: 'Shoulder tilt',
+    label: 'Your shoulder tilt',
+    title: { low: 'Your shoulders stay level', high: 'Your shoulders tilt too steeply' },
     unit: '°',
     phase: 'trophy',
     source: {
@@ -411,7 +423,8 @@ export const METRICS: Record<string, MetricCopy> = {
   },
   legDrive: {
     id: 'legDrive',
-    label: 'Leg push',
+    label: 'Your leg push',
+    title: { low: 'You never push up out of the knee bend' },
     unit: '×',
     phase: 'contact',
     source: {
@@ -460,7 +473,8 @@ export const METRICS: Record<string, MetricCopy> = {
   /* ------------------------------------------------------------------ swing */
   dropDepth: {
     id: 'dropDepth',
-    label: 'Racket drop',
+    label: 'Your racket drop',
+    title: { low: 'Your racket hand stays too high in the drop', high: 'Your racket hand sinks too low in the drop' },
     unit: '×',
     phase: 'drop',
     source: {
@@ -502,7 +516,8 @@ export const METRICS: Record<string, MetricCopy> = {
   },
   elbowAtDrop: {
     id: 'elbowAtDrop',
-    label: 'Hitting elbow at drop',
+    label: 'Your elbow in the racket drop',
+    title: { low: 'Your elbow folds too tight in the racket drop', high: 'Your arm stays straight in the racket drop' },
     unit: '°',
     phase: 'drop',
     source: {
@@ -528,7 +543,7 @@ export const METRICS: Record<string, MetricCopy> = {
   },
   handUnderElbow: {
     id: 'handUnderElbow',
-    label: 'Hand under the elbow',
+    label: 'Your hand under the elbow',
     unit: '%',
     phase: 'drop',
     source: {
@@ -608,7 +623,8 @@ export const METRICS: Record<string, MetricCopy> = {
   },
   dropToContact: {
     id: 'dropToContact',
-    label: 'Time from racket drop to contact',
+    label: 'Your swing up from the drop',
+    title: { low: 'Your swing up from the drop is short', high: 'You swing up slowly from the drop' },
     unit: 'ms',
     phase: 'contact',
     source: {
@@ -640,7 +656,8 @@ export const METRICS: Record<string, MetricCopy> = {
     id: 'contactHeight',
     // The hand's height, said so: it is what this card reads when the ball was
     // not followed to the racket, and the ball's own height has its row below.
-    label: 'Hand height at contact',
+    label: 'Your reach at the hit',
+    title: { low: 'You hit below full reach', high: 'You hit too high above your head' },
     unit: '×',
     phase: 'contact',
     source: {
@@ -673,7 +690,8 @@ export const METRICS: Record<string, MetricCopy> = {
   },
   ballContactHeight: {
     id: 'ballContactHeight',
-    label: 'Ball height at contact',
+    label: 'Your contact height',
+    title: { low: 'You meet the ball below full reach', high: 'You meet the ball too high' },
     unit: '×',
     phase: 'contact',
     source: {
@@ -708,7 +726,8 @@ export const METRICS: Record<string, MetricCopy> = {
   },
   armExtension: {
     id: 'armExtension',
-    label: 'Arm extension at contact',
+    label: 'Your arm at the hit',
+    title: { low: 'Your arm is still bent when you hit', high: 'Your arm locks straight at the hit' },
     unit: '°',
     phase: 'contact',
     source: {
@@ -741,7 +760,8 @@ export const METRICS: Record<string, MetricCopy> = {
   },
   contactAhead: {
     id: 'contactAhead',
-    label: 'Contact point in front',
+    label: 'Your contact point',
+    title: { low: 'You hit the ball over or behind your head' },
     unit: '%',
     phase: 'contact',
     source: {
@@ -786,7 +806,8 @@ export const METRICS: Record<string, MetricCopy> = {
   /* ----------------------------------------------------------------- rhythm */
   loadRatio: {
     id: 'loadRatio',
-    label: 'Time from trophy to contact',
+    label: 'Your swing after the trophy',
+    title: { low: 'You rush the swing after the trophy', high: 'Your racket pauses at the top of the swing' },
     unit: '%',
     phase: 'trophy',
     source: {
@@ -854,7 +875,7 @@ export const READINGS: Record<string, ReadingCopy> = {
   // turned further than the hips.
   hipShoulderSeparation: {
     id: 'hipShoulderSeparation',
-    label: 'Shoulders turned past the hips',
+    label: 'Your hip and shoulder turn',
     unit: '°',
     phase: 'trophy',
     decimals: 0,

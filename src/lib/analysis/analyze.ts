@@ -1138,10 +1138,14 @@ export function pickFocus(fundamentals: Fundamental[]): Analysis['focus'] {
   // A miss with its own ladder (Teach T1.2) hands out its step, and says which
   // miss it is, so the lesson can show the rest of that ladder.
   const resolved = typed ? { drill: own } : drillForRow(worst.metric.id, own, undefined, undefined, missSide(worst.metric))
+  // Titled by the miss in a player's words, where the row has them (Voice V1.2): "Your arm stays
+  // straight in the racket drop", not the row's name. `row` keeps the link to the row.
+  const side = missSide(worst.metric)
   return {
-    title: worst.metric.label,
+    title: (side && METRICS[worst.metric.id]?.title?.[side]) ?? worst.metric.label,
     why: worst.metric.fix ?? worst.metric.insight,
     drill: resolved.drill,
+    row: worst.metric.id,
     ...('miss' in resolved && resolved.miss ? { miss: resolved.miss } : {}),
   }
 }

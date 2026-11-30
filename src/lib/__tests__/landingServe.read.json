@@ -5,7 +5,7 @@
  "overall": 84,
  "handedness": "right",
  "focus": {
-  "title": "Hitting elbow at drop",
+  "title": "Your arm stays straight in the racket drop",
   "why": "**Bend the elbow** and lead up with it, racket head down behind your back.",
   "drill": {
    "name": "Swing from behind your back",
@@ -16,6 +16,7 @@
     "bar": "Move up when every swing goes from behind your back to full reach without stopping."
    }
   },
+  "row": "elbowAtDrop",
   "miss": "elbowAtDrop/high"
  },
  "row": "elbowAtDrop",
@@ -31,7 +32,7 @@
    "metrics": [
     {
      "id": "releaseHeight",
-     "label": "Release height",
+     "label": "Your release point",
      "value": 1.280896877614598,
      "unit": "×",
      "display": "1.28×",
@@ -56,7 +57,7 @@
     },
     {
      "id": "tossArmHold",
-     "label": "Tossing arm timing",
+     "label": "Your tossing arm",
      "value": 80,
      "unit": "%",
      "display": "80%",
@@ -109,7 +110,7 @@
    "metrics": [
     {
      "id": "kneeBend",
-     "label": "Knee bend at trophy",
+     "label": "Your knee bend",
      "value": 64.18874624894872,
      "unit": "°",
      "display": "64°",
@@ -133,7 +134,7 @@
     },
     {
      "id": "shoulderTilt",
-     "label": "Shoulder tilt",
+     "label": "Your shoulder tilt",
      "value": 23.458124717402356,
      "unit": "°",
      "display": "23°",
@@ -157,7 +158,7 @@
     },
     {
      "id": "legDrive",
-     "label": "Leg push",
+     "label": "Your leg push",
      "value": 0.13178783665220392,
      "unit": "×",
      "display": "0.132×",
@@ -211,7 +212,7 @@
    "metrics": [
     {
      "id": "dropDepth",
-     "label": "Racket drop",
+     "label": "Your racket drop",
      "value": -0.06863523398299672,
      "unit": "×",
      "display": "-0.069×",
@@ -236,7 +237,7 @@
     },
     {
      "id": "elbowAtDrop",
-     "label": "Hitting elbow at drop",
+     "label": "Your elbow in the racket drop",
      "value": 149.43526481372078,
      "unit": "°",
      "display": "149°",
@@ -266,7 +267,7 @@
     },
     {
      "id": "dropToContact",
-     "label": "Time from racket drop to contact",
+     "label": "Your swing up from the drop",
      "value": 214.38711981330096,
      "unit": "ms",
      "display": "214 ms",
@@ -290,7 +291,7 @@
     },
     {
      "id": "handUnderElbow",
-     "label": "Hand under the elbow",
+     "label": "Your hand under the elbow",
      "value": 0,
      "unit": "%",
      "display": "0%",
@@ -336,7 +337,7 @@
    "metrics": [
     {
      "id": "contactHeight",
-     "label": "Hand height at contact",
+     "label": "Your reach at the hit",
      "value": 1.2732828831731884,
      "unit": "×",
      "display": "1.27×",
@@ -361,7 +362,7 @@
     },
     {
      "id": "armExtension",
-     "label": "Arm extension at contact",
+     "label": "Your arm at the hit",
      "value": 175.40223432224042,
      "unit": "°",
      "display": "175°",
@@ -415,7 +416,7 @@
    "metrics": [
     {
      "id": "loadRatio",
-     "label": "Time from trophy to contact",
+     "label": "Your swing after the trophy",
      "value": 32.92217866312251,
      "unit": "%",
      "display": "33%",

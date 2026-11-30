@@ -966,9 +966,10 @@ check('every repeatability note answers to the editor', () => {
    * phrase — so "Your ${label} scores fine" produced "Your hitting the ball at
    * its peak scores fine", which is not a sentence. Two-word fixtures hid it.
    */
+  // A noun that only ends in "ing" is not a gerund: "Your swing after the trophy" is a noun phrase (Voice V1.2).
   for (const line of lines) {
     assert(
-      !/\bYour \w+ing\b/i.test(line),
+      !/\bYour (?!swing\b|string\b|thing\b)\w+ing\b/i.test(line),
       `"${line}" puts a possessive in front of a verb phrase`,
     )
   }

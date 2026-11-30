@@ -49,8 +49,8 @@ check('a timing fix: the player’s own time, why it matters with its source, th
   }))
   const text = fixWords({ ...kept, fundamentals, triage: undefined, diagnosis: undefined, focus: pickFocus(fundamentals) })
   for (const want of [
-    'Time from trophy to contact',
-    'took you about 0.42 s',
+    'Your racket pauses at the top of the swing',
+    'you took about four tenths of a second',
     'Why it matters: Skilled servers take about a third of a second',
     'Tubez and others, 2021.',
     'Count it out loud',
@@ -64,9 +64,9 @@ check('a timing fix: the player’s own time, why it matters with its source, th
 
 check('a fix with no time: the row’s own line of what I saw, and why, marked as coaching', () => {
   const text = fixWords(landing())
-  assert(text.includes('Hitting elbow at drop'), 'not the landing’s fix')
+  assert(text.includes('Your arm stays straight in the racket drop'), 'not the landing’s fix')
   assert(text.includes('Your arm stays straight through the drop'), 'what I saw isn’t under the fix')
-  assert(text.includes('Why it matters:') && text.includes('How coaches teach it, not a measurement.'), 'why it matters, or its mark, is missing')
+  assert(text.includes('Why it matters:') && text.includes('Coaches teach this; no study has measured it.'), 'why it matters, or its mark, is missing')
   assert(text.includes('Next steps: Throw it from the service line, Half-pace serves, Play ten points.'), 'the steps after aren’t named')
 })
 

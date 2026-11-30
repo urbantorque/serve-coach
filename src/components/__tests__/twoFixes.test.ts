@@ -64,10 +64,10 @@ heading('Which second')
 check('two misses in two body areas: both on the report’s screen, the second with its first step', () => {
   const serve = serveWith([out('loadRatio', 'high', 30), out('kneeBend', 'low', 50)])
   const two = secondFix(serve, [serve.focus])
-  assert(serve.focus.title === 'Time from trophy to contact', `the first is ${serve.focus.title}`)
-  assert(two.item?.title === METRICS.kneeBend.label, `the second is ${two.item?.title}`)
+  assert(serve.focus.row === 'loadRatio' && serve.focus.title === METRICS.loadRatio.title!.high, `the first is ${serve.focus.title}`)
+  assert(two.item?.row === 'kneeBend' && two.item?.title === METRICS.kneeBend.title!.low, `the second is ${two.item?.title}`)
   const shown = face(page(serve))
-  assert(shown.includes('Then work on') && shown.includes(METRICS.kneeBend.label), 'the second isn’t on the report’s screen')
+  assert(shown.includes('Then work on') && shown.includes(METRICS.kneeBend.title!.low!), 'the second isn’t on the report’s screen')
   note(`first: ${serve.focus.title}; then: ${two.item!.title}, ${two.item!.drill.name}`)
 })
 
@@ -87,12 +87,12 @@ check('a second in the first’s own body area is passed over', () => {
 
 check('when the first fix causes the next, a line says so instead of a second fix', () => {
   const serve = serveWith([out('tossPeakHeight', 'low', 30), out('ballContactHeight', 'low', 45)])
-  assert(serve.focus.title === METRICS.tossPeakHeight.label, `the first is ${serve.focus.title}`)
+  assert(serve.focus.row === 'tossPeakHeight', `the first is ${serve.focus.title}`)
   const two = secondFix(serve, [serve.focus])
   assert(two.item === undefined && Boolean(two.follows), 'the caused miss was listed as a second fix')
   note(two.follows!)
   assert(cueIssues(two.follows!).length === 0, cueIssues(two.follows!).join(', '))
-  assert(face(page(serve)).includes('often follows from it'), 'the line isn’t on the report’s screen')
+  assert(face(page(serve)).includes('often sorts itself out'), 'the line isn’t on the report’s screen')
 })
 
 check('a causal plan’s second is its next fault in another area, on the report’s screen', () => {

@@ -17,8 +17,10 @@
  *   neither causes nor is caused by (`causes.ts`).
  *
  * WHEN THE FIRST CAUSES IT. Then it isn't a second thing to work on, it's
- * the first one showing twice: the report says so in a line instead, "Fix
- * your toss height first. Ball height at contact often follows from it."
+ * the first one showing twice: the report says so in a line instead, "This is
+ * also why you meet the ball below full reach. Fix this first, and that often
+ * sorts itself out." (Voice V1.2: it pasted the first fix's title into "Fix
+ * your … first", which a title said as a sentence can't stand.)
  */
 import { CAUSES } from './causes'
 import { FUNDAMENTALS, METRICS } from './coaching'
@@ -50,8 +52,8 @@ function areaOf(fix: Fix, fundamentals: Analysis['fundamentals']): FundamentalId
 const causes = (cause: MissKey | FlawId | undefined, lead: MissKey | FlawId) =>
   Boolean(cause) && CAUSES.some((c) => c.lead === lead && 'miss' in c.partner && c.partner.miss === cause)
 
-/** A row's name in a sentence: "Toss height" reads "your toss height". */
-const named = (label: string) => label.charAt(0).toLowerCase() + label.slice(1)
+/** A sentence's opening, lowered to follow "why": "You meet the ball…" reads "you meet the ball…". */
+const lowered = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 export function secondFix(a: Pick<Analysis, 'fundamentals'>, plan: readonly Fix[]): TwoFixes {
   const first = plan[0]
@@ -74,11 +76,13 @@ export function secondFix(a: Pick<Analysis, 'fundamentals'>, plan: readonly Fix[
     if (key === firstKey || area === firstArea) continue
     // The first fix's own cause is said under it already.
     if (firstKey && causes(key, firstKey)) continue
+    // Said as the miss, in a player's words, where the row has them (Voice V1.2).
+    const said = METRICS[m.id]?.title?.[side]
     if (firstKey && causes(firstKey, key)) {
-      return { follows: `Fix your ${named(first.title)} first. ${m.label} often follows from it.` }
+      return { follows: said ? `This is also why ${lowered(said)}. Fix this first, and that often sorts itself out.` : `Fix this first: it often sorts out ${lowered(m.label)} too.` }
     }
     const { drill, miss } = drillForRow(m.id, m.drill ?? FUNDAMENTALS[area].drill, undefined, undefined, side)
-    return { item: { title: m.label, why: m.fix!, drill, ...(miss ? { miss } : {}) } }
+    return { item: { title: said ?? m.label, why: m.fix!, drill, row: m.id, ...(miss ? { miss } : {}) } }
   }
   return {}
 }

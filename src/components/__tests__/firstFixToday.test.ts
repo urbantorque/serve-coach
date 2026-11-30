@@ -50,7 +50,8 @@ heading('Today after a first serve')
 check('one stored serve whose fix had no fault: its fix is the goal, its step what’s next, one way in', () => {
   const text = today([landing()])
   note(text.slice(text.indexOf('Your goal'), text.indexOf('Your goal') + 160))
-  assert(text.includes('Your goal') && text.includes('Hitting elbow at drop'), 'Today has no goal from the fix')
+  // A goal says what to do, and the because line says the miss (Voice V1.2).
+  assert(text.includes('Your goal') && text.includes('Bend the elbow') && text.includes('Because your arm stays straight in the racket drop.'), 'Today has no goal from the fix')
   assert(text.includes('Next on court') && text.includes('Swing from behind your back'), 'Today has no step from the fix')
   assert(text.includes('See how to do it'), 'Today has no way into the fix')
 })

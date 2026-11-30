@@ -14,6 +14,7 @@ import { PHASE_ORDER, syncedFrame } from '../../lib/figure/syncPhases'
 import type { MomentCheck } from '../../lib/lookFor'
 import { shortDate } from '../../lib/progress'
 import type { Session } from '../../lib/storage/db'
+import { secondsSaid } from '../../lib/spokenTime'
 
 interface Props {
   swing: Swing
@@ -100,8 +101,12 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
   // Their own serve that had it right leads, where there is one (E4.1); the model otherwise.
   const [beside, setBeside] = useState<Beside>(good ? 'good' : 'model')
   const [model, setModel] = useState<Swing | null>()
-  /** Where the good serve is seen from, matched to the player's own picture. */
-  const [view, setView] = useState<string>()
+  /**
+   * Whether the good serve is turned to where the player's phone stood (Teach T2.3), or shown
+   * from the side because their stance couldn't be read. Said in the caption's meaning, a tap
+   * away, rather than glued to the caption (Voice V1.1).
+   */
+  const [matched, setMatched] = useState(false)
   /*
    * Which moment both bodies stand at, and, while playing, where the two are on
    * one shared timeline (N4.1, `syncPhases.ts`): each serve reaches every phase
@@ -162,13 +167,13 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
 
   useEffect(() => {
     let live = true
-    Promise.all([import('../../lib/figure/modelMotion'), import('../../lib/figure/modelView')])
-      .then(([{ modelMotion, modelBearingFor }, { viewName }]) => {
+    import('../../lib/figure/modelMotion')
+      .then(({ modelMotion, modelBearingFor }) => {
         if (!live) return
         // Filmed from where the player's phone stood (Teach T2.3): their body standing ready says where.
         const ready = swing.frames[swing.moments.ready ?? 0]?.image
-        const { bearing } = modelBearingFor(racket, ready)
-        setView(viewName(bearing))
+        const { bearing, miss } = modelBearingFor(racket, ready)
+        setMatched(Number.isFinite(miss))
         const m = modelMotion(racket, bearing)
         setModel(
           m
@@ -191,12 +196,13 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
   const lastSwing = useMemo(() => (last ? swingOf(last) : undefined), [last])
 
   // Short labels, so four fit on one line of a phone (E4.5); the caption under the figure says the rest.
-  // Each says what it is (Teach T2.1): the model is a good serve, and its caption says it is a lab's.
+  // Each says what it is (Teach T2.1). The good serve's caption is just that; where it was recorded
+  // and which way it faces are its meaning, a tap away (Voice V1.1).
   const options: { id: Beside; label: string; swing?: Swing | null; caption?: string; heading: string }[] = [
     ...(goodSwing && good
-      ? [{ id: 'good' as const, label: 'Done right', swing: goodSwing, caption: `Yours, ${shortDate(good.createdAt)}, without this fault`, heading: 'when you had it right' }]
+      ? [{ id: 'good' as const, label: 'Done right', swing: goodSwing, caption: `You on ${shortDate(good.createdAt)}, without this fault`, heading: 'when you had it right' }]
       : []),
-    { id: 'model', label: 'A good serve', swing: model, caption: `A good serve, from a lab${view ? `, ${view}` : ''}`, heading: 'a good serve' },
+    { id: 'model', label: 'A good serve', swing: model, caption: 'A good serve', heading: 'a good serve' },
     ...(bestSwing ? [{ id: 'best' as const, label: 'Your best', swing: bestSwing, caption: best ? `Your best, ${shortDate(best.createdAt)}` : undefined, heading: 'your best serve' }] : []),
     ...(lastSwing && last?.id !== best?.id
       ? [{ id: 'last' as const, label: 'Your last', swing: lastSwing, caption: last ? `Your last, ${shortDate(last.createdAt)}` : undefined, heading: 'your last serve' }]
@@ -205,7 +211,6 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
   const chosen = options.find((o) => o.id === beside) ?? options[0]
   // A fix about time (T2.5): the other serve's time over the same span, on its own clock.
   const otherSpan = timing && chosen.swing ? spanOf(chosen.swing, timing.from, timing.to) : undefined
-  const otherErr = chosen.swing && chosen.swing.frames.length > 1 ? chosen.swing.frames[1].t - chosen.swing.frames[0].t : undefined
   const timed = Boolean(timing && otherSpan)
   const playSeconds = timed ? (Math.max(timing!.seconds, otherSpan!) + HOLD_SECONDS) / TIME_RATE : PLAY_SECONDS
   const name = at === moment ? label.toLowerCase() : PHASE_NAME[at].toLowerCase()
@@ -267,7 +272,7 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
               <AthleteCanvas swing={swing} mode="pose" at={frameOf(swing, timing?.factor)} work={at === moment ? shown : undefined} fit={fit} label={`Your ${name}, as the tracked body`} />
             )}
           </div>
-          <figcaption>{footage ? (sample ? 'This serve, from its video' : 'You, from your video') : clip ? 'You, as tracked' : 'You'}</figcaption>
+          <figcaption>{footage ? (sample ? 'The sample serve' : 'You') : clip ? 'You, traced from your video' : 'You'}</figcaption>
         </figure>
         <figure className="side-cell">
           <div className="side-stage">
@@ -285,33 +290,29 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
               <div className="side-wait" aria-busy={chosen.swing === undefined} />
             )}
           </div>
-          <figcaption>{chosen.caption}</figcaption>
+          <figcaption>{chosen.id === 'model' ? <Term id={matched ? 'goodServe' : 'goodServeSide'}>A good serve</Term> : chosen.caption}</figcaption>
         </figure>
       </div>
       {/* Each serve's time over the span the fix is about, on its own clock (T2.5). */}
       {timed && (
-        <div className="side-times" aria-label={`${timing!.said}: you about ${timing!.seconds.toFixed(2)} s, ${chosen.label.toLowerCase()} about ${otherSpan!.toFixed(2)} s`}>
+        <div className="side-times" aria-label={`${timing!.said}: you ${secondsSaid(timing!.seconds)}, ${chosen.label.toLowerCase()} ${secondsSaid(otherSpan!)}`}>
           <p className="side-note">
             <strong>{timing!.said}</strong>
           </p>
+          {/* Said as a player would (Voice V1.1): the exact time and its error are in "Everything I measured". */}
           {[
-            { who: 'You', seconds: timing!.seconds, err: timing!.err, colour: 'var(--work)' },
-            { who: chosen.label, seconds: otherSpan!, err: otherErr, colour: 'var(--lime)' },
+            { who: 'You', seconds: timing!.seconds, colour: 'var(--work)' },
+            { who: chosen.label, seconds: otherSpan!, colour: 'var(--lime)' },
           ].map((row) => (
             <p className="side-note" key={row.who}>
               <span
                 aria-hidden="true"
                 style={{ display: 'block', height: 8, marginBottom: 4, borderRadius: 4, background: row.colour, width: `${(100 * row.seconds) / Math.max(timing!.seconds, otherSpan!)}%` }}
               />
-              {row.who}: about {row.seconds.toFixed(2)} s{row.err ? `, give or take ${row.err.toFixed(2)} s` : ''}
+              {row.who}: {secondsSaid(row.seconds)}
             </p>
           ))}
         </div>
-      )}
-      {pair && (
-        <p className="side-note">
-          {chosen.id === 'good' ? 'Coral is what I saw on this serve. Lime is the same part on your own serve that had it right.' : 'Coral is what I saw on you. Lime is where to get to.'}
-        </p>
       )}
 
       <div className="side-play">
@@ -374,7 +375,6 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
           ))}
         </ul>
       )}
-      {chosen.id === 'model' && <p className="side-note">The good serve is a real one, captured in a lab: one to learn from, not the only right one.</p>}
     </section>
   )
 }

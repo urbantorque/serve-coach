@@ -17,7 +17,7 @@ const stored = (a: Analysis): Session => {
   void _f
   return rest as Session
 }
-const NEVER = 'the video itself was never saved'
+const NEVER = 'the video was never saved'
 
 heading('What the report says about the video')
 
@@ -26,7 +26,7 @@ const reopened = (props: Record<string, unknown>) =>
 
 check('a reopened report with its clip kept says it is kept, not that it was never saved', () => {
   const out = reopened({ kept: { url: 'blob:kept' }, keepsClips: true })
-  assert(out.includes('the video is kept on this phone only'), 'a kept clip wasn’t said to be kept')
+  assert(out.includes('the video stays on this phone'), 'a kept clip wasn’t said to be kept')
   assert(!out.includes(NEVER), '"never saved" printed under a kept video')
 })
 

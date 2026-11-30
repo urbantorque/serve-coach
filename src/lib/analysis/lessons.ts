@@ -264,7 +264,8 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
 
 /** Who a claim is from, as the lesson says it. */
 export function fromLine(from: Claim['from']): string {
-  if (from === COACHING) return 'How coaches teach it, not a measurement.'
+  // Honest about where it comes from, in a coach's words (Voice V1.3): it read "How coaches teach it, not a measurement."
+  if (from === COACHING) return 'Coaches teach this; no study has measured it.'
   const ids = Array.isArray(from) ? from : [from]
   return `${ids.map((id) => SOURCES[id].short).join('; ')}.`
 }

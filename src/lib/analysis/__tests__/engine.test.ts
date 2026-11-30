@@ -24,6 +24,7 @@ import {
   type SweepServe,
 } from '../analyze'
 import { FUNDAMENTALS, METRICS, metricCopy } from '../coaching'
+import { missSide } from '../progressions'
 import { sampleAnalysis } from '../../../dev/sampleAnalysis'
 import { areaOfFault, progressionFor, rungFor, startingRung, stepOf } from '../progressions'
 import {
@@ -1215,7 +1216,7 @@ check('the commonest club serve is told about its drop, not its tempo', () => {
   const focus = pickFocus(fundamentals)
   note(`focus: ${focus.title} · ${focus.drill.name}`)
   assert(
-    focus.title === METRICS.dropDepth.label,
+    focus.row === 'dropDepth',
     `the player is sent away to work on "${focus.title}" instead of their racket drop`,
   )
   // The drop's own ladder, at the rung a fault with no grade behind it starts
@@ -2275,7 +2276,8 @@ check('the focus is the weakest measurement that needs work and rests on a study
     .flatMap((f) => f.metrics)
     .filter((m) => m.fix && 'study' in METRICS[m.id].source)
     .sort((a, b) => a.score - b.score)[0]
-  assert(focus.title === weakest.label, `focus was ${focus.title}, weakest is ${weakest.label}`)
+  // Led by the weakest row, titled by its miss in a player's words (Voice V1.2).
+  assert(focus.row === weakest.id && focus.title === (METRICS[weakest.id].title?.[missSide(weakest)!] ?? weakest.label), `focus was ${focus.title}, weakest is ${weakest.label}`)
   assert(focus.why.length > 20, 'focus has no explanation')
   assert(Boolean(focus.drill.name), 'focus offers no drill')
 })
@@ -2293,7 +2295,7 @@ check('a clean serve never leads with a row that needs no work, or one no study 
   const { fundamentals } = run()
   const focus = pickFocus(fundamentals)
   const rows = fundamentals.flatMap((f) => f.metrics)
-  const led = rows.find((m) => m.label === focus.title)
+  const led = rows.find((m) => m.id === focus.row || m.label === focus.title)
   note(`clean serve leads with "${focus.title}"`)
   assert(!led || Boolean(led.fix), `led with "${focus.title}", a row with nothing to fix`)
   assert(!led || 'study' in METRICS[led.id].source, `led with "${focus.title}", a row no study measures`)

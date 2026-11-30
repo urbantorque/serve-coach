@@ -714,7 +714,7 @@ check('reaching what made the best the best is said', () => {
   const reached = closestToBest(serve, best, base)
   note(reached?.line ?? 'nothing')
   assert(reached?.metricId === 'kneeBend', JSON.stringify(reached))
-  assert(reached!.line === 'I saw you match your earlier best on **knee bend at trophy**.', reached!.line)
+  assert(reached!.line === 'I saw you match your earlier best on **your knee bend**.', reached!.line)
 })
 
 check('no reward for a row the best didn’t stand out on, or a serve short of it', () => {

@@ -157,7 +157,7 @@ check('the report renders from a reopened one, with no frames behind it', () => 
   )
   // The one sentence that is only true of a report with no clip left.
   assert(
-    out.includes('the video itself was never saved'),
+    out.includes('the video was never saved'),
     'a frameless report didn’t render as a saved one',
   )
 })
@@ -557,7 +557,7 @@ check('a model serve to watch: a real serve looped with its moments and checkpoi
   const own = html(createElement(Report, { analysis: sampleAnalysis(DEMO_DIALS.example), onBack: noop, onAnalyzeAnother: noop }))
   // The example shows its model serve beside the player's, played phase for
   // phase (N4.1); the separate looped one would be the same serve twice (N5.1).
-  assert(/next to a good serve/.test(example) && example.includes('>A good serve, from a lab<'), 'the example has no good serve beside it, said to be a lab’s')
+  assert(/next to a good serve/.test(example) && /A good serve<\/(button|span)>/.test(example), 'the example has no good serve beside it, its meaning a tap away')
   assert(!example.includes('A model serve to watch'), 'the example shows the model serve twice')
   assert(!own.includes('A model serve to watch'), "a player's own report carries the model serve")
 })

@@ -61,7 +61,7 @@ check('the score, the first fix and its drill are the read’s own', () => {
 heading('The replay draws what the read is about')
 
 check('it holds at the fix’s own moment, with that row’s part picked out', () => {
-  const row = card.flatMap((f) => f.metrics).find((m) => m.label === read.focus.title)
+  const row = card.flatMap((f) => f.metrics).find((m) => m.id === read.row)
   assert(!!row && row.id === read.row, `no card row for "${read.focus.title}"`)
   assert(replay.moment === row!.phase, `held at ${replay.moment}, the row is read at ${row!.phase}`)
   assert(JSON.stringify(replay.work) === JSON.stringify(rowParts(row!.id, read.handedness)), `paints ${replay.work.join(' ')}`)

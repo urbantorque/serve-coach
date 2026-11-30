@@ -17,11 +17,8 @@ import type { PracticeSession } from './session'
 /** A fault's name as the report heads it. */
 export const flawTitle = (flaw: FlawId): string => VERDICT_TABLES.flaws[flaw]?.title ?? flaw
 
-/** A reading's name as the card says it, lower-cased to sit inside a sentence. */
-const labelOf = (id: string) => {
-  const label = METRICS[id]?.label ?? id
-  return label[0].toLowerCase() + label.slice(1)
-}
+/** A reading's name as the card says it: "Your knee bend" leads a sentence as it is (Voice V1.2). */
+const labelOf = (id: string) => METRICS[id]?.label ?? id
 
 /** One change from start to end, in words: the card's own readouts where it has them. */
 export function driftLine(d: Drift): string {
@@ -32,8 +29,8 @@ export function driftLine(d: Drift): string {
   const from = low(readoutOf(d.id, d.early))
   const to = low(readoutOf(d.id, d.late))
   const label = labelOf(d.id)
-  if (from && to && from !== to) return cue(`Your ${label} went from ${from} at the start to ${to} by the end.`)
-  return cue(`Your ${label} ${d.gap > 0 ? 'rose' : 'fell'} from the start of the session to the end.`)
+  if (from && to && from !== to) return cue(`${label} went from ${from} at the start to ${to} by the end.`)
+  return cue(`${label} ${d.gap > 0 ? 'rose' : 'fell'} from the start of the session to the end.`)
 }
 
 /** The one line at the top: how many were read, and the thing most worth knowing. */

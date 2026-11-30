@@ -33,7 +33,7 @@ import { faultMetric, faultMoment, momentChecks } from '../lib/lookFor'
 import { targetDrawn } from '../lib/analysis/targetShape'
 import TargetShape from '../components/TargetShape'
 import { missSide, progressionFor, rungFor, startingRung } from '../lib/analysis/progressions'
-import { ladderOfFix, lessonOfFix, measuredLine, measuredSpan, missOfFocus } from '../lib/analysis/fixPlan'
+import { focusRowOf, ladderOfFix, lessonOfFix, measuredLine, measuredSpan, missOfFocus } from '../lib/analysis/fixPlan'
 import { fromLine } from '../lib/analysis/lessons'
 import { causeOn } from '../lib/analysis/causes'
 import { secondFix } from '../lib/analysis/twoFixes'
@@ -507,7 +507,7 @@ export default function Report({
 
   // A fix led by a card row rather than a named fault holds at that row's own
   // moment (W5.3): a racket drop held at contact showed the wrong instant.
-  const focusRow = first.flaw ? undefined : analysis.fundamentals.flatMap((f) => f.metrics).find((m) => m.label === first.title)
+  const focusRow = focusRowOf(first, analysis.fundamentals)
   const focusMoment = faultMoment(analysis.fundamentals, first.flaw) ?? focusRow?.phase
   // The fix's own row, said beside a good serve, where it is out of its band at that moment (Teach T2.1).
   const lookRow = focusRow ?? faultMetric(analysis.fundamentals, first.flaw)
@@ -580,11 +580,11 @@ export default function Report({
       <strong>How to read this:</strong>{' '}
       {studio
         ? besideShown
-          ? 'On the left, your serve to play, then the moment that matters beside a good serve, with the part to fix in coral. On the right, what to work on and how.'
+          ? 'On the left, your serve to play, then it next to a good serve, paused where the problem shows. On the right, what to work on and how.'
           : 'On the left, your serve to play. On the right, what to work on and how.'
         : besideShown
-          ? 'The picture is your serve at the moment that matters, with the part to work on in coral. Under it, what to work on and how; further down, your serve next to a good one.'
-          : 'The picture is your serve at the moment that matters, with the part to work on in coral. Under it, what to work on and how.'}{' '}
+          ? 'The picture is your serve, paused where the problem shows, with the problem area marked. Below it is what to work on and how, then your serve next to a good one.'
+          : 'The picture is your serve, paused where the problem shows, with the problem area marked. Below it is what to work on and how.'}{' '}
       <button
         type="button"
         className="link-btn"
@@ -744,8 +744,7 @@ export default function Report({
               ))}
             </ul>
             <p className="refusal-note">
-              I measured this video, but I don’t trust the results. Numbers from footage this hard to see look
-              like real ones.
+              I measured this video, but the footage was too hard to see for me to trust the numbers.
             </p>
             <button className="link-btn link-btn--quiet" onClick={() => setOverrode(true)}>
               Show me the numbers anyway
@@ -1031,7 +1030,7 @@ export default function Report({
       {firstServe && !example && onPickTier && statedTier === undefined && !levelAnswered && isLive(analysis) && (
         <section className="level-ask" aria-label="Your level">
           <div className="levelled levelled--ask">
-            <span className="levelled-text">{levelled ?? 'Fixes ordered for club level'}. Not your level?</span>
+            <span className="levelled-text">{levelled ?? 'I’ve put the fixes in order for a club player'}. Not you?</span>
             <button className="levelled-btn" onClick={() => setAsking((v) => !v)} aria-expanded={asking}>
               {asking ? 'Close' : 'Change'}
               <Icon name="chevron" size={13} />
@@ -1495,13 +1494,13 @@ export default function Report({
             ? 'I read this from an openly licensed video of someone else’s serve. Nothing on this page is about yours.'
             : 'Built from a simulated serve. Nothing on this page was measured from a video.'
           : isLive(analysis)
-            ? `Measured on this device from ${analysis.frames.length} tracked frames. Nothing was uploaded.` +
+            ? `Measured on this ${deviceNoun()}. Nothing was uploaded.` +
               (keepFailed ? ` I couldn’t keep this video on the ${deviceNoun()}, so it won’t play here later.` : '')
             : kept
-              ? `Measured on this device. Nothing was uploaded, and the video is kept on this ${deviceNoun()} only.`
+              ? `Measured on this ${deviceNoun()}. Nothing was uploaded, and the video stays on this ${deviceNoun()}.`
               : keepsClips
-                ? 'Measured on this device. Nothing was uploaded, and this video wasn’t kept.'
-                : 'Measured on this device. Nothing was uploaded, and the video itself was never saved.'}
+                ? `Measured on this ${deviceNoun()}. Nothing was uploaded, and this video wasn’t kept.`
+                : `Measured on this ${deviceNoun()}. Nothing was uploaded, and the video was never saved.`}
       </p>
 
       <div className="report-bar">
@@ -1563,7 +1562,7 @@ export default function Report({
             season={
               lesson === 0 &&
               practice &&
-              (practice.drill.name === firstDrill.name || practice.drill.name === first.drill.name || practice.label === first.title) ? (
+              (practice.drill.name === firstDrill.name || practice.drill.name === first.drill.name || practice.label === (focusRow?.label ?? first.title)) ? (
                 <PracticeCard focus={practice} onLogDrill={onLogDrill} onUndoDrill={practice.drilled ? onUndoDrill : undefined} sameAsFocus />
               ) : undefined
             }

@@ -8,6 +8,7 @@
  * (the lag every real serve has), a hand tracked as still rising after the hit,
  * and a hand the tracker lost before it reached the top.
  */
+import { METRICS } from '../coaching'
 import { detectWithContact, readContact, CONTACT_LAG_MAX } from '../contact'
 import { metricConfidence, softnessReason, type ConfidenceContext } from '../confidence'
 import { detectServe, type Skeleton } from '../phases'
@@ -151,7 +152,7 @@ check('the card reads the ball at contact when the ball was followed to the rack
   note(`ball at contact ${ballRow?.display} (${ballRow?.label}) · hand ${handRow?.display} (${handRow?.label})`)
   assert(Boolean(ballRow), 'a ball followed to the racket gave no ball height')
   assert(!card.some((m) => m.id === 'contactHeight'), 'the hand height stayed beside the ball height')
-  assert(ballRow!.label === 'Ball height at contact', `the ball row is labelled "${ballRow!.label}"`)
+  assert(ballRow!.label === METRICS.ballContactHeight.label, `the ball row is labelled "${ballRow!.label}"`)
   // The rig's ball meets the racket 0.2 body heights above the hand.
   near(ballRow!.value - handRow!.value, 0.2, 0.03, 'ball over hand at contact (body heights)')
 })
@@ -167,7 +168,7 @@ check('without the ball, or with one lost out of reach, the hand is read and say
     const card = measure(frames, skel, true, { ball, contact }).flatMap((f) => f.metrics)
     const hand = card.find((m) => m.id === 'contactHeight')
     assert(Boolean(hand), `${what}: no contact height at all`)
-    assert(hand!.label === 'Hand height at contact', `${what}: the hand row is labelled "${hand!.label}"`)
+    assert(hand!.label === METRICS.contactHeight.label, `${what}: the hand row is labelled "${hand!.label}"`)
     assert(!card.some((m) => m.id === 'ballContactHeight'), `${what}: a ball height with no ball at the racket`)
   }
 })

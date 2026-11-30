@@ -47,7 +47,7 @@ check('every claim names a study it can be checked against, or says it is coachi
 })
 
 check('the coaching mark says it isn’t a measurement', () => {
-  assert(/not a measurement/.test(fromLine(COACHING)), fromLine(COACHING))
+  assert(/no study has measured it/.test(fromLine(COACHING)), fromLine(COACHING))
 })
 
 heading('Copy')

@@ -171,9 +171,145 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
 
 ## Wave 1: words a coach would say
 
-- [ ] **V1.1 The comparison.**
-- [ ] **V1.2 Names a player uses.**
-- [ ] **V1.3 The report's lines.**
+- [x] **V1.1 The comparison.**
+
+  | Before | After |
+  |---|---|
+  | "A good serve, from a lab, seen from an end of the court" | "A good serve". Its dotted word opens: "A real serve recorded in a sports lab, turned to face the way you did in your video. That player's serves score about 85 here." When the player's stance can't be read, it says "shown from the side because I couldn't tell which way you faced". |
+  | "You, from your video" / "You, as tracked" / "This serve, from its video" | "You" / "You, traced from your video" / "The sample serve" |
+  | "Yours, Nov 2, without this fault" | "You on Nov 2, without this fault" |
+  | "You: about 0.50 s, give or take 0.04 s" / "A good serve: about 0.35 s, give or take 0.02 s" | "You: about half a second" / "A good serve: about a third of a second" |
+  | "Coral is what I saw on you. Lime is where to get to." | gone: the "Look at…" line above the pictures already says what to compare |
+  | "The good serve is a real one, captured in a lab: one to learn from, not the only right one." | gone: where it comes from is the caption's meaning |
+
+  **Honesty moves, nothing is removed:**
+  - **Where the good serve comes from**, and which way it faces, is one tap
+    away.
+  - **A time is still "about".** Its exact figure is in "Everything I
+    measured".
+  - **"That player's serves score about 85 here"** is measured.
+    `LAB_SERVES` (`src/lib/scoreScale.ts`) holds V0.4's numbers, and
+    `scoreScale.test.ts` films the six committed lab serves as the bench
+    does and holds them to it. They score 82 to 85 there, picked for their
+    extremes and stored compressed, so the range in code is 82 to 86, and
+    what a player reads is the median, "about 85".
+  - **The caption's meaning is linked only on that caption.** A glossary
+    entry may now say `auto: false`, so "a good serve" elsewhere doesn't
+    turn into a link.
+
+  **How times are said:** `secondsSaid` (`src/lib/spokenTime.ts`).
+  - It uses the nearest simple fraction within a tenth of the time, then
+    tenths, then "just under" or "just over".
+  - `spokenTime.test.ts`: 0.5 s reads "about half a second" and 0.35 s
+    "about a third of a second". Every time from 40 ms to 1.2 s reads with
+    no digits. Times a player could tell apart read apart.
+
+  Proof:
+  - `comparison.test.ts`: the caption has a meaning to open. No line glues
+    a source or a colour key. The bars use `secondsSaid` and no
+    hundredths. The captions are "You", "You, traced from your video" and
+    "The sample serve".
+  - In the dev app at phone size: the caption reads "A good serve", and its
+    meaning opens on a tap. Clean console in a fresh tab.
+  - The habit count falls from 33 to 28.
+- [x] **V1.2 Names a player uses.**
+
+  A measurement now has two names, both in its one table (`METRICS`):
+  - **Its label says what to look at.** It is a noun phrase that opens with
+    "Your", so it works as a row's name, after "Look at", and as a
+    sentence's subject ("Your knee bend drifts across 6 serves").
+  - **Its title says the miss, per side,** as a sentence. It heads the
+    report when that row leads.
+
+  It took three tries:
+  - **Bare nouns** ("Elbow in the racket drop", "Knee bend") didn't read
+    after "Look at".
+  - **"How…" clauses** ("How far your knees bend") did, but read badly as a
+    sentence's subject. They also pushed two lines over 25 words, where
+    `cue()` trims a line, and that cut a consistency headline off at "so I."
+    and a Progress note at "the one.".
+  - **"Your…" noun phrases** work both ways, at six words or fewer.
+
+  | Before | Label now | Title now (the side the owner's serve missed) |
+  |---|---|---|
+  | Hitting elbow at drop | Your elbow in the racket drop | Your arm stays straight in the racket drop |
+  | Time from trophy to contact | Your swing after the trophy | Your racket pauses at the top of the swing |
+  | Knee bend at trophy | Your knee bend | Your knees barely bend |
+  | Release height | Your release point | You let go of the ball too low |
+  | Arm extension at contact | Your arm at the hit | Your arm is still bent when you hit |
+  | Contact point in front | Your contact point | You hit the ball over or behind your head |
+  | Tossing arm timing | Your tossing arm | (a named fault's own title) |
+
+  Every one of the 18 labels changed, and 25 sides that can lead the report
+  have a title.
+
+  **What follows from it:**
+  - **A fix led by a row carries the row's id** (`focus.row`).
+    `focusRowOf` finds the row by it in the report, the fix plan and the
+    court figure. Each of those had matched the title to the label. A report
+    saved before still finds its row by its old title.
+  - **Today's goal says what to do.** For a fix from a row, the goal is the
+    cue its fix leads with, in bold: "Your goal: Bend the elbow", then
+    "Because your arm stays straight in the racket drop." That is the same
+    shape as a named fault's goal (Teach T3.3). A report saved before keeps
+    its old title as the goal.
+  - **The second fix is titled the same way.** Its "caused by the first"
+    line read "Fix your {title} first. {label} often follows from it.",
+    which a sentence title can't stand. It now reads "This is also why you
+    meet the ball below full reach. Fix this first, and that often sorts
+    itself out."
+  - **The landing's stored read and its fixture are rewritten:** rows by
+    id, focus by `pickFocus`. So the sample says "Your arm stays straight
+    in the racket drop", and the landing card says it too.
+  - **Two lint rules learned the new names.** A noun ending in "ing" isn't a
+    gerund ("Your swing after the trophy"). A label that opens with "Your"
+    isn't a possessive glued in front of a label.
+  - **"The ball drops a long way"** was caught by the rule that "drop" means
+    only the racket drop. It reads "falls".
+
+  Proof:
+  - `playerNames.test.ts` (4 checks):
+    - every label opens with "Your", is six words at most, and passes both
+      lints after "Look at";
+    - every study row's side with a fix has a title, as a sentence, ten
+      words at most, passing both lints;
+    - a fix finds its row by id, and an old report by its title;
+    - Today's goal is the fix's cue, with its because line.
+  - In the dev app on the landing's real serve:
+    - the report leads with "Your arm stays straight in the racket drop";
+    - the comparison says "Look at your elbow in the racket drop.";
+    - Today reads "Your goal: Bend the elbow" with its because line.
+- [x] **V1.3 The report's lines.**
+
+  | Before | After |
+  |---|---|
+  | How to read this: The picture is your serve at the moment that matters, with the part to work on in coral. Under it, what to work on and how; further down, your serve next to a good one. | How to read this: The picture is your serve, paused where the problem shows, with the problem area marked. Below it is what to work on and how, then your serve next to a good one. |
+  | (laptop) On the left, your serve to play, then the moment that matters beside a good serve, with the part to fix in coral. … | On the left, your serve to play, then it next to a good serve, paused where the problem shows. On the right, what to work on and how. |
+  | From the trophy to the hit took you about 0.42 s, give or take 0.03 s. | From the trophy to the hit, you took about four tenths of a second. |
+  | How coaches teach it, not a measurement. | Coaches teach this; no study has measured it. |
+  | Fixes ordered for club level. Not your level? | I've put the fixes in order for a club player. Not you? |
+  | I measured this video, but I don't trust the results. Numbers from footage this hard to see look like real ones. | I measured this video, but the footage was too hard to see for me to trust the numbers. |
+  | Measured on this device from 69 tracked frames. Nothing was uploaded. | Measured on this phone. Nothing was uploaded. |
+  | Measured on this device. Nothing was uploaded, and the video is kept on this phone only. | Measured on this phone. Nothing was uploaded, and the video stays on this phone. |
+  | … and the video itself was never saved. | … and the video was never saved. |
+
+  **Honesty, said differently:**
+  - **A time rounds to tenths,** past the read's own error, which is a
+    frame, so "about" carries it. `measuredSpan` still holds the exact time
+    and its error. The test now checks the error there (a frame at 30 fps,
+    a quarter of one in four-times slow motion), not in the words.
+  - **The level names a player:** "a club player", "a strong club player",
+    "a league player", "a player still learning".
+
+  **Left for Wave 2:** "Why it matters" lines such as "Skilled servers told
+  to lower the tossing arm at a different time met the ball with a more bent
+  hitting arm." They are the lessons' own claims, rewritten with their
+  ladders.
+
+  Proof:
+  - `missCoaching`, `lessonOnPage`, `render` and `reportKey` hold the new
+    lines.
+  - The habit count falls from 28 to 23.
 - [ ] **V1.4 Today, Progress and the court screen.**
 - [ ] **V1.5 The glossary.**
 - [ ] **V1.6 The lint turns on.**

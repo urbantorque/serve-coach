@@ -334,7 +334,8 @@ export interface Analysis {
    * so the lesson can hand out that miss's own ladder and lesson. A report
    * saved before it is read back by the row's label (`missOfFocus`).
    */
-  focus: { title: string; why: string; drill: Drill; flaw?: FlawId; axis?: BodyAxis; miss?: MissKey }
+  /** `row`: the measurement a fix from a card row is about (Voice V1.2), so its title can say the miss in words and still find its row. */
+  focus: { title: string; why: string; drill: Drill; flaw?: FlawId; axis?: BodyAxis; miss?: MissKey; row?: string }
   /**
    * The six keyframes as a tracked body — see `storage/poseTrack.ts`.
    *

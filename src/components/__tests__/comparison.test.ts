@@ -19,6 +19,7 @@ import { keyframesFromTrack } from '../../lib/storage/poseTrack'
 import Report from '../../screens/Report'
 import { SAMPLE_SOURCE } from '../../lib/sampleServe'
 import SideBySide from '../../screens/report/SideBySide'
+import { secondsSaid } from '../../lib/spokenTime'
 import { assert, check, heading, note, report } from '../../lib/analysis/__tests__/harness'
 
 const fs = fsUntyped as { readFileSync: (p: string, e: 'utf8') => string }
@@ -34,8 +35,10 @@ check('the heading says what the serve is next to, and a line says what to look 
   const html = renderToStaticMarkup(createElement(Report, { analysis: serve, onBack: noop, onAnalyzeAnother: noop }))
   const text = words(html.slice(html.indexOf('class="side"'), html.indexOf('</section>', html.indexOf('class="side"'))))
   assert(text.includes('Your racket drop next to a good serve'), `the heading: ${text.slice(0, 80)}`)
-  assert(text.includes('Look at hitting elbow at drop. Yours: arm swings straight. A good serve: arm folded in an L.'), 'no line of what to look at')
-  assert(text.includes('A good serve, from a lab'), 'the good serve isn’t named as a lab’s beside it')
+  assert(text.includes('Look at your elbow in the racket drop. Yours: arm swings straight. A good serve: arm folded in an L.'), 'no line of what to look at')
+  // A plain caption, with where it comes from a tap away (Voice V1.1), and no colour key or lab note glued on.
+  assert(/A good serve<\/(button|span)>/.test(html) && html.includes('aria-controls'), 'the good serve’s caption has no meaning to open')
+  assert(!/from a lab|Coral is|captured in a lab/.test(text), 'the comparison still glues its source or colour key into its lines')
   note(text.slice(0, 220))
 })
 
@@ -45,14 +48,14 @@ check('no line to look at when the fix’s row is in its band, or the serve besi
   const props = { swing, moment: 'drop' as const, label: 'Racket drop', work: [], racket: 'right' as const, checks: momentChecks(serve.fundamentals, 'drop') }
   const none = words(renderToStaticMarkup(createElement(SideBySide, props)))
   assert(!none.includes('Look at'), 'a line to look at with no row given')
-  const look = { label: 'Hitting elbow at drop', readout: 'Arm swings straight', target: 'Arm folded in an L' }
+  const look = { label: 'Your elbow in the racket drop', readout: 'Arm swings straight', target: 'Arm folded in an L' }
   const withBest = words(renderToStaticMarkup(createElement(SideBySide, { ...props, look, best: { ...serve, id: 'serve-best', createdAt: serve.createdAt - 86_400_000 } })))
   assert(withBest.includes('Compare it with:') && withBest.includes('A good serve') && withBest.includes('Your best'), 'the choices don’t say what they are')
 })
 
 heading('A timing fault gets a timing picture (T2.5)')
 
-check('on the rig’s slow-after-trophy dial, two bars give each serve’s own time, about, with its error', () => {
+check('on the rig’s slow-after-trophy dial, two bars give each serve’s own time, said as a player would', () => {
   const slow = sampleAnalysis({ trophyHitchSeconds: 0.3 }, undefined, 60)
   const quick = sampleAnalysis({}, undefined, 60)
   const timing = measuredSpan('loadRatio/high', slow)!
@@ -66,8 +69,9 @@ check('on the rig’s slow-after-trophy dial, two bars give each serve’s own t
   const text = words(html)
   note(text.slice(text.indexOf('From the trophy'), text.indexOf('From the trophy') + 160))
   assert(text.includes('From the trophy to the hit'), 'no span named over the bars')
-  assert(text.includes(`You: about ${timing.seconds.toFixed(2)} s, give or take 0.02 s`), 'the player’s bar isn’t their own time, about')
-  assert(/Done right: about 0\.4\d s, give or take 0\.02 s/.test(text), 'the other serve’s bar isn’t its own time')
+  // Said as a player would (Voice V1.1): the exact time and its error are in "Everything I measured".
+  assert(text.includes(`You: ${secondsSaid(timing.seconds)}`), 'the player’s bar isn’t their own time, about')
+  assert(/Done right: (about|just) /.test(text) && !/\d\.\d\d s|give or take/.test(text), 'the other serve’s bar isn’t its own time, or a bar is said to the hundredth')
   assert(html.includes('Play both serves in real time'), 'the play isn’t real time')
 })
 
@@ -148,7 +152,7 @@ function leftCell(analysis: Session, kept?: { url: string }): { stage: string; c
 check('with the clip kept, the left picture is the player’s own frame, said as theirs', () => {
   const { stage, caption } = leftCell(landing(), { url: 'blob:kept' })
   assert(stage.includes('class="stage-video"') && stage.includes('src="blob:kept"'), 'the left picture isn’t the player’s clip')
-  assert(caption.includes('You, from your video'), `the caption: ${caption}`)
+  assert(caption.trim() === 'You', `the caption: ${caption}`)
 })
 
 check('the sample report’s footage is someone else’s, and its caption never says it is the player’s', () => {
@@ -158,7 +162,7 @@ check('the sample report’s footage is someone else’s, and its caption never 
   const side = html.slice(html.indexOf('class="side"'))
   const caption = words(side.slice(side.indexOf('<figcaption>'), side.indexOf('</figcaption>')))
   assert(side.includes('src="blob:sample"'), 'the sample’s footage isn’t on the left')
-  assert(caption.includes('This serve, from its video') && !caption.includes('your video'), `the sample’s caption: ${caption}`)
+  assert(caption.includes('The sample serve') && !caption.includes('You'), `the sample’s caption: ${caption}`)
 })
 
 check('with no clip, or nothing to place the body on it, the tracked body, and the caption says which', () => {
@@ -168,7 +172,7 @@ check('with no clip, or nothing to place the body on it, the tracked body, and t
   const kept = landing()
   const bare = leftCell({ ...kept, track: undefined, poses: keyframesFromTrack(kept.track, kept.phases) }, { url: 'blob:kept' })
   assert(!bare.stage.includes('stage-video'), 'a clip with no body placed on it was drawn')
-  assert(bare.caption.includes('You, as tracked'), `a kept clip not used isn’t said: ${bare.caption}`)
+  assert(bare.caption.includes('You, traced from your video'), `a kept clip not used isn’t said: ${bare.caption}`)
 })
 
 report()
