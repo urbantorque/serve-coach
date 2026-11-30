@@ -23,6 +23,7 @@ import '../styles/court.css'
 import { MOVE_UP } from '../lib/phrases'
 import { FAULT_NAME } from '../lib/graduation'
 import { refusalPicture } from '../lib/refusalPicture'
+import { courtMove } from '../lib/courtMove'
 import FramingDiagram from '../components/FramingDiagram'
 import PlacementDiagram from '../components/PlacementDiagram'
 
@@ -253,6 +254,14 @@ export default function Glance({
    */
   const setJudged = guided && trip?.target ? judgeServe(analysis as Session, trip.target) : undefined
   const setLine = guided && trip?.target ? `${FAULT_NAME[trip.target]}: ${setJudged === 'clean' ? 'gone on this serve' : setJudged === 'named' ? 'still there' : 'I couldn’t judge this one'}` : undefined
+  /*
+   * Under the fault, what to change on the next serve: the fault alone named a
+   * problem from the fence and stopped there. Not in a guided set, where the
+   * player chose the drill and the line is this serve's verdict on it.
+   */
+  const nextMove = first && !setLine ? courtMove(first) : undefined
+  // Said aloud as its own sentence: a goal title has no full stop of its own.
+  const nextMoveSaid = nextMove ? (/[.!?](\*\*)?$/.test(nextMove) ? ` ${nextMove}` : ` ${nextMove}.`) : ''
   // A passed step is the one thing to do next (E1.6): its button takes the
   // lime, and filming another serve steps back to a plain button beside it.
   const stepUp = !!tripCheck && canMoveUp(tripCheck) && !!onLadderStep
@@ -305,7 +314,7 @@ export default function Glance({
       ? guided
       : // The speed first, when there is one (C3): the reading a player most
       // wants, and the one this screen cannot show from the baseline.
-      `${reading ? `${speedSpokenLine(reading, unit)} Score ` : ''}${analysis.overall}${scoreMove ? `, ${scoreMoveWords(scoreMove)}` : ''}. ${first ? `${first.title}.` : 'Nothing stood out on that one. Hit another.'}`
+      `${reading ? `${speedSpokenLine(reading, unit)} Score ` : ''}${analysis.overall}${scoreMove ? `, ${scoreMoveWords(scoreMove)}` : ''}. ${first ? `${first.title}.${nextMoveSaid}` : 'Nothing stood out on that one. Hit another.'}`
   const [voiced, setVoiced] = useState(() => hasLocalVoice())
   // The tag fold keeps its own open state: the countdown re-renders this screen every second.
   const [tagsOpen, setTagsOpen] = useState(false)
@@ -414,6 +423,11 @@ export default function Glance({
               <p className="court-readout-line">
                 {setLine ? <strong>{setLine}</strong> : first ? <strong>{first.title}</strong> : 'Nothing stood out. Hit another.'}
               </p>
+              {nextMove && (
+                <p className="court-readout-move">
+                  <Cue text={nextMove} />
+                </p>
+              )}
             </div>
           )}
           {/* The next serve, under the figure rather than under every tag and

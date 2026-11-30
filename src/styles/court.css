@@ -381,6 +381,21 @@
   font-weight: inherit;
 }
 
+/* What to change on the next serve, under the fault: a size down from it, and
+   still readable from the fence. */
+.court-readout-move {
+  margin-top: 6px;
+  font-size: clamp(19px, 5.2cqw, 27px);
+  font-weight: 560;
+  line-height: 1.22;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+
+.court-readout-move strong {
+  font-weight: 720;
+}
+
 /* The way back to the camera, counted down where a player walking back can
    see it, with the tap that stops it right beside it. */
 .court-next {

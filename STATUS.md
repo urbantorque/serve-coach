@@ -42,10 +42,10 @@ Wave 3, a first-time player knows where they are:
   right.
 - **Progress** says its fault rows in a player's words.
 - **`npm run release`** walks the first-time path from an empty device.
+- **The court screen** says the fix's first move under the fault (T4.2).
 
-Still open from Teach:
-- the court screen on real footage names the fault but not its first move;
-- the coach's read of the new lessons (`docs/next/OWNER-STEPS.md`).
+Still open from Teach: the coach's read of the new lessons
+(`docs/next/OWNER-STEPS.md`).
 
 Finished ledgers from earlier loops are in `docs/history/` and `docs/next/`, with
 the full design record that used to be the README

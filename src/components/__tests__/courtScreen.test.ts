@@ -11,6 +11,11 @@ import { DEMO_DIALS, sampleAnalysis } from '../../dev/sampleAnalysis'
 import { FAULT_NAME } from '../../lib/graduation'
 import { normalise } from '../../lib/storage/db'
 import { causalPlan } from '../../lib/analysis/verdict'
+import { courtMove, NOTHING_TO_FIX } from '../../lib/courtMove'
+import { GOAL_TITLE } from '../../lib/programme'
+import { METRICS } from '../../lib/analysis/coaching'
+import { cueIssues } from '../../lib/analysis/voice'
+import type { FlawId } from '../../lib/analysis/flaws'
 import { assert, check, heading, note, report } from '../../lib/analysis/__tests__/harness'
 
 const noop = () => {}
@@ -58,7 +63,8 @@ check('on court, a strain warning leads, above the numbers', () => {
 heading('The court screen names what the report names (Mirror M1.4)')
 
 // The landing's real serve: scored, no graded fault, and a card row to work on.
-const real = normalise(JSON.parse((fsUntyped as { readFileSync: (p: string, e: string) => string }).readFileSync('public/landing/report.json', 'utf8')))!
+const fs = fsUntyped as { readFileSync: (p: string, e: string) => string }
+const real = normalise(JSON.parse(fs.readFileSync('public/landing/report.json', 'utf8')))!
 
 check('a serve with no graded fault is named by its card’s focus, on court and off, as its report is', () => {
   assert(causalPlan(real.triage, real.diagnosis).length === 0, 'the real serve now has a graded fault, so this proves nothing')
@@ -103,6 +109,63 @@ check('the why shows the first time, not after the last serve was told it, nor i
   } finally {
     g.localStorage = before.storage
     g.window = before.window
+  }
+})
+
+heading('The fix’s first move, under the fault (after Teach)')
+
+/** The court readout's move line, as words, or undefined when it draws none. */
+const moveOf = (html: string) => {
+  const at = html.indexOf('court-readout-move')
+  return at < 0 ? undefined : html.slice(html.indexOf('>', at) + 1, html.indexOf('</p>', at)).replace(/<[^>]+>/g, '').replace(/&#x27;/g, '’')
+}
+const court = (analysis: Parameters<typeof Glance>[0]['analysis'], trip?: Parameters<typeof Glance>[0]['trip']) =>
+  onCourt(() => renderToStaticMarkup(createElement(Glance, { analysis, onOpenReport: noop, onBack: noop, onRecordAnother: noop, trip })))
+
+check('every fault’s move is its goal, and every measurement’s is its fix’s first sentence, within the copy rules', () => {
+  for (const flaw of Object.keys(GOAL_TITLE) as FlawId[]) {
+    assert(courtMove({ title: 'x', why: 'y', flaw }) === GOAL_TITLE[flaw], `${flaw} isn’t its goal`)
+  }
+  let fixes = 0
+  for (const [id, copy] of Object.entries(METRICS)) {
+    for (const fix of [copy.fix?.low, copy.fix?.high]) {
+      if (!fix) continue
+      fixes++
+      const move = courtMove({ title: id, why: fix })!
+      assert(fix.startsWith(move) && /[.!?](\*\*)?$/.test(move), `${id}: “${move}” isn’t a whole first sentence of “${fix}”`)
+      assert(move.split(/\s+/).length <= 25 && cueIssues(move).length === 0, `${id}: “${move}”: ${cueIssues(move).join(', ')}`)
+    }
+  }
+  note(`${Object.keys(GOAL_TITLE).length} goals, ${fixes} fixes`)
+  assert(courtMove({ title: NOTHING_TO_FIX, why: 'Nothing here holds you back. Film again in a few sessions and check it held.' }) === undefined, 'a clean serve was given a move')
+  assert(courtMove({ title: 'Toss path', why: '**Toss straight up.** Stand a racket length behind the baseline.' }) === '**Toss straight up.**', 'a full stop inside the bold ran on')
+})
+
+check('on court the real serve’s fault has its first move under it; the rig’s fault has its goal', () => {
+  const realMove = moveOf(court(real))
+  note(`${real.focus.title}: ${realMove}`)
+  assert(realMove?.startsWith('Bend the elbow and lead up with it') === true, `the real serve’s court screen says “${realMove}”`)
+  assert(court(real).includes('<strong class="cue-key">Bend the elbow</strong>'), 'the move’s cue isn’t bold')
+
+  const rig = sampleAnalysis(DEMO_DIALS.example)
+  const flaw = causalPlan(rig.triage, rig.diagnosis)[0].flaw!
+  assert(moveOf(court(rig)) === GOAL_TITLE[flaw], `the rig’s court screen says “${moveOf(court(rig))}”, not “${GOAL_TITLE[flaw]}”`)
+})
+
+check('no move in a guided set, on a clean serve, or off court', () => {
+  const live = sampleAnalysis()
+  assert(moveOf(court(live, { ladder: { shallow_drop: 1 }, target: 'shallow_drop' })) === undefined, 'a guided set drew the first fix’s move over its verdict')
+  const clean = { ...real, focus: { ...real.focus, title: NOTHING_TO_FIX, why: 'Nothing here holds you back. Film again in a few sessions and check it held.', miss: undefined } }
+  assert(moveOf(court(clean)) === undefined, 'a clean serve drew a move')
+  // Hands-free off: the glance shows the title and its why, which already says the move.
+  const g = globalThis as { localStorage?: unknown }
+  const before = g.localStorage
+  g.localStorage = { getItem: () => JSON.stringify({ handsFree: false }), setItem: noop, removeItem: noop }
+  try {
+    const off = renderToStaticMarkup(createElement(Glance, { analysis: real, onOpenReport: noop, onBack: noop }))
+    assert(moveOf(off) === undefined && off.includes('Bend the elbow'), 'off court the move is drawn twice, or the why is gone')
+  } finally {
+    g.localStorage = before
   }
 })
 

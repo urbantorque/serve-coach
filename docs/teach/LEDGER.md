@@ -1059,3 +1059,37 @@ What the tour doesn't measure yet, and the review found by hand:
     0.81 of 0.83 on a 1440 px laptop (T3.7).
   - **The coach's read** of the 21 new lessons and ladders, and 60 fps
     serves, are the owner's (`docs/next/OWNER-STEPS.md`).
+- [x] **T4.2 The court screen says the first move.** Asked for by the owner
+  after the close, from its first open item.
+
+  On court (hands-free on), the screen a player walks back to named the
+  fault in big type and stopped there. Under the fault it now says what to
+  change on the next serve, a size down and still readable from the fence
+  (`lib/courtMove.ts`):
+  - **a named fault** gets its goal, Today's own title for it: "Your tossing
+    arm comes down early", then "Keep your tossing arm up";
+  - **a fix led by a measurement** gets its fix's first sentence, the line
+    the report puts under the title: "Hitting elbow at drop", then "**Bend
+    the elbow** and lead up with it, racket head down behind your back.";
+  - **read aloud**, the move follows the fault.
+
+  It is left out where it would be wrong or twice:
+  - in a guided set, where the big line is this serve's verdict on the
+    drill the player chose;
+  - on a clean serve, where "Keep serving like this" is the whole of it;
+  - off court, where the why under the title already says it.
+
+  Proof:
+  - `courtScreen.test.ts` (3 new checks):
+    - every fault's move is its goal (13). Every measurement's is a whole
+      first sentence of its fix (29), within the copy rules.
+    - on court, the real serve says "Bend the elbow and lead up with it…",
+      with the cue in bold. The rig says its fault's goal.
+    - there is no move in a guided set, on a clean serve, or off court.
+  - Tour `t4`, re-shot for the court screens: phone 14b is one screen, 76
+    words, one lime, nothing cut.
+
+  Rescored, Act on it:
+  - 14b, 4 → 7, and 14 and 16, 6 → 7. The next serve's change is on the
+    screen a player walks back to.
+  - The mean goes from 7.3 to 7.5.
