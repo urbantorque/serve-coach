@@ -9,6 +9,7 @@ import RevealStage from './RevealStage'
 import type { MeasuredSpan } from '../../lib/analysis/fixPlan'
 import { frameAfter, spanOf } from '../../lib/figure/realTime'
 import { rowParts, swingOf, type Swing } from '../../lib/figure/swing'
+import { scrollToShow } from '../../components/usePillInView'
 import { PHASE_ORDER, syncedFrame } from '../../lib/figure/syncPhases'
 import type { MomentCheck } from '../../lib/lookFor'
 import { shortDate } from '../../lib/progress'
@@ -74,6 +75,9 @@ const noop = () => {}
 /** A label or readout inside a sentence: "Hitting elbow at drop" reads "hitting elbow at drop". */
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
+/** How wide the row's faded edge is (`controls.css`, T3.2). */
+const FADE = 32
+
 /** A check row as a button, laid out as the row was, at a thumb's height. */
 const CHECK_ROW = { display: 'flex', alignItems: 'flex-start', gap: 9, width: '100%', minHeight: 44, textAlign: 'left' } as const
 
@@ -108,6 +112,27 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
   const raf = useRef(0)
 
   useEffect(() => setAt(moment), [moment])
+  /*
+   * The lit moment's chip kept clear of the row's faded edge (Teach T3.2): the
+   * row scrolls, the page doesn't, and a chip already in view stays put.
+   */
+  const phasesRow = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = phasesRow.current
+    if (!row) return
+    const show = () => {
+      const pill = row.querySelector<HTMLElement>('.seg-item.is-on')
+      if (!pill) return
+      const left = pill.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft
+      const to = scrollToShow({ scrollLeft: row.scrollLeft, width: row.clientWidth - FADE, scrollWidth: row.scrollWidth }, { left, width: pill.offsetWidth })
+      if (to !== undefined) row.scrollTo({ left: to })
+    }
+    show()
+    // Again once the row is laid out: the report's stylesheet loads after it mounts.
+    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(show) : undefined
+    watch?.observe(row)
+    return () => watch?.disconnect()
+  }, [at])
   /** The check row the player tapped, whose part is lit in place of the fix's (T2.7). */
   const [lit, setLit] = useState<string>()
   useEffect(() => {
@@ -301,7 +326,7 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
           </button>
         )}
         {chips && (
-          <div className="seg side-phases" role="group" aria-label="Moment to compare">
+          <div className="seg side-phases" role="group" aria-label="Moment to compare" ref={phasesRow}>
             {phases.map((p) => (
               <button
                 key={p}

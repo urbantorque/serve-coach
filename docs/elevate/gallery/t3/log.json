@@ -1,6 +1,6 @@
 {
   "takenAt": "2026-11-30T05:20:40.205Z",
-  "commit": "eade6542+",
+  "commit": "cb492bd1+",
   "shots": [
     {
       "name": "02-sample-report",
@@ -109,9 +109,7 @@
       "shot": "t3/laptop/08-lesson-sheet.jpg",
       "full": "t3/laptop/08-lesson-sheet-full.jpg",
       "meaningsCut": [],
-      "rowsCut": [
-        ".watch-moments: “Trophy”"
-      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -221,9 +219,7 @@
       "shot": "t3/phone/06-report-fresh.jpg",
       "full": "t3/phone/06-report-fresh-full.jpg",
       "meaningsCut": [],
-      "rowsCut": [
-        ".watch-moments: “On target. Racket drop”"
-      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -245,9 +241,7 @@
       "shot": "t3/phone/07-report-reopened.jpg",
       "full": "t3/phone/07-report-reopened-full.jpg",
       "meaningsCut": [],
-      "rowsCut": [
-        ".watch-moments: “On target. Racket drop”"
-      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -313,9 +307,7 @@
       "shot": "t3/phone/09-report-after-drill.jpg",
       "full": "t3/phone/09-report-after-drill-full.jpg",
       "meaningsCut": [],
-      "rowsCut": [
-        ".watch-moments: “On target. Racket drop”"
-      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -337,9 +329,7 @@
       "shot": "t3/phone/10-today.jpg",
       "full": "t3/phone/10-today-full.jpg",
       "meaningsCut": [],
-      "rowsCut": [
-        ".serve-cards: “Tossing arm again78Nov 27, 85 ”"
-      ],
+      "rowsCut": [],
       "console": []
     },
     {
@@ -361,9 +351,7 @@
       "shot": "t3/phone/22-basket.jpg",
       "full": "t3/phone/22-basket-full.jpg",
       "meaningsCut": [],
-      "rowsCut": [
-        ".watch-moments: “On target. Racket drop”"
-      ],
+      "rowsCut": [],
       "console": []
     }
   ]

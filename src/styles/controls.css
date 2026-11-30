@@ -548,3 +548,22 @@ details[open] > :not(summary) {
   color: var(--fair);
   margin-top: 1px;
 }
+
+/* A row that scrolls sideways fades out at its far edge (Teach T3.2), so an
+   item cut there reads as "more this way", not a word cut off. The end
+   padding lets the last item scroll clear of the fade. */
+.watch-moments,
+.serve-cards,
+.side-phases {
+  -webkit-mask-image: linear-gradient(to right, var(--ink) calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, var(--ink) calc(100% - 32px), transparent);
+}
+
+.watch-moments,
+.side-phases {
+  padding-right: 32px;
+}
+
+.serve-cards {
+  padding-right: 36px;
+}

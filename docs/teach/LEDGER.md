@@ -752,8 +752,29 @@ What the tour doesn't measure yet, and the review found by hand:
   - The rows cut are T3.2's.
   - Seen at 1440 by 900: the score's meaning opens in full under the card,
     on `body`, with a clean console.
-- [ ] **T3.2 A row that scrolls says there's more.** Proof: T0.1 reports no cut
+- [x] **T3.2 A row that scrolls says there's more.** Proof: T0.1 reports no cut
   item without a fade.
+
+  The three rows that scroll sideways fade over their last 32 px: the clip's
+  moment chips (`.watch-moments`), Today's serve cards (`.serve-cards`) and
+  the comparison's chips (`.side-phases`).
+  - An item cut at the edge now reads as "more this way". End padding lets
+    the last item scroll clear of the fade.
+  - It is one rule in `controls.css`, which the first screen already loads.
+  - The comparison's lit chip, which sat under the fade at "Racket drop",
+    scrolls itself clear of it. It uses the clip chips' own `scrollToShow`,
+    allowing for the fade, and again once the row is laid out (a
+    `ResizeObserver`), since the report's stylesheet arrives after the row
+    mounts. A chip already in view stays put.
+
+  Proof: set `t3` re-shot at both sizes. Its report, Today, lesson and basket
+  shots show no row cut without a fade; the probe passes a masked row by
+  design. Seen at phone size: "Trophy, Racket drop, Contact, Fi…" with the
+  lit chip clear and the last fading. Clean console.
+
+  The gate caught the mask written as `#000`: a colour is named only in
+  `tokens.css` (`styleTokens.test.ts`). A mask reads only opacity, so it
+  uses `var(--ink)`. Split stylesheets stay at 19.38 kB gzip of 20.
 - [ ] **T3.3 One name per fault, everywhere.** Proof: a test finds every
   screen's words agree, for every fault.
 - [ ] **T3.4 Today after the first serve.** It shows the next step and the way
