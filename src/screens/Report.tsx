@@ -35,6 +35,7 @@ import TargetShape from '../components/TargetShape'
 import { progressionFor, rungFor, startingRung } from '../lib/analysis/progressions'
 import { ladderOfFix, measuredLine, missOfFocus } from '../lib/analysis/fixPlan'
 import { causeOn } from '../lib/analysis/causes'
+import { secondFix } from '../lib/analysis/twoFixes'
 import { ownGoodLine, ownGoodServe } from '../lib/ownGood'
 import { LOOP_VERDICT, drillLoop, loopNext } from '../lib/drillLoop'
 import TrackPlayer from '../components/TrackPlayer'
@@ -423,7 +424,14 @@ export default function Report({
     [analysis, sessions, tags, example],
   )
   const ranked = linked.plan
-  const plan = ranked.length ? ranked : [analysis.focus]
+  const planned = ranked.length ? ranked : [analysis.focus]
+  // Up to two things to work on, on the report's own screen (T1.6): a second
+  // that stands on its own, or a line saying the first is what causes it.
+  const two = secondFix(analysis, planned)
+  const plan = two.item && !planned.includes(two.item) ? [...planned, two.item] : planned
+  const secondAt = two.item ? plan.indexOf(two.item) : -1
+  /** The rest of the plan, after the two on screen, with where each sits for its lesson. */
+  const rest = plan.map((item, at) => ({ item, at })).filter(({ at }) => at !== 0 && at !== secondAt)
   const first = plan[0]
 
   // The coach's page lists the plan as this report orders it (N7.5).
@@ -454,7 +462,14 @@ export default function Report({
   // What this serve shows as its cause, when it shows one (T1.5).
   const cause = causeOn(analysis, first.flaw ?? firstMiss)
   const firstRung = rungOf(first)
-  const firstDrill = firstLadder && firstRung >= 0 ? firstLadder.steps[firstRung] : first.drill
+  /** The drill a fix's lesson opens on: its ladder's step on the player's rung, or its own. */
+  const drillOf = (item: Analysis['focus']) => {
+    const ladder = ladderOfFix(item, missOf(item))
+    const rung = rungOf(item)
+    return ladder && rung >= 0 ? ladder.steps[rung] : item.drill
+  }
+  const firstDrill = drillOf(first)
+  const secondDrill = two.item ? drillOf(two.item) : undefined
 
   // A basket judged against the fix on screen, or against the fault the player
   // was drilling when that is no longer this report's first fix.
@@ -844,21 +859,36 @@ export default function Report({
           </span>
           <Icon name="chevron" size={20} />
         </button>
+        {/* The second thing to work on, on the report's own screen (T1.6): never a third. */}
+        {two.item && secondDrill && (
+          <button className="plan-item" onClick={() => setLesson(secondAt)}>
+            <span className="plan-rank">2</span>
+            <span className="plan-text">
+              <span>Then work on</span>
+              <strong>{two.item.title}</strong>
+              <span>
+                {secondDrill.name}, {secondDrill.reps}
+              </span>
+            </span>
+            <Icon name="chevron" size={18} />
+          </button>
+        )}
+        {two.follows && <p className="hero-note">{two.follows}</p>}
         {/* After the four answers, not between the number and the fix (N7.6). */}
         {moment && (settled || !fresh) && <MomentCard moment={moment} quiet />}
       </section>
 
-      {/* The drills after the first are part of the full breakdown (N6.4). */}
-      {fullRead && plan.length > 1 && (
+      {/* The drills after the two on screen are part of the full breakdown (N6.4). */}
+      {fullRead && rest.length > 0 && (
         <section className="plan" aria-labelledby="plan-title">
           <h2 className="t-headline" id="plan-title">
-            Then work on these, in order
+            After those, in order
           </h2>
           <ol className="plan-list">
-            {plan.slice(1).map((item, i) => (
+            {rest.map(({ item, at }, i) => (
               <li key={item.drill.name}>
-                <button className="plan-item" onClick={() => setLesson(i + 1)}>
-                  <span className="plan-rank">{i + 2}</span>
+                <button className="plan-item" onClick={() => setLesson(at)}>
+                  <span className="plan-rank">{i + (two.item ? 3 : 2)}</span>
                   <span className="plan-text">
                     <strong>{item.title}</strong>
                     <span>
@@ -878,7 +908,7 @@ export default function Report({
           )}
         </section>
       )}
-      {(plan.length === 1 || !fullRead) && suppressed && (
+      {(rest.length === 0 || !fullRead) && suppressed && (
         <p className="plan-held">
           <Cue text={suppressed} />
         </p>
@@ -1406,11 +1436,11 @@ export default function Report({
         wide
         open={lesson !== undefined}
         onClose={() => setLesson(undefined)}
-        title={lesson === 0 ? firstDrill.name : lesson !== undefined ? (plan[lesson]?.drill.name ?? first.drill.name) : ''}
+        title={lesson !== undefined && plan[lesson] ? drillOf(plan[lesson]).name : ''}
       >
         {lesson !== undefined && plan[lesson] && (
           <DrillCard
-            item={lesson === 0 ? { ...first, drill: firstDrill } : plan[lesson]}
+            item={{ ...plan[lesson], drill: drillOf(plan[lesson]) }}
             miss={missOf(plan[lesson])}
             measured={lesson === 0 ? measured : undefined}
             cause={lesson === 0 ? cause?.line : undefined}

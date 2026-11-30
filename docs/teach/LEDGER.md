@@ -412,9 +412,49 @@ What the tour doesn't measure yet, and the review found by hand:
   - On the rig at 60 fps a 0.3 s stop at the trophy reads 0.158 of the
     motion and is named; a flowing serve reads 0.000 and isn't; at 32 fps
     no stop is read, so none is said.
-- [ ] **T1.6 Up to two things to work on.** A second fix only when the first
+- [x] **T1.6 Up to two things to work on.** A second fix only when the first
   doesn't cause it. Proof: two independent faults show two, a dependent pair
   shows one and a follow line, never three, one lime action.
+
+  `lib/analysis/twoFixes.ts`, `secondFix`, picks the second.
+  - **With a causal plan:** the plan's next fault in another body area. The
+    plan already leaves out what the first fault causes.
+  - **With the card-row fallback:** the next graded row a study measures,
+    trusted and outside its band, in another body area.
+    - A row whose cause the first is (from `causes.ts`) isn't listed. In its
+      place: "Fix your toss height first. Ball height at contact often
+      follows from it."
+    - A row that is the first's own cause is skipped: it is said under the
+      first already.
+
+  On the report's own screen, under "What to do now", the second is a
+  quieter row: "2, Then work on, Knee bend at trophy, Back-leg serves, 15
+  serves". It opens its own lesson.
+  - The plan's own rows and the existing styles; no new CSS, no lime.
+  - The rest of a plan stays in the breakdown, now headed "After those, in
+    order", numbered from 3.
+  - Every lesson sheet opens on its fix's drill at the player's rung
+    (`drillOf`), not only the first's.
+  - The landing promised "two to four drills, worst first". It now says "You
+    get up to two things to work on, each with steps. Each says why it
+    matters and what to try first."
+
+  Proof: `twoFixes.test.ts` (5 checks), on the landing's real serve with its
+  card refiled:
+  - a slow swing after the trophy and shallow knees put both on the report's
+    screen;
+  - a third miss stays off it, with one numbered row under the first;
+  - a second in the first's own area (knees, then the push) is passed over;
+  - a low toss with a low contact gives the follow line, not a second fix,
+    and the line keeps the copy rules;
+  - the rig's causal plan puts its next fault, the racket drop, on the
+    screen.
+
+  Seen in the dev app at phone size: the second opens its lesson, and the
+  console is clean.
+
+  Memory "two to four drills" now reads "up to two in full" (the owner,
+  2026-11-30).
 - [ ] **T1.7 The fix is a lesson on the page.** What I saw, why it matters,
   try this and then, on the report itself. Proof: a rendering test, and the
   phone's first screen.

@@ -63,8 +63,8 @@ export default function FirstRunMore({ onShowPage }: Props) {
           <li>
             <Icon name="target" size={22} />
             <div>
-              <strong>You get two to four drills, worst first.</strong>
-              <span>Then film again to see if the fault is going away.</span>
+              <strong>You get up to two things to work on, each with steps.</strong>
+              <span>Each says why it matters and what to try first. Film again to see it going away.</span>
             </div>
           </li>
         </ol>

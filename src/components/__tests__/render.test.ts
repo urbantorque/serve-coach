@@ -482,7 +482,8 @@ check('the report answers on its first screen, then the plan, the serve, and one
     ['the score', 'class="hero"'],
     ['the fix', '<h1>'],
     ['what to do now', 'What to do now'],
-    ['the rest of the plan', 'Then work on these, in order'],
+    // The plan's second, under the first on its own screen (Teach T1.6).
+    ['the second fix', 'Then work on'],
     ['the serve', 'side by side'],
     ['the tags', 'What you said about this serve'],
     ['the fold', 'Everything I measured'],
