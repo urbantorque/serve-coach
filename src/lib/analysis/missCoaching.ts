@@ -23,10 +23,60 @@
  * Runtime imports stay one way: `progressions.ts` reads this table, so this
  * file takes nothing but types from it.
  */
+import { DRILLS, METRICS } from './coaching'
 import type { FlawId } from './flaws'
 import { POINTS, THREE_DEPTHS, selfChecked, served } from './ladderSteps'
 import { COACHING, type Lesson } from './lessons'
 import type { MissSide, Progression } from './progressions'
+
+/*
+ * Steps more than one miss uses, written once. Where a fault's ladder has a
+ * step of the same name (`progressions.ts`), the words are the same.
+ */
+const SOCK = selfChecked(DRILLS.ball_in_a_sock, 'Move up when the sock never goes slack at the top of the swing.')
+const BEHIND_BACK = selfChecked(
+  {
+    name: 'Swing from behind your back',
+    how: 'Start with the racket hanging down your back, tip to the ground, on a loose grip, then swing up.',
+    reps: '10 swings',
+  },
+  'Move up when every swing goes from behind your back to full reach without stopping.',
+)
+const LOOSE_THROWS = selfChecked(
+  {
+    name: 'Loose overarm throws',
+    how: 'Throw an old ball overarm, high and far, with a loose wrist. Let your hand turn over after the throw by itself.',
+    reps: '10 throws',
+  },
+  'Move up when your hand turns over after every throw without you making it.',
+)
+const SWISH = selfChecked(
+  {
+    name: 'Swish at the ball',
+    how: 'Swing without a ball, holding the racket as lightly as you can without letting go. Listen for the swish.',
+    reps: '10 swings',
+  },
+  'Move up when the swish is loudest out in front of you, where the ball would be.',
+)
+/** The row's own drill, served. */
+const LOOSE_ARM_SERVE = served(METRICS.dropToContact.drill)
+const HALF_PACE = served({
+  name: 'Half-pace serves',
+  how: 'From the baseline at half pace, use your full serve and swing the racket up and forward at the ball.',
+  reps: '20 serves',
+})
+const SEATED = selfChecked(
+  { name: 'Seated serves', how: 'Sit side-on on a bench and serve into the fence with the racket already up.', reps: '15 serves' },
+  'Move up when twelve of fifteen reach the fence from the bench.',
+)
+const TOSS_IN_FRONT = selfChecked(
+  {
+    name: 'Toss in front',
+    how: 'Toss without swinging and let the ball land about a racket length in front of your front foot.',
+    reps: '15 tosses',
+  },
+  'Move up when twelve of fifteen land in front of your front foot.',
+)
 
 /** A graded miss: a card row and the side of its band it fell outside. */
 export type MissKey = `${string}/${MissSide}`
@@ -41,11 +91,19 @@ export interface MissCoaching {
 
 /**
  * Misses whose own line already names a fault's fix, coached by that fault's
- * ladder and lesson. A short swing from the racket drop says "let the racket
- * fall fully behind your back first": the racket drop's own ladder.
+ * ladder and lesson:
+ *
+ * - a short swing from the racket drop says "let the racket fall fully behind
+ *   your back first": the racket drop's ladder (T1.2);
+ * - a hand sunk far below the shoulder says "keep the elbow up so the racket
+ *   stays behind your back": the collapsed elbow's (T1.3);
+ * - an arm still bent at the hit says "reach up to the ball with a straight
+ *   arm": low contact's, whose cue is the arm fully stretched (T1.3).
  */
 export const MISS_ALIASES: Partial<Record<MissKey, FlawId>> = {
   'dropToContact/low': 'shallow_drop',
+  'dropDepth/high': 'collapsed_elbow',
+  'armExtension/low': 'low_contact',
 }
 
 export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
@@ -62,14 +120,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       cue: 'Keep the racket moving in one smooth loop, like swinging a ball in a sock.',
       say: 'One smooth loop',
       steps: [
-        selfChecked(
-          {
-            name: 'Ball in a sock',
-            how: 'Put a ball in a long sock, or hold a towel, and swing it through a whole serve without stopping.',
-            reps: '15 swings',
-          },
-          'Move up when the sock never goes slack at the top of the swing.',
-        ),
+        SOCK,
         selfChecked(
           {
             name: 'Count it out loud',
@@ -174,31 +225,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
     ladder: {
       cue: 'Hold the racket lightly and let its head whip up to the ball, faster than your hand.',
       say: 'Loose grip, let it whip',
-      steps: [
-        selfChecked(
-          {
-            name: 'Loose overarm throws',
-            how: 'Throw an old ball overarm, high and far, with a loose wrist. Let your hand turn over after the throw by itself.',
-            reps: '10 throws',
-          },
-          'Move up when your hand turns over after every throw without you making it.',
-        ),
-        selfChecked(
-          {
-            name: 'Swish at the ball',
-            how: 'Swing without a ball, holding the racket as lightly as you can without letting go. Listen for the swish.',
-            reps: '10 swings',
-          },
-          'Move up when the swish is loudest out in front of you, where the ball would be.',
-        ),
-        served({
-          name: 'Loose arm serve',
-          how: 'Serve at easy pace with a light grip. Let your arm straighten only as you reach the ball.',
-          reps: '20 serves',
-        }),
-        THREE_DEPTHS,
-        POINTS,
-      ],
+      steps: [LOOSE_THROWS, SWISH, LOOSE_ARM_SERVE, THREE_DEPTHS, POINTS],
       easier: 'Start with the racket already hanging down your back on a loose grip, and swing up from there.',
       mistake: 'Squeezing the grip to hit harder. A tight hand slows the racket, and a loose one lets it speed up.',
       pass: 4,
@@ -212,6 +239,198 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
         },
       ],
       good: { text: 'The racket head falls behind you, then whips up to the ball faster than your hand moves.', from: COACHING },
+    },
+  },
+
+  /*
+   * The arm and the racket (T1.3). An arm held straight through the drop, so
+   * the racket circles round the side: the brief's fault 6 names it as the
+   * collapsed elbow's opposite ("Arm Too Straight in the Trophy Phase", IT2)
+   * and teaches both with throws (TTT1, K7, LTA3), the dangle start (FT4) and
+   * an abbreviated start (ITF1). Its common mistake is ET4's "YMCA" elbow.
+   */
+  'elbowAtDrop/high': {
+    ladder: {
+      cue: 'Let your elbow bend as the racket falls, so the racket head hangs down your back before you throw it up.',
+      say: 'Bend, then throw',
+      steps: [
+        selfChecked(DRILLS.overhead_throw, 'Move up when every throw peaks well above net height, your elbow leading.'),
+        BEHIND_BACK,
+        served({
+          name: 'Throw it from the service line',
+          how: 'From the service line at easy pace, let the racket fall behind you and throw its head up at the ball.',
+          reps: '20 serves',
+        }),
+        HALF_PACE,
+        POINTS,
+      ],
+      easier: 'Kneel on one knee, start with the racket up behind your head, and serve, so only your arm does the work.',
+      mistake: 'Hoisting the elbow high and early to look right. Let it bend as the racket falls, and throw from there.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'pace',
+          text: 'A straight arm swings the racket round your side, so it has less room to speed up behind you.',
+          from: COACHING,
+        },
+      ],
+      good: { text: 'The elbow bends as the racket falls, so the racket head hangs down your back before it swings up.', from: COACHING },
+    },
+  },
+
+  /*
+   * An arm bent tight, the racket jammed against the back: a drop forced
+   * rather than let happen. Feel Tennis's deep drop and loose throws (FT3,
+   * FT4); forcing it by pulling the hand down the back is the brief's named
+   * mistake for the racket drop.
+   */
+  'elbowAtDrop/low': {
+    ladder: {
+      cue: 'Keep the arm loose and let the racket fall away from your back, not pulled in against it.',
+      say: 'Loose arm, let it fall',
+      steps: [SOCK, LOOSE_THROWS, LOOSE_ARM_SERVE, THREE_DEPTHS, POINTS],
+      easier: 'Start with the racket already hanging down your back on a loose grip, and swing up from there.',
+      mistake: 'Pulling the racket down your back to feel a deep drop. A loose arm lets the racket fall by itself.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'pace',
+          text: 'A racket jammed against your back has no room to speed up before it swings at the ball.',
+          from: COACHING,
+        },
+      ],
+      good: { text: 'The arm stays loose, and the racket falls freely behind your back with room to swing.', from: COACHING },
+    },
+  },
+
+  /*
+   * The hand never under the elbow: the racket pushed up at the ball, not
+   * thrown. The dangle start puts the hand under the elbow before the swing
+   * (FT4), the sock keeps it loose (FT4), and throwing is the way in, since a
+   * throw does it unasked (K7, TTT1).
+   */
+  'handUnderElbow/low': {
+    ladder: {
+      cue: 'Let the racket hang behind you, your hand below your elbow, then throw it up at the ball.',
+      say: 'Hang it, then throw',
+      steps: [BEHIND_BACK, SOCK, LOOSE_ARM_SERVE, THREE_DEPTHS, POINTS],
+      easier: 'Throw an old ball overarm, high and far. A real throw puts your hand under your elbow without you trying.',
+      mistake: 'Gripping the racket tight to control it. A tight hand holds the racket up, so it never hangs.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'pace',
+          text: 'A racket pushed up at the ball travels a shorter way, so it arrives slower than one thrown.',
+          from: COACHING,
+        },
+      ],
+      good: { text: 'As the arm goes up, your hand hangs under your elbow and the racket tip points at the court.', from: COACHING },
+    },
+  },
+
+  /*
+   * An arm locked straight at the hit. The loose-arm progression the slow
+   * swing from the drop uses (FT3, FT4, ET5), and the three-finger grip as the
+   * way in (FT2).
+   */
+  'armExtension/high': {
+    ladder: {
+      cue: 'Reach up with a long, loose arm, and let the racket head do the last of the reaching.',
+      say: 'Long and loose',
+      steps: [LOOSE_THROWS, SWISH, LOOSE_ARM_SERVE, THREE_DEPTHS, POINTS],
+      easier: 'Hold the racket with three fingers and your thumb, and swing without a ball, letting the racket head lead.',
+      mistake: 'Locking the elbow to reach the ball. Reach with your legs and body, and keep the arm long but loose.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'pace',
+          text: 'A locked arm can’t give at the ball, so the racket head slows as it arrives.',
+          from: COACHING,
+        },
+      ],
+      good: { text: 'At the hit your arm is long but loose, with a slight bend left at the elbow.', from: COACHING },
+    },
+  },
+
+  /*
+   * Shoulders level, the hitting one high: no tilt. Pointing the tossing arm
+   * high sinks the hitting shoulder (the row's own drill), seated serves show
+   * the trunk with the legs out of play (TTT2), and swinging up from the
+   * service line asks for the tilt (USTA1). One shoulder over the other is
+   * Feel Tennis's (FT13); bending at the waist instead is its named mistake.
+   */
+  'shoulderTilt/low': {
+    ladder: {
+      cue: 'Point your tossing arm up at the ball, so your hitting shoulder sinks below it.',
+      say: 'Point up, shoulder down',
+      steps: [
+        selfChecked(METRICS.shoulderTilt.drill, 'Move up when your hitting shoulder sits under your tossing one on every swing.'),
+        SEATED,
+        served(DRILLS.up_and_out),
+        THREE_DEPTHS,
+        POINTS,
+      ],
+      easier: 'Stand side-on and throw an old ball high overhead. A high throw tilts your shoulders for you.',
+      mistake: 'Bending at the waist to get the shoulder down. Tilt the shoulders as one piece, with your middle straight.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'net',
+          text: 'With level shoulders the racket swings across the ball instead of up at it, so more serves find the net.',
+          from: COACHING,
+        },
+      ],
+      good: { text: 'Your tossing shoulder points up and your hitting shoulder sits under it, one over the other.', from: COACHING },
+    },
+  },
+
+  /*
+   * Shoulders tilted steeply, usually by arching the lower back to reach a
+   * toss that went behind. The row's own fix says so. The toss goes in front
+   * first (the brief's fault 3), then a tall middle at half pace; the
+   * cost is the lower back's, which the posture lesson cites.
+   */
+  'shoulderTilt/high': {
+    ladder: {
+      cue: 'Stand tall through your middle, and toss in front so you never lean back to reach.',
+      say: 'Tall middle, toss in front',
+      steps: [
+        TOSS_IN_FRONT,
+        served({
+          name: 'Tall serves from the service line',
+          how: 'From the service line at half pace, toss in front and swing up with your hips under your shoulders.',
+          reps: '20 serves',
+        }),
+        HALF_PACE,
+        THREE_DEPTHS,
+        POINTS,
+      ],
+      easier: 'Toss lower and further in front, so the ball comes to you and you never reach back for it.',
+      mistake: 'Arching your lower back to reach a toss that drifted behind you. Move the toss in front, and stay tall.',
+      pass: 4,
+    },
+    lesson: {
+      costs: [
+        {
+          kind: 'body',
+          text: 'Elite young players with low back pain had more sideways force through the lower back while serving.',
+          from: 'campbell2013',
+        },
+      ],
+      good: {
+        text: 'Your body stays straight and tilts as one piece, one shoulder above the other, rather than bending at the waist.',
+        from: COACHING,
+      },
     },
   },
 }

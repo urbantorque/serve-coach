@@ -8,10 +8,15 @@
   "title": "Hitting elbow at drop",
   "why": "**Bend the elbow** and lead up with it, racket head down behind your back.",
   "drill": {
-   "name": "Overhead throws",
-   "how": "Throw an old ball overarm, high and far, well above net height. A throw bends the elbow and leads with it, like a serve.",
-   "reps": "15 throws"
-  }
+   "name": "Swing from behind your back",
+   "how": "Start with the racket hanging down your back, tip to the ground, on a loose grip, then swing up.",
+   "reps": "10 swings",
+   "check": {
+    "by": "self",
+    "bar": "Move up when every swing goes from behind your back to full reach without stopping."
+   }
+  },
+  "miss": "elbowAtDrop/high"
  },
  "row": "elbowAtDrop",
  "fundamentals": [

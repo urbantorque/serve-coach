@@ -19,7 +19,8 @@ import { METRICS } from './coaching'
 import type { FlawId } from './flaws'
 import { LESSONS, type Lesson } from './lessons'
 import { MISS_ALIASES, MISS_COACHING, missKey, type MissKey } from './missCoaching'
-import { drillForMetric, faultForMetric, ladderForMiss, missSide, progressionFor, progressionForMiss, type MissSide, type Progression } from './progressions'
+import { drillForMetric, faultForMetric, missSide, progressionFor, rungFor, type MissSide, type Progression } from './progressions'
+import type { Severity } from './tiers'
 import { SOFT_MEASUREMENT } from './softness'
 import type { Analysis, Drill, Fundamental, PhaseId } from './types'
 
@@ -53,6 +54,53 @@ export function partsOf(plan: FixPlan): Record<'saw' | 'why' | 'feel' | 'steps' 
   }
 }
 
+/*
+ * The miss-aware lookups live here, not in `progressions.ts`: the first
+ * screen's code takes that file for the faults' ladders, and the 21 misses'
+ * coaching has no business there. The read (`pickFocus`) and the report do.
+ */
+
+/**
+ * A miss's own ladder (Teach T1.2): written for it in `missCoaching.ts`, or the
+ * fault's that its own line names (`MISS_ALIASES`). Borrowed, not shared: the
+ * player's rung on it is the miss's, and nothing judges serves against that
+ * fault for it, because the engine never named the fault on this serve.
+ */
+export function ladderForMiss(miss: MissKey): Progression | undefined {
+  const alias = MISS_ALIASES[miss]
+  return alias ? progressionFor(alias) : MISS_COACHING[miss]?.ladder
+}
+
+/**
+ * The ladder for a graded miss (Teach T1.1): the fault's, where the row shares
+ * its number with one, or the miss's own. Undefined for a miss with neither,
+ * which keeps its one drill.
+ */
+export function progressionForMiss(metric: string, side: MissSide): Progression | undefined {
+  const flaw = faultForMetric(metric, side)
+  return (flaw ? progressionFor(flaw) : undefined) ?? ladderForMiss(missKey(metric, side))
+}
+
+/**
+ * The drill for a card row's miss (Teach T1.2): the fault's ladder step where
+ * the row shares its number with one (`drillForMetric`), else the miss's own
+ * ladder step on the player's rung for that miss, else the row's own drill.
+ */
+export function drillForRow(
+  metric: string,
+  own: Drill,
+  rungs?: Partial<Record<string, number>>,
+  severity?: Severity,
+  side?: MissSide,
+): { drill: Drill; flaw?: FlawId; miss?: MissKey } {
+  const fault = drillForMetric(metric, own, rungs, severity, side)
+  if (fault.flaw) return fault
+  const miss = side ? missKey(metric, side) : undefined
+  const mine = miss ? ladderForMiss(miss) : undefined
+  if (!miss || !mine) return { drill: own }
+  return { drill: mine.steps[rungFor(miss, mine, rungs, severity)], miss }
+}
+
 /** The plan for one graded miss: a card row, on the side of its band it fell outside. */
 export function fixPlanForMiss(metric: string, side: MissSide): FixPlan | undefined {
   const copy = METRICS[metric]
@@ -65,7 +113,7 @@ export function fixPlanForMiss(metric: string, side: MissSide): FixPlan | undefi
   // Keyed by the fault where the row shares its number, so a rung moved on one is the other's.
   const keyed = flaw && progressionFor(flaw) ? { flaw } : { miss: missKey(metric, side) }
   if (ladder) return { ...keyed, saw, fix, steps: ladder.steps, ladder, lesson }
-  return { ...keyed, saw, fix, steps: [drillForMetric(metric, copy.drill, undefined, undefined, side).drill], lesson }
+  return { ...keyed, saw, fix, steps: [drillForRow(metric, copy.drill, undefined, undefined, side).drill], lesson }
 }
 
 /** What a miss costs and what good looks like: the fault's it shares a number with, or its own. */

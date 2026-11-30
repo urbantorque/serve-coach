@@ -271,8 +271,67 @@ What the tour doesn't measure yet, and the review found by hand:
   - Today still has no goal from a ladder-less fix (T1.8).
   - The report's page still shows one line under the fix; the lesson's
     parts move onto it in T1.7.
-- [ ] **T1.3 The arm and the racket.** Elbow at the drop, hand under the
+- [x] **T1.3 The arm and the racket.** Elbow at the drop, hand under the
   elbow, a drop too deep, the arm at contact, shoulder tilt.
+
+  Eight more misses complete, from the research brief's faults 3, 4, 5, 6
+  and 9 and their sources.
+  - **Borrowed ladders,** where the row's own line names a fault's fix:
+    - A hand sunk far below the shoulder (`dropDepth/high`, "keep the elbow
+      up") takes the collapsed elbow's ladder.
+    - An arm still bent at the hit (`armExtension/low`, "reach up with a
+      straight arm") takes low contact's.
+  - **Ladders of their own:**
+    - An arm straight through the drop (`elbowAtDrop/high`): overhead
+      throws, then swing from behind your back, then throw it from the
+      service line, then half pace, then points. Watch for: hoisting the
+      elbow early.
+    - An arm bent tight with the racket jammed (`elbowAtDrop/low`): ball in
+      a sock, then loose throws, then loose arm serve. Watch for: pulling the
+      racket down your back.
+    - The hand never under the elbow (`handUnderElbow/low`): swing from
+      behind your back, then the sock, then loose arm serve. Easier way in:
+      throws.
+    - An arm locked at the hit (`armExtension/high`): loose throws, then the
+      swish, then loose arm serve. Easier way in: a three-finger grip.
+    - Level shoulders (`shoulderTilt/low`): point high and swing, then
+      seated serves, then swing up from the service line. Watch for: bending
+      at the waist.
+    - Shoulders tilted steeply (`shoulderTilt/high`): toss in front, then
+      tall serves from the service line, then half pace. Why: the lower
+      back, cited to Campbell 2013 as the posture lesson cites it.
+  - Steps more than one ladder uses are written once (`SOCK`, `BEHIND_BACK`,
+    `LOOSE_THROWS` and the rest), in the same words as a fault ladder's step
+    of the same name.
+  - The figure "elite elbows bent about 20° at contact" wasn't confirmed in
+    either brief, so the locked arm's "what good looks like" is marked as
+    coaching and gives no number.
+
+  Proof: `coachingCoverage.test.ts` has 20 of 29 complete. Both-sides is
+  down to 6: shoulder tilt, the drop, the elbow and the arm at contact each
+  give the two sides different steps. The ladder lints, lessons, miss
+  coaching and copy suites all pass.
+
+  Found by the gate:
+  - **The entry chunk.** It reached 388.67 kB against its 385 kB budget.
+    `progressions.ts` is in the entry, for Today's fault ladders, and since
+    T1.2 it had imported the misses' table.
+    - The miss-aware lookups (`ladderForMiss`, `progressionForMiss`, and
+      `drillForRow` for a row's drill) moved to `fixPlan.ts`, which the read
+      (`pickFocus`, in the `analyze` chunk) and the report use.
+      `drillForMetric` is fault-only again.
+    - The practice card keeps the area's own drill for a ladder-less row
+      ("Count the serve" for timing), a real drill.
+    - Entry: 373.00 kB raw, 126.60 kB gzip, against 372.94 and 126.71 before
+      Teach.
+  - **The landing.** Its serve's fix is "Hitting elbow at drop" (an arm
+    straight through the drop), and a fresh read now hands out this miss's
+    ladder step: "Swing from behind your back, 10 swings", step 2 of 5.
+    - `landingServe.test.ts` holds the landing card to the read, so
+      `LANDING_PEEK`, `public/landing/report.json`'s fix and the read
+      fixture's fix were rewritten from `pickFocus` itself. That is the
+      engine's own answer, not a hand edit. The clip was not read again: the
+      fix comes from the stored card, and only the drill changed.
 - [ ] **T1.4 The legs and the toss.** Knee bend, release height, the ball
   falling far, contact at the top of the reach, the tossing arm held too
   long. Proof: T0.2 fails on a gap, and passes.

@@ -14,10 +14,10 @@
  * and Teach's Wave 1 empties them.
  */
 import { METRICS } from '../coaching'
-import { everyMissPlan, fixPlanForMiss, partsOf as planParts } from '../fixPlan'
+import { drillForRow, everyMissPlan, fixPlanForMiss, partsOf as planParts } from '../fixPlan'
 import { POINTS, THREE_DEPTHS } from '../ladderSteps'
 import { fromLine } from '../lessons'
-import { drillForMetric, stepCheckLine, type MissSide } from '../progressions'
+import { stepCheckLine, type MissSide } from '../progressions'
 import { cueIssues } from '../voice'
 import { assert, check, heading, note, report } from './harness'
 
@@ -29,17 +29,9 @@ const SHORT = new Set([
   'contactBelowPeak/high',
   'kneeBend/low',
   'kneeBend/high',
-  'shoulderTilt/low',
-  'shoulderTilt/high',
-  'dropDepth/high',
-  'elbowAtDrop/low',
-  'elbowAtDrop/high',
-  'handUnderElbow/low',
   'contactHeight/high',
   'ballContactHeight/low',
   'ballContactHeight/high',
-  'armExtension/low',
-  'armExtension/high',
 ])
 
 /** Misses whose drill says the fix again in other words, and so gives nothing to do. Emptied by T1.2. */
@@ -51,12 +43,8 @@ const BOTH_SIDES = new Set([
   'tossArmHold',
   'tossPeakHeight',
   'kneeBend',
-  'shoulderTilt',
-  'dropDepth',
-  'elbowAtDrop',
   'contactHeight',
   'ballContactHeight',
-  'armExtension',
 ])
 
 interface Miss {
@@ -147,7 +135,7 @@ check('a miss with one line and one drill is on the list, and the list only shri
 check('a drill that says its fix again is on the list, and the list only shrinks', () => {
   const found: string[] = []
   for (const miss of misses) {
-    const { drill } = drillForMetric(miss.metric, METRICS[miss.metric].drill, undefined, undefined, miss.side)
+    const { drill } = drillForRow(miss.metric, METRICS[miss.metric].drill, undefined, undefined, miss.side)
     const fresh = adds(miss.fix, drill)
     if (fresh.length >= 2) {
       if (REPEATS.has(miss.key)) note(`${miss.key}’s drill no longer says its fix again: take it off REPEATS`)

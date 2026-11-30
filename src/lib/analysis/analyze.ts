@@ -89,7 +89,8 @@ import { EngineLoadError } from '../engineDownload'
 import { cameraOf, storeLastCamera } from '../framing/camera'
 import { engineMegabytes } from '../engineManifest'
 import { detectWithContact, type ContactRead } from './contact'
-import { drillForMetric, missSide } from './progressions'
+import { missSide } from './progressions'
+import { drillForRow } from './fixPlan'
 import { fileTimes, probeWorthRunning, retimeFlight, retimeFrames, stretchNote, type Stretch } from './slowMotion'
 import type { BallStretch } from './slowMotionProbe'
 import {
@@ -1136,7 +1137,7 @@ export function pickFocus(fundamentals: Fundamental[]): Analysis['focus'] {
   const typed = worst.metric.drill && worst.metric.drill.name !== METRICS[worst.metric.id]?.drill.name
   // A miss with its own ladder (Teach T1.2) hands out its step, and says which
   // miss it is, so the lesson can show the rest of that ladder.
-  const resolved = typed ? { drill: own } : drillForMetric(worst.metric.id, own, undefined, undefined, missSide(worst.metric))
+  const resolved = typed ? { drill: own } : drillForRow(worst.metric.id, own, undefined, undefined, missSide(worst.metric))
   return {
     title: worst.metric.label,
     why: worst.metric.fix ?? worst.metric.insight,
