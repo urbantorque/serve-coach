@@ -166,6 +166,24 @@ const SPANS: Partial<Record<string, { from: PhaseId; to: PhaseId; said: string }
  * stretch to undo it is hedged (`confidence.ts`, `realTime`).
  */
 export function measuredLine(miss: MissKey, a: Pick<Analysis, 'phases' | 'quality' | 'fundamentals' | 'stretch'>): string | undefined {
+  const s = measuredSpan(miss, a)
+  return s ? `${s.said} took you about ${s.seconds.toFixed(2)} s, give or take ${s.err.toFixed(2)} s.` : undefined
+}
+
+/** A timing miss's span on the serve's clock: what `measuredLine` says, and the timing picture draws (T2.5). */
+export interface MeasuredSpan {
+  from: PhaseId
+  to: PhaseId
+  /** "From the trophy to the hit". */
+  said: string
+  seconds: number
+  /** One sampled frame, on the serve's clock. */
+  err: number
+  /** Seconds of file per second of serve. */
+  factor: number
+}
+
+export function measuredSpan(miss: MissKey, a: Pick<Analysis, 'phases' | 'quality' | 'fundamentals' | 'stretch'>): MeasuredSpan | undefined {
   const metric = miss.slice(0, miss.lastIndexOf('/'))
   const span = SPANS[metric]
   if (!span) return undefined
@@ -178,7 +196,7 @@ export function measuredLine(miss: MissKey, a: Pick<Analysis, 'phases' | 'qualit
   const factor = a.stretch?.factor && a.stretch.factor > 0 ? a.stretch.factor : 1
   const seconds = (to.t - from.t) / factor
   if (!(seconds > 0 && seconds < 3)) return undefined
-  return `${span.said} took you about ${seconds.toFixed(2)} s, give or take ${(1 / fps / factor).toFixed(2)} s.`
+  return { from: span.from, to: span.to, said: span.said, seconds, err: 1 / fps / factor, factor }
 }
 
 /** Every graded miss's plan, in card order: the 29 the coverage test counts. */

@@ -6,6 +6,8 @@ import type { GlossaryId } from '../../lib/glossary'
 import type { Analysis, PhaseId } from '../../lib/analysis/types'
 import { pictureBody } from '../../lib/figure/pictureBody'
 import RevealStage from './RevealStage'
+import type { MeasuredSpan } from '../../lib/analysis/fixPlan'
+import { frameAfter, spanOf } from '../../lib/figure/realTime'
 import { swingOf, type Swing } from '../../lib/figure/swing'
 import { PHASE_ORDER, syncedFrame } from '../../lib/figure/syncPhases'
 import type { MomentCheck } from '../../lib/lookFor'
@@ -39,6 +41,12 @@ interface Props {
    */
   analysis?: Analysis | Session
   clip?: string
+  /**
+   * The fix is about time (Teach T2.5): the span it is about, on the serve's
+   * clock. The pair then plays in real time from its start, each serve on its
+   * own clock, and two bars say each serve's time.
+   */
+  timing?: MeasuredSpan
 }
 
 type Beside = 'good' | 'model' | 'best' | 'last'
@@ -60,6 +68,10 @@ const noop = () => {}
 /** A label or readout inside a sentence: "Hitting elbow at drop" reads "hitting elbow at drop". */
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
+/** A timing play runs both serves this much slower than life, alike, and holds this long at the end. */
+const TIME_RATE = 0.35
+const HOLD_SECONDS = 0.3
+
 /** How long one synced play-through takes: slow enough to watch two bodies at once. */
 const PLAY_SECONDS = 4
 
@@ -71,7 +83,7 @@ const reducedMotion = () =>
  * matters: a real model serve, their own best, or their last. One picture and
  * one choice, and the same scale either side so the difference is the serve.
  */
-export default function SideBySide({ swing, moment, label, work, racket, checks, best, last, good, look, analysis, clip }: Props) {
+export default function SideBySide({ swing, moment, label, work, racket, checks, best, last, good, look, analysis, clip, timing }: Props) {
   // Their own serve that had it right leads, where there is one (E4.1); the model otherwise.
   const [beside, setBeside] = useState<Beside>(good ? 'good' : 'model')
   const [model, setModel] = useState<Swing | null>()
@@ -90,12 +102,12 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
 
   useEffect(() => {
     if (playU === null) return
-    const started = performance.now() - playU * PLAY_SECONDS * 1000
+    const started = performance.now() - playU * playSeconds * 1000
     const tick = (now: number) => {
-      const u = (now - started) / (PLAY_SECONDS * 1000)
+      const u = (now - started) / (playSeconds * 1000)
       if (u >= 1) {
         setPlayU(null)
-        setAt('contact')
+        setAt(timed ? timing!.to : 'contact')
         return
       }
       setPlayU(u)
@@ -150,8 +162,18 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
       : []),
   ]
   const chosen = options.find((o) => o.id === beside) ?? options[0]
+  // A fix about time (T2.5): the other serve's time over the same span, on its own clock.
+  const otherSpan = timing && chosen.swing ? spanOf(chosen.swing, timing.from, timing.to) : undefined
+  const otherErr = chosen.swing && chosen.swing.frames.length > 1 ? chosen.swing.frames[1].t - chosen.swing.frames[0].t : undefined
+  const timed = Boolean(timing && otherSpan)
+  const playSeconds = timed ? (Math.max(timing!.seconds, otherSpan!) + HOLD_SECONDS) / TIME_RATE : PLAY_SECONDS
   const name = at === moment ? label.toLowerCase() : PHASE_NAME[at].toLowerCase()
-  const frameOf = (s: Swing) => (playU !== null ? Math.round(syncedFrame(s.moments, playU)) : (s.moments[at] ?? 0))
+  const frameOf = (s: Swing, factor = 1) =>
+    playU === null
+      ? (s.moments[at] ?? 0)
+      : timed
+        ? frameAfter(s, timing!.from, timing!.to, playU * playSeconds * TIME_RATE, factor)
+        : Math.round(syncedFrame(s.moments, playU))
   const phases = PHASE_ORDER.filter((p) => swing.moments[p] !== undefined)
   const canPlay = !reducedMotion() && !!chosen.swing
   /*
@@ -199,7 +221,7 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
                 label={`Your ${name}, from your own video`}
               />
             ) : (
-              <AthleteCanvas swing={swing} mode="pose" at={frameOf(swing)} work={at === moment ? work : undefined} fit={fit} label={`Your ${name}, as the tracked body`} />
+              <AthleteCanvas swing={swing} mode="pose" at={frameOf(swing, timing?.factor)} work={at === moment ? work : undefined} fit={fit} label={`Your ${name}, as the tracked body`} />
             )}
           </div>
           <figcaption>{footage ? 'You, from your video' : clip ? 'You, as tracked' : 'You'}</figcaption>
@@ -223,6 +245,26 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
           <figcaption>{chosen.caption}</figcaption>
         </figure>
       </div>
+      {/* Each serve's time over the span the fix is about, on its own clock (T2.5). */}
+      {timed && (
+        <div className="side-times" aria-label={`${timing!.said}: you about ${timing!.seconds.toFixed(2)} s, ${chosen.label.toLowerCase()} about ${otherSpan!.toFixed(2)} s`}>
+          <p className="side-note">
+            <strong>{timing!.said}</strong>
+          </p>
+          {[
+            { who: 'You', seconds: timing!.seconds, err: timing!.err, colour: 'var(--work)' },
+            { who: chosen.label, seconds: otherSpan!, err: otherErr, colour: 'var(--lime)' },
+          ].map((row) => (
+            <p className="side-note" key={row.who}>
+              <span
+                aria-hidden="true"
+                style={{ display: 'block', height: 8, marginBottom: 4, borderRadius: 4, background: row.colour, width: `${(100 * row.seconds) / Math.max(timing!.seconds, otherSpan!)}%` }}
+              />
+              {row.who}: about {row.seconds.toFixed(2)} s{row.err ? `, give or take ${row.err.toFixed(2)} s` : ''}
+            </p>
+          ))}
+        </div>
+      )}
       {pair && (
         <p className="side-note">
           {chosen.id === 'good' ? 'Coral is what I saw on this serve. Lime is the same part on your own serve that had it right.' : 'Coral is what I saw on you. Lime is where to get to.'}
@@ -234,7 +276,7 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
           <button
             type="button"
             className="side-play-btn"
-            aria-label={playU !== null ? 'Pause both serves' : 'Play both serves together'}
+            aria-label={playU !== null ? 'Pause both serves' : timed ? 'Play both serves in real time' : 'Play both serves together'}
             onClick={() => setPlayU(playU !== null ? null : 0)}
           >
             <Icon name={playU !== null ? 'pause' : 'play'} size={18} />

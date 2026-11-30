@@ -630,9 +630,39 @@ What the tour doesn't measure yet, and the review found by hand:
   player's own frame, captioned so, with a clean console.
 - [ ] **T2.4 A ghost, measured before adopting.** The model's outline over the
   player's frame, labelled. Adopt it only if the tour shows it reads.
-- [ ] **T2.5 A timing fault gets a timing picture.** Real time from the
+- [x] **T2.5 A timing fault gets a timing picture.** Real time from the
   trophy, with bars of "about" times. Proof: the rig's slow-after-trophy dial,
   and the bars equal the engine's timings to within a frame.
+
+  When the first fix is about time (the trophy to the hit, or the racket drop
+  to the hit), the report hands the comparison the span (`measuredSpan`, the
+  structured half of T1.2's `measuredLine`).
+  - **Two bars under the pair,** "From the trophy to the hit":
+    - "You: about 0.42 s, give or take 0.03 s", in coral;
+    - "A good serve: about 0.37 s, give or take 0.02 s", in lime.
+    - Each is its own time over that span; the error is one frame of its own
+      film. The bars are inline-styled divs, so no new CSS.
+  - **Play ("Play both serves in real time")** runs each serve on its own
+    clock from the span's start, slowed alike to 0.35, and holds 0.3 s at
+    the end.
+    - The quicker serve reaches the hit first and waits (`realTime.ts`,
+      `frameAfter`), instead of the shared timeline that put both at every
+      moment together and hid the fault.
+    - A slow-motion clip's stretch is taken out.
+  - The look line is skipped when the row's words for this serve and for a
+    good one are the same.
+
+  Proof: `comparison.test.ts` (2 more checks), on the rig's slow-after-trophy
+  dial, a 0.3 s stop at the trophy at 60 fps (row 44.5% against its
+  42% top).
+  - The bar is the engine's own trophy-to-hit time to within a frame:
+    "about 0.75 s, give or take 0.02 s", against "Done right: about 0.42 s".
+  - In real time, the quick serve is at the hit on its own time and the slow
+    one isn't. Every frame is its own clock's to within a frame, and a
+    four-times-stretched clip lands on the same frame.
+
+  Seen in the dev app at phone size: the bars, and mid-play the good serve at
+  the hit before the player's. Clean console.
 - [ ] **T2.6 One row of moments on a laptop.**
 - [ ] **T2.7 A check row shows its part.** Proof: an interaction test.
 

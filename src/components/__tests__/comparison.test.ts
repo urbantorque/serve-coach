@@ -12,6 +12,9 @@ import { renderToStaticMarkup } from 'react-dom/server.browser'
 import { normalise, type Session } from '../../lib/storage/db'
 import { swingOf } from '../../lib/figure/swing'
 import { momentChecks } from '../../lib/lookFor'
+import { measuredSpan } from '../../lib/analysis/fixPlan'
+import { frameAfter, spanOf } from '../../lib/figure/realTime'
+import { sampleAnalysis } from '../../dev/sampleAnalysis'
 import { keyframesFromTrack } from '../../lib/storage/poseTrack'
 import Report from '../../screens/Report'
 import SideBySide from '../../screens/report/SideBySide'
@@ -44,6 +47,45 @@ check('no line to look at when the fix’s row is in its band, or the serve besi
   const look = { label: 'Hitting elbow at drop', readout: 'Arm swings straight', target: 'Arm folded in an L' }
   const withBest = words(renderToStaticMarkup(createElement(SideBySide, { ...props, look, best: { ...serve, id: 'serve-best', createdAt: serve.createdAt - 86_400_000 } })))
   assert(withBest.includes('Compare it with:') && withBest.includes('A good serve') && withBest.includes('Your best'), 'the choices don’t say what they are')
+})
+
+heading('A timing fault gets a timing picture (T2.5)')
+
+check('on the rig’s slow-after-trophy dial, two bars give each serve’s own time, about, with its error', () => {
+  const slow = sampleAnalysis({ trophyHitchSeconds: 0.3 }, undefined, 60)
+  const quick = sampleAnalysis({}, undefined, 60)
+  const timing = measuredSpan('loadRatio/high', slow)!
+  const at = (a: typeof slow, id: string) => a.phases.find((p) => p.id === id)!.t
+  // The bar is the engine's own timing, to within a frame.
+  assert(Math.abs(timing.seconds - (at(slow, 'contact') - at(slow, 'trophy'))) < 1 / 60, `the bar says ${timing.seconds}`)
+  const done = { ...normalise({ ...quick, frames: undefined, id: 'serve-quick' })!, createdAt: Date.now() - 86_400_000 }
+  const html = renderToStaticMarkup(
+    createElement(SideBySide, { swing: swingOf(slow)!, moment: 'trophy', label: 'Trophy', work: [], racket: 'right', checks: [], good: done, timing }),
+  )
+  const text = words(html)
+  note(text.slice(text.indexOf('From the trophy'), text.indexOf('From the trophy') + 160))
+  assert(text.includes('From the trophy to the hit'), 'no span named over the bars')
+  assert(text.includes(`You: about ${timing.seconds.toFixed(2)} s, give or take 0.02 s`), 'the player’s bar isn’t their own time, about')
+  assert(/Done right: about 0\.4\d s, give or take 0\.02 s/.test(text), 'the other serve’s bar isn’t its own time')
+  assert(html.includes('Play both serves in real time'), 'the play isn’t real time')
+})
+
+check('in real time each serve runs on its own clock: the quicker one reaches the hit first and waits', () => {
+  const slow = swingOf(sampleAnalysis({ trophyHitchSeconds: 0.3 }, undefined, 60))!
+  const quick = swingOf(sampleAnalysis({}, undefined, 60))!
+  const quickSpan = spanOf(quick, 'trophy', 'contact')!
+  // At the quick serve's own time to the hit, it is at the hit; the slow one isn't.
+  assert(frameAfter(quick, 'trophy', 'contact', quickSpan) === quick.moments.contact, 'the quick serve isn’t at the hit on its own time')
+  assert(frameAfter(slow, 'trophy', 'contact', quickSpan) < slow.moments.contact!, 'the slow serve reached the hit as soon as the quick one')
+  // And each frame is its own clock's: the time since the trophy, to within a frame.
+  for (const e of [0.1, 0.2, 0.4]) {
+    const i = frameAfter(slow, 'trophy', 'contact', e)
+    const t = slow.frames[i].t - slow.frames[slow.moments.trophy!].t
+    assert(t <= e + 1e-9 && e - t < 1 / 60 + 1e-9, `at ${e} s the slow serve shows ${t.toFixed(3)} s`)
+  }
+  // Slow motion is taken out: a clip stretched four times shows the same frame at four times the file's seconds.
+  const stretched = { ...slow, frames: slow.frames.map((f) => ({ ...f, t: f.t * 4 })) }
+  assert(frameAfter(stretched, 'trophy', 'contact', 0.2, 4) === frameAfter(slow, 'trophy', 'contact', 0.2), 'a stretched clip ran on the file’s clock')
 })
 
 heading('Your own video on the left (T2.2)')

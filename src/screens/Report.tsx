@@ -33,7 +33,7 @@ import { faultMetric, faultMoment, momentChecks } from '../lib/lookFor'
 import { targetDrawn } from '../lib/analysis/targetShape'
 import TargetShape from '../components/TargetShape'
 import { missSide, progressionFor, rungFor, startingRung } from '../lib/analysis/progressions'
-import { ladderOfFix, lessonOfFix, measuredLine, missOfFocus } from '../lib/analysis/fixPlan'
+import { ladderOfFix, lessonOfFix, measuredLine, measuredSpan, missOfFocus } from '../lib/analysis/fixPlan'
 import { fromLine } from '../lib/analysis/lessons'
 import { causeOn } from '../lib/analysis/causes'
 import { secondFix } from '../lib/analysis/twoFixes'
@@ -502,7 +502,7 @@ export default function Report({
   // The fix's own row, said beside a good serve, where it is out of its band at that moment (Teach T2.1).
   const lookRow = focusRow ?? faultMetric(analysis.fundamentals, first.flaw)
   const lookAt =
-    lookRow && lookRow.phase === focusMoment && missSide(lookRow)
+    lookRow && lookRow.phase === focusMoment && missSide(lookRow) && lookRow.readout !== lookRow.target
       ? { label: lookRow.label, readout: lookRow.readout, target: lookRow.target }
       : undefined
   const focusPhase = focusMoment ? analysis.phases.find((p) => p.id === focusMoment) : undefined
@@ -1025,6 +1025,7 @@ export default function Report({
           look={lookAt}
           analysis={analysis}
           clip={clip}
+          timing={firstMiss ? measuredSpan(firstMiss, analysis) : undefined}
         />
       )}
 
