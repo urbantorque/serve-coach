@@ -75,6 +75,8 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
   // Their own serve that had it right leads, where there is one (E4.1); the model otherwise.
   const [beside, setBeside] = useState<Beside>(good ? 'good' : 'model')
   const [model, setModel] = useState<Swing | null>()
+  /** Where the good serve is seen from, matched to the player's own picture. */
+  const [view, setView] = useState<string>()
   /*
    * Which moment both bodies stand at, and, while playing, where the two are on
    * one shared timeline (N4.1, `syncPhases.ts`): each serve reaches every phase
@@ -107,10 +109,14 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
 
   useEffect(() => {
     let live = true
-    import('../../lib/figure/modelMotion')
-      .then(({ modelMotion }) => {
+    Promise.all([import('../../lib/figure/modelMotion'), import('../../lib/figure/modelView')])
+      .then(([{ modelMotion, modelBearingFor }, { viewName }]) => {
         if (!live) return
-        const m = modelMotion(racket)
+        // Filmed from where the player's phone stood (Teach T2.3): their body standing ready says where.
+        const ready = swing.frames[swing.moments.ready ?? 0]?.image
+        const { bearing } = modelBearingFor(racket, ready)
+        setView(viewName(bearing))
+        const m = modelMotion(racket, bearing)
         setModel(
           m
             ? {
@@ -125,7 +131,7 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
     return () => {
       live = false
     }
-  }, [racket])
+  }, [racket, swing])
 
   const goodSwing = useMemo(() => (good ? swingOf(good) : undefined), [good])
   const bestSwing = useMemo(() => (best ? swingOf(best) : undefined), [best])
@@ -137,7 +143,7 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
     ...(goodSwing && good
       ? [{ id: 'good' as const, label: 'Done right', swing: goodSwing, caption: `Yours, ${shortDate(good.createdAt)}, without this fault`, heading: 'when you had it right' }]
       : []),
-    { id: 'model', label: 'A good serve', swing: model, caption: 'A good serve, from a lab', heading: 'a good serve' },
+    { id: 'model', label: 'A good serve', swing: model, caption: `A good serve, from a lab${view ? `, ${view}` : ''}`, heading: 'a good serve' },
     ...(bestSwing ? [{ id: 'best' as const, label: 'Your best', swing: bestSwing, caption: best ? `Your best, ${shortDate(best.createdAt)}` : undefined, heading: 'your best serve' }] : []),
     ...(lastSwing && last?.id !== best?.id
       ? [{ id: 'last' as const, label: 'Your last', swing: lastSwing, caption: last ? `Your last, ${shortDate(last.createdAt)}` : undefined, heading: 'your last serve' }]

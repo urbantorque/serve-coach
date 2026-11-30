@@ -592,8 +592,42 @@ What the tour doesn't measure yet, and the review found by hand:
 
   The model is still drawn from the app's own camera, not from where the
   phone stood (T2.3).
-- [ ] **T2.3 The model from where your phone stood.** Turned to the player's
+- [x] **T2.3 The model from where your phone stood.** Turned to the player's
   view and scaled to them. Proof: three camera angles on the rig.
+
+  `lib/figure/modelView.ts`. The good serve is a motion capture, so it can be
+  filmed from any bearing (`filmMocap`).
+  - **The match:** the player's own picture, standing ready, gives a view
+    sign: shoulder spread, hip spread and facing, signed and over the body's
+    height. The model's picture standing ready is filmed from each of 24
+    bearings (`modelReadyAt`), and the closest is the bearing the comparison
+    films the model from (`modelBearingFor`).
+  - **The cost:** 11 to 27 ms. An unreadable picture keeps the app's side-on
+    view.
+  - **Scaling** was already there: both figures are placed by the same
+    `fit`, so the difference is the serve.
+  - **The caption** names the view: "A good serve, from a lab, seen from the
+    side", "seen from an end of the court" or "seen at an angle".
+    - It is named by the court, not the body. A server stands sideways, so
+      "from the front" would describe the opposite of the picture.
+    - It never says which end. On the real-footage report, filmed from
+      behind, the first naming said "the net end": a pose read of someone
+      facing away often swaps left and right, and the picture alone can't
+      tell the ends apart.
+    - The match itself holds, since the model is laid out as the player's
+      picture was read. Only a name would be wrong, so names stop at what the
+      picture settles.
+
+  Proof: `modelView.test.ts` (3 checks).
+  - On the rig, the matched model is off by 0.028, 0.013 and 0.047 of the
+    body's height at cameras 90°, 45° and 0°. Side-on would be off by 0.046,
+    0.036 and 0.148. All are within 0.05, and none is worse than side-on.
+  - The end of the court and the side are told apart; no name says front,
+    behind or net.
+  - With nothing to read, the model stays side-on.
+
+  Seen on the real-footage report: the model turned to an angle beside the
+  player's own frame, captioned so, with a clean console.
 - [ ] **T2.4 A ghost, measured before adopting.** The model's outline over the
   player's frame, labelled. Adopt it only if the tour shows it reads.
 - [ ] **T2.5 A timing fault gets a timing picture.** Real time from the

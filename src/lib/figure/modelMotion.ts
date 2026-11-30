@@ -17,6 +17,7 @@ import { buildPhases, detectServe } from '../analysis/phases'
 import { LM } from '../analysis/geometry'
 import type { Frame, Phase } from '../analysis/types'
 import type { BallFlight } from '../vision/ballTrack'
+import { matchBearing, viewSign } from './modelView'
 import packed from './modelServe.json'
 
 /** The rate the model is filmed at. */
@@ -86,10 +87,46 @@ function drawnToss(frames: Frame[], contact: number, stature: number, racket: 'l
   }
 }
 
+let unpacked: ReturnType<typeof unpackMocap> | undefined
+const theServe = () => (unpacked ??= unpackMocap(packed as PackedMocapServe, fromBase64))
+
+/**
+ * The model standing ready, filmed from a bearing: its picture's points
+ * (Teach T2.3). Filmed coarse, since only the one moment is read, at the time
+ * the full film found the ready moment; the film's clock is the same from
+ * every bearing.
+ */
+export function modelReadyAt(racket: 'left' | 'right', bearing: number, readyT: number): Frame['image'] | undefined {
+  try {
+    const filmed = filmMocap(theServe(), { fps: 30, aspect: MODEL_ASPECT, bearing })
+    const frames = racket === 'left' ? mirrorFrames(filmed, MODEL_ASPECT) : filmed
+    let near = frames[0]
+    for (const f of frames) if (Math.abs(f.t - readyT) < Math.abs(near.t - readyT)) near = f
+    return near?.image
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * The bearing to film the model from so its picture matches the player's
+ * (Teach T2.3, `modelView.ts`): the player's own body standing ready, against
+ * the model's from every bearing round it. Side-on, the app's view before,
+ * where the player's picture can't be read.
+ */
+export function modelBearingFor(racket: 'left' | 'right', playerReady: readonly { x: number; y: number }[] | undefined): { bearing: number; miss: number } {
+  const player = viewSign(playerReady)
+  const side = modelMotion(racket)
+  const ready = side?.phases.find((p) => p.id === 'ready')
+  if (!player || !side || !ready) return { bearing: 90, miss: Infinity }
+  const readyT = side.frames[ready.frame].t
+  return matchBearing(player, (b) => viewSign(modelReadyAt(racket, b, readyT)))
+}
+
 /** The model serve on the player's own side, ready to finish. */
 export function modelMotion(racket: 'left' | 'right', bearing = 90): ModelServe | undefined {
   try {
-    const serve = unpackMocap(packed as PackedMocapServe, fromBase64)
+    const serve = theServe()
     const filmed = filmMocap(serve, { fps: MODEL_FPS, aspect: MODEL_ASPECT, bearing })
     const frames = racket === 'left' ? mirrorFrames(filmed, MODEL_ASPECT) : filmed
     const skel = detectServe(frames, MODEL_FPS, racket)
