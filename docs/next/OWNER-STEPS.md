@@ -97,8 +97,10 @@ Two things to know before step 8:
 - **A few of your own serves filmed at 60 fps.** The stop at the top of the
   swing is only read at 60 fps and above, and the timing picture (T2.5) is
   clearest there.
-- **Whether you want the model's outline over your own video (T2.4),** once
-  its tour shots are in.
+- **The model's outline over your own video (T2.4) was measured and not
+  adopted.** Lined up at the feet, the whole body is off; lined up at the
+  torso, the arm differs as much on a clean serve as on a faulty one. Say if
+  you want it anyway (`docs/teach/LEDGER.md` has the figures).
 
 ## A design question
 
