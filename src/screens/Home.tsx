@@ -5,6 +5,7 @@ import { sessionEvidence } from '../lib/session/evidence'
 import { buildProgress, streakLine, deltaStatus, sixWeekMilestone } from '../lib/progress'
 import { momentsFor, weekRecap } from '../lib/moments'
 import MomentCard from '../components/MomentCard'
+import FirstFixCard from '../components/FirstFixCard'
 import { programmeFor } from '../lib/programme'
 import { LANDING_PEEK } from '../lib/samplePeek'
 import { practiceHeadline, type PracticeFocus } from '../lib/practice'
@@ -159,6 +160,12 @@ export default function Home({
   const evidence = useMemo(() => sessionEvidence(practiceSessions), [practiceSessions])
   const more = useMemo(() => ({ tags, ledger, practice: practiceSessions }), [tags, ledger, practiceSessions])
   const programme = useMemo(() => (known ? programmeFor(sessions, prefs, Date.now(), evidence, more) : undefined), [known, sessions, prefs, evidence, more])
+  // The newest report that asked for something, for Today when no goal is planned (Teach T1.8). A
+  // refused clip asked for nothing, nor did a serve with nothing to fix (`pickFocus`'s own title).
+  const firstFix = useMemo(
+    () => (known ? sessions.find((s) => s.triage?.status !== 'rejected' && s.focus?.drill && s.focus.title !== 'Keep serving like this') : undefined),
+    [known, sessions],
+  )
   const moments = useMemo(() => (known ? momentsFor(sessions, prefs, Date.now(), evidence, more) : []), [known, sessions, prefs, evidence, more])
   const recap = useMemo(() => (known ? weekRecap(sessions, prefs, Date.now(), evidence, more) : undefined), [known, sessions, prefs, evidence, more])
   const form = useMemo(() => (known ? buildProgress(sessions, undefined, ledger) : undefined), [known, sessions, ledger])
@@ -324,6 +331,8 @@ export default function Home({
         </Suspense>
       )}
 
+      {/* No goal planned yet, but the newest report has a fix: its step is what's next (Teach T1.8). */}
+      {!programme && firstFix && allow('pathway') && <FirstFixCard session={firstFix} rungs={prefs.ladder} onOpen={() => onOpen(firstFix)} />}
       {programme && current && !allow('pathway') && (
         <Suspense fallback={null}>
           <Locked feature="pathway">

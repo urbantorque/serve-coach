@@ -504,8 +504,42 @@ What the tour doesn't measure yet, and the review found by hand:
   - `render.test.ts`: the lesson's folds start open.
 
   The cut meanings from T0.1 are unchanged; they are T3.1's.
-- [ ] **T1.8 Today carries the fix from the first serve.** Proof: Today with
+- [x] **T1.8 Today carries the fix from the first serve.** Proof: Today with
   the landing's serve stored shows "Your goal" and "Next on court".
+
+  Built smaller than the brief said. The brief asked for a goal from any
+  graded fix inside `programmeFor`, but the programme is a fault's
+  throughout: weeks off its ladder, graduation judged by the diagnosis, the
+  basket's drill check. A miss has none of that yet.
+  - `components/FirstFixCard.tsx` instead: where no goal is planned and the
+    newest report that asked for something has a fix, Today shows the same
+    card.
+    - "Your goal": the fix's title.
+    - "Next on court": its step and reps, "step 2 of 5" on the player's own
+      rung.
+    - One lime action, "See how to do it", which opens that report, where the
+      how and the why are under the fix (T1.7).
+  - The step shows at once from the stored fix. The rung resolves once
+    `fixPlan.ts` loads, imported on demand, so the misses' coaching stays
+    out of the entry.
+  - A refused clip, or a serve with nothing to fix ("Keep serving like
+    this"), brings no card. A planned goal keeps its own card.
+
+  Proof: `firstFixToday.test.ts` (3 checks).
+  - Today with only the landing's serve stored shows "Your goal: Hitting
+    elbow at drop" and "Next on court: Swing from behind your back, 10
+    swings", with "See how to do it".
+  - The rig's planned goal shows one goal card, not two.
+  - A refused clip, or nothing to fix, shows none.
+
+  Seen in the dev app at phone size: "Your goal: Time from trophy to
+  contact, Next on court: Count it out loud, 10 swings, step 2 of 5". One
+  lime action on the first screen, and a clean console on a fresh load.
+
+  Not reached:
+  - A miss goal has no weeks, graduation or filmed check. Those wait on
+    judging a serve by a row: in its band, past the player's noise.
+  - Today still says "84 typical score" from one serve (T3.4).
 
 ## Wave 2: a comparison you can read
 
