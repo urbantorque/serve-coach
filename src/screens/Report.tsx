@@ -349,6 +349,10 @@ export default function Report({
   )
   const swing = useMemo(() => swingOf(analysis), [analysis])
   const replay = useMemo(() => replayFrom(analysis.track), [analysis.track])
+  // One row of moments on a laptop (Teach T2.6): the clip's own chips move the comparison too, and
+  // the comparison keeps none of its own, where the left pane has a player with chips.
+  const [watchAt, setWatchAt] = useState<PhaseId>()
+  const watchChips = studio && (live || Boolean(keptClip) || Boolean(replay && analysis.track))
   /*
    * The best earlier serve drawn under this one, when the two may honestly be
    * drawn together: what good looks like for this player, or else their last.
@@ -1026,6 +1030,8 @@ export default function Report({
           analysis={analysis}
           clip={clip}
           timing={firstMiss ? measuredSpan(firstMiss, analysis) : undefined}
+          follow={watchChips ? watchAt : undefined}
+          chips={!watchChips}
         />
       )}
 
@@ -1033,6 +1039,7 @@ export default function Report({
         watchBlock(
           <>
           <PosePlayer
+            onMoment={setWatchAt}
             videoUrl={videoUrl!}
             analysis={analysis as Analysis}
             seek={seek}
@@ -1056,6 +1063,7 @@ export default function Report({
         watchBlock(
           <>
           <KeptVideo
+            onMoment={setWatchAt}
             url={keptClip.url}
             phases={analysis.phases}
             aspect={analysis.video.width / Math.max(1, analysis.video.height)}
@@ -1084,6 +1092,7 @@ export default function Report({
         watchBlock(
           <>
           <TrackPlayer
+            onMoment={setWatchAt}
             track={analysis.track}
             replay={replay}
             phases={analysis.phases}

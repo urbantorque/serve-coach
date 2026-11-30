@@ -628,8 +628,30 @@ What the tour doesn't measure yet, and the review found by hand:
 
   Seen on the real-footage report: the model turned to an angle beside the
   player's own frame, captioned so, with a clean console.
-- [ ] **T2.4 A ghost, measured before adopting.** The model's outline over the
-  player's frame, labelled. Adopt it only if the tour shows it reads.
+- [x] **T2.4 A ghost, measured before adopting: not adopted.** The model's
+  outline over the player's frame, labelled. Adopt it only if the tour shows
+  it reads.
+
+  Measured before drawing anything. The model was filmed from the matched
+  bearing (T2.3), and distances are in the body's height.
+  - **Anchored at the feet and scaled to the player's height** (the brief's
+    ghost), at the racket drop: the torso is off by 0.13 to 0.18, about as
+    much as the hitting arm (0.15 to 0.21). That holds on the real-footage
+    serve and the rig at 90° and 45°. The outline would show the whole body
+    in the wrong place, and the fault would be lost in it.
+  - **Fitted to the player's torso** (scale, turn and shift on the shoulders
+    and hips), the fairest anchor. The torso lines up (0.015 to 0.038), but
+    the arm's difference doesn't follow the fault:
+    - the real serve's straight arm through the drop reads 0.043;
+    - the rig's shallow drop 0.118;
+    - a rig drop deeper than the fault, near clean, 0.149.
+  - An outline would show one good serve's style as if it were the player's
+    fault.
+
+  So the comparison stays two bodies side by side: the player's own footage
+  and the model filmed from their view, with the fix's part, or a tapped
+  check's, lit on both. `OWNER-STEPS.md` now says this was measured and not
+  adopted, and that it can be asked for anyway.
 - [x] **T2.5 A timing fault gets a timing picture.** Real time from the
   trophy, with bars of "about" times. Proof: the rig's slow-after-trophy dial,
   and the bars equal the engine's timings to within a frame.
@@ -663,8 +685,42 @@ What the tour doesn't measure yet, and the review found by hand:
 
   Seen in the dev app at phone size: the bars, and mid-play the good serve at
   the hit before the player's. Clean console.
-- [ ] **T2.6 One row of moments on a laptop.**
-- [ ] **T2.7 A check row shows its part.** Proof: an interaction test.
+- [x] **T2.6 One row of moments on a laptop.**
+
+  The three players in the laptop's left pane each take an optional
+  `onMoment`: `PosePlayer` for a fresh read, `KeptVideo` for a kept clip and
+  `TrackPlayer` for a stored swing.
+  - Their own chips report the moment chosen, and the comparison follows it
+    (`follow`).
+  - Where that pane has a player with chips (`watchChips`), the comparison
+    draws no row of its own (`chips={false}`). On a phone it keeps its row.
+
+  Proof:
+  - `comparison.test.ts`: on a laptop the comparison has no "Moment to
+    compare" row and the page still has its row of moments; on a phone the
+    comparison keeps its own.
+  - In the dev app at 1440 by 900 on the real-footage report, the clip's
+    Trophy chip moved the comparison from "Your racket drop next to a good
+    serve" to "Your trophy next to a good serve". A fresh load's console is
+    clean.
+  - Landed in one commit with T2.7, since both change `SideBySide`.
+
+- [x] **T2.7 A check row shows its part.** Proof: an interaction test.
+
+  Each check under the comparison is a button: same layout, inline-styled
+  to a 44 px target, `aria-pressed`.
+  - A tap lights that row's part on both bodies (`rowParts`), in place of the
+    fix's: coral on the player's own footage or tracked body, lime on the
+    good serve.
+  - A second tap puts the fix's part back.
+  - The footage is keyed by moment and lit row, so it repaints.
+  - The checks are the fix's moment's, so the moment stays.
+
+  Proof:
+  - `comparison.test.ts`: every one of 8 check rows, on real footage and the
+    rig at two moments, is a button with a part to light.
+  - In the dev app: tapping "Hand under the elbow" pressed it and lit the
+    hand on both bodies; a second tap unpressed it. Clean console.
 
 ## Wave 3: a first-time player knows where they are
 

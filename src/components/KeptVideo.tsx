@@ -15,6 +15,8 @@ export interface KeptPane {
 }
 
 interface Props {
+  /** A moment chosen on this player's own chips, for the page to follow (Teach T2.6). */
+  onMoment?: (id: PhaseId) => void
   /** This serve's kept clip, as an object URL. */
   url: string
   phases: Phase[]
@@ -62,7 +64,7 @@ const LEAD_SECONDS = 0.3
  * every serve is on screen at once. A fourth pane with no clip to fill it
  * holds the model serve at the chosen moment.
  */
-export default function KeptVideo({ url, phases, aspect, others = [], four = false, racket = 'right', marks }: Props) {
+export default function KeptVideo({ url, phases, aspect, others = [], four = false, racket = 'right', marks, onMoment }: Props) {
   const shape = (a?: number) => (a && Number.isFinite(a) ? { aspectRatio: String(a) } : undefined)
   const videos = useRef<(HTMLVideoElement | null)[]>([])
   const fourUp = four && others.length >= 2
@@ -187,7 +189,10 @@ export default function KeptVideo({ url, phases, aspect, others = [], four = fal
           </button>
         )}
         {phases.map((p) => (
-          <button key={p.id} className="chip chip--button" aria-pressed={panes.length > 1 ? held === p.id : undefined} onClick={() => seek(p.id)}>
+          <button key={p.id} className="chip chip--button" aria-pressed={panes.length > 1 ? held === p.id : undefined} onClick={() => {
+              seek(p.id)
+              onMoment?.(p.id)
+            }}>
             {p.label}
           </button>
         ))}

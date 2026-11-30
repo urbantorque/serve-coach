@@ -10,7 +10,7 @@ import fsUntyped from 'fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server.browser'
 import { normalise, type Session } from '../../lib/storage/db'
-import { swingOf } from '../../lib/figure/swing'
+import { rowParts, swingOf } from '../../lib/figure/swing'
 import { momentChecks } from '../../lib/lookFor'
 import { measuredSpan } from '../../lib/analysis/fixPlan'
 import { frameAfter, spanOf } from '../../lib/figure/realTime'
@@ -86,6 +86,52 @@ check('in real time each serve runs on its own clock: the quicker one reaches th
   // Slow motion is taken out: a clip stretched four times shows the same frame at four times the file's seconds.
   const stretched = { ...slow, frames: slow.frames.map((f) => ({ ...f, t: f.t * 4 })) }
   assert(frameAfter(stretched, 'trophy', 'contact', 0.2, 4) === frameAfter(slow, 'trophy', 'contact', 0.2), 'a stretched clip ran on the file’s clock')
+})
+
+heading('One row of moments on a laptop (T2.6)')
+
+/** A screen of a given width, as `laptopCourt.test.ts` sets one. */
+function sized<T>(wide: boolean, run: () => T): T {
+  const g = globalThis as { window?: unknown }
+  const before = g.window
+  g.window = { matchMedia: () => ({ matches: wide }) }
+  try {
+    return run()
+  } finally {
+    g.window = before
+  }
+}
+
+check('on a laptop the comparison keeps no moment chips of its own, the clip’s row does; on a phone it keeps its own', () => {
+  const page = (wide: boolean) => sized(wide, () => renderToStaticMarkup(createElement(Report, { analysis: landing(), kept: { url: 'blob:kept' }, onBack: noop, onAnalyzeAnother: noop })))
+  const laptop = page(true)
+  const phone = page(false)
+  const side = (html: string) => html.slice(html.indexOf('class="side"'), html.indexOf('</section>', html.indexOf('class="side"')))
+  assert(!side(laptop).includes('aria-label="Moment to compare"'), 'the laptop comparison still has its own row of moments')
+  assert((laptop.match(/>Racket drop</g) ?? []).length >= 1, 'the laptop has no row of moments at all')
+  assert(side(phone).includes('aria-label="Moment to compare"'), 'the phone comparison lost its row of moments')
+})
+
+heading('A check row shows its part (T2.7)')
+
+check('every check under the comparison is a button with a part to light, on real footage and the rig', () => {
+  let rows = 0
+  for (const [serve, at] of [
+    [landing(), 'drop'],
+    [sampleAnalysis() as unknown as Session, 'trophy'],
+    [sampleAnalysis() as unknown as Session, 'contact'],
+  ] as const) {
+    const checks = momentChecks(serve.fundamentals, at)
+    const html = renderToStaticMarkup(
+      createElement(SideBySide, { swing: swingOf(serve)!, moment: at, label: at, work: [], racket: serve.handedness, checks }),
+    )
+    for (const c of checks) {
+      rows++
+      assert(rowParts(c.id, serve.handedness).length > 0, `${c.id} has no part to light`)
+      assert(html.includes(`aria-pressed="false"`) && html.includes(c.label), `${c.label} isn’t a button`)
+    }
+  }
+  note(`${rows} check rows, every one a button that lights a part`)
 })
 
 heading('Your own video on the left (T2.2)')

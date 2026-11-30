@@ -8,7 +8,7 @@ import { pictureBody } from '../../lib/figure/pictureBody'
 import RevealStage from './RevealStage'
 import type { MeasuredSpan } from '../../lib/analysis/fixPlan'
 import { frameAfter, spanOf } from '../../lib/figure/realTime'
-import { swingOf, type Swing } from '../../lib/figure/swing'
+import { rowParts, swingOf, type Swing } from '../../lib/figure/swing'
 import { PHASE_ORDER, syncedFrame } from '../../lib/figure/syncPhases'
 import type { MomentCheck } from '../../lib/lookFor'
 import { shortDate } from '../../lib/progress'
@@ -47,6 +47,10 @@ interface Props {
    * own clock, and two bars say each serve's time.
    */
   timing?: MeasuredSpan
+  /** A moment chosen elsewhere on the page, to move to (Teach T2.6): the laptop's clip chips. */
+  follow?: PhaseId
+  /** This pair's own moment chips. Off where the page has one row of them already. */
+  chips?: boolean
 }
 
 type Beside = 'good' | 'model' | 'best' | 'last'
@@ -68,6 +72,9 @@ const noop = () => {}
 /** A label or readout inside a sentence: "Hitting elbow at drop" reads "hitting elbow at drop". */
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
+/** A check row as a button, laid out as the row was, at a thumb's height. */
+const CHECK_ROW = { display: 'flex', alignItems: 'flex-start', gap: 9, width: '100%', minHeight: 44, textAlign: 'left' } as const
+
 /** A timing play runs both serves this much slower than life, alike, and holds this long at the end. */
 const TIME_RATE = 0.35
 const HOLD_SECONDS = 0.3
@@ -83,7 +90,7 @@ const reducedMotion = () =>
  * matters: a real model serve, their own best, or their last. One picture and
  * one choice, and the same scale either side so the difference is the serve.
  */
-export default function SideBySide({ swing, moment, label, work, racket, checks, best, last, good, look, analysis, clip, timing }: Props) {
+export default function SideBySide({ swing, moment, label, work, racket, checks, best, last, good, look, analysis, clip, timing, follow, chips = true }: Props) {
   // Their own serve that had it right leads, where there is one (E4.1); the model otherwise.
   const [beside, setBeside] = useState<Beside>(good ? 'good' : 'model')
   const [model, setModel] = useState<Swing | null>()
@@ -99,6 +106,13 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
   const raf = useRef(0)
 
   useEffect(() => setAt(moment), [moment])
+  /** The check row the player tapped, whose part is lit in place of the fix's (T2.7). */
+  const [lit, setLit] = useState<string>()
+  useEffect(() => {
+    if (!follow) return
+    setPlayU(null)
+    setAt(follow)
+  }, [follow])
 
   useEffect(() => {
     if (playU === null) return
@@ -192,7 +206,9 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
    * drawn for the same racket hand, so the part lit is the same part.
    */
   // And on the player's own serve judged clean of this very fault (E4.1): there, lime is true.
-  const pair = at === moment && playU === null && work.length > 0 && (chosen.id === 'model' || chosen.id === 'good') && chosen.swing?.racket === swing.racket
+  // The part lit: a tapped check row's, or the fix's (T2.7).
+  const shown = lit ? rowParts(lit, swing.racket) : work
+  const pair = at === moment && playU === null && shown.length > 0 && (chosen.id === 'model' || chosen.id === 'good') && chosen.swing?.racket === swing.racket
 
   return (
     <section className="side" aria-labelledby="side-title">
@@ -210,18 +226,18 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
           <div className="side-stage">
             {footage ? (
               <RevealStage
-                key={at}
+                key={`${at}-${lit ?? ''}`}
                 analysis={analysis!}
                 swing={swing}
                 videoUrl={clip}
                 moment={at}
-                work={at === moment ? work : []}
+                work={at === moment ? shown : []}
                 reveal={false}
                 onSettled={noop}
                 label={`Your ${name}, from your own video`}
               />
             ) : (
-              <AthleteCanvas swing={swing} mode="pose" at={frameOf(swing, timing?.factor)} work={at === moment ? work : undefined} fit={fit} label={`Your ${name}, as the tracked body`} />
+              <AthleteCanvas swing={swing} mode="pose" at={frameOf(swing, timing?.factor)} work={at === moment ? shown : undefined} fit={fit} label={`Your ${name}, as the tracked body`} />
             )}
           </div>
           <figcaption>{footage ? 'You, from your video' : clip ? 'You, as tracked' : 'You'}</figcaption>
@@ -233,7 +249,7 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
                 swing={chosen.swing}
                 mode="pose"
                 at={frameOf(chosen.swing)}
-                work={pair ? work : undefined}
+                work={pair ? shown : undefined}
                 teach={pair}
                 fit={fit}
                 label={`${chosen.caption ?? 'The other serve'}, at the ${name}`}
@@ -282,22 +298,24 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
             <Icon name={playU !== null ? 'pause' : 'play'} size={18} />
           </button>
         )}
-        <div className="seg side-phases" role="group" aria-label="Moment to compare">
-          {phases.map((p) => (
-            <button
-              key={p}
-              type="button"
-              className={`seg-item${playU === null && p === at ? ' is-on' : ''}`}
-              aria-pressed={playU === null && p === at}
-              onClick={() => {
-                setPlayU(null)
-                setAt(p)
-              }}
-            >
-              {PHASE_NAME[p]}
-            </button>
-          ))}
-        </div>
+        {chips && (
+          <div className="seg side-phases" role="group" aria-label="Moment to compare">
+            {phases.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className={`seg-item${playU === null && p === at ? ' is-on' : ''}`}
+                aria-pressed={playU === null && p === at}
+                onClick={() => {
+                  setPlayU(null)
+                  setAt(p)
+                }}
+              >
+                {PHASE_NAME[p]}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {options.length > 1 && <p className="side-note">Compare it with:</p>}
@@ -315,13 +333,16 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
         <ul className="side-checks">
           {checks.map((c) => (
             <li key={c.id} className={c.inBand ? 'is-in' : 'is-out'}>
-              <span className="side-mark">
-                <Icon name={c.inBand ? 'check' : 'close'} size={13} />
-              </span>
-              <span className="sr-only">{c.inBand ? 'On target:' : 'Off target:'}</span>
-              <span>
-                <strong>{c.label}</strong> {c.readout}
-              </span>
+              {/* A check shows its part on both bodies (Teach T2.7): a tap lights it, a second puts the fix's back. */}
+              <button type="button" style={CHECK_ROW} aria-pressed={lit === c.id} onClick={() => setLit(lit === c.id ? undefined : c.id)}>
+                <span className="side-mark">
+                  <Icon name={c.inBand ? 'check' : 'close'} size={13} />
+                </span>
+                <span className="sr-only">{c.inBand ? 'On target:' : 'Off target:'}</span>
+                <span>
+                  <strong>{c.label}</strong> {c.readout}
+                </span>
+              </button>
             </li>
           ))}
         </ul>

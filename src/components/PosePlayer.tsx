@@ -20,6 +20,8 @@ import type { StudioMark } from '../lib/storage/db'
 import { canRecordClip, exportStill, recordStudioClip } from '../lib/studioStill'
 
 interface Props {
+  /** A moment chosen on this player's own chips, for the page to follow (Teach T2.6). */
+  onMoment?: (id: PhaseId) => void
   videoUrl: string
   analysis: Analysis
   /** Bump `n` to jump to a keyframe from elsewhere on the page. */
@@ -61,7 +63,7 @@ const ZOOMS = [1, 1.5, 2, 3, 4]
  * to find the toss. The racket hand leaves a trail so the swing path reads at a
  * glance, and each keyframe annotates the joint angle it is judged on.
  */
-export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = false, marks = [], onMarks }: Props) {
+export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = false, marks = [], onMarks, onMoment }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
@@ -873,6 +875,7 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
         onMoment={(id) => {
           const p = phases.find((q) => q.id === id)
           if (p) seekTo(p.t)
+          onMoment?.(id)
         }}
         caption={LOOK_FOR[activePhase]}
         extra={

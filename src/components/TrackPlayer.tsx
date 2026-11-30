@@ -12,6 +12,8 @@ import PlayerControls, { type WatchRate } from './PlayerControls'
 import { LOOK_FOR, momentMark } from '../lib/lookFor'
 
 interface Props {
+  /** A moment chosen on this player's own chips, for the page to follow (Teach T2.6). */
+  onMoment?: (id: PhaseId) => void
   /** The stored swing. */
   track: SwingTrack
   /**
@@ -69,7 +71,7 @@ interface Props {
  * video underneath it is the raw recording; here there is no video, and levelled
  * image space is the only space in the room. A stored track is already in it.
  */
-export default function TrackPlayer({ track, replay, phases, racket, paired, bodyHeight, fundamentals }: Props) {
+export default function TrackPlayer({ track, replay, phases, racket, paired, bodyHeight, fundamentals, onMoment }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
@@ -541,7 +543,10 @@ export default function TrackPlayer({ track, replay, phases, racket, paired, bod
         canForward={cursor < replay.samples.length - 1}
         moments={marked.map((p) => ({ id: p.id, label: p.label, mark: fundamentals && momentMark(fundamentals, p.id) }))}
         active={activePhase}
-        onMoment={(id) => parkAt(marks.get(id) as number)}
+        onMoment={(id) => {
+          parkAt(marks.get(id) as number)
+          onMoment?.(id)
+        }}
         caption={active ? LOOK_FOR[active.id] : undefined}
       />
     </div>
