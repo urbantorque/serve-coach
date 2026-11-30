@@ -9,10 +9,20 @@ screen scored before and after). Before it, Elevate (`docs/elevate/PROMPT.md`,
 `docs/apex/LEDGER.md`). The visual rules are `DESIGN.md`, and `README.md`
 says how to run it.
 
-The next programme is **Teach**, written on 2026-11-30 and not started: a
-review of the app end to end, then coaching a player can act on, a comparison
-on their own footage, and a clearer first-time path (`docs/teach/PROMPT.md`,
-ledger `docs/teach/LEDGER.md`, baseline tour set `t0`).
+The current programme is **Teach** (`docs/teach/PROMPT.md`, ledger
+`docs/teach/LEDGER.md`, baseline tour set `t0`). It starts from a review of
+the app end to end, then works through coaching a player can act on, a
+comparison on their own footage, and a clearer first-time path.
+
+Waves 0 and 1 are done and live (2026-11-30, at 609a9721):
+- **The tour.** It catches cut-off boxes.
+- **The coaching.** Every one of the 29 graded misses has a full fix:
+  ladder, lesson, and causes read off the same serve.
+- **The report.** It shows up to two things to work on, with the lesson
+  under the fix.
+- **Today.** It carries a first serve's fix.
+
+Next is Wave 2, the side-by-side comparison.
 
 Finished ledgers from earlier loops are in `docs/history/` and `docs/next/`, with
 the full design record that used to be the README
