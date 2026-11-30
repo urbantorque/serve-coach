@@ -484,7 +484,7 @@ check('the report answers on its first screen, then the plan, the serve, and one
     ['what to do now', 'What to do now'],
     // The plan's second, under the first on its own screen (Teach T1.6).
     ['the second fix', 'Then work on'],
-    ['the serve', 'side by side'],
+    ['the serve', 'next to a good serve'],
     ['the tags', 'What you said about this serve'],
     ['the fold', 'Everything I measured'],
     ['the basket', 'best serve compared with your worst'],
@@ -557,7 +557,7 @@ check('a model serve to watch: a real serve looped with its moments and checkpoi
   const own = html(createElement(Report, { analysis: sampleAnalysis(DEMO_DIALS.example), onBack: noop, onAnalyzeAnother: noop }))
   // The example shows its model serve beside the player's, played phase for
   // phase (N4.1); the separate looped one would be the same serve twice (N5.1).
-  assert(/side by side/.test(example) && example.includes('>Model<'), 'the example has no model serve beside it')
+  assert(/next to a good serve/.test(example) && example.includes('>A good serve, from a lab<'), 'the example has no good serve beside it, said to be a lab’s')
   assert(!example.includes('A model serve to watch'), 'the example shows the model serve twice')
   assert(!own.includes('A model serve to watch'), "a player's own report carries the model serve")
 })

@@ -32,7 +32,7 @@ import Term from '../components/Term'
 import { faultMetric, faultMoment, momentChecks } from '../lib/lookFor'
 import { targetDrawn } from '../lib/analysis/targetShape'
 import TargetShape from '../components/TargetShape'
-import { progressionFor, rungFor, startingRung } from '../lib/analysis/progressions'
+import { missSide, progressionFor, rungFor, startingRung } from '../lib/analysis/progressions'
 import { ladderOfFix, lessonOfFix, measuredLine, missOfFocus } from '../lib/analysis/fixPlan'
 import { fromLine } from '../lib/analysis/lessons'
 import { causeOn } from '../lib/analysis/causes'
@@ -499,6 +499,12 @@ export default function Report({
   // moment (W5.3): a racket drop held at contact showed the wrong instant.
   const focusRow = first.flaw ? undefined : analysis.fundamentals.flatMap((f) => f.metrics).find((m) => m.label === first.title)
   const focusMoment = faultMoment(analysis.fundamentals, first.flaw) ?? focusRow?.phase
+  // The fix's own row, said beside a good serve, where it is out of its band at that moment (Teach T2.1).
+  const lookRow = focusRow ?? faultMetric(analysis.fundamentals, first.flaw)
+  const lookAt =
+    lookRow && lookRow.phase === focusMoment && missSide(lookRow)
+      ? { label: lookRow.label, readout: lookRow.readout, target: lookRow.target }
+      : undefined
   const focusPhase = focusMoment ? analysis.phases.find((p) => p.id === focusMoment) : undefined
   /**
    * The fix's moment beside a model serve, played phase for phase (N4.1).
@@ -1016,6 +1022,7 @@ export default function Report({
           best={best}
           last={previous}
           good={first.flaw ? ownGoodServe(sessions, analysis, first.flaw) : undefined}
+          look={lookAt}
         />
       )}
 

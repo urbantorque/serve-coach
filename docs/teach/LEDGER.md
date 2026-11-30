@@ -543,8 +543,28 @@ What the tour doesn't measure yet, and the review found by hand:
 
 ## Wave 2: a comparison you can read
 
-- [ ] **T2.1 Say what it is, and what to look at.** A heading, a line naming
+- [x] **T2.1 Say what it is, and what to look at.** A heading, a line naming
   the difference, and choices that say what they are.
+
+  `SideBySide` now says what the player's serve is next to.
+  - **The heading:** "Your racket drop next to a good serve" (or "... when
+    you had it right", "... your best serve", "... your last serve").
+  - **Under it, the fix's own row in words**, beside a serve that has it
+    right: "Look at hitting elbow at drop. Yours: arm swings straight. A good
+    serve: arm folded in an L."
+    - It comes from the row's `readout` and `target`.
+    - It shows only where that row is out of its band at that moment, and
+      only beside the good serve or the player's own done-right serve.
+  - **The choices** read "Compare it with:", then "A good serve", "Done
+    right", "Your best", "Your last".
+  - **The model's caption** is "A good serve, from a lab". Its line under the
+    pair now says it is a real one, captured in a lab, one to learn from and
+    not the only right one.
+
+  Proof: `comparison.test.ts` (2 checks, on the landing's real serve): the
+  heading, the look line and the lab caption are on the report; no look line
+  without a row; and the choices say what they are. `lookFor.test.ts` and
+  `render.test.ts` read the new heading.
 - [ ] **T2.2 Your own video on the left.** The player's own frame, cropped and
   painted; the mannequin only as a stated fallback. Proof: rendering tests
   and the tour on the real report.

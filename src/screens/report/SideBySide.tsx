@@ -25,6 +25,11 @@ interface Props {
   last?: Session
   /** The latest earlier serve judged clean of this fault: the target, on their own body (E4.1). */
   good?: Session
+  /**
+   * The fix's own row at this moment, said in words (Teach T2.1): what this
+   * serve did beside what a good one does, from this read's own measurement.
+   */
+  look?: { label: string; readout: string; target: string }
 }
 
 type Beside = 'good' | 'model' | 'best' | 'last'
@@ -41,6 +46,9 @@ const PHASE_NAME: Record<PhaseId, string> = {
 /** The moments with a meaning a tap away, named where the heading uses them (E3.4). */
 const TERM_OF: Partial<Record<PhaseId, GlossaryId>> = { trophy: 'trophy', drop: 'racketDrop' }
 
+/** A label or readout inside a sentence: "Hitting elbow at drop" reads "hitting elbow at drop". */
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+
 /** How long one synced play-through takes: slow enough to watch two bodies at once. */
 const PLAY_SECONDS = 4
 
@@ -52,7 +60,7 @@ const reducedMotion = () =>
  * matters: a real model serve, their own best, or their last. One picture and
  * one choice, and the same scale either side so the difference is the serve.
  */
-export default function SideBySide({ swing, moment, label, work, racket, checks, best, last, good }: Props) {
+export default function SideBySide({ swing, moment, label, work, racket, checks, best, last, good, look }: Props) {
   // Their own serve that had it right leads, where there is one (E4.1); the model otherwise.
   const [beside, setBeside] = useState<Beside>(good ? 'good' : 'model')
   const [model, setModel] = useState<Swing | null>()
@@ -113,12 +121,15 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
   const lastSwing = useMemo(() => (last ? swingOf(last) : undefined), [last])
 
   // Short labels, so four fit on one line of a phone (E4.5); the caption under the figure says the rest.
-  const options: { id: Beside; label: string; swing?: Swing | null; caption?: string }[] = [
-    ...(goodSwing && good ? [{ id: 'good' as const, label: 'Done right', swing: goodSwing, caption: `Yours, ${shortDate(good.createdAt)}, without this fault` }] : []),
-    { id: 'model', label: 'Model', swing: model, caption: 'Model' },
-    ...(bestSwing ? [{ id: 'best' as const, label: 'Your best', swing: bestSwing, caption: best ? `Your best, ${shortDate(best.createdAt)}` : undefined }] : []),
+  // Each says what it is (Teach T2.1): the model is a good serve, and its caption says it is a lab's.
+  const options: { id: Beside; label: string; swing?: Swing | null; caption?: string; heading: string }[] = [
+    ...(goodSwing && good
+      ? [{ id: 'good' as const, label: 'Done right', swing: goodSwing, caption: `Yours, ${shortDate(good.createdAt)}, without this fault`, heading: 'when you had it right' }]
+      : []),
+    { id: 'model', label: 'A good serve', swing: model, caption: 'A good serve, from a lab', heading: 'a good serve' },
+    ...(bestSwing ? [{ id: 'best' as const, label: 'Your best', swing: bestSwing, caption: best ? `Your best, ${shortDate(best.createdAt)}` : undefined, heading: 'your best serve' }] : []),
     ...(lastSwing && last?.id !== best?.id
-      ? [{ id: 'last' as const, label: 'Your last', swing: lastSwing, caption: last ? `Your last, ${shortDate(last.createdAt)}` : undefined }]
+      ? [{ id: 'last' as const, label: 'Your last', swing: lastSwing, caption: last ? `Your last, ${shortDate(last.createdAt)}` : undefined, heading: 'your last serve' }]
       : []),
   ]
   const chosen = options.find((o) => o.id === beside) ?? options[0]
@@ -141,8 +152,14 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
   return (
     <section className="side" aria-labelledby="side-title">
       <h2 className="t-headline" id="side-title">
-        Your {TERM_OF[at] ? <Term id={TERM_OF[at]!}>{name}</Term> : name}, side by side
+        Your {TERM_OF[at] ? <Term id={TERM_OF[at]!}>{name}</Term> : name} next to {chosen.heading}
       </h2>
+      {/* What to look at, from this serve's own reading, beside a serve that has it right (T2.1). */}
+      {look && at === moment && playU === null && (chosen.id === 'model' || chosen.id === 'good') && (
+        <p className="side-note">
+          <strong>Look at {lower(look.label)}.</strong> Yours: {lower(look.readout)}. A good serve: {lower(look.target)}.
+        </p>
+      )}
       <div className="side-pair">
         <figure className="side-cell">
           <div className="side-stage">
@@ -204,6 +221,7 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
         </div>
       </div>
 
+      {options.length > 1 && <p className="side-note">Compare it with:</p>}
       {options.length > 1 && (
         <div className="seg side-choice" role="group" aria-label="Compare your serve with">
           {options.map((o) => (
@@ -229,7 +247,7 @@ export default function SideBySide({ swing, moment, label, work, racket, checks,
           ))}
         </ul>
       )}
-      {beside === 'model' && <p className="side-note">The model is a real serve, captured in a lab. It’s a good serve to learn from, not the only right one.</p>}
+      {chosen.id === 'model' && <p className="side-note">The good serve is a real one, captured in a lab: one to learn from, not the only right one.</p>}
     </section>
   )
 }
