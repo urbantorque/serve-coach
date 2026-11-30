@@ -324,6 +324,8 @@ function measure() {
     underFloor: [...small].slice(0, 12),
     sideways: doc.scrollWidth > innerWidth + 1,
     widthUse: +span.toFixed(2),
+    // Every word the screen shows, top to bottom (Voice V0.3), so a set can be read and scored line by line.
+    text: layer.innerText.replace(/\n{3,}/g, '\n\n').trim().slice(0, 12000),
     paneRun: +paneRun.toFixed(1),
   }
 }

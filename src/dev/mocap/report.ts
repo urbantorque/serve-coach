@@ -28,6 +28,8 @@ import {
   type VirtualPhone,
 } from '../../lib/analysis/mocapServe'
 import { runEngine } from './engine'
+import { overallOf } from '../../lib/analysis/coaching'
+import { statusOf } from '../../lib/analysis/geometry'
 
 export interface Placement {
   name: string
@@ -60,6 +62,8 @@ export interface BenchRow {
   metrics: Record<string, number[]>
   /** Arm extension minus the straightest the capture has within the same reach of contact, degrees. */
   armError: number[]
+  /** Each read serve's overall score: what a lab serve scores on the app's own scale (Voice V0.4). */
+  overall: number[]
 }
 
 export function benchMocap(serves: MocapServe[], placements = PLACEMENTS, rates = RATES): BenchRow[] {
@@ -88,6 +92,7 @@ export function benchMocap(serves: MocapServe[], placements = PLACEMENTS, rates 
         primary: {},
         metrics: {},
         armError: [],
+        overall: [],
       }
       for (const serve of complete) {
         const phone = { ...placement.phone, fps }
@@ -115,6 +120,7 @@ export function benchMocap(serves: MocapServe[], placements = PLACEMENTS, rates 
         const primary = verdict.primary_flaw?.flaw ?? (verdict.status === 'rejected' ? `refused: ${verdict.reason}` : 'none')
         row.primary[primary] = (row.primary[primary] ?? 0) + 1
         for (const f of fundamentals) for (const m of f.metrics) (row.metrics[m.id] ??= []).push(m.value)
+        row.overall.push(overallOf(fundamentals))
         const arm = row.metrics.armExtension?.at(-1)
         if (arm !== undefined) row.armError.push(arm - straightestInCapture(serve, truth.wristTop, ARM_EXTENSION_WINDOW))
       }
@@ -157,6 +163,10 @@ export function formatBench(rows: BenchRow[]): string {
       .map(([id, v]) => `${id} ${median(v).toFixed(2)}`)
       .join(' · ')
     out.push(`  medians: ${metrics}`)
+    if (r.overall.length) {
+      const bands = counts(Object.fromEntries(['great', 'good', 'fair', 'work'].map((b) => [b, r.overall.filter((o) => statusOf(o) === b).length]).filter(([, n]) => n)))
+      out.push(`  overall score: median ${median(r.overall)}, range [${sorted(r.overall)[0]}, ${sorted(r.overall).at(-1)}], bands: ${bands}`)
+    }
     const arm = r.armError.map(Math.abs)
     if (arm.length) out.push(`  arm extension against the capture: median ${median(arm).toFixed(1)}°, worst ${Math.max(...arm).toFixed(1)}°`)
   }
