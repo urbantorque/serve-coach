@@ -25,8 +25,20 @@ score means.
   - Today's goal says what to do;
   - the gate fails on any line that reads as machine-written.
   "Sounds like a coach" rose from 6.4 to 7.3.
-- **Next is Wave 2:** every fix answering six questions, starting with the
-  timing fault. Wave 3 then explains the score.
+- **Wave 2 is done and live (2026-12-03).** Every one of the 25 ladders
+  answers six questions:
+  1. what your video shows;
+  2. why it costs you;
+  3. one feel;
+  4. a drill with a real ball by step 2;
+  5. how you'll know on court;
+  6. what the next video checks.
+
+  The report's fix reads in that order. The timing fault's ladder is
+  rewritten around "No stop at the top". "Sounds like a coach" is 7.8.
+- **Next is Wave 3:** the score explained (what 84 means, why not 100,
+  where the points go, what a fix is worth, the next step up). Then the
+  close.
 
 Before it, **Teach** (`docs/teach/PROMPT.md`, ledger
 `docs/teach/LEDGER.md`, tour sets `t0` before and `t4` after). It started
