@@ -61,6 +61,13 @@ const openProgress = async (p) => {
  * Every main screen, in the order a player meets them. `group` is the
  * heading the index files it under; `name` is stable across sets so two sets
  * pair up shot for shot.
+ *
+ * `ready` is what the screen draws once it is up; `wait` then runs from it.
+ * A court-screen demo builds its serves and loads the screen's chunk after
+ * the page loads, which takes half a second warm and nearly four on the first
+ * load after Vite recompiles what changed. A fixed wait from the page's load shot
+ * the landing underneath, as `18-guided` did in set t4. A screen that never
+ * shows fails the shot instead.
  */
 const SCREENS = [
   // First run
@@ -171,15 +178,16 @@ const SCREENS = [
   },
 
   // On court
-  { group: 'On court', name: '14-glance', title: 'The court screen', url: '/?demo=glance', wait: 2400 },
-  { group: 'On court', name: '14b-glance-real', title: 'The court screen on real footage', url: '/?demo=real&glance', wait: 6000 },
-  { group: 'On court', name: '15-glance-refused', title: 'The court screen, a refused serve', url: '/?demo=glance-refused', wait: 2400 },
+  { group: 'On court', name: '14-glance', title: 'The court screen', url: '/?demo=glance', ready: '.glance', wait: 2400 },
+  { group: 'On court', name: '14b-glance-real', title: 'The court screen on real footage', url: '/?demo=real&glance', ready: '.glance', wait: 6000 },
+  { group: 'On court', name: '15-glance-refused', title: 'The court screen, a refused serve', url: '/?demo=glance-refused', ready: '.glance', wait: 2400 },
   // A refusal whose fix is a picture (Mirror M2.2): the body wasn't all in the picture.
-  { group: 'On court', name: '15b-glance-refused-frame', title: 'The court screen, refused: not all of you in the picture', url: '/?demo=glance-refused&reason=body_not_visible', wait: 2400 },
-  { group: 'On court', name: '16-glance-strain', title: 'The court screen, a strain warning', url: '/?demo=glance-strain', wait: 2400 },
-  { group: 'On court', name: '17-glance-move', title: 'The court screen, a fault moving', url: '/?demo=glance-move', wait: 2400 },
-  { group: 'On court', name: '18-guided', title: 'A guided set, four serves in', url: '/?demo=guided', wait: 2400 },
-  { group: 'On court', name: '19-guided-done', title: 'A guided set, passed', url: '/?demo=guided-done', wait: 2400 },
+  { group: 'On court', name: '15b-glance-refused-frame', title: 'The court screen, refused: not all of you in the picture', url: '/?demo=glance-refused&reason=body_not_visible', ready: '.glance', wait: 2400 },
+  { group: 'On court', name: '16-glance-strain', title: 'The court screen, a strain warning', url: '/?demo=glance-strain', ready: '.glance', wait: 2400 },
+  { group: 'On court', name: '17-glance-move', title: 'The court screen, a fault moving', url: '/?demo=glance-move', ready: '.glance', wait: 2400 },
+  // Ready on the set's drill line, which only a guided set draws.
+  { group: 'On court', name: '18-guided', title: 'A guided set, four serves in', url: '/?demo=guided', ready: '.glance-check', wait: 2400 },
+  { group: 'On court', name: '19-guided-done', title: 'A guided set, passed', url: '/?demo=guided-done', ready: '.glance-check', wait: 2400 },
 
   // Practice
   { group: 'Practice', name: '20-practice', title: 'A practice video, checked', url: '/?demo=session', wait: 5000 },
@@ -426,6 +434,11 @@ async function shoot(browser, set, sizeName, screen) {
   const entry = { name: screen.name, title: screen.title, group: screen.group, size: sizeName }
   try {
     await page.goto(base + (screen.url ?? '/'), { waitUntil: 'load', timeout: 60_000 })
+    if (screen.ready) {
+      await page.waitForSelector(screen.ready, { state: 'visible', timeout: 30_000 }).catch(() => {
+        throw new Error(`the screen never showed ${screen.ready}`)
+      })
+    }
     await page.waitForTimeout(screen.wait ?? 900)
     if (screen.steps) await screen.steps(page, context)
     await page.waitForTimeout(400)
