@@ -205,7 +205,8 @@ check('falling behind says what is next and doesn’t scold', () => {
   assert(!onTime.behind && late.behind, `on time ${onTime.behind}, late ${late.behind}`)
   note(`${onTime.next} / ${late.next}`)
   assert(late.next.includes(late.current.title), 'it didn’t say what is next')
-  assert(!/miss|behind|late|overdue|should|fell|lost|again/i.test(late.next), `a scolding line: "${late.next}"`)
+  // The words round the step, not the step's own name: "Throw from behind your back" is a drill, not a scold.
+  assert(!/miss|behind|late|overdue|should|fell|lost|again/i.test(late.next.replace(late.current.title, '')), `a scolding line: "${late.next}"`)
   // The same gap is on time for a monthly player.
   assert(!programmeFor(h, prefs({ cadence: 'monthly' }), 190 * DAY + CADENCE_GAP_MS.weekly + DAY)!.behind, 'a monthly player was called behind after ten days')
 })

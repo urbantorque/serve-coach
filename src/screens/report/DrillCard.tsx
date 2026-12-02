@@ -76,6 +76,8 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
   return (
     <div className="drill-card focus-drill">
       <p className="drill-for">{item.title}</p>
+      {/* What your body does now (Voice V2.4), before what was measured and what causes it. */}
+      {ladder?.now && <p className="drill-note">{ladder.now}</p>}
       {measured && <p className="drill-note">{measured}</p>}
       {cause && <p className="drill-note">{cause}</p>}
       {onLadder && ladder && (
@@ -112,6 +114,13 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
           <strong>Feel:</strong> {ladder.cue}
         </p>
       )}
+      {/* How you'll know on court, and what the next video checks (V2.4). */}
+      {ladder?.know && (
+        <p className="drill-note">
+          <strong>You’ll know it’s working:</strong> {ladder.know}
+        </p>
+      )}
+      {ladder?.confirm && <p className="drill-note">{ladder.confirm}</p>}
 
       {hasDemo(flaw) && <FaultDemoPanel flaw={flaw} racket={racket} own={own} />}
 

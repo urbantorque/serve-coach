@@ -128,7 +128,7 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
     costs: [
       {
         kind: 'reach',
-        text: 'Skilled servers told to lower the tossing arm at a different time met the ball with a more bent hitting arm.',
+        text: 'When skilled servers changed when their tossing arm came down, they met the ball with a more bent hitting arm.',
         from: 'newton2025',
       },
     ],
@@ -215,7 +215,7 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
     costs: [
       {
         kind: 'pace',
-        text: 'The upper arm rolling over, as in a throw, gives the biggest share of racket speed, and it starts from the racket low behind you.',
+        text: 'Most of the racket’s speed comes from the upper arm rolling over, as in a throw, and that starts with the racket low behind you.',
         from: 'elliott2006',
       },
     ],

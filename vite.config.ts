@@ -249,7 +249,11 @@ function siteMeta(site: string | undefined): Plugin {
 
 export default defineConfig(async ({ mode }) => ({
   base,
-  ...(lanTls ? { server: { https: lanTls }, preview: { https: lanTls } } : {}),
+  // Another session's worktree lives under `.claude/worktrees/`, with its own build and tour
+  // shots: watching it reloaded this server on every shot, and a file its build held open
+  // stopped the server (EBUSY). Nothing under `.claude/` is the app.
+  server: { ...(lanTls ? { https: lanTls } : {}), watch: { ignored: ['**/.claude/**'] } },
+  ...(lanTls ? { preview: { https: lanTls } } : {}),
   // Every engine file and its size, read off `public/` now (L6.1): the one
   // download bar and the size the home screen states both come from this.
   define: {

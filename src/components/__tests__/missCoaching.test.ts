@@ -59,7 +59,7 @@ check('a report kept from before finds its miss by the row’s label, and its ol
   assert(missOfFocus({ ...old, flaw: 'shallow_drop' }, serve.fundamentals) === undefined, 'a fault’s fix was read as a miss')
   const page = renderToStaticMarkup(createElement(Report, { analysis: { ...serve, focus: old }, onBack: noop, onAnalyzeAnother: noop }))
   const now = page.slice(page.indexOf('now-label'), page.indexOf('now-label') + 400)
-  assert(/step 2 of 5/.test(now) && now.includes('Count it out loud'), `“What to do now” isn’t on the ladder: ${now.replace(/<[^>]+>/g, ' ')}`)
+  assert(/step 2 of 5/.test(now) && now.includes('Start behind your back'), `“What to do now” isn’t on the ladder: ${now.replace(/<[^>]+>/g, ' ')}`)
 })
 
 check('a short swing from the drop borrows the racket drop’s ladder, and keeps its own rung', () => {
@@ -106,7 +106,7 @@ check('the lesson shows the steps, the easier way in, the mistake and the why wi
     'Tubez and others, 2021',
     'Coaches teach this; no study has measured it.',
     'All 5 steps',
-    'Ball in a sock',
+    'Sock, then racket',
     'Too hard?',
     'Watch for:',
     'you took about four tenths of a second',

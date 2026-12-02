@@ -155,33 +155,40 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'loadRatio/high': {
     ladder: {
-      cue: 'Keep the racket moving in one smooth loop, like swinging a ball in a sock.',
-      say: 'One smooth loop',
+      now: 'After your toss, your racket stops behind your head before you swing up. Good servers don’t stop there.',
+      cue: 'Keep the racket moving from the toss to the hit, with no stop at the top.',
+      say: 'No stop at the top',
       steps: [
-        SOCK,
         selfChecked(
           {
-            name: 'Count it out loud',
-            how: 'Swing without a ball, counting out loud: one as your arms go up, two at the top, three as you hit.',
-            reps: '10 swings',
+            name: 'Sock, then racket',
+            how: 'Swing a ball in a sock overhead in one loop, then make the same loop with your racket.',
+            reps: '10 of each',
           },
-          'Move up when the gaps between one, two and three stay even, with no silence before three.',
+          'Move up when neither the sock nor the racket stops at the top on ten swings.',
         ),
         served({
-          name: 'Racket arm a beat behind',
-          how: 'From the service line, start your racket arm a beat after your tossing arm, so it is still moving as the ball peaks.',
-          reps: '10 serves',
+          name: 'Start behind your back',
+          how: 'From the service line, start with the racket already hanging behind your back, toss, and swing up as the ball leaves your hand.',
+          reps: '15 serves',
         }),
         served({
-          name: 'Half pace, keep the count',
-          how: 'From the baseline at half pace, keep the one, two, three on every serve, out loud or in your head.',
+          name: 'Toss and swing as one',
+          how: 'From the baseline at half pace, start the racket up as you toss, so the toss and the swing make one movement.',
+          reps: '20 serves',
+        }),
+        served({
+          name: 'Two words, no gap',
+          how: 'At full pace, say “up” as you toss and “hit” as you swing, with no gap between the two words.',
           reps: '20 serves',
         }),
         POINTS,
       ],
-      easier: 'Start with the racket already up behind your head and go straight into the drop and swing, so there is no top to wait at.',
+      easier: 'Start with the racket already behind your back and toss lower, so there is nothing to wait for at the top.',
       mistake: 'Holding the trophy pose to get it right. The trophy is a moment you swing through, never a place to wait.',
       pass: 4,
+      know: 'The swing feels like one movement, and you hit the ball near the top of the toss instead of waiting for it to fall.',
+      confirm: 'Film again and I’ll time it: from the trophy to the hit should take about a third of a second.',
     },
     lesson: {
       costs: [
@@ -192,11 +199,11 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
         },
         {
           kind: 'pace',
-          text: 'A swing that slows at the top starts again from still, and loses the speed your legs built.',
+          text: 'A swing that stops at the top starts again from still, and loses the speed your legs gave it.',
           from: COACHING,
         },
       ],
-      good: { text: 'The racket keeps moving from the toss to the hit: slow at the top, fastest at the ball.', from: COACHING },
+      good: { text: 'The racket keeps moving from the toss to the hit, slowest at the top and fastest at the ball.', from: COACHING },
     },
   },
 
@@ -210,12 +217,15 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'loadRatio/low': {
     ladder: {
+      now: 'You take a long time getting to the top, then rush the swing from there to the ball.',
       cue: 'Let the ball leave your fingers as your knees bend, then push up and swing in one go.',
       say: 'Bend, then push and swing',
-      steps: [BEND_AS_YOU_TOSS, HOP_THE_LINE, COUNTED_SERVES, THREE_DEPTHS, POINTS],
+      steps: [BEND_AS_YOU_TOSS, COUNTED_SERVES, served(DRILLS.back_leg_serve), THREE_DEPTHS, POINTS],
       easier: 'Serve at half pace with your weight on your back leg only, so there is one leg to time instead of two.',
       mistake: 'Bending your knees twice: down, partway up, then down again. Bend once, and push up from there.',
       pass: 4,
+      know: 'Your knees bend as the ball goes up, and the swing starts the moment you push up, with no wait at the bottom.',
+      confirm: 'Film again and I’ll time your swing from the trophy to the hit: about a third of a second is the aim.',
     },
     lesson: {
       costs: [
@@ -237,12 +247,15 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'dropToContact/high': {
     ladder: {
+      now: 'You steer the racket up from the drop instead of throwing it, so it reaches the ball slowly.',
       cue: 'Hold the racket lightly and let its head whip up to the ball, faster than your hand.',
       say: 'Loose grip, let it whip',
       steps: [LOOSE_THROWS, SWISH, LOOSE_ARM_SERVE, THREE_DEPTHS, POINTS],
       easier: 'Start with the racket already hanging down your back on a loose grip, and swing up from there.',
       mistake: 'Squeezing the grip to hit harder. A tight hand slows the racket, and a loose one lets it speed up.',
       pass: 4,
+      know: 'You hear a louder swish at the hit, and the ball comes off faster for less effort.',
+      confirm: 'Film again and I’ll time your swing up from the drop: it should be quick and loose.',
     },
     lesson: {
       costs: [
@@ -265,6 +278,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'elbowAtDrop/high': {
     ladder: {
+      now: 'In your video the racket swings round your side as it falls, instead of hanging down your back.',
       cue: 'Let your elbow bend as the racket falls, so the racket head hangs down your back before you throw it up.',
       say: 'Bend, then throw',
       steps: [
@@ -281,6 +295,8 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       easier: 'Kneel on one knee, start with the racket up behind your head, and serve, so only your arm does the work.',
       mistake: 'Hoisting the elbow high and early to look right. Let it bend as the racket falls, and throw from there.',
       pass: 4,
+      know: 'You feel the racket head hang down your back for a moment before it swings up.',
+      confirm: 'Film again and I’ll check your elbow in the racket drop: bent into an L, with the racket hanging behind you.',
     },
     lesson: {
       costs: [
@@ -302,12 +318,15 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'elbowAtDrop/low': {
     ladder: {
+      now: 'In your video the racket ends up jammed against your back as it falls, with no room to swing.',
       cue: 'Keep the arm loose and let the racket fall away from your back, not pulled in against it.',
       say: 'Loose arm, let it fall',
       steps: [SOCK, LOOSE_THROWS, LOOSE_ARM_SERVE, THREE_DEPTHS, POINTS],
       easier: 'Start with the racket already hanging down your back on a loose grip, and swing up from there.',
       mistake: 'Pulling the racket down your back to feel a deep drop. A loose arm lets the racket fall by itself.',
       pass: 4,
+      know: 'The racket falls freely behind you without touching your back, and the swing up feels loose.',
+      confirm: 'Film again and I’ll check your elbow in the racket drop: bent, with room between the racket and your back.',
     },
     lesson: {
       costs: [
@@ -329,12 +348,15 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'handUnderElbow/low': {
     ladder: {
+      now: 'Your hand stays above your elbow as your arm goes up, so you push the racket up rather than throw it.',
       cue: 'Let the racket hang behind you, your hand below your elbow, then throw it up at the ball.',
       say: 'Hang it, then throw',
-      steps: [BEHIND_BACK, SOCK, LOOSE_ARM_SERVE, THREE_DEPTHS, POINTS],
+      steps: [BEHIND_BACK, LOOSE_THROWS, LOOSE_ARM_SERVE, THREE_DEPTHS, POINTS],
       easier: 'Throw an old ball overarm, high and far. A real throw puts your hand under your elbow without you trying.',
       mistake: 'Gripping the racket tight to control it. A tight hand holds the racket up, so it never hangs.',
       pass: 4,
+      know: 'You feel the racket tip point at the court behind you before it swings up.',
+      confirm: 'Film again and I’ll check where your hand hangs in the racket drop: under your elbow.',
     },
     lesson: {
       costs: [
@@ -355,12 +377,15 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'armExtension/high': {
     ladder: {
+      now: 'In your video your elbow has no give left at the hit, which slows the racket head as it meets the ball.',
       cue: 'Reach up with a long, loose arm, and let the racket head do the last of the reaching.',
       say: 'Long and loose',
       steps: [LOOSE_THROWS, SWISH, LOOSE_ARM_SERVE, THREE_DEPTHS, POINTS],
       easier: 'Hold the racket with three fingers and your thumb, and swing without a ball, letting the racket head lead.',
       mistake: 'Locking the elbow to reach the ball. Reach with your legs and body, and keep the arm long but loose.',
       pass: 4,
+      know: 'Your arm feels long but loose at the hit, and the racket head snaps through the ball.',
+      confirm: 'Film again and I’ll check your arm at the hit: long, with a slight bend left at the elbow.',
     },
     lesson: {
       costs: [
@@ -383,6 +408,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'shoulderTilt/low': {
     ladder: {
+      now: 'In your video your hitting shoulder stays as high as the other, so the racket comes down across the ball.',
       cue: 'Point your tossing arm up at the ball, so your hitting shoulder sinks below it.',
       say: 'Point up, shoulder down',
       steps: [
@@ -395,6 +421,8 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       easier: 'Stand side-on and throw an old ball high overhead. A high throw tilts your shoulders for you.',
       mistake: 'Bending at the waist to get the shoulder down. Tilt the shoulders as one piece, with your middle straight.',
       pass: 4,
+      know: 'Your hitting shoulder dips under the tossing one before the swing, and fewer serves find the net.',
+      confirm: 'Film again from behind and I’ll check your shoulders: the hitting one under the tossing one.',
     },
     lesson: {
       costs: [
@@ -416,6 +444,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'shoulderTilt/high': {
     ladder: {
+      now: 'In your video you lean back from the waist, usually to reach a toss that went behind you.',
       cue: 'Stand tall through your middle, and toss in front so you never lean back to reach.',
       say: 'Tall middle, toss in front',
       steps: [
@@ -432,6 +461,8 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       easier: 'Toss lower and further in front, so the ball comes to you and you never reach back for it.',
       mistake: 'Arching your lower back to reach a toss that drifted behind you. Move the toss in front, and stay tall.',
       pass: 4,
+      know: 'You stay tall through your middle, and the toss comes down in front of you instead of over your head.',
+      confirm: 'Film again from behind and I’ll check your shoulders: tilted, with your middle straight.',
     },
     lesson: {
       costs: [
@@ -456,6 +487,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'releaseHeight/low': {
     ladder: {
+      now: 'In your video the ball leaves your hand below eye level, so it has further to climb and wanders more.',
       cue: 'Lift the ball with a straight arm and let it roll off your fingertips at head height or above.',
       say: 'Straight arm, let go high',
       steps: [
@@ -468,6 +500,8 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       easier: 'Toss something heavier, like a small water bottle, to feel a slow lift instead of a flick.',
       mistake: 'Flicking the ball from a bent elbow or wrist. Lift with a straight arm and let the ball leave your fingers.',
       pass: 4,
+      know: 'The ball leaves your fingers above your head and goes straight up without spinning.',
+      confirm: 'Film again and I’ll check where you let go: between eye level and the top of your head.',
     },
     lesson: {
       costs: [
@@ -489,6 +523,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'releaseHeight/high': {
     ladder: {
+      now: 'You rise onto your toes before the ball leaves your hand, so you let go at the top of your reach.',
       cue: 'Let the ball go as your knees bend, heels down, then push up after it.',
       say: 'Let go, then push up',
       steps: [
@@ -508,6 +543,8 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       easier: 'Toss with your weight on your back leg only, so there is one heel to keep down.',
       mistake: 'Rising onto your toes to make the toss go higher. Lift higher with your arm, and let your legs wait their turn.',
       pass: 4,
+      know: 'Your heels are still down when the ball leaves your fingers, and the push up comes after.',
+      confirm: 'Film again and I’ll check where you let go: before your knees straighten, heels still down.',
     },
     lesson: {
       costs: [
@@ -528,6 +565,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'tossArmHold/high': {
     ladder: {
+      now: 'Your tossing arm stays up through the swing, which holds your shoulders back from turning.',
       cue: 'As the racket starts up, pull your tossing hand down into your chest, as if tucking it away.',
       say: 'Tuck the tossing arm',
       steps: [
@@ -551,6 +589,8 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       easier: 'Swing without a racket, throwing an imaginary ball, and let your other hand fold in as the throwing hand goes up.',
       mistake: 'Letting the tossing arm fall before the racket starts up. Keep it pointing at the ball until then, then tuck it.',
       pass: 4,
+      know: 'Your tossing hand reaches your chest as the racket passes your head.',
+      confirm: 'Film again and I’ll check your tossing arm: up until the racket starts, then tucked in.',
     },
     lesson: {
       costs: [
@@ -573,12 +613,15 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'contactBelowPeak/high': {
     ladder: {
+      now: 'In your video you wait for the ball at the top, so you meet it lower than you could.',
       cue: 'Toss to about a racket length above your reach, and start the swing as the ball peaks.',
       say: 'Swing as it peaks',
       steps: [RAIL_TOSS, served(METRICS.contactBelowPeak.drill), EVERY_TOSS, THREE_DEPTHS, POINTS],
       easier: 'Toss lower to start with, so the ball is still near its peak when the racket gets there.',
       mistake: 'Tossing high to buy time. A high toss makes you wait, and waiting breaks the swing’s rhythm.',
       pass: 4,
+      know: 'You hit the ball soon after it peaks, and you stop waiting for it at the top.',
+      confirm: 'Film again and I’ll check how far the ball falls before you hit it: half a metre to a metre is the aim.',
     },
     lesson: {
       costs: [
@@ -603,6 +646,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
    */
   'kneeBend/high': {
     ladder: {
+      now: 'You sink deep into your knees and wait at the bottom, so the spring in your legs fades.',
       cue: 'Bend only as far as you can push up from quickly, like a spring, never a squat.',
       say: 'Quick bend, quick push',
       steps: [
@@ -622,6 +666,8 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       easier: 'Swing without a ball with your knees softly bent, and feel the push come from there.',
       mistake: 'Sinking deep and sitting at the bottom. A deep, slow bend lets the spring fade before you push.',
       pass: 4,
+      know: 'Your knees bend and push up in one quick move, like a spring, and the swing starts as you rise.',
+      confirm: 'Film again and I’ll check your knee bend: knees over your toes, then straight up.',
     },
     lesson: {
       costs: [

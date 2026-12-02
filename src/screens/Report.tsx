@@ -485,6 +485,9 @@ export default function Report({
   const secondDrill = two.item ? drillOf(two.item) : undefined
   // Why the first fix matters, cited or marked, and the steps after this one (T1.7).
   const firstCost = lessonOfFix(first, firstMiss)?.costs[0]
+  // The six answers a fix gives (Voice V2.4), where its ladder has them: what your body does,
+  // why it matters, the feel, the drill, how you'll know, and what the next video checks.
+  const six = firstLadder?.now ? firstLadder : undefined
   const thenSteps = firstLadder && firstRung >= 0 ? firstLadder.steps.slice(firstRung + 1).map((s) => s.name) : []
 
   // A basket judged against the fix on screen, or against the fault the player
@@ -874,13 +877,13 @@ export default function Report({
           {!studio && keyNote}
           <span className="t-overline hero-kicker">Work on this next</span>
           <h1>{first.title}</h1>
-          <p className="hero-why">
-            <Cue text={first.why} />
-          </p>
+          {/* 1. What your body does, as your own video shows it (V2.4); the fix's line where it has no ladder. */}
+          <p className="hero-why">{six ? six.now : <Cue text={first.why} />}</p>
           {/* The lesson on the page (T1.7): what I saw, what causes it, why it matters. */}
           {measured ? (
             <p className="hero-note">{measured}</p>
           ) : (
+            !six &&
             focusRow?.insight && (
               <p className="hero-note">
                 <Cue text={focusRow.insight} />
@@ -888,9 +891,16 @@ export default function Report({
             )
           )}
           {cause && <p className="hero-note">{cause.line}</p>}
+          {/* 2. Why it costs you. */}
           {firstCost && (
             <p className="hero-note">
               <strong>Why it matters:</strong> {firstCost.text} {fromLine(firstCost.from)}
+            </p>
+          )}
+          {/* 3. The one feel to go for. */}
+          {six && (
+            <p className="hero-note">
+              <strong>The feel:</strong> <Cue text={six.cue} />
             </p>
           )}
           {below && tally}
@@ -963,6 +973,13 @@ export default function Report({
           </span>
           <Icon name="chevron" size={20} />
         </button>
+        {/* 5. How you'll know on court, and 6. what the next video checks (V2.4). */}
+        {six && (
+          <p className="hero-note">
+            <strong>You’ll know it’s working:</strong> {six.know}
+          </p>
+        )}
+        {six && <p className="hero-note">{six.confirm}</p>}
         {thenSteps.length > 0 && (
           <p className="hero-note">
             <strong>Next steps:</strong> {thenSteps.join(', ')}.

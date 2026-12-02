@@ -58,7 +58,8 @@ check('the authority’s constraint is the whole permitted list, critical, and l
 check('unasked, nothing is served over HTTPS', () => {
   const config = fs.readFileSync('vite.config.ts', 'utf8')
   assert(config.includes('const lanTlsDir = process.env.LAN_TLS_DIR'), 'the TLS switch isn’t LAN_TLS_DIR')
-  assert(config.includes('...(lanTls ? { server: { https: lanTls }, preview: { https: lanTls } } : {})'), 'HTTPS is on without the switch')
+  // The dev server's other settings sit beside it (Voice: `.claude/` left unwatched), so HTTPS is spread in only on the switch.
+  assert(config.includes('server: { ...(lanTls ? { https: lanTls } : {}),') && config.includes('...(lanTls ? { preview: { https: lanTls } } : {})'), 'HTTPS is on without the switch')
   const script = fs.readFileSync('scripts/lan-preview.mjs', 'utf8')
   assert(script.includes('LAN_TLS_DIR: dir'), 'the LAN preview doesn’t turn HTTPS on')
   assert(!/fetch\(/.test(script), 'the LAN preview fetches something')

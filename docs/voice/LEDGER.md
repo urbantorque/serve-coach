@@ -407,10 +407,156 @@ nothing cut or clipped, no text under 14 px and no console errors.
 
 ## Wave 2: coaching a player can use on court
 
-- [ ] **V2.1 The six questions, as a test.**
+- [x] **V2.1 The six questions, as a test.**
+
+  Of the six answers a fix gives, three were already in the data:
+  - **why it costs** is the lesson's first cost;
+  - **the feel** is the ladder's `cue`, and `say` is its short form;
+  - **the drill** is the steps.
+
+  Three were nowhere, and `Progression` now requires them, so a ladder
+  without them doesn't compile:
+  - **`now`:** what your body does, as your own video shows it;
+  - **`know`:** how you'll know on court, without the app;
+  - **`confirm`:** what the next video will be read for, starting "Film
+    again and I'll check…" (or "…I'll time…").
+
+  All 25 ladders have them: 11 named faults and 14 misses. The 7 misses
+  that borrow a fault's ladder get its answers.
+
+  **A real ball by step 2.** Four ladders opened with two steps that had no
+  ball:
+  - **the timing fault:** the sock, then counting out loud (V2.2);
+  - **the rushed swing:** a shadow bend, then hopping a line. The counted
+    serves move up to step 2, and the back-leg serve, the way in its own
+    sources name (K4), takes step 3;
+  - **the racket drop:** a swing from behind the back, then the sock. Step 2
+    is now "Throw from behind your back", an old ball thrown high from where
+    the racket hangs. It isn't the collapsed elbow's overhead throw, so the
+    two sides of the drop keep two drills (`coachingCoverage` caught the
+    first try);
+  - **the hand under the elbow:** the sock gives way to the loose overarm
+    throws.
+
+  Each change replaces a step rather than adding one, so a player keeps the
+  step number they were on.
+
+  Proof: `sixAnswers.test.ts` holds every ladder to all six:
+  - `now` opens with "Your", "You", "After" or "In your video";
+  - the first cost passes both lints;
+  - `say` is six words at most, and it and the cue pass both lints;
+  - a step with a real ball is in the first two (served, or a toss, a throw,
+    a bounce or a hit, and never "no ball");
+  - `know` passes and never leans on the app, a video or "I";
+  - `confirm` says what the next video is read for.
+- [x] **V2.2 The timing fault first.**
+
+  `loadRatio/high`, from the brief's worked case.
+
+  | | Before | After |
+  |---|---|---|
+  | What happens | (the row's line) You slow down or pause after the trophy… | After your toss, your racket stops behind your head before you swing up. Good servers don't stop there. |
+  | Why it matters | Skilled servers take about a third of a second…, and children still learning about half a second. | Skilled servers take about a third of a second from the trophy to the hit. |
+  | The feel | One smooth loop | No stop at the top |
+  | Step 1 | Ball in a sock | Sock, then racket: the same loop with the sock, then the racket |
+  | Step 2 | Count it out loud (no ball) | Start behind your back: from the service line, racket already hanging, swing up as the ball leaves your hand |
+  | Step 3 | Racket arm a beat behind | Toss and swing as one: start the racket up as you toss |
+  | Step 4 | Half pace, keep the count | Two words, no gap: say "up" as you toss and "hit" as you swing |
+  | Step 5 | Play ten points | Play ten points |
+  | You'll know | | The swing feels like one movement, and you hit the ball near the top of the toss instead of waiting for it to fall. |
+  | Next video | | Film again and I'll time it: from the trophy to the hit should take about a third of a second. |
+
+  Every step after the first is a served ball, and each one makes the stop
+  at the top harder to keep. Counting is one step, never the plan.
+
+  Proof: `sixAnswers.test.ts`, the timing fault:
+  - the stop is named;
+  - the feel is "No stop at the top";
+  - no step counts out loud;
+  - three served steps follow the first;
+  - the know line says "one movement", and the next video is timed in
+    thirds of a second;
+  - no cost compares the player with children.
+- [x] **V2.3 Every other ladder.**
+
+  The other 24 ladders got their three new answers too, every line under
+  both lints. Eleven "what happens" lines said their headline again word for
+  word ("Your arm stays straight in the racket drop", then "Your arm stays
+  straight as the racket falls…"). Those now say what the video shows,
+  opening "In your video…": "In your video the racket swings round your side
+  as it falls, instead of hanging down your back."
+
+  Two "why it matters" lines were said plainly:
+  - **Toss arm.** "Skilled servers told to lower the tossing arm at a
+    different time met the ball with a more bent hitting arm." now reads
+    "When skilled servers changed when their tossing arm came down, they met
+    the ball with a more bent hitting arm."
+  - **Racket drop.** "The upper arm rolling over … gives the biggest share
+    of racket speed" now reads "Most of the racket's speed comes from the
+    upper arm rolling over, as in a throw, and that starts with the racket
+    low behind you."
+
+  Every claim keeps its source, and the new lines are coaching, marked as
+  such where they show with a source. **For the owner's coach:** the know
+  lines and the new steps are the part to read first.
+- [x] **V2.4 The report and the lesson show the six answers.**
+
+  **The report's fix now reads in the order a player asks:**
+  1. the headline, then what happens ("In your video…"), where the fix's
+     own line or the row's insight used to be;
+  2. why it matters;
+  3. the feel;
+  4. what to do now;
+  5. you'll know it's working;
+  6. what the next video checks;
+  7. the next steps.
+
+  A fix with no ladder keeps the old layout.
+
+  **The lesson sheet** is opened to do the drill, so it keeps its shape. It
+  gains what happens under its title, and "You'll know it's working" and the
+  next video's check under the feel. Why it matters stays in its open fold
+  below.
+
+  **The court screen keeps its one line** (T4.2).
+
+  Proof:
+  - `sixAnswers.test.ts` renders the report for the landing's real serve
+    and the rig, and finds the six in order: `now`, "Why it matters:",
+    "The feel:", "What to do now", "You'll know it's working:", `confirm`.
+  - `lessonOnPage` and `missCoaching` hold the new lines.
+  - In the dev app at phone size on the real serve: the report and the
+    lesson sheet read in that order. Clean console.
 - [ ] **V2.2 The timing fault first.**
 - [ ] **V2.3 Every other ladder.**
 - [ ] **V2.4 The report and the lesson show the six answers.**
+
+**Wave 2, closed.** Set `v2` in `docs/elevate/gallery/`, the whole tour at
+both sizes: 54 shots, none failed, one lime action or none on each, nothing
+cut or clipped, no console errors.
+
+- **The laptop set** was shot twice. This session's dev server, on 5181
+  while the guided-set session held 5180, watched that session's worktree
+  under `.claude/worktrees/`. A file its build held open stopped the
+  server mid-tour (EBUSY), so `vite.config.ts` now leaves `.claude/`
+  unwatched.
+- **Phone reports grew** by about 0.1 to 0.2 screens: 07b went from 2.8 to
+  2.9, 06 from 3.0 to 3.0, 02 from 2.4 to 2.6. That is the know and
+  next-video lines, less the insight line they replaced.
+
+"Sounds like a coach", from `v2`'s words:
+
+| Screen | `v1` | `v2` | What moved it |
+|---|---|---|---|
+| 02, 06, 07, 07b, 09, 22 Reports | 6 | 8 | the fix reads as six answers, from what your video shows to what the next one checks |
+| 08 Lesson sheet | 7 | 8 | what happens, how you'll know, the next video's check |
+| **Mean, all 27 screens** | **7.3** | **7.8** | |
+
+"Act on it" on the reports goes from 8 to 9: what you'd feel on court is now
+said, and so is what the next video will be checked for.
+
+**What holds the reports at 8 is Wave 3's:** "84 out of 100. A solid serve
+to build on" still says nothing about what 84 means or what's next.
 
 ## Wave 3: a score that explains itself
 

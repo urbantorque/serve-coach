@@ -64,6 +64,11 @@ export type StepCheck = { by: 'engine' } | { by: 'self'; bar: string }
 export type Step = Drill & { check: StepCheck }
 
 export interface Progression {
+  /**
+   * What your body does now, as your own video shows it (Voice V2.1): the first of
+   * the six things a fix answers. "Your tossing arm drops before the racket starts up."
+   */
+  now: string
   /** One thing to feel, about the ball, the racket or the court. */
   cue: string
   /**
@@ -80,6 +85,13 @@ export interface Progression {
   mistake: string
   /** Of six serves filmed on this step, how many must come back clean to move up. */
   pass: number
+  /**
+   * How you’ll know it’s working, on court and without the app (V2.1): what you
+   * feel, see or hear. "You can still see your tossing hand as the racket starts up."
+   */
+  know: string
+  /** What the next video will be read for, in the report’s own words (V2.1). */
+  confirm: string
 }
 
 /** How many serves a check is made over: one short basket. */
@@ -89,6 +101,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
   // The tossing arm let down early (L5.4): held up with no swing first, then
   // into the swing at the pace the arm can keep.
   toss_arm_drops: {
+    now: 'In your video your tossing hand is already falling as the racket starts up, and your front shoulder falls with it.',
     cue: 'Keep pointing at the ball with your tossing hand until the racket starts up to it.',
     say: 'Point at the ball',
     steps: [
@@ -110,10 +123,13 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     easier: 'Hold two balls in your tossing hand. Toss one and keep the hand up, holding the other, until the racket starts up.',
     mistake: 'Pulling the tossing arm down to start the swing. Start the swing with the racket, and let the tossing arm come down after.',
     pass: 4,
+    know: 'You can still see your tossing hand in front of you as the racket starts up.',
+    confirm: 'Film again and I’ll check your tossing arm: still pointing at the ball as the racket starts up.',
   },
   // A ball met over or behind the head (L5.3): the toss sent in front, then
   // the serve that follows it into the court.
   contact_behind: {
+    now: 'In your video you lean back to reach the ball, and meet it above or behind your head.',
     cue: 'Send the ball up in front of you, so it would land a racket length inside the baseline.',
     say: 'Toss it out in front',
     steps: [
@@ -141,9 +157,12 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     easier: 'Stand a step inside the baseline and toss so you have to lean forward to reach the ball.',
     mistake: 'Leaning back to reach a toss that went behind you. Move the toss, not your body.',
     pass: 5,
+    know: 'You land inside the baseline after the hit, and a toss you let fall lands in front of your front foot.',
+    confirm: 'Film again from the side and I’ll check where you hit the ball: in front of your front foot.',
   },
 
   waiters_tray: {
+    now: 'You hold the racket like a frying pan, so the strings face the ball all the way up.',
     cue: 'Hold the racket like a hammer and swing up to the ball with the edge of the frame, not the strings, facing forward.',
     say: 'Edge first, up to the ball',
     steps: [
@@ -178,11 +197,14 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     mistake:
       'Going back to holding the racket like a frying pan between serves. Check your grip before every ball and ignore where early serves land.',
     pass: 4,
+    know: 'At the top of the swing your palm faces the side fence, and the strings turn to the ball only at the last moment.',
+    confirm: 'Film again and I’ll check your grip on the way up: the edge of the frame first, the strings last.',
   },
 
   toss_height: {
     // Aimed at one height, not a direction (Teach T1.4): the same ladder
     // coaches a toss too low and one too high, as the rail step does.
+    now: 'Your toss peaks at a different height each time, so you rush some swings and wait on others.',
     cue: 'Lift the ball straight up and let go with open fingers, so it peaks about a racket length above your reach.',
     say: 'Toss to one height',
     steps: [
@@ -216,9 +238,12 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     mistake:
       'Flicking the ball from a bent elbow or wrist. Lift with a straight arm and let the ball leave your fingers, not your palm.',
     pass: 5,
+    know: 'On most tosses you hit the ball soon after it peaks, without rushing or waiting.',
+    confirm: 'Film again and I’ll check your toss: it should peak about a racket length above your reach.',
   },
 
   toss_drift: {
+    now: 'In your video you lean or step to reach the ball, so your swing changes from serve to serve.',
     cue: 'Lift the ball up one straight line, so it would land on the same spot in front of your front foot.',
     say: 'One straight line up',
     steps: [
@@ -249,6 +274,8 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     mistake:
       'Swinging the tossing arm across your body, which sends the ball behind your head. Keep it pointing up at the ball.',
     pass: 5,
+    know: 'A toss you let fall lands on the same spot in front of your front foot, and your feet stay still.',
+    confirm: 'Film again and I’ll check where your toss goes: up one line, to the same spot each time.',
   },
 
   /*
@@ -261,6 +288,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
    * this ladder keeps the step number they were on.
    */
   posture_collapse: {
+    now: 'You bend sideways at the waist as you hit, instead of tilting your shoulders.',
     cue: 'Reach up to the ball as tall as you can, as if it sits higher than it does.',
     say: 'Reach tall to the ball',
     steps: [
@@ -289,9 +317,12 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     mistake:
       'Bending at the waist to get the shoulder down. The tilt comes from the shoulders, with the trunk straight, never from folding over the hips.',
     pass: 5,
+    know: 'You feel tall at the hit, with your hitting shoulder under the tossing arm and your middle straight.',
+    confirm: 'Film again from behind and I’ll check your upper body: tilted at the shoulders, straight at the waist.',
   },
 
   shallow_drop: {
+    now: 'Your racket stays up by your head, so it never falls behind your back before you swing up.',
     cue: 'Let the racket tip fall towards the court behind you, then throw it up at the ball.',
     say: 'Let the tip fall behind you',
     steps: [
@@ -301,7 +332,16 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
         reps: '10 swings',
         check: { by: 'self', bar: 'Move up when every swing goes from behind your back to full reach without stopping.' },
       },
-      selfChecked(DRILLS.ball_in_a_sock, 'Move up when the sock swings all the way through on all fifteen.'),
+      // A real ball by step 2 (Voice V2.1), from where the racket hangs in a full drop: not the
+      // collapsed elbow's overhead throw, so the two sides of the drop keep two drills.
+      selfChecked(
+        {
+          name: 'Throw from behind your back',
+          how: 'Start with your throwing hand down behind your back, where the racket hangs, then throw an old ball high and far.',
+          reps: '15 throws',
+        },
+        'Move up when twelve of fifteen throws fly high and far from that start.',
+      ),
       served(DRILLS.back_scratch_drop),
       {
         name: 'Swing, then serve',
@@ -315,9 +355,12 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     mistake:
       'Bending the wrist or lowering the elbow to get the racket lower. Keep the grip loose and let the racket fall by itself.',
     pass: 4,
+    know: 'You feel the racket fall loose behind you and then whip up, instead of pushing up from your shoulder.',
+    confirm: 'Film again from the side and I’ll check your racket drop: the tip pointing down at the court behind you.',
   },
 
   collapsed_elbow: {
+    now: 'Your elbow sinks below your shoulder before the swing, so your forearm does the work on its own.',
     cue: 'Throw the racket head up at the ball, as if lobbing it over a high fence.',
     say: 'Throw the racket head up',
     steps: [
@@ -346,11 +389,14 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     mistake:
       'Lifting the elbow high too early, to look right. Throw the racket head up at the ball and let the elbow follow.',
     pass: 4,
+    know: 'The serve feels like a throw, with your elbow up at shoulder height as the racket falls.',
+    confirm: 'Film again and I’ll check your elbow as the racket falls: at shoulder height or above.',
   },
 
   early_shoulder_rotation: {
     // Not "until you hear the strings hit the ball", which asked for no trunk
     // turn before contact and argued with this ladder's own "Turn your chest late" (L1.5).
+    now: 'In your video your chest is already facing the net as the racket starts up, so your arm swings on its own.',
     cue: 'Keep the logo on your shirt facing the side fence until the racket starts up, then turn to the net.',
     say: 'Logo to the side fence',
     steps: [
@@ -378,9 +424,12 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     easier: 'Throw a ball overhead from side-on, letting your chest turn only as your arm comes through.',
     mistake: 'Taking "stay sideways" to mean never turn. Your chest still turns to face the net as you hit, only later.',
     pass: 4,
+    know: 'The side fence stays in front of your chest until the racket starts up, and then you turn.',
+    confirm: 'Film again and I’ll check when your chest turns: only as the racket comes up to the ball.',
   },
 
   no_leg_drive: {
+    now: 'You bend your knees but don’t push up out of the bend, so your arm does all the work.',
     cue: 'Serve deep enough to reach the back fence, pushing up off the court with your legs to do it.',
     say: 'Send it to the back fence',
     steps: [
@@ -398,9 +447,12 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     easier: 'Serve hard into a fence from a few metres away with no target, so a miss stops mattering.',
     mistake: 'Hitting hard with only your arm. A tense arm swings slower, so let your legs and hips start the swing.',
     pass: 5,
+    know: 'Your feet leave the ground as you hit, and you land inside the baseline.',
+    confirm: 'Film again and I’ll check your legs: a push up off the court that starts before the swing.',
   },
 
   low_contact: {
+    now: 'You hit the ball below your full reach, with your arm or your body still bent.',
     cue: 'Hit the ball at the highest point your racket can reach, with your arm fully stretched.',
     say: 'Hit it at full reach',
     steps: [
@@ -422,6 +474,8 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     easier: 'If your toss is low, fix that first. You can’t reach high for a ball that never got there.',
     mistake: 'Ducking your head, or reaching forwards for a toss that went too far in front. Toss up, then hit up.',
     pass: 5,
+    know: 'You feel the hit at the top of your stretch, and more serves clear the net with room to spare.',
+    confirm: 'Film again and I’ll check your reach: your arm straight up, and the ball at the top of it.',
   },
 }
 
