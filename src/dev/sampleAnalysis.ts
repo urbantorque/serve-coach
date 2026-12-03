@@ -26,12 +26,19 @@ import { buildServe, type ServeDials } from '../lib/analysis/syntheticServe'
 import { assessSpatial, viewFromCourtYaw } from '../lib/analysis/spatial'
 
 /**
- * A blank clip matching the sample analysis's duration, so the player and its
- * canvas overlay can be mounted without filming anything. The skeleton will not
- * line up with the picture — there is no player in it — but every code path
- * runs for real.
+ * A clip matching the sample analysis's duration, so the player and its canvas
+ * overlay can be mounted without filming anything.
+ *
+ * Given the analysis it stands in for, it draws that serve's body into the
+ * picture (Summit S0.1), the rig's figure at the rig's own points, so what the
+ * report paints over the clip lands on a body. Without it the tour shot a lone
+ * coral forearm on an empty court and judged that as the report a player sees.
+ * The rig films at an aspect of one, so the clip is square and its points map
+ * straight onto it. Frame `i` of the clip is the analysis at the same share of
+ * its window, which is how `fitToClip` will squeeze the analysis back onto it.
+ * Without the analysis it is a blank court, as it was.
  */
-export async function sampleClip(seconds: number, width = 480, height = 480): Promise<string> {
+export async function sampleClip(seconds: number, width = 480, height = 480, body?: Analysis): Promise<string> {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -41,23 +48,56 @@ export async function sampleClip(seconds: number, width = 480, height = 480): Pr
   const rec = new MediaRecorder(stream, { mimeType: 'video/webm' })
   const chunks: Blob[] = []
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
-  rec.start()
 
+  const paint = body?.frames.length ? await bodyPainter(body, width, height) : undefined
+  rec.start()
   const frames = Math.round(seconds * 30)
   for (let i = 0; i < frames; i++) {
     ctx.fillStyle = '#12202a'
     ctx.fillRect(0, 0, width, height)
     ctx.fillStyle = '#1b3040'
     ctx.fillRect(0, height * 0.82, width, height * 0.18)
-    ctx.fillStyle = '#4a5a68'
-    ctx.font = '16px sans-serif'
-    ctx.fillText(`sample frame ${i + 1}`, 16, 30)
+    if (paint) paint(ctx, i / frames)
+    else {
+      ctx.fillStyle = '#4a5a68'
+      ctx.font = '16px sans-serif'
+      ctx.fillText(`sample frame ${i + 1}`, 16, 30)
+    }
     track.requestFrame()
     await new Promise((r) => setTimeout(r, 8))
   }
   rec.stop()
   await new Promise((r) => (rec.onstop = r))
   return URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }))
+}
+
+/**
+ * Paints the rig's body into the stand-in clip at a share `u` of its length,
+ * placed on the picture's own points. Loaded only when a clip asks for a body.
+ */
+async function bodyPainter(a: Analysis, w: number, h: number): Promise<(ctx: CanvasRenderingContext2D, u: number) => void> {
+  const [{ paintPose }, { statureOf }, { LM }] = await Promise.all([
+    import('../lib/figure/stage'),
+    import('../lib/figure/shape'),
+    import('../lib/analysis/geometry'),
+  ])
+  const place = (p: { x: number; y: number }) => ({ x: p.x * w, y: p.y * h })
+  let stature = 0
+  let floor = 0
+  for (const f of a.frames) {
+    const placed = f.image.map(place)
+    stature = Math.max(stature, statureOf(placed))
+    for (const k of [LM.leftHeel, LM.rightHeel, LM.leftToe, LM.rightToe]) floor = Math.max(floor, placed[k].y)
+  }
+  const at = { place, scale: w, ox: 0, oy: 0, stature, floor }
+  const { start, end } = a.window
+  return (ctx, u) => {
+    // `fitToClip` puts the window's start at the clip's start and its end at 0.98 of the clip.
+    const t = start + (u * (end - start)) / 0.98
+    let best = 0
+    for (let k = 1; k < a.frames.length; k++) if (Math.abs(a.frames[k].t - t) < Math.abs(a.frames[best].t - t)) best = k
+    paintPose(ctx, a.frames[best], at, { racket: a.handedness, material: 'silver', rim: 0.7, ground: 0.6 })
+  }
 }
 
 /**

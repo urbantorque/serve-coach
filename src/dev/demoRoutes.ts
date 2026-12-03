@@ -297,7 +297,7 @@ export async function runDemoRoute(
   // `&fps=60` builds the example at a rate the firing-order timeline reads (D3.8).
   const analysis = sampleAnalysis(DEMO_DIALS[demo] ?? {}, undefined, Number(new URLSearchParams(location.search).get('fps')) || 32)
   if (demo === 'basket' || demo === 'live') {
-    const url = await sampleClip(analysis.window.end - analysis.window.start + 0.4)
+    const url = await sampleClip(analysis.window.end - analysis.window.start + 0.4, undefined, undefined, analysis)
     keepVideoUrl(url)
     // The recorded clip is never exactly the requested length, so fit the
     // analysis to what actually came out.
@@ -397,7 +397,7 @@ export async function runDemoRoute(
     // show a score.
     // `&clip`: with a rendered clip, as a fresh read has its own (Mirror M3.2).
     if (new URLSearchParams(location.search).has('clip')) {
-      const url = await sampleClip(analysis.window.end - analysis.window.start + 0.4)
+      const url = await sampleClip(analysis.window.end - analysis.window.start + 0.4, undefined, undefined, analysis)
       keepVideoUrl(url)
       const probe = document.createElement('video')
       probe.src = url

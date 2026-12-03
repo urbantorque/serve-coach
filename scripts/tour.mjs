@@ -5,7 +5,9 @@
  *
  *   node scripts/tour.mjs w0                 every screen, both sizes, set "w0"
  *   node scripts/tour.mjs w1 report          only the screens whose name holds "report"
- *   SIZE=phone node scripts/tour.mjs w1      one size only (phone or laptop)
+ *   SIZE=phone node scripts/tour.mjs w1      one size only (phone, laptop, or narrow at 320 px)
+ *   MODE=reduced SIZE=phone node scripts/tour.mjs s0-reduced
+ *                                            with reduced motion; MODE=large for text at 200%
  *   node scripts/tour.mjs --index            rebuild index.html from the sets on disk
  *   node scripts/tour.mjs --sheet w0 w1 phone
  *                                            a side-by-side picture of two sets,
@@ -31,7 +33,9 @@
  */
 import { createRequire } from 'node:module'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 const root = process.cwd()
 const gallery = join(root, 'docs', 'elevate', 'gallery')
@@ -41,11 +45,24 @@ mkdirSync(gallery, { recursive: true })
 const require = createRequire(join(root, 'package.json'))
 const loadPlaywright = () => require(join(process.env.APPDATA ?? '', 'npm/node_modules/@playwright/cli/node_modules/playwright'))
 
-/** The two sizes DESIGN.md judges a screen at. */
+/**
+ * The two sizes DESIGN.md judges a screen at, and a narrow phone (Summit
+ * S0.1), shot only when `SIZE=narrow` asks for it.
+ */
 const SIZES = {
   phone: { viewport: { width: 390, height: 844 }, touch: true, scale: 2 },
   laptop: { viewport: { width: 1440, height: 900 }, touch: false, scale: 1 },
+  narrow: { viewport: { width: 320, height: 640 }, touch: true, scale: 2 },
 }
+const DEFAULT_SIZES = ['phone', 'laptop']
+
+/**
+ * `MODE=reduced` shoots with reduced motion asked for; `MODE=large` with the
+ * page's root text at 200%, as a browser's text-size setting would ask (S0.1).
+ * Give the set its own name: `MODE=large SIZE=phone node scripts/tour.mjs s0-large`.
+ */
+const MODE = process.env.MODE ?? ''
+if (MODE && !['reduced', 'large'].includes(MODE)) throw new Error('MODE must be reduced or large')
 
 /** A returning player: one hand chosen, the guide seen, nothing to ask. */
 const BACK = { handedness: 'right', seenFilmingGuide: true, serveType: 'flat', askedToPersist: true }
@@ -55,6 +72,27 @@ const tap = (page, text) => page.getByText(text, { exact: false }).first().click
 const openProgress = async (p) => {
   await p.getByRole('button', { name: 'Progress', exact: true }).first().click()
   await p.waitForTimeout(1600)
+}
+const openShare = async (p) => {
+  await p.getByRole('button', { name: 'Share this serve' }).first().click()
+  await p.waitForTimeout(900)
+}
+
+/**
+ * What a share option hands the player, opened as they would open it: the
+ * file it downloads, shown in a page of its own at the same size (S0.1).
+ * The tour takes `navigator.share` away (`shoot`), so every share is the
+ * download a laptop gets, and nothing opens the system's share sheet.
+ */
+const sharedFile = (option) => async (p, context) => {
+  await openShare(p)
+  const [download] = await Promise.all([p.waitForEvent('download', { timeout: 45_000 }), p.getByText(option).first().click()])
+  const file = join(tmpdir(), `serve-coach-tour-${Date.now()}-${download.suggestedFilename()}`)
+  await download.saveAs(file)
+  const opened = await context.newPage()
+  await opened.goto(pathToFileURL(file).href, { waitUntil: 'load' })
+  await opened.waitForTimeout(800)
+  return { page: opened }
 }
 
 /**
@@ -113,18 +151,20 @@ const SCREENS = [
   { group: 'The report', name: '07-report-reopened', title: 'A report reopened', url: '/?demo=report', wait: 2400 },
   // Real footage (Mirror M0.1): the landing's licensed serve, its report reopened with its kept clip.
   { group: 'The report', name: '07b-report-real', title: 'A report on real footage', url: '/?demo=real', wait: 4000 },
+  // On the real serve since Summit S0.1: over the rig's reopened report the
+  // sheet's pictures were the model, never a player's own.
   {
     group: 'The report',
     name: '08-lesson-sheet',
     title: 'The lesson sheet',
-    url: '/?demo=report',
-    wait: 2400,
+    url: '/?demo=real',
+    wait: 4000,
     steps: async (p) => {
       await p.locator('button.now').first().click()
       await p.waitForTimeout(1200)
     },
   },
-  { group: 'The report', name: '09-report-after-drill', title: 'The report after a drill', url: '/?demo=loop', wait: 2600 },
+  { group: 'The report', name: '09-report-after-drill', title: 'The report after a drill', url: '/?demo=loop', wait: 5200 },
 
   // Today and Progress
   { group: 'Today and Progress', name: '10-today', title: 'Today, with a season behind it', url: '/?demo=history', wait: 2400 },
@@ -193,6 +233,52 @@ const SCREENS = [
   { group: 'Practice', name: '20-practice', title: 'A practice video, checked', url: '/?demo=session', wait: 5000 },
   { group: 'Practice', name: '21-practice-plan', title: 'A practice video, before checking', url: '/?demo=session&plan', wait: 5000 },
   { group: 'Practice', name: '22-basket', title: 'A basket of serves', url: '/?demo=basket', wait: 9000 },
+
+  // Never shot before Summit S0.1. The studio is the laptop rail's; a phone has no rail.
+  {
+    group: 'The studio',
+    name: '23-studio',
+    title: 'The studio, on a reopened serve',
+    url: '/?demo=real',
+    wait: 4000,
+    sizes: ['laptop'],
+    steps: async (p) => {
+      // The rail sits beside Today and Progress, not over a report.
+      await p.getByRole('button', { name: 'Back' }).first().click()
+      await p.waitForTimeout(1800)
+      await p.getByRole('button', { name: /^Studio/ }).first().click()
+      await p.waitForTimeout(2000)
+    },
+  },
+  { group: 'Sharing', name: '24-share-choice', title: 'The share choice', url: '/?demo=real', wait: 4000, steps: openShare },
+  { group: 'Sharing', name: '25-poster', title: 'The picture a player shares', url: '/?demo=real', wait: 4000, full: false, steps: sharedFile('A picture of this serve') },
+  { group: 'Sharing', name: '26-coach-page', title: "The coach's page", url: '/?demo=real', wait: 4000, steps: sharedFile('A page for my coach') },
+  { group: 'States', name: '27-upload-refused', title: 'An uploaded clip, refused', url: '/?demo=refused', wait: 3000 },
+  { group: 'States', name: '28-turned', title: 'A clip filmed with the phone on its side', url: '/?demo=turned', wait: 3000 },
+  { group: 'States', name: '29-crash', title: 'Something broke', url: '/?demo=crash', wait: 2400 },
+  { group: 'States', name: '30-progress-empty', title: 'Progress, with nothing filmed', url: '/progress', wait: 2400 },
+  {
+    group: 'States',
+    name: '31-offline-download',
+    title: 'The first download, with no signal',
+    prefs: null,
+    wait: 6000,
+    steps: async (p, context) => {
+      // The app's own code is in, as the service worker keeps it for a player
+      // who has opened it before; only the download meets no signal. In the dev
+      // server a module first asked for offline fails to load at all, and on a
+      // phone that blanked the landing (S0.1's finding, for S1.7).
+      await p.evaluate(() => import('/src/lib/warmupRun.ts'))
+      await context.setOffline(true)
+      await tap(p, 'Download it now')
+      await p.waitForTimeout(3000)
+    },
+  },
+  { group: 'Info pages', name: '32a-plans', title: 'Plans', prefs: null, url: '/pricing', wait: 1600 },
+  { group: 'Info pages', name: '32b-accuracy', title: 'How sure I am', prefs: null, url: '/accuracy', wait: 1600 },
+  { group: 'Info pages', name: '32c-privacy', title: 'Privacy', prefs: null, url: '/privacy', wait: 1600 },
+  { group: 'Info pages', name: '32d-terms', title: 'Terms', prefs: null, url: '/terms', wait: 1600 },
+  { group: 'Info pages', name: '32e-credits', title: 'Credits', prefs: null, url: '/credits', wait: 1600 },
 ]
 
 /** The page's own measure of itself. Runs in the page. */
@@ -237,12 +323,27 @@ function measure() {
   }).length
   // Text under the 14 px floor that a player reads (not hidden, not empty).
   const small = new Set()
+  // Words read on court under DESIGN.md's 27 px (Summit S0.1): counted on
+  // every screen, read on the court ones. A control has its own floor, 15 px,
+  // so text inside one isn't counted here.
+  const court = new Set()
   for (const el of document.querySelectorAll('body *')) {
     if (!visible(el)) continue
     const own = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())
     if (!own) continue
     const px = parseFloat(getComputedStyle(el).fontSize)
-    if (px < 14) small.add(`${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''} ${px}px`)
+    const name = `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''}`
+    if (px < 14) small.add(`${name} ${px}px`)
+    if (px < 27 && !el.closest('button, a, summary, [role=button], .sr-only') && el.getBoundingClientRect().top < innerHeight) {
+      court.add(`${name} ${px}px: “${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 32)}”`)
+    }
+  }
+  // A speed with no "about" or range beside it (DESIGN.md bans a speed without "about").
+  const said = layer.innerText
+  const bareSpeeds = []
+  for (const m of said.matchAll(/(\d{2,3})\s*(mph|km\/h)/g)) {
+    const before = said.slice(Math.max(0, m.index - 24), m.index)
+    if (!/about|likely|between|\bto\s*$|–\s*$/i.test(before)) bareSpeeds.push(said.slice(Math.max(0, m.index - 16), m.index + m[0].length).replace(/\s+/g, ' ').trim())
   }
   // How much of the width past the rail has something on it, on the first
   // screen: the columns that words or pictures actually cover, in 8 px bins,
@@ -279,8 +380,11 @@ function measure() {
       const s = getComputedStyle(a)
       const x = /hidden|clip/.test(s.overflowX)
       const y = /hidden|clip/.test(s.overflowY)
-      // Not screen-reader-only text, which is clipped to a pixel on purpose.
-      if ((x || y) && a.clientWidth > 2 && a.clientHeight > 2) out.push({ a, x, y })
+      // Not screen-reader-only text, which is clipped to a pixel on purpose:
+      // none of it is drawn, so no box further out can cut it either (Summit
+      // S0.1 caught a card's edge "cutting" its own spoken label at 320 px).
+      if ((x || y) && (a.clientWidth <= 2 || a.clientHeight <= 2)) return []
+      if (x || y) out.push({ a, x, y })
     }
     return out
   }
@@ -330,6 +434,8 @@ function measure() {
     firstScreenWords: firstWords,
     limeActions,
     underFloor: [...small].slice(0, 12),
+    underCourt: [...court].slice(0, 16),
+    bareSpeeds: bareSpeeds.slice(0, 8),
     sideways: doc.scrollWidth > innerWidth + 1,
     widthUse: +span.toFixed(2),
     // Every word the screen shows, top to bottom (Voice V0.3), so a set can be read and scored line by line.
@@ -415,12 +521,26 @@ async function shoot(browser, set, sizeName, screen) {
     hasTouch: size.touch,
     isMobile: size.touch,
     colorScheme: 'dark',
-    reducedMotion: 'no-preference',
+    reducedMotion: MODE === 'reduced' ? 'reduce' : 'no-preference',
     permissions: ['camera', 'microphone'],
   })
   const prefs = screen.prefs === undefined ? BACK : screen.prefs
   if (prefs) await context.addInitScript((p) => localStorage.setItem('serve-coach-prefs', JSON.stringify(p)), prefs)
-  const page = await context.newPage()
+  // No system share sheet in a tour: a share falls through to the download a laptop gets.
+  await context.addInitScript(() => {
+    delete Navigator.prototype.share
+    delete Navigator.prototype.canShare
+  })
+  if (MODE === 'large') {
+    await context.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const style = document.createElement('style')
+        style.textContent = 'html { font-size: 200% !important }'
+        document.head.append(style)
+      })
+    })
+  }
+  let page = await context.newPage()
   const console_ = []
   page.on('console', (m) => {
     if (m.type() !== 'error' && m.type() !== 'warning') return
@@ -431,7 +551,7 @@ async function shoot(browser, set, sizeName, screen) {
     console_.push({ type: engine ? 'engine-log' : m.type(), text })
   })
   page.on('pageerror', (e) => console_.push({ type: 'pageerror', text: String(e).slice(0, 240) }))
-  const entry = { name: screen.name, title: screen.title, group: screen.group, size: sizeName }
+  const entry = { name: screen.name, title: screen.title, group: screen.group, size: sizeName, ...(MODE ? { mode: MODE } : {}) }
   try {
     await page.goto(base + (screen.url ?? '/'), { waitUntil: 'load', timeout: 60_000 })
     if (screen.ready) {
@@ -440,7 +560,9 @@ async function shoot(browser, set, sizeName, screen) {
       })
     }
     await page.waitForTimeout(screen.wait ?? 900)
-    if (screen.steps) await screen.steps(page, context)
+    // A step may hand back another page to shoot: a shared file, opened.
+    const handed = screen.steps ? await screen.steps(page, context) : undefined
+    if (handed?.page) page = handed.page
     await page.waitForTimeout(400)
     const shot = `${screen.name}.jpg`
     await page.screenshot({ path: join(dir, shot), type: 'jpeg', quality: 72 })
@@ -457,9 +579,12 @@ async function shoot(browser, set, sizeName, screen) {
       `${sizeName} ${screen.name}: ${entry.screens} screens, ${entry.firstScreenWords} words first, ` +
         `${entry.limeActions} lime, ${entry.underFloor.length} under 14px${entry.sideways ? ', SIDEWAYS' : ''}${entry.clipped ? `, ${entry.clipped} CLIPPED` : ''}` +
         `${entry.meaningsCut.length ? `, ${entry.meaningsCut.length} MEANING CUT` : ''}${entry.rowsCut.length ? `, ${entry.rowsCut.length} ROW CUT` : ''}` +
-        `, width ${entry.widthUse}${entry.paneRun ? `, panes off by ${entry.paneRun}` : ''}${console_.some((c) => c.type === 'error' || c.type === 'pageerror') ? ', CONSOLE ERRORS' : ''}`,
+        `, width ${entry.widthUse}${entry.paneRun ? `, panes off by ${entry.paneRun}` : ''}` +
+        `${screen.group === 'On court' ? `, ${entry.underCourt.length} under 27px` : ''}${entry.bareSpeeds.length ? `, ${entry.bareSpeeds.length} BARE SPEED` : ''}` +
+        `${console_.some((c) => c.type === 'error' || c.type === 'pageerror') ? ', CONSOLE ERRORS' : ''}`,
     )
     for (const what of [...(entry.clippedText ?? []), ...entry.meaningsCut, ...entry.rowsCut]) console.log(`    cut: ${what}`)
+    for (const what of entry.bareSpeeds) console.log(`    speed: ${what}`)
   } catch (e) {
     entry.failed = String(e).slice(0, 300)
     console.log(`${sizeName} ${screen.name}: FAILED ${entry.failed}`)
@@ -515,7 +640,7 @@ function writeIndex() {
   <h1>Screen tour</h1>
   <label>Before <select id="a"></select></label>
   <label>After <select id="b"></select></label>
-  <label>Size <select id="size"><option>phone</option><option>laptop</option></select></label>
+  <label>Size <select id="size"><option>phone</option><option>laptop</option><option>narrow</option></select></label>
 </header>
 <main id="out"></main>
 <script>
@@ -530,6 +655,9 @@ function cell(shot) {
   if (shot.failed) return '<div class="none bad">Failed: ' + esc(shot.failed) + '</div>';
   const notes = [shot.screens + ' screens', shot.firstScreenWords + ' words on the first screen', shot.limeActions + ' lime'];
   if (shot.underFloor.length) notes.push('<span class="bad">' + shot.underFloor.length + ' under 14 px</span>');
+  if (shot.group === 'On court' && shot.underCourt && shot.underCourt.length) notes.push('<span class="bad" title="' + esc(shot.underCourt.join('\\n')) + '">' + shot.underCourt.length + ' under 27 px on court</span>');
+  if (shot.bareSpeeds && shot.bareSpeeds.length) notes.push('<span class="bad" title="' + esc(shot.bareSpeeds.join('\\n')) + '">' + shot.bareSpeeds.length + ' speed without about</span>');
+  if (shot.mode) notes.push(shot.mode === 'large' ? 'text at 200%' : 'reduced motion');
   if (shot.sideways) notes.push('<span class="bad">scrolls sideways</span>');
   const cuts = [...(shot.clippedText || []), ...(shot.meaningsCut || []), ...(shot.rowsCut || [])];
   if (cuts.length) notes.push('<span class="bad" title="' + esc(cuts.join('\\n')) + '">' + cuts.length + ' cut off</span>');
@@ -594,7 +722,7 @@ if (args[0] === '--index') {
   const set = args[0]
   const only = args[1]
   if (!set || set.startsWith('-')) throw new Error('name the set: node scripts/tour.mjs w0')
-  const sizes = process.env.SIZE ? [process.env.SIZE] : Object.keys(SIZES)
+  const sizes = process.env.SIZE ? [process.env.SIZE] : DEFAULT_SIZES
   for (const s of sizes) if (!SIZES[s]) throw new Error(`SIZE must be one of ${Object.keys(SIZES).join(', ')}`)
   const logFile = join(gallery, set, 'log.json')
   const previous = existsSync(logFile) ? JSON.parse(readFileSync(logFile, 'utf8')) : { shots: [] }
@@ -611,6 +739,8 @@ if (args[0] === '--index') {
     for (const size of sizes) {
       for (const screen of SCREENS) {
         if (only && !screen.name.includes(only)) continue
+        // A screen that exists at one size only (the studio is the laptop rail's); the narrow pass shoots what a phone does.
+        if (screen.sizes && !screen.sizes.includes(size === 'narrow' ? 'phone' : size)) continue
         if (screen.needs && !existsSync(screen.needs)) {
           console.log(`${size} ${screen.name}: skipped, no ${screen.needs}`)
           continue
