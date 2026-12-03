@@ -27,7 +27,8 @@ const landing = (): Session => normalise(JSON.parse(fs.readFileSync('public/land
 function fixWords(analysis: Session): string {
   const html = renderToStaticMarkup(createElement(Report, { analysis, onBack: noop, onAnalyzeAnother: noop }))
   const from = html.indexOf('hero-kicker')
-  const to = html.indexOf('</section>', html.indexOf('class="now"'))
+  // The fix and what follows its step (Voice V4.1 split them into two sections).
+  const to = html.indexOf('</section>', html.indexOf('class="hero-after"'))
   return html
     .slice(from, to)
     .replace(/<[^>]+>/g, ' ')

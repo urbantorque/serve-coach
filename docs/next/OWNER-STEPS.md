@@ -102,6 +102,26 @@ Two things to know before step 8:
   torso, the arm differs as much on a clean serve as on a faulty one. Say if
   you want it anyway (`docs/teach/LEDGER.md` has the figures).
 
+## For the Voice programme (`docs/voice/`)
+
+- **A coach's read of the rewritten coaching.** Every fix now says what
+  you'd feel on court ("You'll know it's working") and has new drill steps.
+  Those lines are coaching, not measurement, so read the timing fault first
+  (`loadRatio/high` in `src/lib/analysis/missCoaching.ts`).
+- **Where the score's bands start.** The lab player's 40 serves score 83 to
+  86 here, median 85 (`LAB_SERVES`). The top band, "A seriously good serve",
+  starts at 85, so half that player's serves sit just under it, at "A solid
+  serve to build on". You could:
+  - leave it, so 85 is where a good serve sits;
+  - start the top band a point or two lower;
+  - stretch the scale so a skilled serve reads in the 90s.
+
+  Any of these changes what every player's number means, so it's your call.
+  The report now says "A good serve scores about 85 here", which holds
+  however the bands move.
+- **Read `docs/voice/BEFORE-AFTER.md`** when the round closes, and mark any
+  line that still doesn't sound like a person.
+
 ## A design question
 
 - **The laptop rail.** Settled in the Apex round (W6.3), as its handover asked:

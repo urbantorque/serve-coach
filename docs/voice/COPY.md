@@ -4,13 +4,13 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2560 lines in 163 files.
+2580 lines in 163 files.
 
 | Where | Files | Lines |
 |---|---|---|
-| The report | 6 | 188 |
+| The report | 6 | 205 |
 | Today | 1 | 35 |
-| Progress | 1 | 60 |
+| Progress | 1 | 63 |
 | The court screen | 1 | 26 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
@@ -46,6 +46,22 @@ each. `{…}` is a value filled in when the line is shown.
 - Likely
 - to
 - {…} out of 100.
+- What does
+- mean?
+- A good serve scores about
+- here, so
+- is
+- {…} points short of it
+- 1 point short of it
+- right on it
+- past it
+- Why not 100? That would mean every part of your serve at the exact middle of its range, which no real serve does.
+- Most of the points you’re missing are in your
+- and your
+- Fix the first thing on this report and this serve would score about
+- That’s {…}.
+- The next step up is {…}: {…}.
+- This is the top band. The work now is serving like this every time.
 - Sample report
 - Example report
 - Share this serve
@@ -75,6 +91,7 @@ each. `{…}` is a value filled in when the line is shown.
 - It comes from a simulated serve, so you can see what you get back.
 - What to do now
 - , step {…} of {…}
+- After this step
 - You’ll know it’s working:
 - Next steps:
 - Then work on
@@ -291,6 +308,9 @@ each. `{…}` is a value filled in when the line is shown.
 - serve is
 - serves are
 - scored a different way.
+- The next step up is {…}: {…}, {…} {…} above your typical serve.
+- Your typical serve is in the top band. The work now is serving like this every time.
+- Fixing the first thing on your latest report would be worth about
 - since last time
 - about
 - fastest
@@ -1239,7 +1259,7 @@ each. `{…}` is a value filled in when the line is shown.
 - A seriously good serve
 - A solid serve to build on
 - Good basics, a few things to fix
-- Plenty of easy speed to gain
+- Plenty to work on
 
 ### src/components/useAnalysisRun.ts
 
@@ -2395,7 +2415,7 @@ each. `{…}` is a value filled in when the line is shown.
 - After {…}, this serve moved towards the target, past your usual spread. A good sign, so film a few more to be sure.
 - After {…}, this serve moved away from the target, past your usual spread. One serve can, so film a few more.
 - After {…}, this serve moved past your usual spread but stayed on target. It changed, but the fault is still there.
-- After {…}, this serve sits inside your usual spread. No change I can trust yet, so keep going.
+- After {…}, this serve sits inside your usual spread, so I can’t see a change yet.
 - After {…}, I don’t know your usual spread for this yet, so this is one serve’s read.
 - After {…}, this serve came back clean of it. I don’t know your usual spread yet, so it is one serve.
 - After {…}, this serve still shows it. I don’t know your usual spread yet, so it is one serve.

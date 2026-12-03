@@ -256,9 +256,9 @@ const SCORE_FLOOR = 30
  * the band/badge agreement with them, which is precisely the bug this curve
  * exists to make impossible.
  */
-const STRONG_SCORE = 85
-const SOLID_SCORE = 70
-const REFINE_SCORE = 55
+export const STRONG_SCORE = 85
+export const SOLID_SCORE = 70
+export const REFINE_SCORE = 55
 
 /**
  * The best a measurement outside its band can reach: one point under the edge.

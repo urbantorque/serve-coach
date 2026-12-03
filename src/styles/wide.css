@@ -355,6 +355,11 @@
     order: -2;
   }
 
+  /* After the one action, which takes order -1 below: the step, then the action, then the rest. */
+  .report > .hero-after {
+    order: 0;
+  }
+
   .report > .report-bar {
     order: -1;
     position: static;

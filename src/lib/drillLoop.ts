@@ -51,7 +51,7 @@ const LINES: Record<LoopOutcome, (drill: string) => string> = {
   towards: (d) => `After ${d}, this serve moved towards the target, past your usual spread. A good sign, so film a few more to be sure.`,
   away: (d) => `After ${d}, this serve moved away from the target, past your usual spread. One serve can, so film a few more.`,
   level: (d) => `After ${d}, this serve moved past your usual spread but stayed on target. It changed, but the fault is still there.`,
-  within: (d) => `After ${d}, this serve sits inside your usual spread. No change I can trust yet, so keep going.`,
+  within: (d) => `After ${d}, this serve sits inside your usual spread, so I can’t see a change yet.`,
   no_usual: (d) => `After ${d}, I don’t know your usual spread for this yet, so this is one serve’s read.`,
   no_usual_clean: (d) => `After ${d}, this serve came back clean of it. I don’t know your usual spread yet, so it is one serve.`,
   no_usual_named: (d) => `After ${d}, this serve still shows it. I don’t know your usual spread yet, so it is one serve.`,

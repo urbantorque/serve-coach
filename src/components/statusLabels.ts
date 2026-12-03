@@ -134,5 +134,6 @@ export const VERDICT: Record<Status, string> = {
   great: 'A seriously good serve',
   good: 'A solid serve to build on',
   fair: 'Good basics, a few things to fix',
-  work: 'Plenty of easy speed to gain',
+  // It read "Plenty of easy speed to gain": praise for the lowest score (Voice V3.3).
+  work: 'Plenty to work on',
 }

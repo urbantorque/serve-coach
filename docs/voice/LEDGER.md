@@ -560,11 +560,167 @@ to build on" still says nothing about what 84 means or what's next.
 
 ## Wave 3: a score that explains itself
 
-- [ ] **V3.1 What a fix is worth.**
+- [x] **V3.1 What a fix is worth.**
+
+  `scoreIfFixed` (`src/lib/analysis/scoreWorth.ts`) rescores a serve with
+  one row moved to the edge of its range, where it scores 70:
+  - the area is rescored as the engine scores it: a weighted mean of its
+    rows, leaning 30% on the weakest (`chainScore`);
+  - the overall is rescored from the areas (`overallOf`);
+  - nothing else moves, so it is one serve's estimate, said as "about".
+
+  Beside it:
+  - **`pointsLost`:** each area's share of the gap to 100, largest first;
+  - **`nextBand`:** the next band line above a score. The band lines (85,
+    70, 55) are now exported from `geometry.ts` rather than copied.
+
+  On the real serve, fixing the elbow takes 84 to 87. On the rig, the
+  tossing arm takes 75 to 78. The real serve's missing points sit in the
+  swing (9.4) and the toss (3.1).
+
+  Proof: `scoreWorth.test.ts`:
+  - rescoring every area, and the overall, gives the engine's own numbers
+    to the point, on both serves;
+  - every row out of its range has a worth of at least 0, never more than
+    the same row at the middle of its range;
+  - a row in its range has none;
+  - the missing points add up to the gap to 100;
+  - the bands are in order.
+- [x] **V3.2 The five answers on the report.**
+
+  Under the number, a fold that starts closed, so the first screen keeps its
+  one action: "What does 84 mean?". On the real serve it reads:
+  1. "A good serve scores about 85 here, so 84 is 1 point short of it."
+  2. "Why not 100? That would mean every part of your serve at the exact
+     middle of its range, which no real serve does."
+  3. "Most of the points you're missing are in your swing and your toss."
+  4. "Fix the first thing on this report and this serve would score about
+     87. That's a seriously good serve."
+  5. Where the fix doesn't cross a band line: "The next step up is 85: a
+     seriously good serve." In the top band: "This is the top band. The
+     work now is serving like this every time."
+
+  Every figure is computed:
+  - 85 is `LAB_SERVES` (V0.4);
+  - the worth is `scoreIfFixed` for the first fix's row, the miss's own
+    or the named fault's (`faultMetric`);
+  - the missing points are `pointsLost`.
+
+  Proof: `scoreWorth.test.ts` renders the report for the real serve and
+  the rig, and finds all five, with the worth equal to `scoreIfFixed` and
+  the two areas equal to `pointsLost`'s first two. Every sentence passes
+  the copy rules. Seen in the dev app at phone size. Clean console.
+- [x] **V3.3 The band words and the glossary.**
+
+  The band under 55 read "Plenty of easy speed to gain", praise for the
+  lowest score. It now reads "Plenty to work on". The other three hold:
+  - "A seriously good serve" (85 and up);
+  - "A solid serve to build on" (70 to 84);
+  - "Good basics, a few things to fix" (55 to 69).
+
+  The glossary's score meaning took the anchor in V1.5: "A good serve scores
+  about 85; no coach has reviewed the scale."
+
+  **Not changed: where the bands start.** Half the lab player's serves sit
+  just under 85. Whether to move the top band, or stretch the scale, is the
+  owner's call, and it is in `docs/next/OWNER-STEPS.md`.
+- [x] **V3.4 Progress names the next step up.**
+
+  Under the typical score, Progress now says:
+  - "The next step up is 85: a seriously good serve, 6 points above your
+    typical serve.";
+  - "Fixing the first thing on your latest report would be worth about 3
+    points."
+
+  In the top band, it says that instead. Both lines use `nextBand` and
+  `scoreIfFixed`, on the newest report that has a fix.
+
+  Proof:
+  - `scoreWorth.test.ts` renders Progress over four stored serves and finds
+    both lines.
+  - Seen in the dev app on the history demo. Clean console.
 - [ ] **V3.2 The five answers on the report.**
 - [ ] **V3.3 The band words and the glossary.**
 - [ ] **V3.4 Progress names the next step up.**
 
 ## Wave 4: the close
 
-- [ ] **V4.1 The close.**
+- [x] **V4.1 The close.**
+
+  Set `v3` in `docs/elevate/gallery/`, the whole tour at both sizes: 54
+  shots, none failed. Each has one lime action or none, nothing cut or
+  clipped, no text under 14 px, and no console errors.
+
+  **The laptop's one action.** The first `v3` laptop shots had none on any
+  report: the know line, the next video's check and the next steps pushed
+  "Start the drill" to 1048 px on the real serve. Two changes fixed it:
+  - **Everything after the step** (how you'll know, the next video, the next
+    steps, the second fix, and on a laptop the score's fold) is now its own
+    section, `.hero-after`. On a laptop it sits after the action, so it
+    reads step, then action, then the rest. On a phone the action is the
+    pinned bar, and nothing visible changes. The real serve's action now
+    ends at 874 px.
+  - **The report after a drill** also shows its drill result and best
+    session above the fix. There the action's top edge sits on the first
+    screen and its foot about 36 px under a 900 px screen. The drill result
+    said "No change yet" and then "No change I can trust yet, so keep going",
+    which also argued with its own half-pace advice. It now says "After Toss
+    and point, this serve sits inside your usual spread, so I can't see a
+    change yet." Laptop-only spacing tweaks bought 2 px and were undone.
+
+  **The cost on a phone:** reports are 3.0 to 3.3 screens, from 2.6 to 3.1
+  at `t4`. That's the six answers and the score's fold, one line closed.
+
+  **Every screen on the nine questions,** from Teach's close (`t4`, with
+  T4.2) to `v3`. A bold number is changed.
+
+  | Screen | Purpose | Action | Mine | Width | Words | Visuals | Taps | Act on it | Sounds like a coach |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 01 Landing | 9 | 8 | 5 | 7 | 7 → **8** | 5 | 9 | 8 | 7 → **8** |
+  | 02 Sample report | 9 | 7 | 6 | 8 | 7 → **8** | 8 | 9 | 7 → **9** | 4 → **8** |
+  | 03 Camera’s first-time card | 9 | 8 | – | 6 | 9 | 7 | 9 | 8 | 8 |
+  | 04 Filming guide | 9 | 8 | – | 8 | 8 | 8 | 7 | 8 | 8 |
+  | 05 Checking a clip | 9 | 9 | 8 | 6 | 7 | 7 | 10 | – | 7 |
+  | 06 Fresh report | 9 | 8 | 8 | 9 | 7 → **8** | 8 | 9 | 8 → **9** | 4 → **8** |
+  | 07 Report, reopened | 9 | 8 | 8 | 9 | 7 → **8** | 8 | 9 | 8 → **9** | 4 → **8** |
+  | 07b Report on real footage | 9 | 8 | 9 | 9 | 7 → **8** | 9 | 9 | 8 → **9** | 4 → **8** |
+  | 08 Lesson sheet | 8 | 7 | 7 | 8 | 8 → **9** | 9 | 8 | 8 → **9** | 6 → **8** |
+  | 09 Report after a drill | 9 | 7 | 7 | 9 | 7 → **8** | 7 | 9 | 8 → **9** | 4 → **8** |
+  | 10 Today | 8 | 9 | 7 | 7 | 8 | 6 | 9 | 8 | 7 |
+  | 10b Today, after a first serve | 8 | 9 | 7 | 7 | 8 → **9** | 6 | 9 | 7 → **8** | 6 → **8** |
+  | 11 Today’s session sheet | 8 | 8 | 6 | 8 | 7 | 7 | 9 | 7 | 7 → **8** |
+  | 12 Progress | 8 | 8 | 8 | 8 | 9 | 7 | 9 | 6 → **8** | 5 → **8** |
+  | 13 Settings | 8 | 9 | – | 8 | 8 | – | 9 | – | 8 |
+  | 13b Settings, never chosen | 8 | 9 | – | 8 | 8 | – | 9 | – | 8 |
+  | 14 Court screen | 8 | 8 | 6 | 8 | 7 | 5 | 10 | 7 | 8 |
+  | 14b Court screen on real footage | 8 | 8 | 8 | 7 | 7 | 6 | 10 | 7 | 7 → **8** |
+  | 15 Court, refused | 9 | 9 | – | 5 | 8 | 4 | 10 | 8 | 8 |
+  | 15b Court, refused: not all in the picture | 9 | 9 | – | 8 | 8 | 7 | 10 | 9 | 8 |
+  | 16 Court, strain | 8 | 8 | 6 | 8 | 6 → **8** | 5 | 10 | 7 | 6 → **8** |
+  | 17 Court, a fault moving | 8 | 8 | 7 | 8 | 8 | 5 | 10 | 7 | 7 → **8** |
+  | 18 Guided set | 8 | 8 | 6 | 8 | 8 | 5 | 10 | 8 | 8 |
+  | 19 Guided set, passed | 7 | 8 | 6 | 8 | 7 | 5 | 9 | 8 | 8 |
+  | 20 Practice video, checked | 7 | 8 | 5 | 6 | 7 | 6 | 7 | 5 | 7 |
+  | 21 Practice video, before | 9 | 8 | – | 6 | 7 | 7 | 9 | 7 | 6 → **7** |
+  | 22 Basket | 7 | 8 | 6 | 8 | 7 → **8** | 6 | 9 | 7 → **9** | 4 → **8** |
+  | **Mean** | **8.3** | **8.1** | **6.8** | **7.6** | **7.9** | **6.5** | **9.1** | **8.0** | **7.9** |
+
+  `t4`'s means were 8.3, 8.1, 6.8, 7.6, 7.5, 6.5, 9.1, 7.5, 6.4.
+  - **Words:** 7.5 → 7.9.
+  - **Act on it:** 7.5 → 8.0.
+  - **Sounds like a coach:** 6.4 at V0.3, then 7.3 after Wave 1, 7.8 after
+    Wave 2, and 7.9 now.
+  - **The reports went from 4 to 8.** They now say what your video shows,
+    why it matters, the feel, the step, how you'll know, what the next video
+    checks, and what the score means.
+
+  **The words that changed:** `docs/voice/BEFORE-AFTER.md`, written by
+  `node scripts/copy-before-after.mjs 5aa22364`. 118 lines went and 242
+  came, against `COPY.md` at Wave 0. More came than went, because the six
+  answers are new lines.
+
+  **Left for the owner** (`docs/next/OWNER-STEPS.md`):
+  - a coach's read of the new coaching, the timing fault first;
+  - where the score's bands start;
+  - a read of `BEFORE-AFTER.md`, marking any line that still doesn't
+    sound like a person.

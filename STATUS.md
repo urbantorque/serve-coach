@@ -9,24 +9,18 @@ screen scored before and after). Before it, Elevate (`docs/elevate/PROMPT.md`,
 `docs/apex/LEDGER.md`). The visual rules are `DESIGN.md`, and `README.md`
 says how to run it.
 
-The current programme is **Voice** (`docs/voice/PROMPT.md`, ledger
-`docs/voice/LEDGER.md`, tour sets `t4` before and `v1` after Wave 1). It
-works on the words a player reads, the coaching's practicality and what the
-score means.
-- **Wave 0 measured it.** `docs/voice/COPY.md` holds every line a player
-  can read: 2477 of them, checked in the gate. Every screen was scored on
-  "Sounds like a coach", and the lab serves on the app's own scale: about
-  85, so none reaches 100 (`LAB_SERVES`).
-- **Wave 1 is done and live (2026-12-01):**
-  - the comparison says "A good serve", with its source a tap away;
-  - times read as a player would ("about half a second");
-  - each measurement is named as "Your …", and a fix from a row is headed
-    by its miss;
-  - Today's goal says what to do;
-  - the gate fails on any line that reads as machine-written.
-  "Sounds like a coach" rose from 6.4 to 7.3.
-- **Wave 2 is done and live (2026-12-03).** Every one of the 25 ladders
-  answers six questions:
+The latest programme is **Voice** (`docs/voice/PROMPT.md`, ledger
+`docs/voice/LEDGER.md`, tour sets `t4` before and `v3` after), closed and
+live on 2026-12-03. It worked on the words a player reads, how practical the
+coaching is, and what the score means.
+- **The words.**
+  - `docs/voice/COPY.md` holds every line a player can read, checked in the
+    gate.
+  - The gate fails on any line with one of seven machine habits.
+  - Measurements are named "Your …", and a fix is headed by its miss.
+  - Times read as a player would ("about half a second").
+  - The comparison says "A good serve", with its source a tap away.
+- **The coaching.** All 25 fixes answer six questions, in order:
   1. what your video shows;
   2. why it costs you;
   3. one feel;
@@ -34,11 +28,22 @@ score means.
   5. how you'll know on court;
   6. what the next video checks.
 
-  The report's fix reads in that order. The timing fault's ladder is
-  rewritten around "No stop at the top". "Sounds like a coach" is 7.8.
-- **Next is Wave 3:** the score explained (what 84 means, why not 100,
-  where the points go, what a fix is worth, the next step up). Then the
-  close.
+  The timing fault is rewritten around "No stop at the top".
+- **The score.** "What does 84 mean?" under the number gives:
+  - a good serve's score, about 85 (`LAB_SERVES`);
+  - why not 100;
+  - where the missing points are;
+  - what the first fix is worth on this serve's own arithmetic
+    (`scoreIfFixed`);
+  - the next step up.
+
+  Progress names the next step up too.
+- **The measures.** "Sounds like a coach" went from 6.4 to 7.9, and "Act on
+  it" from 7.5 to 8.0. Every changed line is in `docs/voice/BEFORE-AFTER.md`.
+- **Open:**
+  - the owner's coach read of the new coaching;
+  - where the score's bands start (`docs/next/OWNER-STEPS.md`);
+  - the entry chunk at 379.97 of 385 kB.
 
 Before it, **Teach** (`docs/teach/PROMPT.md`, ledger
 `docs/teach/LEDGER.md`, tour sets `t0` before and `t4` after). It started

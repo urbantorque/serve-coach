@@ -57,7 +57,8 @@ const out = (id: string, side: 'low' | 'high', score: number): Row => {
 }
 
 const page = (serve: Session) => renderToStaticMarkup(createElement(Report, { analysis: serve, onBack: noop, onAnalyzeAnother: noop }))
-const face = (html: string) => html.slice(html.indexOf('hero-kicker'), html.indexOf('</section>', html.indexOf('class="now"')))
+// The fix and what follows its step (Voice V4.1 split them into two sections).
+const face = (html: string) => html.slice(html.indexOf('hero-kicker'), html.indexOf('</section>', html.indexOf('class="hero-after"')))
 
 heading('Which second')
 

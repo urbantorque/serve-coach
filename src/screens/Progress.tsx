@@ -8,6 +8,9 @@ import ProgressShare from '../components/ProgressShare'
 import { DeltaChip, DeltaBars, GapTrend, TrendTable } from '../components/Trend'
 import { Cue, Icon, Sheet } from '../components/primitives'
 import { SERVE_TYPES } from '../lib/analysis/coaching'
+import { nextBand, scoreIfFixed } from '../lib/analysis/scoreWorth'
+import { faultMetric } from '../lib/lookFor'
+import { VERDICT } from '../components/statusLabels'
 import { strainClearedLine, strainLine } from '../lib/analysis/verdict'
 import type { PracticeFocus } from '../lib/practice'
 import {
@@ -293,6 +296,16 @@ function ProgressBody({
 
   const trip = form.latestTrip
   const range = tripRangeLine(trip)
+  /*
+   * The next step up (Voice V3.4): the next band above the typical score, how far it is,
+   * and what the latest report's first fix is worth on that serve's own arithmetic.
+   */
+  const next = nextBand(trip.overall)
+  const latest = [...sessions].sort((a, b) => b.createdAt - a.createdAt).find((s) => s.focus && s.fundamentals?.length)
+  const latestRow = latest ? (latest.focus.row ?? faultMetric(latest.fundamentals, latest.focus.flaw)?.id) : undefined
+  const latestWorth = latest && latestRow ? scoreIfFixed(latest.fundamentals, latestRow) : undefined
+  const gap = next ? next.from - trip.overall : 0
+  const lowered = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
   const fig = fastest ? speedFigures(fastest, unit) : undefined
 
   return (
@@ -315,6 +328,16 @@ function ProgressBody({
             {form.setAside > 0 && (
               <span>
                 Only your {SERVE_TYPES[form.serveType].word} serves are shown. Your {form.setAside} other {form.setAside === 1 ? 'serve is' : 'serves are'} scored a different way.
+              </span>
+            )}
+            <span className="shape-next">
+              {next
+                ? `The next step up is ${next.from}: ${lowered(VERDICT[next.status])}, ${gap} ${gap === 1 ? 'point' : 'points'} above your typical serve.`
+                : 'Your typical serve is in the top band. The work now is serving like this every time.'}
+            </span>
+            {next && latestWorth && latestWorth.gain > 0 && (
+              <span className="shape-next">
+                Fixing the first thing on your latest report would be worth about {latestWorth.gain} {latestWorth.gain === 1 ? 'point' : 'points'}.
               </span>
             )}
             {form.tripDelta !== undefined && deltaStatus(form.tripDelta, 'trip') !== 'flat' && (

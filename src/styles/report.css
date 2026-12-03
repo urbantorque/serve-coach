@@ -45,6 +45,13 @@
   gap: 20px;
 }
 
+/* The rest of the fix, after its step (Voice V4.1): laid out as the fix is. */
+.hero-after {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .hero-stage {
   position: relative;
   /* Out to the screen's edges, and up under the status bar: this is a picture. */

@@ -27,6 +27,8 @@ import MomentCard from '../components/MomentCard'
 import { useCountUp } from '../components/useCountUp'
 import { NBSP, SPEED_MISS_LINE, defaultSpeedUnit, speedFigures } from '../lib/speedCopy'
 import { SOFT_READ, readQuality, VERDICT } from '../components/statusLabels'
+import { nextBand, pointsLost, scoreIfFixed } from '../lib/analysis/scoreWorth'
+import { LAB_SERVES } from '../lib/scoreScale'
 import ModelServe from '../components/ModelServe'
 import Term from '../components/Term'
 import { faultMetric, faultMoment, momentChecks } from '../lib/lookFor'
@@ -683,6 +685,50 @@ export default function Report({
       )}
     </div>
   )
+  /*
+   * What the number means (Voice V3.2), folded under it so the first screen keeps its one
+   * action: against a good serve's score, why not 100, where the missing points go, what
+   * the first fix is worth on this serve's own arithmetic (`scoreIfFixed`), and the next
+   * step up. Every figure is computed; the worth is said as "about", one serve's estimate.
+   */
+  const scoreRow = (focusRow ?? leadMetric)?.id
+  const worth = scoreRow ? scoreIfFixed(analysis.fundamentals, scoreRow) : undefined
+  const lost = pointsLost(analysis.fundamentals)
+  const next = nextBand(analysis.overall)
+  const lowered = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+  const short = LAB_SERVES.median - analysis.overall
+  const crosses = Boolean(worth && next && worth.then >= next.from)
+  const scoreWhy = !refusal && analysis.overall > 0 && (
+    <details className="report-more score-why">
+      <summary className="report-more-head">
+        <span>What does {analysis.overall} mean?</span>
+        <Icon name="chevron" size={18} />
+      </summary>
+      <div className="report-more-body">
+        <p className="hero-note">
+          A good serve scores about {LAB_SERVES.median} here, so {analysis.overall} is{' '}
+          {short > 1 ? `${short} points short of it` : short === 1 ? '1 point short of it' : short === 0 ? 'right on it' : 'past it'}.
+        </p>
+        <p className="hero-note">Why not 100? That would mean every part of your serve at the exact middle of its range, which no real serve does.</p>
+        {lost.length > 1 && (
+          <p className="hero-note">
+            Most of the points you’re missing are in your {lowered(lost[0].label)} and your {lowered(lost[1].label)}.
+          </p>
+        )}
+        {worth && worth.gain > 0 && (
+          <p className="hero-note">
+            Fix the first thing on this report and this serve would score about {worth.then}.
+            {crosses && next ? ` That’s ${lowered(VERDICT[next.status])}.` : ''}
+          </p>
+        )}
+        {!crosses && (
+          <p className="hero-note">
+            {next ? `The next step up is ${next.from}: ${lowered(VERDICT[next.status])}.` : 'This is the top band. The work now is serving like this every time.'}
+          </p>
+        )}
+      </div>
+    </details>
+  )
   const settledView = (settled || !fresh) && !replaying
 
   const topbar = (
@@ -904,6 +950,8 @@ export default function Report({
             </p>
           )}
           {below && tally}
+          {/* On a phone under the number; on a laptop after the one action, so it stays on the first screen. */}
+          {!studio && scoreWhy}
           {/* The shape to aim for, under the fix it belongs to (B1.1), where the
               studio's clip has the picture. */}
           {studio && heldTarget && (
@@ -973,6 +1021,14 @@ export default function Report({
           </span>
           <Icon name="chevron" size={20} />
         </button>
+      </section>
+      {/*
+       * After the step (Voice V4.1): how you'll know, what the next video checks, the steps
+       * after, and the second fix. Its own section, so on a laptop the fix's one action sits
+       * between the step and these, on the first screen; on a phone the action is the bar.
+       */}
+      <section className="hero-after" aria-label="After this step">
+        {studio && scoreWhy}
         {/* 5. How you'll know on court, and 6. what the next video checks (V2.4). */}
         {six && (
           <p className="hero-note">
