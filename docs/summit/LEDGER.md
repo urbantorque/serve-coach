@@ -71,7 +71,110 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **The tour itself.** The report after a drill waits 5.2 s, not 2.6: its
     action bar arrives about 5 s after load, and at 320 px the shot was
     taken before it.
-- [ ] **S0.2 A tenth question: "Looks finished".**
+- [x] **S0.2 A tenth question: "Looks finished".**
+
+  Every screen in `s0` on the ten questions, scored from the shots and each
+  shot's words in `log.json`: the phone first, the laptop pulling a score
+  down only where it is clearly worse. The 27 screens scored at Voice's
+  close keep their nine scores unless their shot changed; a bold number
+  moved.
+
+  | Screen | Purpose | Action | Mine | Width | Words | Visuals | Taps | Act on it | Sounds like a coach | Looks finished |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | 01 Landing | 9 | 8 | 5 | 7 | 8 | 5 | 9 | 8 | 8 | 7 |
+  | 02 Sample report | 9 | 7 | 6 | 8 | 8 | 8 | 9 | 9 | 8 | 7 |
+  | 03 Camera’s first-time card | 9 | 8 | – | 6 | 9 | 7 | 9 | 8 | 8 | 7 |
+  | 04 Filming guide | 9 | 8 | – | 8 | 8 | 8 | 7 | 8 | 8 | 7 |
+  | 05 Checking a clip | 9 | 9 | 8 | 6 | 7 | 7 | 10 | – | 7 | 6 |
+  | 06 Fresh report | 9 | 8 | 8 | 9 | 8 | 8 | 9 | 9 | 8 | 6 |
+  | 07 Report, reopened | 9 | 8 | 8 | 9 | 8 | 8 | 9 | 9 | 8 | 6 |
+  | 07b Report on real footage | 9 | 8 | 9 | 9 | 8 | 9 | 9 | 9 | 8 | 7 |
+  | 08 Lesson sheet | 8 | 7 | 7 → **6** | 8 → **5** | 9 | 9 → **4** | 8 | 9 | 8 | 4 |
+  | 09 Report after a drill | 9 | 7 | 7 | 9 | 8 | 7 | 9 | 9 | 8 | 6 |
+  | 10 Today | 8 | 9 | 7 | 7 | 8 | 6 | 9 | 8 | 7 | 7 |
+  | 10b Today, after a first serve | 8 | 9 | 7 | 7 | 9 | 6 | 9 | 8 | 8 | 6 |
+  | 11 Today’s session sheet | 8 | 8 | 6 | 8 | 7 | 7 | 9 | 7 | 8 | 6 |
+  | 12 Progress | 8 | 8 | 8 | 8 | 9 | 7 | 9 | 8 | 8 | 6 |
+  | 13 Settings | 8 | 9 | – | 8 | 8 | – | 9 | – | 8 | 8 |
+  | 13b Settings, never chosen | 8 | 9 | – | 8 | 8 | – | 9 | – | 8 | 8 |
+  | 14 Court screen | 8 | 8 | 6 | 8 | 7 | 5 | 10 | 7 | 8 | 7 |
+  | 14b Court screen on real footage | 8 | 8 | 8 | 7 | 7 | 6 | 10 | 7 | 8 | 7 |
+  | 15 Court, refused | 9 | 9 | – | 5 | 8 | 4 | 10 | 8 | 8 | 5 |
+  | 15b Court, refused: not all in the picture | 9 | 9 | – | 8 | 8 | 7 | 10 | 9 | 8 | 6 |
+  | 16 Court, strain | 8 | 8 | 6 | 8 | 8 | 5 | 10 | 7 | 8 | 6 |
+  | 17 Court, a fault moving | 8 | 8 | 7 | 8 | 8 | 5 | 10 | 7 | 8 | 7 |
+  | 18 Guided set | 8 | 8 | 6 | 8 | 8 | 5 | 10 | 8 | 8 | 7 |
+  | 19 Guided set, passed | 7 | 8 | 6 | 8 | 7 | 5 | 9 | 8 | 8 | 6 |
+  | 20 Practice video, checked | 7 | 8 | 5 | 6 | 7 | 6 | 7 | 5 | 7 | 5 |
+  | 21 Practice video, before | 9 | 8 | – | 6 | 7 | 7 | 9 | 7 | 7 | 6 |
+  | 22 Basket | 7 | 8 | 6 → **7** | 8 | 8 | 6 → **8** | 9 | 9 | 8 | 6 |
+  | 23 Studio, reopened serve (laptop) | 9 | 8 | 9 | 9 | 8 | 8 | 9 | 9 | 8 | 6 |
+  | 24 Share choice | 9 | 8 | – | 6 | 8 | 4 | 9 | – | 7 | 7 |
+  | 25 Shared poster | 9 | – | 8 | – | 7 | 9 | – | – | 7 | 8 |
+  | 26 Coach’s page | 6 | – | 6 | 5 | 5 | 6 | – | 3 | 4 | 3 |
+  | 27 Upload refused | 9 | 9 | 6 | 8 | 8 | 4 | 9 | 8 | 8 | 6 |
+  | 28 Clip on its side | 9 | 9 | – | 6 | 9 | 2 | 9 | 9 | 8 | 5 |
+  | 29 Crash screen | 9 | 8 | – | 6 | 9 | – | 9 | 8 | 8 | 6 |
+  | 30 Progress, nothing filmed | 9 | 9 | – | 8 | 8 | 3 | 9 | 8 | 8 | 6 |
+  | 31 First download, offline | 8 | 8 | 5 | 7 | 7 | 5 | 9 | 5 | 7 | 7 |
+  | 32a Plans | 9 | 7 | – | 7 | 8 | – | 9 | – | 8 | 7 |
+  | 32b How sure I am | 7 | 9 | – | 7 | 4 | 3 | 9 | – | 5 | 5 |
+  | 32c Privacy | 9 | 9 | – | 6 | 9 | – | 9 | – | 9 | 6 |
+  | 32d Terms | 9 | 8 | – | 6 | 8 | – | 9 | – | 8 | 7 |
+  | 32e Credits | 9 | 9 | – | 6 | 7 | – | 9 | – | 7 | 7 |
+  | **Mean** | **8.4** | **8.2** | **6.8** | **7.2** | **7.8** | **6.0** | **9.1** | **7.8** | **7.7** | **6.3** |
+
+  - **The 27 old screens** keep Voice's means on the first nine questions
+    except Width (7.6 → 7.5) and Visuals (6.5 → 6.4), both from 08. Their
+    "Looks finished" mean is 6.4. The 14 new screens average 6.1 on it.
+  - **What moved.**
+    - **06:** Visuals stays 8, now earned: the fault's marking sits on a
+      body. It falls short of 9 on a laptop, where the clip is a still model
+      under body lines with black bars.
+    - **08:** On the real serve, the lesson sheet is words only. Its fault,
+      the straight arm in the racket drop, has no demo (`hasDemo` in
+      `DrillCard.tsx`), so the "Yours / The fix, on a model" pair that the
+      toss fault drew is gone. On a laptop, half the sheet is an empty box.
+      This is S2.4's work.
+    - **22:** The painted body replaces a lone marking: Visuals 6 → 8.
+  - **The five lowest on "Looks finished".**
+    1. **26 Coach's page (3).** A white page in the browser's own font, a
+       table with cells wrapped to three or four lines, text at 12 to 13 px,
+       and figures with no racket and no fault marked.
+    2. **08 Lesson sheet (4).** As above.
+    3. **28 Clip on its side (5).** No picture, and two-thirds of the phone
+       empty, where 15b already has an upright-phone drawing.
+    4. **32b How sure I am (5).** One card repeated 13 times over 8 phone
+       screens, 1,221 words of figures where a chart would explain.
+    5. **20 Practice video, checked (5).** A cramped stack beside the score,
+       a line of tallies, and half the laptop empty.
+
+    15 (Court, refused) also scores 5.
+  - **What pulls the rest down,** in brief:
+    - **Empty space with no picture:** 14, 14b, 18, 19 (a third or more
+      of the court screen blank), 28, 30.
+    - **The browser's own video controls as a hero:** 02, 07b and 23 on a
+      laptop.
+    - **A tool row that reads like a developer's:** 06 and 07 on a laptop.
+    - **Uneven blocks and gaps:** 09, 11 (the pinned button covers the
+      last row; the figures' rackets are cropped), 12, 16, 17.
+    - **A second lime item:** 01, 03, 10, 31, 32a.
+    - **Narrow laptop columns:** 04, 08, 15, 21 and the info pages.
+    - **Drawing out of family:** 15b's stick figure, 24's trophy for "a
+      picture".
+  - **Faults the shots turned up.**
+    - **The coach's page told a coach "Nothing stood out on this serve"**,
+      while its own table marked the elbow "work" and the report's first
+      fix was that elbow. The report shared its causal plan, which is empty
+      when the first fix comes from a card row, not the plan on its screen.
+      **Fixed in this commit** (`Report.tsx`): the page now lists "1. Your
+      arm stays straight in the racket drop" with its drill, checked by
+      shooting `26` again.
+    - The privacy page's "Questions" heading has only a date under it when
+      no contact address is set (`InfoPage.tsx:369`). This is S1.7's work.
+    - `23` is the same first screen as `07b`, pixel for pixel: the rail's
+      Studio button opens the newest saved report, and a saved report has no
+      studio tools. That is S1.6's finding, not a broken shot.
 - [ ] **S0.3 The read's honest baseline.**
 - [ ] **S0.4 Room to build.**
 

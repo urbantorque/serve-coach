@@ -449,10 +449,14 @@ export default function Report({
   const rest = plan.map((item, at) => ({ item, at })).filter(({ at }) => at !== 0 && at !== secondAt)
   const first = plan[0]
 
-  // The coach's page lists the plan as this report orders it (N7.5).
+  // The coach's page lists the plan as this report orders it (N7.5): the plan
+  // on screen, first fix and second, not the causal plan behind it. That one is
+  // empty when the first fix came from a card row, and the page then told a
+  // coach "Nothing stood out" under a table marking the same row "work"
+  // (Summit S0.2, the real serve's coach page).
   const { sharing: sendingCoach, trigger: sendCoach } = useShareState(() =>
     import('../lib/share/coachShare').then(async ({ sendCoachReport }) =>
-      sendCoachReport(analysis, await coachContext?.(), ranked),
+      sendCoachReport(analysis, await coachContext?.(), plan),
     ),
   )
 
