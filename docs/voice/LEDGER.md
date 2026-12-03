@@ -142,6 +142,20 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - Neither the demo route nor the court screen's leaving code has changed.
   - It is outside Voice's words, so it is reported to the owner rather than
     chased here.
+
+  **Settled in its own session** (`5ee04e6e`, merged into `main` at the
+  owner's word on 2026-12-03). It was the tour, not the app: the court
+  screen never leaves early.
+  - **The cause.** The tour shot on a fixed clock from the page's load. On
+    the first load after Vite recompiled changed source, a court-screen demo
+    took nearly four seconds to put its screen up, so the shot caught the
+    landing underneath. Read by hand a second later, the page had moved on
+    to Today.
+  - **The fix.** A shot can now name `ready`, what its screen draws once
+    it's up, and the tour waits for it. Shots 14 to 19 use it, and 18 and 19
+    wait on the drill line only a guided set draws.
+  - **The shots.** `t4`'s 18 was re-taken at both sizes. Voice's own sets
+    `v1` to `v3` caught the guided set already, on a warm server.
 - [x] **V0.4 What a good serve scores here.**
 
   The bench now records each serve's overall score (`overall` in
