@@ -359,5 +359,9 @@ export default defineConfig(async ({ mode }) => ({
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 900,
+    // Maps beside each chunk, named in none of them and matched by no precache
+    // pattern, so a player downloads none of it. `bundle.test.ts` reads the
+    // entry chunk's map to cap what each module costs it (Summit S0.4).
+    sourcemap: 'hidden',
   },
 }))

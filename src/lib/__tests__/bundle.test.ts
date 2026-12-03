@@ -31,6 +31,8 @@ import fsUntyped from 'fs'
 import pathUntyped from 'path'
 // @ts-expect-error - node's zlib, for the only measurement a player actually pays
 import zlibUntyped from 'zlib'
+// @ts-expect-error - a plain script shared with scripts/entry-map.mjs, untyped
+import { entryBytes } from '../../../scripts/entry-bytes.mjs'
 import { assert, check, heading, note, report } from '../analysis/__tests__/harness'
 
 const fs = fsUntyped as {
@@ -64,8 +66,50 @@ declare const process: { cwd(): string }
  */
 const ENTRY_GZIP_BUDGET_KB = 132
 
-/** And the parse cost, which gzip hides. 385 against a measured 367.09. */
+/**
+ * And the parse cost, which gzip hides. 385 against a measured 367.09, which
+ * crept to 380.02 by the start of Summit.
+ *
+ * NOT TAKEN DOWN WITH THE S0.4 SPLIT, ON PURPOSE. Moving the coaching words off
+ * the entry chunk (`coachingCore.ts`) took it to 365.76 raw and 124.48 gzip,
+ * and the room is what that item was for: Summit's waves add to the first
+ * screen, and they need somewhere to put it. `ENTRY_MODULE_CAPS_KB` below keeps
+ * any one module from taking it all.
+ */
 const ENTRY_RAW_BUDGET_KB = 385
+
+/**
+ * The most each large module may cost the entry chunk, in kB raw (Summit S0.4).
+ *
+ * The budget above says how big the chunk is; this says what may grow inside
+ * it. Every source that costs 5 kB or more must be named here, so a module new
+ * to the first screen arrives with a decision, and each cap sits about a tenth
+ * over what the module cost when it was set. `0` means the module must not be
+ * in the chunk at all: the words the report prints, which S0.4 moved off it.
+ * Counted off the build's source map by `scripts/entry-bytes.mjs`, the same
+ * count `scripts/entry-map.mjs` prints.
+ */
+const ENTRY_MODULE_CAPS_KB: Record<string, number> = {
+  'package: react-dom': 135,
+  'src/lib/analysis/progressions.ts': 20,
+  'src/lib/progress.ts': 16.5,
+  'src/lib/storage/db.ts': 16.5,
+  'src/App.tsx': 16,
+  'src/screens/Home.tsx': 11.5,
+  'src/lib/programme.ts': 10.5,
+  'src/lib/analysis/verdict.ts': 9.5,
+  'src/components/useAnalysisRun.ts': 9,
+  'src/lib/analysis/coachingCore.ts': 9,
+  'package: react': 8,
+  'src/components/icons.ts': 7.5,
+  'src/lib/baseline.ts': 7,
+  'src/lib/analysis/tiers.ts': 6.5,
+  'src/lib/moments.ts': 6.5,
+  'src/lib/analysis/coaching.ts': 0,
+}
+
+/** A source this size or larger must have a cap. */
+const LARGE_MODULE_KB = 5
 
 /**
  * The pose runtime, in its own chunk and on its own budget.
@@ -129,6 +173,39 @@ check('the entry chunk is inside its budget', () => {
     `the entry chunk is ${size.raw.toFixed(2)} kB unzipped against a ${ENTRY_RAW_BUDGET_KB} kB ` +
       'budget — that is parse time on a mid-range phone, which gzip hides',
   )
+})
+
+check('no large module takes more of the entry chunk than its cap', () => {
+  const { total, rows } = entryBytes(path.join(process.cwd(), 'dist')) as {
+    total: number
+    rows: { name: string; bytes: number }[]
+  }
+  const counted = rows.reduce((sum, r) => sum + r.bytes, 0)
+  assert(counted === total, `the map accounts for ${counted} of the entry chunk's ${total} bytes`)
+  const kb = (bytes: number) => bytes / 1000
+  for (const { name, bytes } of rows) {
+    const cap = ENTRY_MODULE_CAPS_KB[name]
+    if (cap === undefined) {
+      assert(
+        kb(bytes) < LARGE_MODULE_KB || name === '(unmapped)',
+        `${name} costs the entry chunk ${kb(bytes).toFixed(2)} kB and has no cap. Move it off the ` +
+          'first screen, or give it a cap in ENTRY_MODULE_CAPS_KB and say in the commit why it belongs there.',
+      )
+      continue
+    }
+    assert(
+      kb(bytes) <= cap,
+      cap === 0
+        ? `${name} is in the entry chunk again (${kb(bytes).toFixed(2)} kB). Something the first screen ` +
+            'loads imports it; read what it needs from `coachingCore.ts` instead.'
+        : `${name} costs the entry chunk ${kb(bytes).toFixed(2)} kB against a cap of ${cap} kB`,
+    )
+  }
+  const largest = rows
+    .filter((r) => r.name !== '(unmapped)')
+    .slice(0, 3)
+    .map((r) => `${r.name} ${kb(r.bytes).toFixed(2)}`)
+  note(`${Object.keys(ENTRY_MODULE_CAPS_KB).length} modules capped; largest ${largest.join(', ')} kB`)
 })
 
 check('the pose runtime is still split out of the entry chunk', () => {

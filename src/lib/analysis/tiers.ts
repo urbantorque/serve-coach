@@ -22,7 +22,7 @@
  */
 
 import type { ServeType } from '../storage/prefs'
-import { METRICS, SERVE_TYPES } from './coaching'
+import { METRIC_SPECS, SERVE_TYPE_SPECS } from './coachingCore'
 import { clamp, lerp } from './geometry'
 
 /** Which direction on this axis is better, which decides how a band is read. */
@@ -99,7 +99,7 @@ export const CARD_SIGNAL: Record<string, string> = {
 
 /** A card row's band, as a ladder that does not move. */
 function cardBand(card: string): SignalSpec['anchors'] {
-  const [lo, hi] = METRICS[card].ideal
+  const [lo, hi] = METRIC_SPECS[card].ideal
   return { 3: [lo, hi], 5: [lo, hi], 7: [lo, hi], 9: [lo, hi] }
 }
 
@@ -1462,7 +1462,7 @@ export function bandFor(signal: string, tier: number): [number, number] {
  * diagnosis read the same number, and a kick toss the card calls fine must not
  * come back as the fault the report asks the player to fix. Today that is one
  * entry. The card lets a kick toss peak at racket reach, 1.20 against the flat
- * serve's 1.38 (`SERVE_TYPES.kick` in coaching.ts), and the ladder's floor
+ * serve's 1.38 (`SERVE_TYPE_SPECS.kick` in coachingCore.ts), and the ladder's floor
  * moves down by the same 0.18. Contact height has no entry because the card
  * has none: published kick and flat impact heights are within a centimetre of
  * each other (Vacek 2023). Slice has no overrides on the card either.
@@ -1472,12 +1472,12 @@ export function bandFor(signal: string, tier: number): [number, number] {
  * holds them to each other.
  */
 export const SERVE_TYPE_SHIFT = Object.fromEntries(
-  (Object.keys(SERVE_TYPES) as ServeType[]).map((type) => [
+  (Object.keys(SERVE_TYPE_SPECS) as ServeType[]).map((type) => [
     type,
     Object.fromEntries(
       Object.entries(CARD_SIGNAL).flatMap(([card, signal]) => {
-        const moved = SERVE_TYPES[type].overrides[card]
-        const [lo, hi] = METRICS[card].ideal
+        const moved = SERVE_TYPE_SPECS[type].overrides[card]
+        const [lo, hi] = METRIC_SPECS[card].ideal
         return moved ? [[signal, [moved[0] - lo, moved[1] - hi]]] : []
       }),
     ),

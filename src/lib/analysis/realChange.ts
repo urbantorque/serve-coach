@@ -42,7 +42,7 @@
  * player's own serve-to-serve spread is real and is what L3.2's trip ranges
  * are for.
  */
-import { isMeasured } from './coaching'
+import { isMeasured } from './coachingCore'
 import type { Fundamental, FundamentalId } from './types'
 
 /**

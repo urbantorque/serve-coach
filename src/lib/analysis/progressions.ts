@@ -42,7 +42,7 @@
  * in `tiers.ts` already decide when a reading is a fault and when it is the
  * tracker, and a second opinion here would drift from the first.
  */
-import { DRILLS, FUNDAMENTALS } from './coaching'
+import { DRILLS, FUNDAMENTALS } from './coachingCore'
 import type { BodyAxis } from './axes'
 import type { Diagnosis } from './diagnose'
 import { FLAWS, MIN_EVIDENCE, type FlawId } from './flaws'

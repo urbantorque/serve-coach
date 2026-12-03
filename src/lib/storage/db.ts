@@ -10,7 +10,7 @@ import { readoutOf, targetOf } from '../analysis/anatomy'
 // The table the screens index by `serveType`. Imported rather than restated as
 // a list of three names, so a fourth serve type cannot be readable on the
 // report and unreadable on the way out of storage.
-import { SERVE_TYPES } from '../analysis/coaching'
+import { SERVE_TYPE_SPECS } from '../analysis/coachingCore'
 import { LEGACY_SCORING_VERSION, REGISTER_RULE, SCORING_VERSION, type Analysis } from '../analysis/types'
 
 /**
@@ -823,7 +823,7 @@ export function normalise(raw: unknown): Session | undefined {
     // than for presence, against the very table the report indexes — three
     // screens do `SERVE_TYPES[analysis.serveType].label` with no guard, so an
     // unknown name is not a mislabelled report, it is no report at all.
-    serveType: s.serveType && s.serveType in SERVE_TYPES ? s.serveType : 'flat',
+    serveType: s.serveType && s.serveType in SERVE_TYPE_SPECS ? s.serveType : 'flat',
     // Same reasoning, and the same trap in a costlier place: a report saved
     // before the stamp existed was scored under the original rubric, so it is
     // the old version rather than an unknown one. Type-checked rather than

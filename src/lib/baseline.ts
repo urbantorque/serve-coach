@@ -27,7 +27,7 @@
  */
 import { readoutOf } from './analysis/anatomy'
 import { CARD_NOISE_SD } from './analysis/cardNoise'
-import { isMeasured } from './analysis/coaching'
+import { isMeasured } from './analysis/coachingCore'
 import { median } from './analysis/geometry'
 import { REAL_CHANGE } from './analysis/realChange'
 import { SOFT_MEASUREMENT } from './analysis/softness'

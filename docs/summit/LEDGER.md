@@ -176,7 +176,38 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
       Studio button opens the newest saved report, and a saved report has no
       studio tools. That is S1.6's finding, not a broken shot.
 - [ ] **S0.3 The read's honest baseline.**
-- [ ] **S0.4 Room to build.**
+- [x] **S0.4 Room to build.**
+
+  The entry chunk went from 380.02 kB raw (128.47 gzip) to 365.72 (124.44):
+  19.28 kB of headroom against the 385 kB budget, where the aim was 10.
+  - **What it was made of.** `node scripts/entry-map.mjs` reads the build's
+    source map and gives every byte of the entry chunk to the module it came
+    from; the rows sum to the file. The build now writes its maps as
+    `hidden`: beside each chunk, named in none and precached by none, so a
+    player downloads none of it. Before the move, after react-dom (131.80
+    kB), the largest was `coaching.ts` at 22.58 kB, and 15.23 kB of that was
+    the lines the report prints about each measurement. The first screen
+    used none of them: Today and the stores read a row's band, its drill, the
+    areas and the serve types.
+  - **The move.** `coachingCore.ts` holds what every screen needs:
+    `METRIC_SPECS` (each measurement's name, band, axis, weight and drill),
+    the shared drills and `DRILLS`, `FUNDAMENTALS`, `SERVE_TYPE_SPECS`
+    (label, word, moved bands and drills) and `drillFor`. `coaching.ts`
+    keeps the words: `METRICS` spreads each spec and adds its insight, fix,
+    title and source, and `SERVE_TYPES` does the same for a serve type.
+    Bands and drills are still written once. The nine modules on the first
+    screen that imported `coaching.ts`, `db.ts` and `ledger.ts` among them,
+    read `coachingCore.ts` now, and `coaching.ts` passes its old exports
+    through, so nothing else had to change. `COPY.md` is the same 2580
+    lines, one more file.
+  - **The caps.** `bundle.test.ts` counts the same bytes off the gate's own
+    build (`scripts/entry-bytes.mjs`, shared with the map) and caps the 15
+    modules that cost 5 kB or more, each about a tenth over its cost now.
+    A new module of that size fails until it is given a cap. `coaching.ts`
+    is capped at 0: if the first screen imports it again, the gate names it.
+  - **The budgets stay** at 385 kB raw and 132 gzip, on purpose: the room is
+    for Summit's waves to spend on the first screen, and the caps keep any
+    one module from taking it all.
 
 ## Wave 1: a cleaner, clearer journey
 

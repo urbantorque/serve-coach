@@ -10,7 +10,7 @@
  * Honest on its own, because the image outlives the report: speed says "about"
  * and that no radar checked it, and a soft read says so in the foot.
  */
-import { SERVE_TYPES } from '../analysis/coaching'
+import { SERVE_TYPE_SPECS } from '../analysis/coachingCore'
 import { plain } from '../analysis/voice'
 import { SOFT_READ, VERDICT, readQuality } from '../../components/statusLabels'
 import { paintExposure, placeSwing, type Placement } from '../figure/stage'
@@ -143,7 +143,7 @@ export const longDate = (t: number) => new Date(t).toLocaleDateString(undefined,
  */
 export function honestFoot(report: Report, device: string): { text: string; soft: boolean } {
   const soft = report.quality.confidence < SOFT_READ
-  const kind = SERVE_TYPES[report.serveType ?? 'flat']?.word ?? 'flat'
+  const kind = SERVE_TYPE_SPECS[report.serveType ?? 'flat']?.word ?? 'flat'
   const read = soft ? 'a rough read' : readQuality(report.quality.confidence).toLowerCase()
   return { text: `${kind.charAt(0).toUpperCase()}${kind.slice(1)} serve, ${read}. Measured on a ${device}. The video never left it.`, soft }
 }

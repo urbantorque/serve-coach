@@ -1,4 +1,4 @@
-import { FUNDAMENTALS, METRICS, SERVE_TYPES, metricCopy } from './analysis/coaching'
+import { FUNDAMENTALS, METRIC_SPECS, SERVE_TYPE_SPECS, drillFor } from './analysis/coachingCore'
 import { areaOfFault, drillForMetric, faultForMetric, lastSeverity, missSide, progressionFor, rungFor, type MissSide } from './analysis/progressions'
 import { SOFT_MEASUREMENT } from './analysis/softness'
 import { mean } from './analysis/geometry'
@@ -92,7 +92,7 @@ export interface PracticeFocus {
  * a screen: this file had the right word and `App.tsx`, which had no way to know
  * that, sliced the chip label instead.
  */
-const SERVE_WORD = (type: ServeType): string => SERVE_TYPES[type].word
+const SERVE_WORD = (type: ServeType): string => SERVE_TYPE_SPECS[type].word
 
 /**
  * How many recent trips to the court a practice recommendation looks across.
@@ -285,9 +285,9 @@ export function findPracticeFocus(
   // (L1.4's kick rule, kept when L5.3 gave contact in front a fault of its own):
   // the flat ladder walks contact forward, which a kick met over the head does
   // not need.
-  const typed = metricCopy(pick.id, type)?.drill
+  const typed = drillFor(pick.id, type)
   const ownRow =
-    typed && typed !== METRICS[pick.id]?.drill
+    typed && typed !== METRIC_SPECS[pick.id]?.drill
       ? { drill: typed, flaw: undefined as FlawId | undefined }
       : drillForMetric(pick.id, typed ?? fundamental.drill, rungs, severity, pick.side)
   // One drill per body area (N0.2). A row with no fault of its own would hand

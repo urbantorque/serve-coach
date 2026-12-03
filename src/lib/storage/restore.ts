@@ -10,7 +10,7 @@ import {
   safely,
   type ServeTag,
 } from './db'
-import { SERVE_TYPES } from '../analysis/coaching'
+import { SERVE_TYPE_SPECS } from '../analysis/coachingCore'
 import { normalisePracticeSession } from '../session/session'
 import { DEFAULTS, type Prefs } from './prefs'
 import { normaliseTripRecord, type TripRecord } from './ledger'
@@ -277,7 +277,7 @@ export async function importBackup(
        * `serveType` always has a value, so "has this device answered" cannot be
        * read off its presence. The default is the answer nobody chose.
        *
-       * Checked for membership in `SERVE_TYPES` as well, not merely for being
+       * Checked for membership in `SERVE_TYPE_SPECS` as well, not merely for being
        * different from the default — the same rule `normalise` applies to the
        * field on a stored report, and for the same reason: three screens index
        * that table with no guard, so a hand-edited `"banana"` is not a
@@ -287,7 +287,7 @@ export async function importBackup(
         here.serveType === DEFAULTS.serveType &&
         prefs.serveType &&
         prefs.serveType !== DEFAULTS.serveType &&
-        prefs.serveType in SERVE_TYPES
+        prefs.serveType in SERVE_TYPE_SPECS
       ) {
         patch.serveType = prefs.serveType
       }

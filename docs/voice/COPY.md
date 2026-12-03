@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2580 lines in 163 files.
+2580 lines in 164 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -16,7 +16,7 @@ each. `{…}` is a value filled in when the line is shown.
 | A practice video | 1 | 44 |
 | Information pages | 1 | 122 |
 | Shared components and sheets | 59 | 507 |
-| Coaching and grading tables | 24 | 957 |
+| Coaching and grading tables | 25 | 957 |
 | Other words from src/lib | 68 | 596 |
 
 ## The report
@@ -1434,6 +1434,136 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/lib/analysis/coaching.ts
 
+- You let go of the ball too low
+- You let go of the ball too high
+- You let the ball go **below eye level**, so it climbs further and wanders more on the way.
+- You let go **at head height or higher**, so the ball has a short, steady climb.
+- You release at the **top** of your reach.
+- Lift the ball with a straight arm and **let go at head height** or higher. Let it roll off your fingertips.
+- Keep **both heels down** until your knees have bent, and let go of the ball from there.
+- Your tossing arm **comes down early**, your front shoulder follows it, and you meet the ball lower.
+- You **keep the tossing arm up** until the swing starts, so your shoulders stay side-on.
+- You hold the tossing arm up **through** the swing.
+- **Point at the ball** with your tossing hand until the racket starts up. Then pull that arm into your chest.
+- **Pull the tossing arm into your chest** as the racket swings up. Left up, it stops your shoulders turning.
+- Your tossing hand goes **perfectly straight** up.
+- Your tossing hand goes **straight** up and stays on one line.
+- Your tossing hand **moves off a straight line** as it lifts, so the ball goes up somewhere new each serve.
+- **Keep your wrist still** and lift with your whole arm. Toss straight up so the ball comes back down into your hand.
+- Your toss is too low
+- Your toss is too high
+- Your toss **peaks below** where your racket reaches, so you cut the swing short to meet it.
+- The ball **peaks above** where you hit it, so it is moving slowly as you meet it.
+- Your toss goes **far above** where you hit it, so the ball falls fast and is hard to time.
+- Toss so the ball peaks **about a racket length above** your racket at full stretch.
+- **Toss lower**, so it peaks about a racket length above your reach. A ball falling from that high is hard to time.
+- The ball falls a long way before you hit it
+- You strike the ball at the **top** of its flight, where it barely moves.
+- You hit the ball **as it falls** from its peak, the way strong servers time it.
+- You let the ball **fall a long way** before you hit it, so you meet it lower than you could have.
+- **Start the swing earlier** so you meet the ball soon after it peaks. Check your toss height first.
+- Your knees barely bend
+- You bend your knees too deep
+- Your knees **barely bend** before the swing, so your legs have little to push up with.
+- Your knees **bend enough** to push up hard, but not so deep that it slows you.
+- You **bend your knees deep** before the swing.
+- **Bend your knees** until they sit over your toes, then push straight up.
+- **Bend your knees less**. Pushing up fast matters more than bending deep.
+- Your shoulders stay level
+- Your shoulders tilt too steeply
+- Your hitting shoulder sits **level or high**, so the racket comes down across the ball instead of up at it.
+- Hitting shoulder **down**, tossing shoulder up. That tilt sends the racket up at the ball.
+- Your shoulders **tilt steeply**, so the racket swings sharply upward.
+- **Lower the hitting shoulder** under the ball and raise the tossing one. Tilt the shoulders, never spin them.
+- **Tilt from the shoulders**, not the lower back. Arching your back moves contact behind your head.
+- You never push up out of the knee bend
+- You bent your knees but **never pushed up** out of the bend.
+- You **push up** out of the knee bend, so your legs help the swing.
+- Your legs **push you up hard** into the ball.
+- **Push up** off the ground into the ball, so you land inside the baseline: up first, forward second.
+- Your racket hand stays too high in the drop
+- Your racket hand sinks too low in the drop
+- Your racket hand **stays high**, so the racket head never falls behind your back.
+- The racket head **falls behind your back** before you swing up, and that is where racket speed comes from.
+- Your hand sinks **well below your shoulder**, which can leave the racket by your side instead of behind you.
+- **Let the racket head fall** behind you while your elbow stays up at shoulder height. Keep the grip loose.
+- **Keep the elbow up** so the racket stays behind your back, not down by your side.
+- Your elbow folds too tight in the racket drop
+- Your arm stays straight in the racket drop
+- Your hitting arm **bends too tightly**, with the racket jammed against your back.
+- Your hitting arm bends into an **L**: elbow up, racket head down behind you.
+- Your arm stays **straight** through the drop, so the racket circles round your side instead of falling behind your back.
+- **Bend the elbow less**, so the racket has room to fall behind your back.
+- **Bend the elbow** and lead up with it, racket head down behind your back.
+- Your hand **never gets under your elbow**, so the arm pushes the ball instead of throwing it.
+- Your hand **gets under your elbow** on the way up, so the racket swings up from below.
+- Your hand **hangs under your elbow** for a long stretch of the swing.
+- **Let the hand hang under your elbow** as the arm goes up. Keep the grip loose.
+- Your swing up from the drop is short
+- You swing up slowly from the drop
+- Your swing from the racket drop to the ball is **short**. Check the racket falls fully behind you first.
+- Your racket **swings up fast** from the drop to the ball, with no pause.
+- Your racket **moves slowly** from the drop to the ball, as if you’re steering it.
+- **Let the racket fall fully** behind your back first. A fast swing from a shallow drop is still a short one.
+- **Stop steering the racket**. Serve at easy pace with a loose grip, and straighten the arm only at the ball.
+- You hit below full reach
+- You hit too high above your head
+- You strike **below full reach**, so the ball has less room to clear the net and still land in.
+- You strike at **full stretch**, which gives the ball the most room over the net.
+- You strike at the **top of your reach**.
+- **Reach up** and hit at the top. Let your legs push you up into the ball.
+- **Keep the toss in front** so you never lean back to reach it.
+- You meet the ball below full reach
+- You meet the ball too high
+- You meet the ball **below full reach**, so it has less room to clear the net and still land in.
+- You meet the ball at **full stretch**, which gives it the most room over the net.
+- You meet the ball at the **top of your reach**.
+- Your arm is still bent when you hit
+- Your arm locks straight at the hit
+- Your hitting arm is still **bent** when you hit, so you lose height and power.
+- Your hitting arm is **straight** when you hit the ball.
+- Your hitting arm **locks fully straight** at the ball, which can slow the racket head.
+- **Reach up** to the ball with a straight arm. Toss higher so you stretch up instead of pulling down.
+- **Keep the elbow loose**. A locked arm slows the racket head at the ball.
+- You hit the ball over or behind your head
+- You strike **over or behind** your head, which sends serves into the net and arches your back.
+- You strike **in front** of your body, with your weight moving into the court.
+- You strike **far in front** of your body.
+- **Toss further in front**, so you move up and forward into the ball. Hit it ahead of your front foot.
+- You rush the swing after the trophy
+- Your racket pauses at the top of the swing
+- You take **most of your time before the trophy**, then rush the swing from there to the ball.
+- Your timing is **right**: a slow start up to the trophy, then a fast swing to the ball.
+- You **slow down or pause after the trophy**, so the swing to the ball loses speed.
+- **Start pushing up with your legs earlier**, and go straight from that push into the swing.
+- **Keep the racket speeding up** from the trophy all the way to the ball.
+- Tossing arm extension
+- Rise off the court
+- Time for the whole serve
+- Arms in sync
+- Your hip and shoulder turn
+- Your toss goes **straight up**, with no wander towards the net or back. From the side I can’t see sideways movement.
+- Your toss goes **straight up**, barely moving towards the net or back. From the side I can’t see sideways movement.
+- Your tossing hand **moves towards the net or back** as it lifts, so the ball goes up nearer or further out each serve.
+- **Toss straight up.** Stand a racket length behind the baseline and let the ball fall onto the line.
+- Your toss goes **straight up**, with no sideways wander. From here I can’t see movement towards the net or back.
+- Your toss goes **straight up**, barely moving sideways. From here I can’t see movement towards the net or back.
+- Your tossing hand **moves sideways** as it lifts, so the ball goes up somewhere new each serve.
+- **Keep your wrist still** and lift with your whole arm. Stand side-on to a fence and toss so the ball brushes it.
+- Judged as a first serve hit through the ball.
+- Judged as a kick serve, so contact may sit over your head and the shoulders tilt further.
+- You strike **behind your head**, so your back arches and the racket can’t brush up the ball.
+- You strike **over or in front of** your head, where a kick can brush up the back of the ball.
+- You strike **far in front** of your body, so the racket drives through the ball rather than up its back.
+- You strike at **kick height**: high enough to clear the net, low enough to brush up the back of the ball.
+- You meet the ball at **kick height**: high enough to clear the net, low enough to brush up its back.
+- Toss **over your head**, not behind it, and brush the racket up the back of the ball.
+- Toss **back over your head** so the racket brushes up the ball instead of driving through it.
+- **Brush up the back of the ball** instead of reaching through it. Meet it below the top of your reach.
+- Judged as a slice serve, so contact belongs in front and out to the side.
+
+### src/lib/analysis/coachingCore.ts
+
 - Push up and throw
 - Stand side-on with your knees bent. Push up with your legs first, then throw a ball up and forward as high as you can.
 - Hips turn first
@@ -1445,164 +1575,48 @@ each. `{…}` is a value filled in when the line is shown.
 - Swing up from the service line
 - Serve from the service line and swing up towards the far fence, not down at the net. Let the racket bring the ball down.
 - Your release point
-- You let go of the ball too low
-- You let go of the ball too high
-- You let the ball go **below eye level**, so it climbs further and wanders more on the way.
-- You let go **at head height or higher**, so the ball has a short, steady climb.
-- You release at the **top** of your reach.
-- Lift the ball with a straight arm and **let go at head height** or higher. Let it roll off your fingertips.
-- Keep **both heels down** until your knees have bent, and let go of the ball from there.
 - Fingertip release
 - Toss slowly. Let the ball roll off your fingertips only when your tossing arm is fully straight.
 - Your tossing arm
-- Your tossing arm **comes down early**, your front shoulder follows it, and you meet the ball lower.
-- You **keep the tossing arm up** until the swing starts, so your shoulders stay side-on.
-- You hold the tossing arm up **through** the swing.
-- **Point at the ball** with your tossing hand until the racket starts up. Then pull that arm into your chest.
-- **Pull the tossing arm into your chest** as the racket swings up. Left up, it stops your shoulders turning.
 - Point and hold
 - Toss, then hold a finger pointing at the ball until the racket starts up.
 - Your toss path
-- Your tossing hand goes **perfectly straight** up.
-- Your tossing hand goes **straight** up and stays on one line.
-- Your tossing hand **moves off a straight line** as it lifts, so the ball goes up somewhere new each serve.
-- **Keep your wrist still** and lift with your whole arm. Toss straight up so the ball comes back down into your hand.
 - Toss and catch
 - Toss, keep your feet still, and catch the ball back in the hand that threw it.
 - Your toss height
-- Your toss is too low
-- Your toss is too high
-- Your toss **peaks below** where your racket reaches, so you cut the swing short to meet it.
-- The ball **peaks above** where you hit it, so it is moving slowly as you meet it.
-- Your toss goes **far above** where you hit it, so the ball falls fast and is hard to time.
-- Toss so the ball peaks **about a racket length above** your racket at full stretch.
-- **Toss lower**, so it peaks about a racket length above your reach. A ball falling from that high is hard to time.
 - Toss to a fence rail
 - Pick a fence rail about a racket length above your racket at full stretch, and toss to that height.
 - Your timing on the toss
-- The ball falls a long way before you hit it
-- You strike the ball at the **top** of its flight, where it barely moves.
-- You hit the ball **as it falls** from its peak, the way strong servers time it.
-- You let the ball **fall a long way** before you hit it, so you meet it lower than you could have.
-- **Start the swing earlier** so you meet the ball soon after it peaks. Check your toss height first.
 - Start the swing at the peak
 - Toss and start your swing as the ball reaches the top, so you meet it soon after it starts to fall.
 - Your knee bend
-- Your knees barely bend
-- You bend your knees too deep
-- Your knees **barely bend** before the swing, so your legs have little to push up with.
-- Your knees **bend enough** to push up hard, but not so deep that it slows you.
-- You **bend your knees deep** before the swing.
-- **Bend your knees** until they sit over your toes, then push straight up.
-- **Bend your knees less**. Pushing up fast matters more than bending deep.
 - Your shoulder tilt
-- Your shoulders stay level
-- Your shoulders tilt too steeply
-- Your hitting shoulder sits **level or high**, so the racket comes down across the ball instead of up at it.
-- Hitting shoulder **down**, tossing shoulder up. That tilt sends the racket up at the ball.
-- Your shoulders **tilt steeply**, so the racket swings sharply upward.
-- **Lower the hitting shoulder** under the ball and raise the tossing one. Tilt the shoulders, never spin them.
-- **Tilt from the shoulders**, not the lower back. Arching your back moves contact behind your head.
 - Point high and swing
 - Without a ball, point your tossing arm high so your hitting shoulder sinks below it. Then swing through without stopping.
 - Your leg push
-- You never push up out of the knee bend
-- You bent your knees but **never pushed up** out of the bend.
-- You **push up** out of the knee bend, so your legs help the swing.
-- Your legs **push you up hard** into the ball.
-- **Push up** off the ground into the ball, so you land inside the baseline: up first, forward second.
 - Push up, land inside
 - Serve and push up off the ground into the ball, so you land inside the baseline every time.
 - Your racket drop
-- Your racket hand stays too high in the drop
-- Your racket hand sinks too low in the drop
-- Your racket hand **stays high**, so the racket head never falls behind your back.
-- The racket head **falls behind your back** before you swing up, and that is where racket speed comes from.
-- Your hand sinks **well below your shoulder**, which can leave the racket by your side instead of behind you.
-- **Let the racket head fall** behind you while your elbow stays up at shoulder height. Keep the grip loose.
-- **Keep the elbow up** so the racket stays behind your back, not down by your side.
 - Let the racket fall
 - Serve at half pace. Let the racket head fall behind your back, elbow up, then swing up.
 - Your elbow in the racket drop
-- Your elbow folds too tight in the racket drop
-- Your arm stays straight in the racket drop
-- Your hitting arm **bends too tightly**, with the racket jammed against your back.
-- Your hitting arm bends into an **L**: elbow up, racket head down behind you.
-- Your arm stays **straight** through the drop, so the racket circles round your side instead of falling behind your back.
-- **Bend the elbow less**, so the racket has room to fall behind your back.
-- **Bend the elbow** and lead up with it, racket head down behind your back.
 - Your hand under the elbow
-- Your hand **never gets under your elbow**, so the arm pushes the ball instead of throwing it.
-- Your hand **gets under your elbow** on the way up, so the racket swings up from below.
-- Your hand **hangs under your elbow** for a long stretch of the swing.
-- **Let the hand hang under your elbow** as the arm goes up. Keep the grip loose.
 - Your swing up from the drop
-- Your swing up from the drop is short
-- You swing up slowly from the drop
-- Your swing from the racket drop to the ball is **short**. Check the racket falls fully behind you first.
-- Your racket **swings up fast** from the drop to the ball, with no pause.
-- Your racket **moves slowly** from the drop to the ball, as if you’re steering it.
-- **Let the racket fall fully** behind your back first. A fast swing from a shallow drop is still a short one.
-- **Stop steering the racket**. Serve at easy pace with a loose grip, and straighten the arm only at the ball.
 - Loose arm serve
 - Serve at easy pace with a light grip. Let your arm straighten only as you reach the ball.
 - Your reach at the hit
-- You hit below full reach
-- You hit too high above your head
-- You strike **below full reach**, so the ball has less room to clear the net and still land in.
-- You strike at **full stretch**, which gives the ball the most room over the net.
-- You strike at the **top of your reach**.
-- **Reach up** and hit at the top. Let your legs push you up into the ball.
-- **Keep the toss in front** so you never lean back to reach it.
 - Your contact height
-- You meet the ball below full reach
-- You meet the ball too high
-- You meet the ball **below full reach**, so it has less room to clear the net and still land in.
-- You meet the ball at **full stretch**, which gives it the most room over the net.
-- You meet the ball at the **top of your reach**.
 - Your arm at the hit
-- Your arm is still bent when you hit
-- Your arm locks straight at the hit
-- Your hitting arm is still **bent** when you hit, so you lose height and power.
-- Your hitting arm is **straight** when you hit the ball.
-- Your hitting arm **locks fully straight** at the ball, which can slow the racket head.
-- **Reach up** to the ball with a straight arm. Toss higher so you stretch up instead of pulling down.
-- **Keep the elbow loose**. A locked arm slows the racket head at the ball.
 - Your contact point
-- You hit the ball over or behind your head
-- You strike **over or behind** your head, which sends serves into the net and arches your back.
-- You strike **in front** of your body, with your weight moving into the court.
-- You strike **far in front** of your body.
-- **Toss further in front**, so you move up and forward into the ball. Hit it ahead of your front foot.
 - Toss into the court
 - Toss so the ball would land about a racket length inside the baseline. Move up and forward to hit it.
 - Your swing after the trophy
-- You rush the swing after the trophy
-- Your racket pauses at the top of the swing
-- You take **most of your time before the trophy**, then rush the swing from there to the ball.
-- Your timing is **right**: a slow start up to the trophy, then a fast swing to the ball.
-- You **slow down or pause after the trophy**, so the swing to the ball loses speed.
-- **Start pushing up with your legs earlier**, and go straight from that push into the swing.
-- **Keep the racket speeding up** from the trophy all the way to the ball.
 - Speed up after the trophy
 - From the trophy on, keep the racket speeding up all the way to the ball.
-- Tossing arm extension
-- Rise off the court
-- Time for the whole serve
-- Arms in sync
-- Your hip and shoulder turn
 - Baseline toss
 - Stand a racket length behind the baseline. Toss without swinging and let the ball land on the line.
 - Fence line toss
 - Stand side-on beside a fence and toss so the ball brushes the fence going up.
-- Your toss goes **straight up**, with no wander towards the net or back. From the side I can’t see sideways movement.
-- Your toss goes **straight up**, barely moving towards the net or back. From the side I can’t see sideways movement.
-- Your tossing hand **moves towards the net or back** as it lifts, so the ball goes up nearer or further out each serve.
-- **Toss straight up.** Stand a racket length behind the baseline and let the ball fall onto the line.
-- Your toss goes **straight up**, with no sideways wander. From here I can’t see movement towards the net or back.
-- Your toss goes **straight up**, barely moving sideways. From here I can’t see movement towards the net or back.
-- Your tossing hand **moves sideways** as it lifts, so the ball goes up somewhere new each serve.
-- **Keep your wrist still** and lift with your whole arm. Stand side-on to a fence and toss so the ball brushes it.
 - Lead with the racket edge
 - Serve at half pace leading with the racket edge, so the strings never face the sky.
 - Chin up after contact
@@ -1612,20 +1626,9 @@ each. `{…}` is a value filled in when the line is shown.
 - Back-leg serves
 - Serve with your weight on your back leg, then push up off it into the ball.
 - Flat / first serve
-- Judged as a first serve hit through the ball.
 - Kick / topspin
-- Judged as a kick serve, so contact may sit over your head and the shoulders tilt further.
-- You strike **behind your head**, so your back arches and the racket can’t brush up the ball.
-- You strike **over or in front of** your head, where a kick can brush up the back of the ball.
-- You strike **far in front** of your body, so the racket drives through the ball rather than up its back.
-- You strike at **kick height**: high enough to clear the net, low enough to brush up the back of the ball.
-- You meet the ball at **kick height**: high enough to clear the net, low enough to brush up its back.
-- Toss **over your head**, not behind it, and brush the racket up the back of the ball.
-- Toss **back over your head** so the racket brushes up the ball instead of driving through it.
-- **Brush up the back of the ball** instead of reaching through it. Meet it below the top of your reach.
 - Kick toss above your head
 - Toss above your head, not out to the side, and brush the racket up the back of the ball.
-- Judged as a slice serve, so contact belongs in front and out to the side.
 - Where the ball goes decides the rest of the serve.
 - Fence toss
 - Stand side-on, a racket length from a fence. Toss so the ball brushes past the fence and lands on one spot.

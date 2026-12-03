@@ -7,7 +7,7 @@ import PracticeCard from '../components/PracticeCard'
 import ProgressShare from '../components/ProgressShare'
 import { DeltaChip, DeltaBars, GapTrend, TrendTable } from '../components/Trend'
 import { Cue, Icon, Sheet } from '../components/primitives'
-import { SERVE_TYPES } from '../lib/analysis/coaching'
+import { SERVE_TYPE_SPECS } from '../lib/analysis/coachingCore'
 import { nextBand, scoreIfFixed } from '../lib/analysis/scoreWorth'
 import { faultMetric } from '../lib/lookFor'
 import { VERDICT } from '../components/statusLabels'
@@ -319,7 +319,7 @@ function ProgressBody({
         <div className="shape-head">
           <span className="t-score">{trip.overall}</span>
           <p>
-            <strong>Typical {SERVE_TYPES[form.serveType].word} serve</strong>
+            <strong>Typical {SERVE_TYPE_SPECS[form.serveType].word} serve</strong>
             {/* The answer first (Mirror M5.2): whether it is getting better,
                 read before the chart that shows it, not as its caption. */}
             {milestone && <span className="shape-answer">{milestone}</span>}
@@ -327,7 +327,7 @@ function ProgressBody({
             {/* Above the chart, not under it (E2.4): what the line leaves out is part of what it is. */}
             {form.setAside > 0 && (
               <span>
-                Only your {SERVE_TYPES[form.serveType].word} serves are shown. Your {form.setAside} other {form.setAside === 1 ? 'serve is' : 'serves are'} scored a different way.
+                Only your {SERVE_TYPE_SPECS[form.serveType].word} serves are shown. Your {form.setAside} other {form.setAside === 1 ? 'serve is' : 'serves are'} scored a different way.
               </span>
             )}
             <span className="shape-next">
@@ -489,7 +489,7 @@ function ProgressBody({
             ))}
             {inRates.map((r) => (
               <p key={r.serveType} className="progress-foot">
-                {SERVE_TYPES[r.serveType].word.charAt(0).toUpperCase() + SERVE_TYPES[r.serveType].word.slice(1)} serves: in on {r.inServes} of the {r.outcomes} you marked.
+                {SERVE_TYPE_SPECS[r.serveType].word.charAt(0).toUpperCase() + SERVE_TYPE_SPECS[r.serveType].word.slice(1)} serves: in on {r.inServes} of the {r.outcomes} you marked.
               </p>
             ))}
             {slowSecond && (

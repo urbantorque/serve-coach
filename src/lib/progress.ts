@@ -6,7 +6,7 @@ import {
   type FaultMove,
   type RotationMove,
 } from './analysis/carryForward'
-import { FUNDAMENTALS, isMeasured } from './analysis/coaching'
+import { FUNDAMENTALS, isMeasured } from './analysis/coachingCore'
 import { mean, statusOf } from './analysis/geometry'
 import {
   clearedStrain,

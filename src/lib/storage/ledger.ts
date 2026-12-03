@@ -21,7 +21,7 @@ import type { FlawId } from '../analysis/flaws'
 import type { FundamentalId } from '../analysis/types'
 import { pointOf, sameVisit, tripRuns, typeOf } from '../progress'
 import type { Session } from './db'
-import { SERVE_TYPES } from '../analysis/coaching'
+import { SERVE_TYPE_SPECS } from '../analysis/coachingCore'
 import type { ServeType } from './prefs'
 
 export interface TripRecord {
@@ -126,7 +126,7 @@ export function normaliseTripRecord(raw: unknown): TripRecord | undefined {
   const r = raw as Partial<TripRecord>
   if (typeof r.id !== 'string' || !r.id) return undefined
   if (!isCount(r.from) || !isCount(r.to) || r.to < r.from) return undefined
-  if (typeof r.serveType !== 'string' || !(r.serveType in SERVE_TYPES)) return undefined
+  if (typeof r.serveType !== 'string' || !(r.serveType in SERVE_TYPE_SPECS)) return undefined
   if (!isCount(r.scoringVersion) || !isCount(r.serves) || r.serves < 1) return undefined
   if (![r.median, r.low, r.high].every(isCount) || r.low! > r.median! || r.median! > r.high!) return undefined
   const counts = <K extends string>(o: unknown): Partial<Record<K, number>> =>

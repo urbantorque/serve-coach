@@ -23,7 +23,7 @@
  * Everything written here goes through `cue`, so it lives under the same word
  * and sentence ceiling as the rest of the copy database. The tests lint it.
  */
-import { DRILLS } from './coaching'
+import { DRILLS } from './coachingCore'
 import type { FaultMove, MoveVerdict, RotationMove } from './carryForward'
 import type { Diagnosis } from './diagnose'
 import type { FlawId } from './flaws'
