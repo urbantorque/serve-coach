@@ -38,8 +38,9 @@ import { mirrorFrames } from './analysis/mirror'
 import type { FlawId } from './analysis/flaws'
 import type { Frame, Phase, PhaseId } from './analysis/types'
 import type { BallFlight } from './vision/ballTrack'
-import { DEMOS, yawOf, type DemoPart, type DemoView } from './faultDemoDials'
+import { DEMOS, MISS_DEMOS, yawOf, type DemoPart, type DemoSpec, type DemoView } from './faultDemoDials'
 import type { Segment } from './stepMotion'
+import type { MissKey } from './analysis/missCoaching'
 
 /**
  * The rate the demonstration serves are built at. Faster than any clip the app
@@ -145,7 +146,16 @@ function built(dials: Partial<ServeDials>, racket: 'left' | 'right', apex?: numb
  */
 export function faultDemo(flaw: FlawId, racket: 'left' | 'right'): FaultDemo | undefined {
   const demo = DEMOS[flaw]
-  if (!demo) return undefined
+  return demo ? demoOf(demo, racket) : undefined
+}
+
+/** A miss's demonstration (Summit S2.4), built as a fault's is: see `MISS_DEMOS`. */
+export function missDemo(miss: MissKey, racket: 'left' | 'right'): FaultDemo | undefined {
+  const demo = MISS_DEMOS[miss]
+  return demo ? demoOf(demo, racket) : undefined
+}
+
+function demoOf(demo: DemoSpec, racket: 'left' | 'right'): FaultDemo | undefined {
   // Both under one camera: the view the fault shows from (C1.2).
   const cameraYaw = yawOf(demo)
   const fault = built({ ...demo.dials, cameraYaw }, racket, demo.apex)

@@ -119,6 +119,17 @@ check('the lesson shows the steps, the easier way in, the mistake and the why wi
   // Its served steps aren't counted from a basket: the bar says the player moves up against the reports.
   assert(text.includes('of their reports no longer name this'), 'a miss’s bar promises a count nothing makes')
   assert(!text.includes('Film serves to check it'), 'a miss offered a filmed check')
+  // Its own demo, the stop at the top beside the serve without it (Summit S2.4).
+  assert(out.includes('class="fault-demo"'), 'the lesson shows no demo of the stop at the top')
+})
+
+check('a miss listed with no demo offers none, and a fault’s lesson keeps the fault’s own (Summit S2.4)', () => {
+  const serve = slowAfterTrophy()
+  const lesson = (miss: 'loadRatio/low' | 'loadRatio/high', flaw?: 'shallow_drop') =>
+    renderToStaticMarkup(createElement(DrillCard, { item: { ...serve.focus, ...(flaw ? { flaw } : {}) }, miss, racket: 'right', rung: 0, onLadderStep: noop }))
+  assert(!lesson('loadRatio/low').includes('class="fault-demo"'), 'a rushed swing, which the rig can’t pose, offered a demo')
+  const fault = lesson('loadRatio/high', 'shallow_drop')
+  assert((fault.match(/class="fault-demo"/g) ?? []).length === 1, 'a fault’s lesson showed two demos')
 })
 
 report()

@@ -8,6 +8,7 @@
 import type { ServeDials } from './analysis/syntheticServe'
 import type { FlawId } from './analysis/flaws'
 import type { PhaseId } from './analysis/types'
+import type { MissKey } from './analysis/missCoaching'
 
 /**
  * The dial that poses each fault, at a size the engine names at a club tier,
@@ -74,7 +75,7 @@ import type { PhaseId } from './analysis/types'
  * picture and painted in `--work` on the faulty body, with the fix's own
  * dashed beside it.
  */
-export type DemoPart = 'racket' | 'elbow' | 'tossingHand' | 'ball' | 'hips' | 'trunk'
+export type DemoPart = 'racket' | 'elbow' | 'tossingHand' | 'ball' | 'hips' | 'trunk' | 'knees' | 'racketArm'
 
 export const PART_NAME: Record<DemoPart, string> = {
   racket: 'the racket head',
@@ -83,6 +84,8 @@ export const PART_NAME: Record<DemoPart, string> = {
   ball: 'the ball',
   hips: 'the hips',
   trunk: 'the head and shoulders',
+  knees: 'the knees',
+  racketArm: 'the hitting arm',
 }
 
 /** Where the camera stands for a demonstration: the guide's side-on placement, or behind the baseline. */
@@ -107,6 +110,12 @@ export interface DemoSpec {
   apex?: number
   /** Where the camera stands; side-on when absent. */
   view?: DemoView
+  /**
+   * The fault is a stop in time, not a shape (Summit S2.4): no instant of it
+   * is a tenth apart, so it is measured as the seconds it adds from the top
+   * of the swing to the hit, and the picture shows it moving.
+   */
+  pause?: true
 }
 
 export const DEMOS: Partial<Record<FlawId, DemoSpec>> = {
@@ -140,6 +149,84 @@ export const NO_DEMO: Partial<Record<FlawId, { dials: Partial<ServeDials>; why: 
     why: 'a turn of the trunk about its own axis: under 0.05 body heights from the side, a corner or behind',
   },
 }
+
+/**
+ * The misses with a demonstration (Summit S2.4): a card row read outside its
+ * band, with a ladder of its own or a fault's, posed by the rig's dials. Held
+ * to the fault demos' rules in `faultDemo.test.ts`: the app's own row reads
+ * outside its band on the miss's side on the fault serve and inside it on the
+ * fix, and the two bodies differ by a tenth on the part named, or by a pause.
+ *
+ *   · the stop at the top is `trophyHitchSeconds`: from 0.5 s the row reads
+ *     high, and past 0.6 s the serve is no longer found, so 0.55;
+ *   · bending too deep is `trophyKneeAngle` at 85°, where the ankles and knees
+ *     are a tenth apart once both bodies stand on the same hips;
+ *   · meeting the ball far below its peak is a toss that goes too high, the
+ *     same drawn apex as `toss_height`'s;
+ *   · the hand not under the elbow in the drop is `dropElbowLift`, and it is
+ *     the racket head that moves most, so the racket head is what to watch;
+ *   · the arm straight in the drop, and the hand sunk far below the shoulder,
+ *     are `dropBelowShoulder`: the arm hangs down the back, at 0.45 m enough
+ *     to straighten the elbow past its band and at 0.7 m enough to sink the
+ *     hand past its own. The hand moves most, so the whole arm is what to watch;
+ *   · knees that barely bend, and an arm still bent at the hit, borrow the
+ *     fault their ladder comes from (`MISS_ALIASES`), whose demo reads them.
+ */
+export const MISS_DEMOS: Partial<Record<MissKey, DemoSpec>> = {
+  'loadRatio/high': { dials: { trophyHitchSeconds: 0.55 }, moment: 'trophy', part: 'racket', pause: true },
+  'kneeBend/high': { dials: { trophyKneeAngle: 85 }, moment: 'trophy', part: 'knees' },
+  'contactBelowPeak/high': { dials: {}, apex: 2.45, moment: 'trophy', part: 'ball' },
+  'handUnderElbow/low': { dials: { dropElbowLift: -1 }, moment: 'drop', part: 'racket' },
+  'elbowAtDrop/high': { dials: { dropBelowShoulder: 0.45 }, moment: 'drop', part: 'racketArm' },
+  'dropDepth/high': { dials: { dropBelowShoulder: 0.7 }, moment: 'drop', part: 'racketArm' },
+  'kneeBend/low': DEMOS.no_leg_drive,
+  'armExtension/low': DEMOS.low_contact,
+}
+
+/**
+ * The misses with no demonstration, and why. Found by sweeping every body and
+ * timing dial of the rig across its range, and each held in the test to the
+ * reason it gives, on the dials that came nearest:
+ *
+ *   · `band`: the band runs to the top of what can be measured, so no serve
+ *     reads past it, and there is no fault body to draw;
+ *   · `still`: no dial reads it, and the nearest leave the row inside;
+ *   · `another`: the only dials that read it pose another thing, which the
+ *     picture would teach under this miss's name: they are held to reading it;
+ *   · `unseen`: the row reads it, and the two bodies are under a tenth apart
+ *     from every camera the rig has, measured on each;
+ *   · `unread`: the row is never on a model serve's card at all.
+ */
+export const NO_MISS_DEMO: Partial<Record<MissKey, { kind: 'band' | 'still' | 'another' | 'unseen' | 'unread'; dials: Partial<ServeDials>[]; why: string }>> = {
+  'tossArmHold/high': { kind: 'band', dials: [{ tossArmHold: 1 }], why: 'the arm held up through the swing: the band runs to 100%, so no serve reads past it' },
+  'armExtension/high': { kind: 'band', dials: [{ contactReach: 1.5 }], why: 'an arm with no give at the hit: the band runs to 180°, so no serve reads past it' },
+  'loadRatio/low': { kind: 'another', dials: [{ lateLegDrive: 1 }], why: 'a rushed swing after the trophy: only a late leg push reads it, and that is a fault of its own' },
+  'dropToContact/high': { kind: 'another', dials: [{ motionSeconds: 2.4 }], why: 'a slow swing up from the drop: only a slower whole serve reads it' },
+  'dropToContact/low': {
+    kind: 'another',
+    dials: [{ motionSeconds: 0.8 }, { trophyHitchSeconds: 0.55 }],
+    why: 'a short swing up from the drop: only a faster whole serve or a stop at the top reads it',
+  },
+  'contactHeight/high': {
+    kind: 'another',
+    dials: [{ contactReach: 1.55 }],
+    why: 'a hit past the top of the reach: only a taller reach reads it, and its ladder fixes a lean back to a ball behind the head',
+  },
+  'elbowAtDrop/low': {
+    kind: 'still',
+    dials: [{ dropElbowLift: -1.5 }, { dropBelowShoulder: -0.15 }],
+    why: 'the elbow folded too far in the drop: no dial folds it past its band',
+  },
+  'releaseHeight/low': { kind: 'still', dials: [{ tossElbow: 110 }, { tossArmHold: 0 }], why: 'the ball let go too low: the rig lets the ball go at one height' },
+  'releaseHeight/high': { kind: 'still', dials: [{ tossElbow: 180 }, { trophyKneeAngle: 178 }], why: 'the ball let go too high: the rig lets the ball go at one height' },
+  'shoulderTilt/low': { kind: 'unseen', dials: [{ shoulderTilt: 8 }], why: 'a flat shoulder line at the trophy: a tilt moves the shoulders under a tenth from every camera' },
+  'shoulderTilt/high': { kind: 'unseen', dials: [{ shoulderTilt: 50 }], why: 'a shoulder line tilted too far: under a tenth from every camera' },
+  'ballContactHeight/low': { kind: 'unread', dials: [{}, DEMOS.low_contact!.dials], why: 'the ball’s own height at the hit: read only from a ball filmed to the strings' },
+  'ballContactHeight/high': { kind: 'unread', dials: [{}, DEMOS.contact_behind!.dials], why: 'the ball’s own height at the hit: read only from a ball filmed to the strings' },
+}
+
+/** Whether a miss has a demonstration — for deciding to offer one. */
+export const hasMissDemo = (miss: MissKey | undefined): miss is MissKey => miss !== undefined && miss in MISS_DEMOS
 
 /**
  * How far apart the two bodies must be at the demonstration's moment, in body

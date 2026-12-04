@@ -850,7 +850,77 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     built in `faultDemo`'s lazy chunk (1.78 kB), and the table and player
     load with the report. The entry stylesheet is 10.84 kB gzip (10.78), and
     the split sheets are unchanged at 19.53 kB.
-- [ ] **S2.4 Demos for the miss ladders.**
+- [x] **S2.4 Demos for the miss ladders.**
+
+  - **A miss now shows its fault moving, as a named fault does,** in the same
+    "This fault / The fix" pair, wherever the rig can pose it
+    (`MISS_DEMOS` in `faultDemoDials.ts`, `missDemo` in `faultDemo.ts`).
+    The rule is the fault demos': the app's own row reads outside its band on
+    the miss's side on the fault serve and inside it on the fix, and the two
+    bodies differ by a tenth on the part named, or by a pause.
+  - **8 of the 21 misses with a ladder are shown:**
+    - **The stop at the top** (`loadRatio/high`): `trophyHitchSeconds` 0.55.
+      The row reads high from 0.5 s, and past 0.6 s the serve is no longer
+      found. No instant is a tenth apart, so it is held as time: 0.47 s more
+      from the top of the swing to the hit.
+    - **Bending too deep** (`kneeBend/high`): `trophyKneeAngle` 85°, under a
+      new part, the knees, with the fix's legs hung from the same hips (0.117).
+    - **The ball met far below its peak** (`contactBelowPeak/high`): a toss
+      that goes too high, the same drawn apex as `toss_height`'s (0.764).
+    - **The hand not under the elbow** (`handUnderElbow/low`): `dropElbowLift`
+      −1, the racket head (0.208).
+    - **The arm straight in the drop** (`elbowAtDrop/high`) and **the hand
+      sunk below the shoulder** (`dropDepth/high`): `dropBelowShoulder` at
+      0.45 m and 0.7 m, the arm hanging down the back. The hand moves most,
+      so a new part, the hitting arm, paints upper arm and forearm with the
+      fix's hung from the shoulder (0.297, 0.456). The first is the real
+      serve's own fix, so shot `08`'s empty half sheet now holds it.
+    - **Knees that barely bend** (`kneeBend/low`) and **an arm still bent at
+      the hit** (`armExtension/low`) borrow their ladder's fault
+      (`MISS_ALIASES`), whose demo reads them: 5 against a 35 floor, and 98°
+      against 145.
+  - **The other 13 are listed with a reason, each held to it** (`NO_MISS_DEMO`).
+    The reasons were found by sweeping 23 body and timing dials of the rig,
+    a few settings each. That overturned one I had written first: the
+    straight arm in the drop, listed as out of the elbow dials' reach, reads
+    high once the hand drops below the shoulder, so it is shown above.
+    - **The band runs to the top of what can be measured** (2): the tossing
+      arm held up, and an arm with no give at the hit.
+    - **No dial reads it** (3): the elbow folded too far in the drop, and the
+      ball let go too low or too high.
+    - **Only a dial that poses something else reads it** (4). The test holds
+      each named dial to reading it, so the reason can't go stale:
+      - a rushed swing after the trophy: only a late leg push;
+      - a slow swing up from the drop: only a slower whole serve;
+      - a short one: only a faster whole serve or the stop at the top;
+      - a hit past the top of the reach: only a taller reach, where its
+        ladder fixes a lean back to a ball behind the head. Shown under that
+        lesson, a longer arm would teach the wrong picture.
+    - **Read, and under a tenth apart from every camera** (2): the shoulder
+      line too flat or too tilted.
+    - **Never read on a model serve** (2): the ball's own height at the hit,
+      which needs a ball filmed to the strings.
+  - **Looked at** on the real serve's lesson at phone and laptop sizes,
+    parked at the racket drop, with no console errors. The fault's arm hangs
+    in coral beside the model's elbow up at the shoulder, and on a laptop
+    the demo takes the sticky left pane and the step plays on the right.
+  - **Proof,** `faultDemo.test.ts`, 76 checks:
+    - each shown miss reads on its side on the fault and inside on the fix,
+      for either hand, and shows what it names, or a pause of at least 0.25 s;
+    - each builds for either hand and paints its part with a dashed fix;
+    - every miss with a ladder, its own or a fault's, is shown or listed,
+      never both and never neither, and `hasMissDemo` agrees;
+    - each listed miss is held to its kind: the band's edge, the dials
+      reading inside, the named dials reading it, the row absent, or the gap
+      under a tenth from side, behind and corner.
+    - `missCoaching.test.ts`: the stop at the top's lesson shows its demo, a
+      listed miss's shows none, and a fault's lesson shows only its own.
+  - **The tour,** set `s2-demo`: `08` at both sizes, with no console errors.
+    Its first screen holds the same words and screens as S2.3's.
+  - **The gate** passed whole.
+  - **Budgets:** the entry chunk is unchanged at 374.28 kB. The demos build in
+    `faultDemo`'s lazy chunk (1.87 kB, from 1.78), and the stylesheets are
+    unchanged: 10.84 kB gzip for the entry and 19.53 kB for the split sheets.
 - [ ] **S2.5 The court check counts only what it can see.**
 - [ ] **S2.6 Your serve in six moments.**
 - [ ] **S2.7 Every fix gets a road.**

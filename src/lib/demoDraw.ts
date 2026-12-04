@@ -61,7 +61,8 @@ const mid = (f: Frame, a: number, b: number): Pt => ({
  * The part a demonstration names, on the faulty body (L4.5): painted in
  * `--work`, with the fix's own beside it, dashed, hung from the point the part
  * moves from — the grip for the racket, the shoulder for the elbow, the
- * tossing elbow for the hand, the hips for the ball, and the court itself
+ * tossing elbow for the hand, the shoulder for the whole hitting arm, the
+ * hips for the ball, and the court itself
  * for the hips. Hung there rather than drawn where the fix stood, so the dashed shape is
  * the difference and not the distance between two people.
  */
@@ -135,6 +136,30 @@ function partOn(
         [LM.leftShoulder, LM.rightShoulder],
       ]
       return { work: trunk, target: trunk.map(([p, q]) => ({ a: m(fix.image[p]), b: m(fix.image[q]) })) }
+    }
+    case 'knees': {
+      // Both legs, the fix's hung from the same hips (Summit S2.4): a bend too
+      // deep is the knees and ankles folding further under hips that sit at
+      // the same height.
+      const m = hung(mid(fault, LM.leftHip, LM.rightHip), mid(fix, LM.leftHip, LM.rightHip))
+      const legs: [number, number][] = [
+        [LM.leftHip, LM.leftKnee],
+        [LM.leftKnee, LM.leftAnkle],
+        [LM.rightHip, LM.rightKnee],
+        [LM.rightKnee, LM.rightAnkle],
+      ]
+      return { work: legs, target: legs.map(([p, q]) => ({ a: m(fix.image[p]), b: m(fix.image[q]) })) }
+    }
+    case 'racketArm': {
+      // Upper arm and forearm, the fix's hung from the same shoulder (Summit
+      // S2.4): an arm hanging straight down the back in the drop, beside the
+      // one bent with the hand near the shoulder.
+      const m = hung(fault.image[arm.shoulder], fix.image[arm.shoulder])
+      const bones: [number, number][] = [
+        [arm.shoulder, arm.elbow],
+        [arm.elbow, arm.wrist],
+      ]
+      return { work: bones, target: bones.map(([p, q]) => ({ a: m(fix.image[p]), b: m(fix.image[q]) })) }
     }
   }
 }

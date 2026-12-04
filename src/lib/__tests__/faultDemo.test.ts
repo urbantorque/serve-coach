@@ -8,8 +8,24 @@
  * bodies that look the same under "this fault" and "the fix" are measured here
  * and fail, rather than reaching a report.
  */
-import { DEMO_FPS, demoRig, faultDemo, type DemoServe, type FaultDemo } from '../faultDemo'
-import { DEMOS, DEMO_MIN_DIFFERENCE, NO_DEMO, PART_NAME, VIEW_YAW, hasDemo, yawOf, type DemoPart } from '../faultDemoDials'
+import { DEMO_FPS, demoRig, faultDemo, missDemo, type DemoServe, type FaultDemo } from '../faultDemo'
+import {
+  DEMOS,
+  DEMO_MIN_DIFFERENCE,
+  MISS_DEMOS,
+  NO_DEMO,
+  NO_MISS_DEMO,
+  PART_NAME,
+  VIEW_YAW,
+  hasDemo,
+  hasMissDemo,
+  yawOf,
+  type DemoPart,
+} from '../faultDemoDials'
+import { MISS_ALIASES, MISS_COACHING, type MissKey } from '../analysis/missCoaching'
+import { measure } from '../analysis/metrics'
+import { METRIC_SPECS } from '../analysis/coachingCore'
+import { missSide } from '../analysis/progressions'
 import { ballOn, highlightOf } from '../demoDraw'
 import { diagnose } from '../analysis/diagnose'
 import { buildPhases, detectServe } from '../analysis/phases'
@@ -83,6 +99,8 @@ const PART_POINTS: Record<Exclude<DemoPart, 'hips'>, string[]> = {
   tossingHand: [LM.leftWrist, LM.leftIndex, LM.leftPinky, LM.leftThumb].map(String),
   ball: ['ball'],
   trunk: [LM.nose, LM.leftShoulder, LM.rightShoulder].map(String),
+  knees: [LM.leftKnee, LM.rightKnee, LM.leftAnkle, LM.rightAnkle].map(String),
+  racketArm: [LM.rightElbow, LM.rightWrist, LM.rightIndex, LM.rightPinky, LM.rightThumb].map(String),
 }
 
 /**
@@ -124,22 +142,39 @@ function hipTravelGap(demo: FaultDemo): number {
   return Math.abs(rise(demo.fix) - rise(demo.fault)) / RIG_BODY_HEIGHT
 }
 
+/** Seconds from the top of the swing to the hit: what a stop at the top adds to (Summit S2.4). */
+function topToHit(s: DemoServe): number {
+  const at = (id: 'trophy' | 'contact') => s.frames[s.phases.find((p) => p.id === id)!.frame].t
+  return at('contact') - at('trophy')
+}
+
+/** The shortest stop at the top a picture shows: a quarter of a second, about a third of the swing from the top. */
+const MIN_PAUSE = 0.25
+
+/** A demo's difference, measured on what it names: a pause, the hips' travel, or the part at its moment. */
+function showsIt(flaw: string, demo: FaultDemo | undefined, pause = false) {
+  assert(demo !== undefined, `${flaw}: no demo`)
+  if (pause) {
+    const extra = topToHit(demo!.fault) - topToHit(demo!.fix)
+    note(`${flaw}: ${extra.toFixed(2)} s more from the top of the swing to the hit`)
+    assert(extra >= MIN_PAUSE, `${flaw}: only ${extra.toFixed(2)} s, under ${MIN_PAUSE}`)
+    return
+  }
+  if (demo!.part === 'hips') {
+    const travel = hipTravelGap(demo!)
+    note(`${flaw}: the hips rise ${travel.toFixed(3)} body heights less from the trophy to contact`)
+    assert(travel >= DEMO_MIN_DIFFERENCE, `${flaw}: only ${travel.toFixed(3)}, under ${DEMO_MIN_DIFFERENCE}`)
+    return
+  }
+  const rows = gapsAt(demo!)
+  const own = Math.max(...rows.filter(([n]) => PART_POINTS[demo!.part as Exclude<DemoPart, 'hips'>].includes(n)).map(([, g]) => g))
+  note(`${flaw} at ${demo!.moment}: ${PART_NAME[demo!.part]} ${own.toFixed(3)}; widest ${rows[0][0]} ${rows[0][1].toFixed(3)}`)
+  assert(own >= DEMO_MIN_DIFFERENCE, `${flaw}: only ${own.toFixed(3)} apart, under ${DEMO_MIN_DIFFERENCE}`)
+  assert(own >= rows[0][1] - 1e-9, `${flaw}: names ${PART_NAME[demo!.part]}, but ${rows[0][0]} moved more`)
+}
+
 for (const flaw of shown) {
-  check(`${flaw}: the part it names is the widest difference, and at least a tenth`, () => {
-    const demo = faultDemo(flaw, 'right')
-    assert(demo !== undefined, `${flaw}: no demo`)
-    if (demo!.part === 'hips') {
-      const travel = hipTravelGap(demo!)
-      note(`${flaw}: the hips rise ${travel.toFixed(3)} body heights less from the trophy to contact`)
-      assert(travel >= DEMO_MIN_DIFFERENCE, `${flaw}: only ${travel.toFixed(3)}, under ${DEMO_MIN_DIFFERENCE}`)
-      return
-    }
-    const rows = gapsAt(demo!)
-    const own = Math.max(...rows.filter(([n]) => PART_POINTS[demo!.part as Exclude<DemoPart, 'hips'>].includes(n)).map(([, g]) => g))
-    note(`${flaw} at ${demo!.moment}: ${PART_NAME[demo!.part]} ${own.toFixed(3)}; widest ${rows[0][0]} ${rows[0][1].toFixed(3)}`)
-    assert(own >= DEMO_MIN_DIFFERENCE, `${flaw}: only ${own.toFixed(3)} apart, under ${DEMO_MIN_DIFFERENCE}`)
-    assert(own >= rows[0][1] - 1e-9, `${flaw}: names ${PART_NAME[demo!.part]}, but ${rows[0][0]} moved more`)
-  })
+  check(`${flaw}: the part it names is the widest difference, and at least a tenth`, () => showsIt(flaw, faultDemo(flaw, 'right')))
 }
 
 check('each demonstration paints what it names, and dashes the fix beside it', () => {
@@ -233,6 +268,110 @@ for (const [flaw, entry] of Object.entries(NO_DEMO) as [FlawId, NonNullable<(typ
     note(`${flaw}: ${gaps.map(([v, g]) => `${v} ${g.toFixed(3)}`).join(', ')}`)
     for (const [view, gap] of gaps) {
       assert(gap < DEMO_MIN_DIFFERENCE, `${flaw} shows ${gap.toFixed(3)} from ${view}: give it a demonstration`)
+    }
+  })
+}
+
+heading('Each miss with its own ladder is shown, or listed with why (Summit S2.4)')
+
+const missesShown = Object.keys(MISS_DEMOS) as MissKey[]
+
+/** The app's own card row for a miss, on a rig serve, read with the ball the picture draws. */
+function rowOf(miss: MissKey, dials: Partial<ServeDials>, racket: 'left' | 'right', apex?: number) {
+  const rig = demoRig(dials, racket, apex)
+  assert(rig !== undefined, `${miss}: the rig serve couldn’t be built`)
+  const skel = detectServe(rig!.frames, DEMO_FPS, racket)
+  const id = miss.split('/')[0]
+  return measure(rig!.frames, skel, true, { ball: rig!.ball })
+    .flatMap((f) => f.metrics)
+    .find((m) => m.id === id)
+}
+
+for (const racket of ['right', 'left'] as const) {
+  for (const miss of missesShown) {
+    check(`${miss}, ${racket}-handed: its row reads outside its band on the fault, and inside on the fix`, () => {
+      const spec = MISS_DEMOS[miss]!
+      const cameraYaw = yawOf(spec)
+      const side = miss.split('/')[1]
+      const fault = rowOf(miss, { ...spec.dials, cameraYaw }, racket, spec.apex)
+      assert(fault !== undefined && missSide(fault) === side, `${miss}: the fault serve reads ${fault?.value.toFixed(2)}, inside ${JSON.stringify(fault?.ideal)}`)
+      const fix = rowOf(miss, { ...CLEAN_SERVE, cameraYaw }, racket)
+      assert(fix !== undefined && missSide(fix) === undefined, `${miss}: the fix reads ${fix?.value.toFixed(2)}, outside ${JSON.stringify(fix?.ideal)}`)
+    })
+  }
+}
+
+for (const miss of missesShown) {
+  check(`${miss}: the difference is what it names, and big enough to see`, () => showsIt(miss, missDemo(miss, 'right'), MISS_DEMOS[miss]!.pause))
+}
+
+check('each miss’s demonstration builds for either hand, and paints what it names', () => {
+  for (const racket of ['right', 'left'] as const) {
+    for (const miss of missesShown) {
+      const demo = missDemo(miss, racket)
+      assert(demo !== undefined && demo.racket === racket, `${miss} ${racket}: no demo`)
+      const fixFrame = demo!.fix.frames[demo!.fix.phases.find((p) => p.id === demo!.moment)!.frame]
+      const faultFrame = nearest(demo!.fault, fixFrame.t - demo!.fix.contactT)
+      const h = highlightOf(demo!.part, racket, faultFrame, fixFrame, ballOn(demo!.fault, faultFrame, racket), ballOn(demo!.fix, fixFrame, racket))
+      const painted = (h.work?.length ?? 0) > 0 || h.workRacket === true || h.workBall === true
+      assert(painted && h.target.length > 0, `${miss} ${racket}: nothing painted, or no dashed fix, for ${demo!.part}`)
+    }
+  }
+})
+
+check('every miss with a ladder, its own or a fault’s, is shown or listed with a reason, never both', () => {
+  const misses = [...Object.keys(MISS_COACHING), ...Object.keys(MISS_ALIASES)] as MissKey[]
+  const neither = misses.filter((m) => !MISS_DEMOS[m] && !NO_MISS_DEMO[m])
+  assert(neither.length === 0, `no demonstration and no reason: ${neither.join(', ')}`)
+  const both = misses.filter((m) => MISS_DEMOS[m] && NO_MISS_DEMO[m])
+  assert(both.length === 0, `shown and listed as not: ${both.join(', ')}`)
+  const stray = [...Object.keys(MISS_DEMOS), ...Object.keys(NO_MISS_DEMO)].filter((m) => !misses.includes(m as MissKey))
+  assert(stray.length === 0, `named for no miss with a ladder: ${stray.join(', ')}`)
+  assert(misses.every((m) => hasMissDemo(m) === m in MISS_DEMOS), 'offered where there is none, or not where there is')
+  note(`${missesShown.length} of ${misses.length} misses shown: ${missesShown.join(', ')}`)
+})
+
+for (const [miss, entry] of Object.entries(NO_MISS_DEMO) as [MissKey, NonNullable<(typeof NO_MISS_DEMO)[MissKey]>][]) {
+  check(`${miss}, not shown: ${entry.why}`, () => {
+    const [id, side] = miss.split('/')
+    const spec = METRIC_SPECS[id]
+    assert(spec !== undefined, `${miss}: no row ${id}`)
+    if (entry.kind === 'band') {
+      const edge = side === 'high' ? spec.ideal[1] >= spec.range[1] : spec.ideal[0] <= spec.range[0]
+      assert(edge, `${miss}: the band ${JSON.stringify(spec.ideal)} stops short of ${JSON.stringify(spec.range)}, so a serve can read past it`)
+    }
+    if (entry.kind === 'band' || entry.kind === 'still') {
+      for (const dials of entry.dials) {
+        const row = rowOf(miss, dials, 'right')
+        note(`${miss} ${JSON.stringify(dials)}: ${row?.value.toFixed(2)} in ${JSON.stringify(row?.ideal)}`)
+        assert(row !== undefined && missSide(row) !== side, `${miss}: ${JSON.stringify(dials)} reads it, so it can be shown`)
+      }
+      return
+    }
+    // Another: the only dials that read it pose something else, so they must read it.
+    if (entry.kind === 'another') {
+      for (const dials of entry.dials) {
+        const row = rowOf(miss, dials, 'right')
+        note(`${miss} ${JSON.stringify(dials)}: ${row?.value.toFixed(2)} outside ${JSON.stringify(row?.ideal)}`)
+        assert(row !== undefined && missSide(row) === side, `${miss}: ${JSON.stringify(dials)} doesn’t read it, so the reason names the wrong dial`)
+      }
+      return
+    }
+    // Unread: the row isn't on a model serve's card at all.
+    if (entry.kind === 'unread') {
+      for (const dials of entry.dials) {
+        assert(rowOf(miss, dials, 'right') === undefined, `${miss}: ${JSON.stringify(dials)} reads the row, so it can be judged`)
+      }
+      return
+    }
+    // Unseen: the row reads it, and from every camera the two bodies stay under a tenth.
+    for (const dials of entry.dials) {
+      const row = rowOf(miss, dials, 'right')
+      assert(row !== undefined && missSide(row) === side, `${miss}: ${JSON.stringify(dials)} doesn’t read it, so “unseen” proves nothing`)
+      const views = { ...VIEW_YAW, corner: 45 }
+      const gaps = Object.entries(views).map(([view, yaw]) => [view, widestGap(dials, yaw)] as const)
+      note(`${miss} ${JSON.stringify(dials)}: ${gaps.map(([v, g]) => `${v} ${g.toFixed(3)}`).join(', ')}`)
+      for (const [view, gap] of gaps) assert(gap < DEMO_MIN_DIFFERENCE, `${miss} shows ${gap.toFixed(3)} from ${view}: give it a demonstration`)
     }
   })
 }

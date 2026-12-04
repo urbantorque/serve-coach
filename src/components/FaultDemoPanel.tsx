@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FlawId } from '../lib/analysis/flaws'
+import type { MissKey } from '../lib/analysis/missCoaching'
 import type { FaultDemo } from '../lib/faultDemo'
 import { PART_NAME, VIEW_LINE } from '../lib/faultDemoDials'
 import RigPlayer from './RigPlayer'
@@ -12,7 +13,10 @@ import { faultMoment } from '../lib/lookFor'
 import { heldAt } from '../screens/report/heldMoment'
 
 interface Props {
-  flaw: FlawId
+  /** The named fault shown, or none for a miss's own (Summit S2.4). */
+  flaw?: FlawId
+  /** A card row's miss, shown where it has no fault: see `MISS_DEMOS`. */
+  miss?: MissKey
   racket: 'left' | 'right'
   /** The serve this lesson is about: where it had the fault, it stands in for the model's fault (Mirror M3.3). */
   own?: Analysis | Session
@@ -26,25 +30,25 @@ interface Props {
  * for. A demonstration that cannot be built removes itself rather than leaving
  * an empty box under a heading.
  */
-export default function FaultDemoPanel({ flaw, racket, own }: Props) {
+export default function FaultDemoPanel({ flaw, miss, racket, own }: Props) {
   const [demo, setDemo] = useState<FaultDemo | null | undefined>(undefined)
   // The player's own serve, only where it had this fault: otherwise the model's stays.
-  const mine = useMemo(() => (own && judgeServe(own, flaw) === 'named' ? swingOf(own) : undefined), [own, flaw])
+  const mine = useMemo(() => (own && flaw && judgeServe(own, flaw) === 'named' ? swingOf(own) : undefined), [own, flaw])
 
   useEffect(() => {
     let live = true
     import('../lib/faultDemo')
-      .then(({ faultDemo }) => live && setDemo(faultDemo(flaw, racket) ?? null))
+      .then(({ faultDemo, missDemo }) => live && setDemo((flaw ? faultDemo(flaw, racket) : miss ? missDemo(miss, racket) : undefined) ?? null))
       .catch(() => live && setDemo(null))
     return () => {
       live = false
     }
-  }, [flaw, racket])
+  }, [flaw, miss, racket])
 
   if (demo === null) return null
   return (
     <div className="fault-demo">
-      {demo && mine && own ? (
+      {demo && mine && own && flaw ? (
         /*
          * "This fault" is the player's own (Mirror M3.3): their serve held at
          * the moment the fault is read at, the part in red, at its own scale,

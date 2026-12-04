@@ -8,7 +8,7 @@ import type { DrillCheck } from '../../lib/analysis/progressions'
 import { CHECK_SERVES, drillCheckLine, filmable, stepCheckLine } from '../../lib/analysis/progressions'
 import type { Analysis } from '../../lib/analysis/types'
 import type { Session } from '../../lib/storage/db'
-import { hasDemo } from '../../lib/faultDemoDials'
+import { hasDemo, hasMissDemo } from '../../lib/faultDemoDials'
 import { COST_NAME, fromLine } from '../../lib/analysis/lessons'
 import { ladderOfFix, lessonOfFix } from '../../lib/analysis/fixPlan'
 import type { MissKey } from '../../lib/analysis/missCoaching'
@@ -131,6 +131,8 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
       {ladder?.confirm && <p className="drill-note">{ladder.confirm}</p>}
 
       {hasDemo(flaw) && <FaultDemoPanel flaw={flaw} racket={racket} own={own} />}
+      {/* A miss's own demo, where its ladder has no fault's (Summit S2.4). */}
+      {!flaw && hasMissDemo(miss) && <FaultDemoPanel miss={miss} racket={racket} />}
 
       {!check && ladder && onLadder && (
         <div className="drill-check">
