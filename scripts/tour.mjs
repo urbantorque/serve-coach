@@ -339,7 +339,8 @@ function measure() {
   const limeActions = controls.filter((el) => {
     if (!onFirst(el)) return false
     const s = getComputedStyle(el)
-    return s.backgroundColor === LIME || /205, 249, 74|220, 255, 102|224, 255, 110/.test(s.backgroundImage)
+    // Hovered, a primary is --lime-bright: the mouse rests where the last tap was (S1 close).
+    return s.backgroundColor === LIME || /224, 255, 110/.test(s.backgroundColor) || /205, 249, 74|220, 255, 102|224, 255, 110/.test(s.backgroundImage)
   }).length
   // Text under the 14 px floor that a player reads (not hidden, not empty).
   const small = new Set()
@@ -476,7 +477,9 @@ function measure() {
     const held = marked
       .filter((el) => el.dataset.first === kind)
       .some((el) => {
-        const r = el.getBoundingClientRect()
+        // A player's picture is its stage: the rows under it (its controls,
+        // moments, caption) grew past a quarter of the section (S1 close).
+        const r = (kind === 'picture' && el.querySelector('.player-stage')) ? el.querySelector('.player-stage').getBoundingClientRect() : el.getBoundingClientRect()
         const end = inFixed(el) ? innerHeight : foot
         if (kind === 'picture') return r.top >= -1 && Math.min(r.bottom, end) - r.top >= 0.75 * r.height
         return r.top >= -1 && r.bottom <= end + 1
