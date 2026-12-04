@@ -35,21 +35,25 @@
 import {
   CHECK_SERVES,
   checkDrill,
+  isMiss,
   judgeServe,
+  ladderOf,
   lastSeverity,
-  progressionFor,
   rungFor,
   startingRung,
   stepCheckLine,
+  type FixKey,
   type Progression,
   type Step,
 } from './analysis/progressions'
 import type { FlawId } from './analysis/flaws'
+import type { MissKey } from './analysis/missCoaching'
+import { goalOfFix } from './fixGoal'
 import { MAX_PLAN } from './analysis/verdict'
 import { cue } from './analysis/voice'
 import type { Drill } from './analysis/types'
 import { courtPlan, type CourtBlock, type CourtMinutes } from './courtPlan'
-import { GRADUATION_TRIPS, graduation, type Graduation } from './graduation'
+import { GRADUATION_TRIPS, fixName, graduation, type Graduation } from './graduation'
 import { SPEED_PLACEMENT } from './placement'
 import { CADENCE_GAP_MS, CADENCE_WORDS, inferCadence, type Visitable } from './progress'
 import { aboutSpeed, defaultSpeedUnit, type SpeedUnit } from './speedCopy'
@@ -57,13 +61,21 @@ import { apart, speedByTrip, type SpeedSummary } from './speedTrend'
 import type { ServeTag, Session } from './storage/db'
 import type { TripRecord } from './storage/ledger'
 import type { Cadence, Prefs } from './storage/prefs'
-import { drilledFault, weekPlan, type WeekItem, type WeekPlan } from './weekPlan'
+import { drilledFault, fixOf, weekPlan, type WeekItem, type WeekPlan } from './weekPlan'
 import { MIN_TAGGED, clearlyMoreIn, inLine, secondInByTrip, type InRate } from './secondServe'
 
 /** The range a speed goal has to clear: one trip's typical first serve. */
 export type SpeedRange = Pick<SpeedSummary, 'ms' | 'low' | 'high' | 'at'>
 
-export type Goal = { kind: 'fault'; flaw: FlawId } | { kind: 'speed'; from: SpeedRange } | { kind: 'second'; from: InRate }
+/**
+ * What a programme works toward. A miss (Summit S2.7) is a card row's, as the
+ * report's first fix can be, walked up its own ladder and judged by its row.
+ */
+export type Goal =
+  | { kind: 'fault'; flaw: FlawId }
+  | { kind: 'miss'; miss: MissKey }
+  | { kind: 'speed'; from: SpeedRange }
+  | { kind: 'second'; from: InRate }
 
 export type WeekState = 'done' | 'current' | 'upcoming'
 
@@ -101,6 +113,8 @@ export interface Programme {
   startedAt?: number
   /** On a speed goal: what the figures are and are not. */
   note?: string
+  /** On a miss: what the report saw, as Today says a fault's (Voice V1.2). */
+  because?: string
   cadence: Cadence
   weeks: ProgrammeWeek[]
   /** The row being worked on. */
@@ -120,7 +134,7 @@ export interface Programme {
    * ladder moves only on the player's say-so, so the programme waits for it;
    * these are `moveLadder`'s arguments.
    */
-  moveUp?: { flaw: FlawId; from: number; to: number }
+  moveUp?: { flaw: FixKey; from: number; to: number }
   /** A retired fault due its re-check on this trip, from the week plan. */
   recheck?: WeekPlan['recheck']
   /** The week plan with the goal's drill first: what today is built from. */
@@ -211,13 +225,36 @@ const SECOND_DRILL: Drill = {
   reps: `${MIN_TAGGED} second serves or more`,
 }
 
-export const goalTitle = (goal: Goal): string =>
-  goal.kind === 'fault' ? GOAL_TITLE[goal.flaw] : goal.kind === 'speed' ? SPEED_TITLE : SECOND_TITLE
+/**
+ * A goal in plain words. A miss's are the cue its report's fix leads with, as
+ * Today has said them since Voice V1.2 ("Keep the racket speeding up"), from
+ * the newest report that led with it; else its ladder's own cue.
+ */
+export const goalTitle = (goal: Goal, sessions: readonly Session[] = []): string =>
+  goal.kind === 'fault'
+    ? GOAL_TITLE[goal.flaw]
+    : goal.kind === 'miss'
+      ? missWords(sessions, goal.miss).goal
+      : goal.kind === 'speed'
+        ? SPEED_TITLE
+        : SECOND_TITLE
+
+/** A miss's goal and its because line, from the newest report that led with it. */
+function missWords(sessions: readonly Session[], miss: MissKey): { goal: string; because?: string } {
+  const led = sessions.reduce<Session | undefined>((a, s) => (s.focus?.miss === miss && (!a || s.createdAt > a.createdAt) ? s : a), undefined)
+  if (led) return goalOfFix(led.focus)
+  return { goal: ladderOf(miss)?.say ?? fixName(miss) }
+}
 
 /** The patch that picks a goal: `writePrefs(chooseGoal(option.goal))`. */
 export function chooseGoal(goal: Goal, now: number = Date.now()): Pick<Prefs, 'goal'> {
   return {
-    goal: goal.kind === 'fault' ? { kind: 'fault', flaw: goal.flaw, startedAt: now } : { kind: goal.kind, startedAt: now },
+    goal:
+      goal.kind === 'fault'
+        ? { kind: 'fault', flaw: goal.flaw, startedAt: now }
+        : goal.kind === 'miss'
+          ? { kind: 'miss', miss: goal.miss, startedAt: now }
+          : { kind: goal.kind, startedAt: now },
   }
 }
 
@@ -267,14 +304,21 @@ function reading(
   }
 }
 
+type Picked =
+  | { kind: 'speed' | 'second'; startedAt: number }
+  | { kind: 'fault'; flaw: FlawId; startedAt: number }
+  | { kind: 'miss'; miss: MissKey; startedAt: number }
+
 /** The goal the player picked, when this build can still read it and it has a ladder to walk. */
-function picked(
-  prefs: Prefs,
-): { kind: 'speed' | 'second'; startedAt: number } | { kind: 'fault'; flaw: FlawId; startedAt: number } | undefined {
+function picked(prefs: Prefs, week?: WeekPlan): Picked | undefined {
   const g = prefs.goal
   if (!g || typeof g.startedAt !== 'number') return undefined
   if (g.kind === 'speed' || g.kind === 'second') return g
-  return g.kind === 'fault' && progressionFor(g.flaw as FlawId) ? (g as { kind: 'fault'; flaw: FlawId; startedAt: number }) : undefined
+  // A miss's ladder may not have loaded yet: the plan's own row for it stands in until it has.
+  if (g.kind === 'miss') {
+    return isMiss(g.miss) && (ladderOf(g.miss) || week?.items.some((i) => i.miss === g.miss)) ? { kind: 'miss', miss: g.miss, startedAt: g.startedAt } : undefined
+  }
+  return g.kind === 'fault' && ladderOf(g.flaw as FlawId) ? (g as Picked) : undefined
 }
 
 /**
@@ -317,14 +361,20 @@ function secondFrom(seconds: readonly InRate[], startedAt: number): { from: InRa
   return { from, cleared: seconds.find((t) => t.at > from.at && clearlyMoreIn(t, from)) }
 }
 
-/** The first fault in the plan: the default goal. */
-const planFirst = (r: Reading): WeekItem | undefined => r.week?.items.find((i) => i.flaw)
+/** The first fix in the plan, a fault or a miss (Summit S2.7): the default goal. */
+const planFirst = (r: Reading): WeekItem | undefined => r.week?.items.find((i) => fixOf(i))
+
+/** A plan item's fix as a goal. */
+const goalOfItem = (item: WeekItem): Goal => (item.flaw ? { kind: 'fault', flaw: item.flaw } : { kind: 'miss', miss: item.miss! })
 
 /** The goal in force: the player's while it stands, then the plan's, then speed. */
 function goalNow(r: Reading): { goal: Goal; chosen: boolean; startedAt?: number } | undefined {
-  const choice = picked(r.prefs)
+  const choice = picked(r.prefs, r.week)
   if (choice?.kind === 'fault' && !graduation(r.pool, choice.flaw)) {
     return { goal: { kind: 'fault', flaw: choice.flaw }, chosen: true, startedAt: choice.startedAt }
+  }
+  if (choice?.kind === 'miss' && !graduation(r.pool, choice.miss)) {
+    return { goal: { kind: 'miss', miss: choice.miss }, chosen: true, startedAt: choice.startedAt }
   }
   if (choice?.kind === 'second' && r.seconds.length) {
     const at = secondFrom(r.seconds, choice.startedAt)
@@ -335,12 +385,12 @@ function goalNow(r: Reading): { goal: Goal; chosen: boolean; startedAt?: number 
     if (!at.cleared) return { goal: { kind: 'speed', from: range(at.from) }, chosen: true, startedAt: choice.startedAt }
   }
   const first = planFirst(r)
-  if (first?.flaw) return { goal: { kind: 'fault', flaw: first.flaw }, chosen: false }
+  if (first) return { goal: goalOfItem(first), chosen: false }
   return r.trips.length ? { goal: { kind: 'speed', from: range(speedRun(r.trips).from) }, chosen: false } : undefined
 }
 
 /** Whether the newest basket of a fault's judged serves in a stretch of time reaches its ladder's bar. */
-export function basketPassed(pool: readonly Session[], flaw: FlawId, since = -Infinity, until = Infinity): boolean {
+export function basketPassed(pool: readonly Session[], flaw: FixKey, since = -Infinity, until = Infinity): boolean {
   const judged = pool
     .filter((s) => s.createdAt >= since && s.createdAt <= until && judgeServe(s, flaw) !== 'unread')
     .sort((a, b) => a.createdAt - b.createdAt)
@@ -349,7 +399,7 @@ export function basketPassed(pool: readonly Session[], flaw: FlawId, since = -In
 }
 
 /** The rung the player is on: the week plan's, so the two cannot disagree. */
-function rungNow(r: Reading, flaw: FlawId, ladder: Progression, item?: WeekItem): number {
+function rungNow(r: Reading, flaw: FixKey, ladder: Progression, item?: WeekItem): number {
   return item?.step ? item.step.at - 1 : rungFor(flaw, ladder, r.prefs.ladder, lastSeverity(r.sessions, flaw))
 }
 
@@ -359,11 +409,12 @@ function rungNow(r: Reading, flaw: FlawId, ladder: Progression, item?: WeekItem)
  * only slight does not get to say step one is done. Once it has moved, the road
  * starts where the fault's first grade started it.
  */
-function startRung(r: Reading, flaw: FlawId, ladder: Progression, rung: number): number {
+function startRung(r: Reading, flaw: FixKey, ladder: Progression, rung: number): number {
   const stored = r.prefs.ladder?.[flaw]
   if (stored === undefined || !ladder.steps[stored]) return rung
+  // A miss has no grade, and starts where a medium fault does.
   const named = (s: Session) => s.diagnosis?.flaws.find((f) => f.flaw === flaw && f.detected)
-  const first = [...r.sessions].sort((a, b) => a.createdAt - b.createdAt).find(named)
+  const first = isMiss(flaw) ? undefined : [...r.sessions].sort((a, b) => a.createdAt - b.createdAt).find(named)
   return Math.min(rung, startingRung(ladder, first && named(first)?.severity))
 }
 
@@ -382,13 +433,16 @@ const oneStep = (item: WeekItem): Progression => ({
 
 type Row = Omit<ProgrammeWeek, 'label' | 'from' | 'to'> & { trips: number }
 
+/** What a serve comes back as when it counts: without a fault, or a miss's row good (Summit S2.7). */
+const cleanWords = (miss: boolean) => (miss ? 'good' : 'without this fault')
+
 /** How the player will know a step is passed. */
-const knowLine = (ladder: Progression, step: Step): string =>
+const knowLine = (ladder: Progression, step: Step, miss = false): string =>
   step.check.by === 'engine'
-    ? `I’ll say so on the report when ${ladder.pass} of ${CHECK_SERVES} come back without this fault.`
+    ? `I’ll say so on the report when ${ladder.pass} of ${CHECK_SERVES} come back ${cleanWords(miss)}.`
     : 'You judge this one yourself. I have no served ball to read on this step.'
 
-const stepRow = (ladder: Progression, index: number, state: WeekState): Row => {
+const stepRow = (ladder: Progression, index: number, state: WeekState, miss = false): Row => {
   const step = ladder.steps[index]
   return {
     kind: 'step',
@@ -398,19 +452,19 @@ const stepRow = (ladder: Progression, index: number, state: WeekState): Row => {
     drill: step,
     check: cue(stepCheckLine(ladder, step)),
     filmed: step.check.by === 'engine',
-    know: knowLine(ladder, step),
+    know: knowLine(ladder, step, miss),
     trips: 1,
   }
 }
 
-const holdRow = (ladder: Progression, state: WeekState): Row => ({
+const holdRow = (ladder: Progression, state: WeekState, miss = false): Row => ({
   kind: 'hold',
   state,
   title: 'Keep it fixed for two sessions',
   drill: ladder.steps[ladder.steps.length - 1],
   check: `Film ${CHECK_SERVES} serves in each of two sessions.`,
   filmed: true,
-  know: `I call it fixed when ${ladder.pass} of your last ${CHECK_SERVES} serves come back without this fault, across two sessions.`,
+  know: `I call it fixed when ${ladder.pass} of your last ${CHECK_SERVES} serves come back ${cleanWords(miss)}, across two sessions.`,
   trips: GRADUATION_TRIPS,
 })
 
@@ -439,7 +493,7 @@ const speedRow = (from: SpeedRange, unit: SpeedUnit, state: WeekState): Row => (
 /** A ladder as rows, from the player's rung, with the last row left to the goal. */
 function ladderRows(
   r: Reading,
-  flaw: FlawId,
+  flaw: FixKey,
   ladder: Progression,
   rung: number,
   closing: (state: WeekState) => Row,
@@ -452,7 +506,7 @@ function ladderRows(
   const closed = rung === last && passed
   const rows: Row[] = []
   for (let i = startRung(r, flaw, ladder, rung); i <= last; i++) {
-    rows.push(stepRow(ladder, i, i < rung || closed ? 'done' : i === rung ? 'current' : 'upcoming'))
+    rows.push(stepRow(ladder, i, i < rung || closed ? 'done' : i === rung ? 'current' : 'upcoming', isMiss(flaw)))
   }
   rows.push(closing(closed ? 'current' : 'upcoming'))
   const canMove = rung < last && passed && ladder.steps[rung].check.by === 'engine'
@@ -461,24 +515,25 @@ function ladderRows(
 
 /** The plan with this item first, every other fix after it in the plan's own order. */
 function planWith(r: Reading, item: WeekItem): WeekPlan {
-  const rest = (r.week?.items ?? []).filter((i) => i.flaw !== item.flaw)
+  const rest = (r.week?.items ?? []).filter((i) => fixOf(i) !== fixOf(item))
   const from = r.week?.from ?? [...r.sessions].sort((a, b) => b.createdAt - a.createdAt)[0]
   return { graduated: [], ...r.week, from, items: [item, ...rest].slice(0, MAX_PLAN) }
 }
 
 /** The goal's item in the week plan, or one built from its ladder when the plan has moved past it. */
-function itemFor(r: Reading, flaw: FlawId): { item: WeekItem; ladder: Progression; rung: number } {
-  const planned = r.week?.items.find((i) => i.flaw === flaw)
-  // Only a fault off an old report can lack a ladder, and only the plan can hold one.
-  const ladder = progressionFor(flaw, planned?.axis) ?? oneStep(planned!)
+function itemFor(r: Reading, flaw: FixKey): { item: WeekItem; ladder: Progression; rung: number } {
+  const planned = r.week?.items.find((i) => fixOf(i) === flaw)
+  // Only a fault off an old report, or a miss before its ladder loads, can lack
+  // a ladder, and then only the plan can hold it (`picked` sees to that).
+  const ladder = ladderOf(flaw, planned?.axis) ?? oneStep(planned!)
   const rung = rungNow(r, flaw, ladder, planned)
   const step = ladder.steps[rung]
   return {
     ladder,
     rung,
     item: planned ?? {
-      title: GOAL_TITLE[flaw],
-      flaw,
+      title: isMiss(flaw) ? fixName(flaw) : GOAL_TITLE[flaw],
+      ...(isMiss(flaw) ? { miss: flaw } : { flaw }),
       drill: step,
       step: { at: rung + 1, of: ladder.steps.length },
       check: cue(stepCheckLine(ladder, step)),
@@ -544,11 +599,11 @@ export function programmeFor(
   if (!found) return undefined
   const { goal, chosen, startedAt } = found
 
-  const flaw = goal.kind === 'fault' ? goal.flaw : goal.kind === 'speed' ? speedWork(r) : secondWork(r)
+  const flaw: FixKey = goal.kind === 'fault' ? goal.flaw : goal.kind === 'miss' ? goal.miss : goal.kind === 'speed' ? speedWork(r) : secondWork(r)
   const { item, ladder, rung } = itemFor(r, flaw)
   const closing =
-    goal.kind === 'fault'
-      ? (state: WeekState) => holdRow(ladder, state)
+    goal.kind === 'fault' || goal.kind === 'miss'
+      ? (state: WeekState) => holdRow(ladder, state, goal.kind === 'miss')
       : goal.kind === 'speed'
         ? (state: WeekState) => speedRow(goal.from, r.unit, state)
         : (state: WeekState) => secondRow(goal.from, state)
@@ -571,8 +626,9 @@ export function programmeFor(
   const minutes = prefs.courtMinutes ?? DEFAULT_MINUTES
   const programme: Programme = {
     goal,
-    title: goalTitle(goal),
+    title: goalTitle(goal, r.sessions),
     why: whyLine(goal, chosen, r.unit),
+    ...(goal.kind === 'miss' && missWords(r.sessions, goal.miss).because ? { because: missWords(r.sessions, goal.miss).because } : {}),
     chosen,
     ...(startedAt !== undefined ? { startedAt } : {}),
     ...(goal.kind === 'speed' ? { note: SPEED_NOTE } : goal.kind === 'second' ? { note: SECOND_NOTE } : {}),
@@ -599,7 +655,7 @@ export function programmeFor(
  */
 export function todayFor(programme: Pick<Programme, 'goal' | 'plan'>, minutes: CourtMinutes): CourtBlock[] {
   const blocks = courtPlan(programme.plan, minutes)
-  if (programme.goal.kind === 'fault') return blocks
+  if (programme.goal.kind === 'fault' || programme.goal.kind === 'miss') return blocks
   const line =
     programme.goal.kind === 'speed'
       ? `Film ${CHECK_SERVES} first serves from the side for a speed.`
@@ -622,11 +678,13 @@ export function goalOptions(
   const r = reading(sessions, prefs, now, evidence, more)
   const inForce = goalNow(r)?.goal
   const out: GoalOption[] = []
+  const forceKey = inForce?.kind === 'fault' ? inForce.flaw : inForce?.kind === 'miss' ? inForce.miss : undefined
   for (const item of r.week?.items ?? []) {
-    if (!item.flaw || (inForce?.kind === 'fault' && inForce.flaw === item.flaw)) continue
+    if (!fixOf(item) || fixOf(item) === forceKey) continue
+    const goal = goalOfItem(item)
     out.push({
-      goal: { kind: 'fault', flaw: item.flaw },
-      title: GOAL_TITLE[item.flaw],
+      goal,
+      title: goalTitle(goal, r.sessions),
       line: item.step ? `Step ${item.step.at} of ${item.step.of}: ${item.drill.name}.` : `${item.drill.name}.`,
     })
   }
@@ -666,13 +724,15 @@ export function goalsReached(
   more: ProgrammeContext = {},
 ): GoalReached[] {
   const r = reading(sessions, prefs, now, evidence, more)
-  const choice = picked(prefs)
+  const choice = picked(prefs, r.week)
   const out: GoalReached[] = []
   for (const { flaw } of r.week?.graduated ?? []) {
     const held = graduation(r.pool, flaw)
     if (!held) continue
-    const wasGoal = (choice?.kind === 'fault' && choice.flaw === flaw) || drilledFault(r.pool, held.since, prefs.ladder) === flaw
-    if (wasGoal) out.push({ goal: { kind: 'fault', flaw }, title: GOAL_TITLE[flaw], at: held.since, graduation: held })
+    const chose = choice?.kind === 'fault' ? choice.flaw : choice?.kind === 'miss' ? choice.miss : undefined
+    const wasGoal = chose === flaw || drilledFault(r.pool, held.since, prefs.ladder) === flaw
+    const goal: Goal = isMiss(flaw) ? { kind: 'miss', miss: flaw } : { kind: 'fault', flaw }
+    if (wasGoal) out.push({ goal, title: goalTitle(goal, r.sessions), at: held.since, graduation: held })
   }
   if (choice?.kind === 'second' && r.seconds.length) {
     const at = secondFrom(r.seconds, choice.startedAt)

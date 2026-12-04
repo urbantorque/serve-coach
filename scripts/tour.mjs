@@ -217,7 +217,48 @@ const SCREENS = [
       await p.waitForTimeout(1200)
     },
   },
+  // A miss as a road of weeks (Summit S2.7): the first serve's session, then "No stop at the top" on Today and the path.
+  {
+    group: 'Today and Progress',
+    name: '11b-session-sheet-first',
+    title: "Today's session after a first serve",
+    url: '/?demo=real',
+    wait: 4000,
+    steps: async (p) => {
+      await p.getByRole('button', { name: 'Back' }).first().click()
+      await p.waitForTimeout(1800)
+      await p.getByText(/Start today.s session/).first().click()
+      await p.waitForTimeout(1200)
+    },
+  },
   { group: 'Today and Progress', name: '12-progress', title: 'Progress', url: '/?demo=history', wait: 2400, steps: openProgress },
+  {
+    group: 'Today and Progress',
+    name: '10c-today-miss',
+    title: 'Today, a miss as the goal',
+    url: '/?demo=guided-miss',
+    ready: '.glance-check',
+    wait: 2400,
+    steps: async (p) => {
+      await p.getByRole('button', { name: 'Back' }).first().click()
+      await p.waitForTimeout(1800)
+    },
+  },
+  {
+    group: 'Today and Progress',
+    name: '12c-progress-miss',
+    title: 'Progress, a miss on the serve path',
+    url: '/?demo=guided-miss',
+    ready: '.glance-check',
+    wait: 2400,
+    steps: async (p) => {
+      await p.getByRole('button', { name: 'Back' }).first().click()
+      await p.waitForTimeout(1800)
+      await openProgress(p)
+      await p.locator('details.progress-deeper > summary').first().click()
+      await p.waitForTimeout(800)
+    },
+  },
   // The six moments under the serve path (Summit S2.6), in "More detail".
   {
     group: 'Today and Progress',
@@ -267,6 +308,8 @@ const SCREENS = [
   { group: 'On court', name: '17-glance-move', title: 'The court screen, a fault moving', url: '/?demo=glance-move', ready: '.glance', wait: 2400 },
   // Ready on the set's drill line, which only a guided set draws.
   { group: 'On court', name: '18-guided', title: 'A guided set, four serves in', url: '/?demo=guided', ready: '.glance-check', wait: 2400 },
+  // A guided set on a miss (Summit S2.7): "No stop at the top", counted by its row.
+  { group: 'On court', name: '18b-guided-miss', title: 'A guided set on a miss, four serves in', url: '/?demo=guided-miss', ready: '.glance-check', wait: 2400 },
   { group: 'On court', name: '19-guided-done', title: 'A guided set, passed', url: '/?demo=guided-done', ready: '.glance-check', wait: 2400 },
 
   // Practice

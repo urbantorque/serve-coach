@@ -221,7 +221,8 @@ check('a guided set draws its step’s setup and its drill’s shape on the mode
   const glance = fs.readFileSync('src/screens/Glance.tsx', 'utf8')
   const shapeAt = glance.indexOf('const drillShape')
   assert(shapeAt > 0 && /guided && trip\?\.target && setStep && !laptop\(\)/.test(glance.slice(shapeAt, shapeAt + 200)), 'the picture isn’t kept to a set, on a phone')
-  assert(/DEMOS\[trip\.target\] \?/.test(glance.slice(shapeAt, shapeAt + 600)), 'the model isn’t kept to a fault it can show')
+  // A fault's or a miss's (Summit S2.7): only one the rig can pose.
+  assert(/\(isMiss\(trip\.target\) \? MISS_DEMOS\[trip\.target\] : DEMOS\[trip\.target\]\) \?/.test(glance.slice(shapeAt, shapeAt + 600)), 'the model isn’t kept to a fix it can show')
   const running = glance.indexOf('{!setOver && drillShape}')
   const tally = glance.indexOf('{tripCheck && (')
   const over = glance.indexOf('{setOver && drillShape}')

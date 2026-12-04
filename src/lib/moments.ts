@@ -28,11 +28,11 @@
  * trip that set a best says so and the fourth does not.
  */
 import { bodyBestLine, bodyBests } from './bests'
-import { judgeServe, progressionFor } from './analysis/progressions'
+import { isMiss, judgeServe, progressionFor, type FixKey } from './analysis/progressions'
 import { FLAWS, type FlawId } from './analysis/flaws'
 import { changeOf } from './analysis/realChange'
 import { cue } from './analysis/voice'
-import { FAULT_NAME, graduation } from './graduation'
+import { FAULT_NAME, fixName, graduation } from './graduation'
 import {
   CADENCE_GAP_MS,
   CADENCE_WORDS,
@@ -181,15 +181,16 @@ function derive(sessions: Session[], prefs: Prefs, now: number, evidence: readon
 
   const week = weekPlan(sessions, prefs.ladder, now, evidence)
   const reached = goalsReached(sessions, prefs, now, evidence, more)
-  const lineFor = (flaw: FlawId) => week?.graduated.find((g) => g.flaw === flaw)?.line
+  const lineFor = (flaw: FixKey) => week?.graduated.find((g) => g.flaw === flaw)?.line
   for (const goal of reached) {
-    if (goal.goal.kind === 'fault') {
+    if (goal.goal.kind === 'fault' || goal.goal.kind === 'miss') {
+      const fix = goal.goal.kind === 'fault' ? goal.goal.flaw : goal.goal.miss
       found.push({
         kind: 'goal',
-        key: `goal:${goal.goal.flaw}:${goal.at}`,
+        key: `goal:${fix}:${goal.at}`,
         at: goal.at,
         title: 'Goal reached',
-        body: lineFor(goal.goal.flaw)!,
+        body: lineFor(fix)!,
       })
     } else if (goal.cleared) {
       found.push({
@@ -215,11 +216,11 @@ function derive(sessions: Session[], prefs: Prefs, now: number, evidence: readon
 
   // The rest of the week plan's fixed faults: said in its words, and only the
   // faults it planned, so one named in passing cannot read as one beaten.
-  const goals = new Set(reached.map((g) => (g.goal.kind === 'fault' ? g.goal.flaw : undefined)))
+  const goals = new Set(reached.map((g) => (g.goal.kind === 'fault' ? g.goal.flaw : g.goal.kind === 'miss' ? g.goal.miss : undefined)))
   for (const { flaw, line } of week?.graduated ?? []) {
     const held = graduation(pool, flaw)
     if (!held || goals.has(flaw)) continue
-    found.push({ kind: 'fault', key: `fault:${flaw}:${held.since}`, at: held.since, title: 'Fault fixed', body: line })
+    found.push({ kind: 'fault', key: `fault:${flaw}:${held.since}`, at: held.since, title: isMiss(flaw) ? 'Fixed' : 'Fault fixed', body: line })
   }
 
   // A range above the holder's, and a holder to beat: a first reading is no record broken.
@@ -328,7 +329,8 @@ export function momentOn(
 /* ------------------------------------------------------------- a week back -- */
 
 export interface RecapFault {
-  flaw: FlawId
+  /** The fault, or a miss held in its band (Summit S2.7). */
+  flaw: FixKey
   /** Held across two trips that week, or named on fewer or more serves than before it. */
   moved: 'fixed' | 'fewer' | 'more'
   line: string
@@ -370,13 +372,13 @@ function faultsMoved(sessions: Session[], prefs: Prefs, evidence: readonly Sessi
   const reports = sessions.filter(upTo)
   const practice = evidence.filter(upTo)
   const pool = [...reports, ...practice]
-  const fixed = new Set<FlawId>()
+  const fixed = new Set<FixKey>()
   const out: RecapFault[] = []
   for (const { flaw } of weekPlan(reports, prefs.ladder, to, practice)?.graduated ?? []) {
     const held = graduation(pool, flaw)
     if (!held || held.since < from) continue
     fixed.add(flaw)
-    out.push({ flaw, moved: 'fixed', line: cue(`${FAULT_NAME[flaw]}: not seen on ${held.clean} of your last ${held.read} serves.`) })
+    out.push({ flaw, moved: 'fixed', line: cue(`${fixName(flaw)}: ${isMiss(flaw) ? 'good' : 'not seen'} on ${held.clean} of your last ${held.read} serves.`) })
   }
   const era = currentRubricEra([...pool].sort((a, b) => a.createdAt - b.createdAt))
   for (const flaw of NAMED) {

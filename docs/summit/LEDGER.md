@@ -1025,7 +1025,86 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     another (1.83 kB), loaded on the tap. The entry stylesheet is 11.20 kB gzip
     (10.91), for the fold's rules, and the split sheets are unchanged at
     19.53 kB.
-- [ ] **S2.7 Every fix gets a road.**
+- [x] **S2.7 Every fix gets a road.**
+
+  - **`Goal` gains `kind: 'miss'`**, stored as `{ kind: 'miss', miss, startedAt }`
+    and read back by the restore. A serve is clean of a miss when its row is
+    inside its band (`judgeMiss` in `progressions.ts`). A row outside on
+    either side is not clean: past the band the other way is not the fix
+    either. A soft row (under `SOFT_MEASUREMENT`), a refused serve or a serve
+    with no row is not judged.
+  - **All 25 fixes, one road.** `FixKey` is a fault or a miss, and
+    `ladderOf` gives either one's ladder. That is 11 faults, 14 misses with
+    ladders of their own, and 7 that borrow a fault's. Through it each fix
+    gets:
+    - a goal with weeks up its own ladder and a closing hold week
+      (`programmeFor`). It is chosen for the player or picked, and offered
+      beside the faults;
+    - a guided set counted on its row: the court screen says "good on this
+      serve" or "not yet", with the six dots;
+    - a place on the serve path, in its row's part (`ROW_GROUP` and `groupOf`
+      in `faultOrder.ts`). The six moments mark that part too, which S2.6
+      couldn't;
+    - a goal reached once it passes its top step and holds over two
+      sessions.
+  - **"No stop at the top" first,** the owner's own example
+    (`loadRatio/high`). On Today it is "Keep the racket speeding up",
+    because "your racket pauses at the top of the swing", on "Start behind
+    your back", step 2 of 5. On Progress it is "The timing of the swing:
+    Working on, step 2 of 5". A goal's words come from the report that led
+    with it (`goalOfFix`), so a miss goal reads as the report did.
+  - **The landing's real serve** now gets that road too: "Bend the elbow" with
+    its weeks and "Start today's session", as a fault's first serve does. The
+    T1.8 fallback card is left for an older report that stored no miss. The
+    serve itself, under "Your last serves", still opens the report.
+  - **Kept out of the entry.** The misses' ladders live in the report's chunk
+    (`missCoaching`, about 27 kB), so `fixPlan.ts` registers `ladderForMiss`
+    when it loads. Today, Progress and the sheets fetch it with
+    `useMissLadders` and draw again. Until then a miss keeps the one step its
+    report stored, so Today is never blank while it loads.
+  - **The lesson sheet counts a miss's steps** as a fault's. It said a miss's
+    served steps moved on the player's word "when 4 of their reports no
+    longer name this", since nothing could count them. Now a filmed step
+    offers "Film serves to check it", which starts the guided set, and moves
+    up on its count. A step with no served ball still moves on the player's
+    word.
+  - **The model's pose for a miss** the rig can show (`MISS_DEMOS`, 8 of
+    them, from S2.4). It shows beside the court screen's line and the sheet's
+    drill row, as a fault's does.
+  - **What a miss doesn't get, on purpose:**
+    - no graduation card. Its before-and-after picture is drawn from a
+      fault's dial;
+    - no counting from a practice video, whose serves keep no rows to judge
+      it by (`evidence.ts`).
+  - **Looked at** on the real serve and the new `?demo=guided-miss`: Today,
+    the session sheet, Progress's path and six moments, and the court screen.
+    Both sizes, no console errors. The first look found the demo's serves
+    still carried the sample's primary fault, so Today led with the tossing
+    arm, and that was fixed. The markup changed by one line, a miss's
+    because-line in the house `next-meta`, and the web-design-guidelines pass
+    found nothing new.
+  - **Proof:** `missRoad.test.ts`:
+    - the registry is in once the report's module is;
+    - judging in band, out on either side, soft, refused, no row;
+    - "No stop at the top" as a goal with weeks, its set's intro, dots and
+      lines, its place on the path, a goal reached, picked and offered. Every
+      line it says passes the copy lint;
+    - all 25 fixes have a road, a set and a place;
+    - every posed miss has its pose at its moment;
+    - before the ladders load, a miss keeps its stored step.
+
+    `firstFixToday.test.ts` now holds the miss's goal card, the serve still
+    there to open, and the fallback for an older report. `missCoaching.test.ts`
+    holds the lesson's count and its "Film serves to check it".
+  - **The tour,** set `s2-road`: `10b-today-first` re-shot, and new shots
+    `10c-today-miss`, `11b-session-sheet-first`, `12c-progress-miss` and
+    `18b-guided-miss`, at both sizes, with no console errors.
+  - **The gate** passed whole.
+  - **Budgets:** the entry chunk is 379.17 kB (376.63), 128.84 kB gzip
+    (127.95). That pays for the plan, the programme, the path and the court
+    screen taking a fault or a miss, and the misses' groups; their ladders stay
+    in the report's chunk. The stylesheets are unchanged: 11.20 kB gzip for
+    the entry's, and 19.53 kB for the split sheets.
 - [ ] **S2.8 Fewer words, one voice.**
 
 ## Wave 3: a more accurate, robust and reliable read

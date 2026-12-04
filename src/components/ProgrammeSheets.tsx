@@ -7,6 +7,7 @@ import type { Session } from '../lib/storage/db'
 import { readPrefs, writePrefs, type Prefs } from '../lib/storage/prefs'
 import { Icon } from './primitives'
 import { filmable } from '../lib/analysis/progressions'
+import { fixOf } from '../lib/weekPlan'
 import { NEXT_TIME, lastPracticeLine } from '../lib/session/sessionCopy'
 import type { PracticeSession } from '../lib/session/session'
 import { CourtCard } from './CourtCard'
@@ -34,7 +35,7 @@ export function SessionBody({
   const first = programme.plan.items[0]
   const last = lastPracticeLine(practice)
   // A step with no served ball has no check to film (W5.2): its row films a plain serve, and says so.
-  const checks = !first || filmable(first.flaw, first.drill.name)
+  const checks = !first || filmable(fixOf(first), first.drill.name)
   /*
    * Each drill row's key position, and the player's own last serve by the
    * check (Mirror M2.4): the rows were minutes and names, with nothing shown.
@@ -47,8 +48,8 @@ export function SessionBody({
   const poseFor = (b: (typeof blocks)[number], i: number) => {
     if (b.kind === 'check') return ownCheck && lastServe ? <OwnPose session={lastServe} flaw={ownCheck} /> : null
     if (b.kind !== 'drill') return null
-    const flaw = itemAt(i)?.flaw
-    return flaw ? <ModelPose flaw={flaw} racket={racket} /> : null
+    const fix = fixOf(itemAt(i))
+    return fix ? <ModelPose flaw={fix} racket={racket} /> : null
   }
   const posed = blocks.some((b, i) => poseFor(b, i) !== null)
   /*

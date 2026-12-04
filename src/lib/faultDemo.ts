@@ -171,11 +171,12 @@ function demoOf(demo: DemoSpec, racket: 'left' | 'right'): FaultDemo | undefined
  * The lesson's "The fix" alone (Mirror M2.4): the clean model serve, from the
  * camera the fault is shown from, and the moment the fault is read at. For a
  * drill's key position drawn small, where the fault beside it isn't needed.
- * Every fix is the same clean serve, so one is built per camera and hand.
+ * Every fix is the same clean serve, so one is built per camera and hand. A
+ * miss with a demonstration of its own (S2.4) has its pose too (Summit S2.7).
  */
 const fixes = new Map<string, DemoServe | undefined>()
-export function fixPose(flaw: FlawId, racket: 'left' | 'right'): { serve: DemoServe; moment: PhaseId } | undefined {
-  const demo = DEMOS[flaw]
+export function fixPose(flaw: FlawId | MissKey, racket: 'left' | 'right'): { serve: DemoServe; moment: PhaseId } | undefined {
+  const demo = flaw.includes('/') ? MISS_DEMOS[flaw as MissKey] : DEMOS[flaw as FlawId]
   if (!demo) return undefined
   const cameraYaw = yawOf(demo)
   const key = `${cameraYaw}|${racket}`

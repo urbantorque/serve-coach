@@ -13,7 +13,7 @@
  *     bar of the fault the player came in drilling, as a trip's check does,
  *     and like it counts nothing for a step serves can't show (Summit S2.5).
  */
-import { CHECK_SERVES, lastSeverity, progressionFor, rungFor } from '../analysis/progressions'
+import { CHECK_SERVES, isMiss, lastSeverity, progressionFor, rungFor } from '../analysis/progressions'
 import type { FlawId } from '../analysis/flaws'
 import { SCORING_VERSION } from '../analysis/types'
 import type { Session } from '../storage/db'
@@ -48,8 +48,11 @@ export function sessionDrillCheck(
   rungs?: Partial<Record<string, number>>,
   movedAt?: Partial<Record<string, number>>,
 ): TripCheck | undefined {
-  const flaw: FlawId | undefined = drilledFault([...reports], practice.createdAt, rungs)
-  if (!flaw) return undefined
+  const drilled = drilledFault([...reports], practice.createdAt, rungs)
+  // A practice video keeps each serve's faults, not its card rows, so a miss
+  // has nothing here to count on (Summit S2.7): its check is on court.
+  if (!drilled || isMiss(drilled)) return undefined
+  const flaw: FlawId = drilled
   const ladder = progressionFor(flaw)
   if (!ladder) return undefined
   const since = movedAt?.[flaw] ?? -Infinity

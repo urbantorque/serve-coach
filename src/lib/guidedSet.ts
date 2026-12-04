@@ -20,13 +20,12 @@
  *
  * Pure, so every line it can say is tested against the copy rules.
  */
-import { CHECK_SERVES, filmable, progressionFor, type Judged } from './analysis/progressions'
-import type { FlawId } from './analysis/flaws'
+import { CHECK_SERVES, filmable, ladderOf, type FixKey, type Judged } from './analysis/progressions'
 import { tripCheckLine, type TripCheck } from './tripCheck'
 
 /** Said before the first countdown of a guided set: the step, the count, the cue. Never for a step with no served ball. */
-export function setIntro(flaw: FlawId, step: string): string | undefined {
-  const ladder = progressionFor(flaw)
+export function setIntro(flaw: FixKey, step: string): string | undefined {
+  const ladder = ladderOf(flaw)
   if (!ladder || !filmable(flaw, step)) return undefined
   return `${step}, ${CHECK_SERVES} serves. ${ladder.say}.`
 }
@@ -40,8 +39,8 @@ export const setDone = (check: TripCheck | undefined): boolean => !!check && che
  * `judged` is this serve against the drill's fault; `check` is the set so far,
  * this serve included, and absent when nothing in it could be judged yet.
  */
-export function repLine(flaw: FlawId, judged: Judged, check: TripCheck | undefined): string | undefined {
-  const ladder = progressionFor(flaw)
+export function repLine(flaw: FixKey, judged: Judged, check: TripCheck | undefined): string | undefined {
+  const ladder = ladderOf(flaw)
   if (!ladder) return undefined
   // A set counts toward a step with a served ball, so this is a ladder with none left (Summit S2.5).
   if (check?.self || (check && setDone(check))) return tripCheckLine(check)

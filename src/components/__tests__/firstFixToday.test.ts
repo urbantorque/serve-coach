@@ -4,9 +4,13 @@
  * Today's goal card is built from a named fault's ladder. A first serve whose
  * fix was a card row, the landing's own serve among them, left Today with a
  * score, "1 serve recorded" and no next step. This holds that Today now shows
- * that fix as the goal and its step as what's next on court, with one action
- * that opens the report; and that a planned goal, a refused clip or a serve
- * with nothing to fix never brings it.
+ * that fix as the goal and its step as what's next on court; and that a
+ * planned goal, a refused clip or a serve with nothing to fix never brings the
+ * fallback card.
+ *
+ * Since Summit S2.7 a miss has its own ladder and a road of weeks, so the
+ * landing's serve gets the goal card a fault gets, with today's session its
+ * one way in, and the fallback is left for an older report that kept no miss.
  */
 // @ts-expect-error - node's fs, and this project carries no @types/node
 import fsUntyped from 'fs'
@@ -47,19 +51,29 @@ const stored = (a: Analysis, id: string): Session => {
 
 heading('Today after a first serve')
 
-check('one stored serve whose fix had no fault: its fix is the goal, its step what’s next, one way in', () => {
+check('one stored serve whose fix had no fault: its fix is the goal, with weeks, its step what’s next, one way in', () => {
   const text = today([landing()])
   note(text.slice(text.indexOf('Your goal'), text.indexOf('Your goal') + 160))
   // A goal says what to do, and the because line says the miss (Voice V1.2).
   assert(text.includes('Your goal') && text.includes('Bend the elbow') && text.includes('Because your arm stays straight in the racket drop.'), 'Today has no goal from the fix')
   assert(text.includes('Next on court') && text.includes('Swing from behind your back'), 'Today has no step from the fix')
-  assert(text.includes('See how to do it'), 'Today has no way into the fix')
+  // Its own road (S2.7): weeks, and today's session the one way in.
+  assert(text.includes('Start today’s session') && text.includes('weeks left'), 'the miss has no road of weeks')
+  assert(!text.includes('See how to do it'), 'the fallback card doubled the goal')
 })
 
-check('after one serve Today says its score so far, never a typical score, and its card opens the report (T3.4)', () => {
+check('an older report that kept no miss still gets the fallback, one way into its fix', () => {
+  const old = { ...landing(), focus: { ...landing().focus, miss: undefined, row: undefined } }
+  const text = today([old])
+  assert(text.includes('Your goal') && text.includes('See how to do it'), 'an older report lost its way into the fix')
+  assert(!text.includes('Start today’s session'), 'a road with no ladder under it')
+})
+
+check('after one serve Today says its score so far, never a typical score, and the serve is there to open (T3.4)', () => {
   const one = today([landing()])
   assert(one.includes('score so far') && !one.includes('typical score'), 'one serve called typical')
-  assert(one.includes('See how to do it'), 'no way back to the report')
+  // Under "Your last serves", whose card opens the report, as a fault's first serve is.
+  assert(one.includes('Your last serves'), 'no way back to the report')
   const several = today(Array.from({ length: 3 }, (_, i) => ({ ...landing(), id: `serve-landing-${i}`, createdAt: Date.now() - (i + 1) * 3_600_000 })))
   assert(several.includes('typical score'), 'three serves and still not typical')
 })
@@ -72,9 +86,11 @@ check('a planned goal keeps its own card: the fallback never doubles it', () => 
 
 check('a refused clip or a serve with nothing to fix brings no fallback', () => {
   const refused = { ...landing(), triage: { status: 'rejected', reason: 'too_few_frames' } } as unknown as Session
-  assert(!today([refused]).includes('See how to do it'), 'a refused clip set a goal')
+  const refusedToday = today([refused])
+  assert(!refusedToday.includes('See how to do it') && !refusedToday.includes('Start today’s session'), 'a refused clip set a goal')
   const clean = { ...landing(), focus: { ...landing().focus, title: 'Keep serving like this', miss: undefined } }
-  assert(!today([clean]).includes('See how to do it'), 'nothing to fix set a goal')
+  const cleanToday = today([clean])
+  assert(!cleanToday.includes('See how to do it') && !cleanToday.includes('Start today’s session'), 'nothing to fix set a goal')
 })
 
 report()

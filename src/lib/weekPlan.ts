@@ -16,7 +16,8 @@
  * hierarchy, and a fault that graduates earns one line saying so, and what is
  * next. Every fourth trip after, it is re-checked.
  */
-import { progressionFor, stepCheckLine } from './analysis/progressions'
+import { isMiss, ladderOf, stepCheckLine, type FixKey } from './analysis/progressions'
+import type { MissKey } from './analysis/missCoaching'
 import { MAX_PLAN, causalPlan } from './analysis/verdict'
 import { cue } from './analysis/voice'
 import type { BodyAxis } from './analysis/axes'
@@ -37,6 +38,8 @@ export interface WeekItem {
   /** The fix, as the report titled it. */
   title: string
   flaw?: FlawId
+  /** The miss, for a fix from a card row (Summit S2.7). */
+  miss?: MissKey
   /** The drill for this week: the rung the player is on, or the report's own drill. */
   drill: Drill
   /** Where that rung sits, when the fix has a ladder. */
@@ -53,11 +56,14 @@ export interface WeekPlan {
   /** The report the plan came from. */
   from: Session
   items: WeekItem[]
-  /** Faults fixed lately, one line each (L3.4). */
-  graduated: { flaw: FlawId; line: string }[]
+  /** Faults fixed lately, one line each (L3.4), misses too (Summit S2.7). */
+  graduated: { flaw: FixKey; line: string }[]
   /** A retired fault due its re-check on this trip (L3.4). */
-  recheck?: { flaw: FlawId; line: string }
+  recheck?: { flaw: FixKey; line: string }
 }
+
+/** A plan entry's fix: its fault, or its miss (Summit S2.7). */
+export const fixOf = (entry: { flaw?: FlawId; miss?: MissKey } | undefined): FixKey | undefined => entry?.flaw ?? entry?.miss
 
 /** How many plan-bearing reports back a fault can be carried from. */
 export const PLAN_MEMORY = 12
@@ -94,9 +100,9 @@ export function weekPlan(
   }
   if (!bearing.length) return undefined
 
-  // Every fault any of those plans named, judged once against the history now.
-  const named = new Set(bearing.flatMap((b) => b.plan.map((e) => e.flaw)).filter((f): f is FlawId => !!f))
-  const fixed = new Map<FlawId, Graduation>()
+  // Every fix any of those plans named, judged once against the history now.
+  const named = new Set(bearing.flatMap((b) => b.plan.map(fixOf)).filter((f): f is FixKey => !!f))
+  const fixed = new Map<FixKey, Graduation>()
   for (const flaw of named) {
     const g = graduation(evidence.length ? [...sessions, ...evidence] : sessions, flaw)
     if (g) fixed.set(flaw, g)
@@ -105,31 +111,32 @@ export function weekPlan(
   // Oldest plan first, each newer one keeping what the one before still had.
   let carried: { entry: Entry; kept: boolean }[] = []
   for (const { plan } of [...bearing].reverse()) {
-    const fresh = new Set(plan.map((e) => e.flaw))
+    const fresh = new Set(plan.map(fixOf))
     carried = [
       ...plan.map((entry) => ({ entry, kept: false })),
-      // Only faults carry: a report with no diagnosis has a focus but no fault
-      // to graduate, so it would never leave.
-      ...carried.filter((c) => c.entry.flaw && !fresh.has(c.entry.flaw)).map((c) => ({ ...c, kept: true })),
+      // Only fixes that can graduate carry: a fault, or a miss read off its
+      // own row (Summit S2.7). A report with no diagnosis and no miss has a
+      // focus but nothing to graduate, so it would never leave.
+      ...carried.filter((c) => fixOf(c.entry) && !fresh.has(fixOf(c.entry))).map((c) => ({ ...c, kept: true })),
     ]
   }
   // The order at the player's level, as the newest report was judged (L3.9).
   const tier = bearing[0].session.triage?.tier?.current
   const open = carried
-    .filter((c) => !c.entry.flaw || !fixed.has(c.entry.flaw))
+    .filter((c) => !fixOf(c.entry) || !fixed.has(fixOf(c.entry)!))
     // Stable: the hierarchy decides, and within a part the newest plan's order.
-    .sort((a, b) => hierarchyIndex(a.entry.flaw, tier) - hierarchyIndex(b.entry.flaw, tier))
+    .sort((a, b) => hierarchyIndex(fixOf(a.entry), tier) - hierarchyIndex(fixOf(b.entry), tier))
     .slice(0, MAX_PLAN)
 
   const items = open.map((c) => {
     const item = itemFor(c.entry, rungs)
     // Said, so a fault the newest serve happened not to show does not read as
-    // a plan that forgot to update.
-    return c.kept
-      ? { ...item, kept: true, check: cue('Not seen on your last serve. Stay on this step until it holds across two trips.') }
-      : item
+    // a plan that forgot to update. Not of a miss: its row is read on every
+    // serve, and one that led with another fix may still have been out.
+    if (!c.kept) return item
+    return isMiss(fixOf(c.entry)) ? { ...item, kept: true } : { ...item, kept: true, check: cue('Not seen on your last serve. Stay on this step until it holds across two trips.') }
   })
-  const next = items[0]?.flaw
+  const next = fixOf(items[0])
 
   /*
    * One line per fault fixed lately: on the newest trip or the one before.
@@ -156,26 +163,27 @@ export function weekPlan(
 }
 
 function itemFor(entry: Entry, rungs?: Partial<Record<string, number>>): WeekItem {
-  const ladder = entry.flaw ? progressionFor(entry.flaw, entry.axis) : undefined
+  const key = fixOf(entry)
+  // A miss's own ladder (Summit S2.7), once the module that has it is in.
+  const ladder = key ? ladderOf(key, entry.axis) : undefined
+  const fix = { title: entry.title, ...(entry.flaw ? { flaw: entry.flaw } : {}), ...(entry.miss && !entry.flaw ? { miss: entry.miss } : {}) }
   if (!ladder) {
     return {
-      title: entry.title,
-      flaw: entry.flaw,
+      ...fix,
       drill: entry.drill,
       check: cue('Film your next serve and see whether this reading moves.'),
     }
   }
   // The rung the player chose, when it is one this ladder has; otherwise the
   // rung the report's own drill sits on, by name, since it has been stored.
-  const stored = entry.flaw ? rungs?.[entry.flaw] : undefined
+  const stored = key ? rungs?.[key] : undefined
   const own = ladder.steps.findIndex((s) => s.name === entry.drill.name)
   const rung =
     stored !== undefined && Number.isInteger(stored) && stored >= 0 && stored < ladder.steps.length
       ? stored
       : Math.max(0, own)
   return {
-    title: entry.title,
-    flaw: entry.flaw,
+    ...fix,
     drill: ladder.steps[rung],
     step: { at: rung + 1, of: ladder.steps.length },
     ...(entry.axis ? { axis: entry.axis } : {}),
@@ -194,7 +202,7 @@ export function drilledFault(
   sessions: Session[],
   before: number,
   rungs?: Partial<Record<string, number>>,
-): FlawId | undefined {
+): FixKey | undefined {
   const earlier = sessions.filter((s) => s.createdAt < before)
-  return weekPlan(earlier, rungs, before)?.items[0]?.flaw
+  return fixOf(weekPlan(earlier, rungs, before)?.items[0])
 }

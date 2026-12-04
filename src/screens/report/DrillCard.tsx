@@ -17,10 +17,6 @@ import { GOAL_TITLE } from '../../lib/programme'
 
 type PlanItem = Analysis['focus']
 
-/** A miss's served step: filmed, and passed by the player against the reports. */
-const missStepLine = (ladder: { pass: number }) =>
-  `Film ${CHECK_SERVES} serves on this step, and move up when ${ladder.pass} of their reports no longer name this.`
-
 interface Props {
   item: PlanItem
   racket: 'left' | 'right'
@@ -64,11 +60,11 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
   const key = flaw ?? miss
   const lesson = lessonOfFix(item, miss)
   /*
-   * A miss's served steps aren't counted from a filmed basket yet: the checks
-   * judge a named fault. So the player moves up on any of its steps, against
-   * its reports, and the bar says so rather than promising a count.
+   * Only a step the player checks themselves moves on their word. A miss's
+   * served steps were too, until its row could judge a serve (Summit S2.7):
+   * now they are counted and passed as a fault's are.
    */
-  const selfMoved = (step: { check: { by: string } }) => step.check.by === 'self' || !flaw
+  const selfMoved = (step: { check: { by: string } }) => step.check.by === 'self'
 
   const move = (to: number) => {
     if (!key || !onLadderStep) return
@@ -95,7 +91,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
       {check && (
         <div className="drill-check">
           <p>{now ?? drillCheckLine(check)}</p>
-          {onLadderStep && flaw && movedTo === undefined && ladder && (
+          {onLadderStep && key && movedTo === undefined && ladder && (
             <>
               {check.outcome === 'passed' && rung < ladder.steps.length - 1 && (
                 <button className="btn btn--primary btn--full" onClick={() => move(rung + 1)}>
@@ -136,7 +132,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
 
       {!check && ladder && onLadder && (
         <div className="drill-check">
-          <p>{now ?? (flaw || ladder.steps[rung].check.by === 'self' ? stepCheckLine(ladder, ladder.steps[rung]) : missStepLine(ladder))}</p>
+          <p>{now ?? stepCheckLine(ladder, ladder.steps[rung])}</p>
           {onLadderStep && key && movedTo === undefined && selfMoved(ladder.steps[rung]) && rung < ladder.steps.length - 1 && (
             <button className="btn btn--ghost btn--full" onClick={() => move(rung + 1)}>
               I can do this, move up a step
@@ -148,7 +144,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
       {season}
 
       {/* Only a step with a served ball to read (W5.2): the rest the player checks themselves, above. */}
-      {onFilmCheck && filmable(flaw, drill.name) && (
+      {onFilmCheck && filmable(key, drill.name) && (
         <button className="btn btn--primary btn--big btn--full" onClick={onFilmCheck}>
           <Icon name="camera" size={20} />
           Film serves to check it
@@ -194,11 +190,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
           <p className="drill-note">
             <strong>Watch for:</strong> <Cue text={ladder.mistake} />
           </p>
-          <p className="drill-note">
-            {flaw
-              ? `For a step you film, you move up when ${ladder.pass} of ${CHECK_SERVES} serves show none of this fault.`
-              : missStepLine(ladder)}
-          </p>
+          <p className="drill-note">For a step you film, you move up when {ladder.pass} of {CHECK_SERVES} serves show none of this fault.</p>
         </details>
       )}
     </div>

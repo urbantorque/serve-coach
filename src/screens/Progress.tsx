@@ -63,7 +63,8 @@ import { FaultGrid, InRateBars, LoadBars, ScoreRibbon } from '../components/Prog
 import { exampleSeason } from '../lib/exampleSeason'
 import MilestoneTrackView from '../components/MilestoneTrack'
 import { milestoneTrack, momentumLine } from '../lib/milestones'
-import { weekPlan } from '../lib/weekPlan'
+import { fixOf, weekPlan } from '../lib/weekPlan'
+import { useMissLadders } from '../components/useMissLadders'
 import type { PracticeSession } from '../lib/session/session'
 import { SERVE_NUMBER_LABEL } from '../lib/serveTagCopy'
 import { serveLoad } from '../lib/serveLoad'
@@ -164,7 +165,10 @@ function ProgressBody({
   views,
 }: Props & { views?: ReactNode }) {
   const form = useMemo(() => buildProgress(sessions, undefined, ledger), [sessions, ledger])
-  const path = useMemo(() => servePath(sessions, ladder), [sessions, ladder])
+  // A miss's place on the path is worked out again once its ladder is in (Summit S2.7).
+  const ladders = useMissLadders()
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `ladders` changes what `servePath` reads
+  const path = useMemo(() => servePath(sessions, ladder), [sessions, ladder, ladders])
   const bests = useMemo(() => bodyBests(sessions, form?.serveType), [sessions, form])
   const profile = useMemo(() => {
     if (!form) return undefined
@@ -177,10 +181,11 @@ function ProgressBody({
     return (week?.graduated ?? [])
       .map((x) => {
         const g = graduation(sessions, x.flaw)
-        return g ? graduationCard(sessions, g, week?.items[0]?.flaw) : undefined
+        return g ? graduationCard(sessions, g, fixOf(week?.items[0])) : undefined
       })
       .filter((c): c is NonNullable<typeof c> => c !== undefined)
-  }, [sessions, ladder])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- as `path`
+  }, [sessions, ladder, ladders])
   const track = useMemo(() => milestoneTrack(sessions, tags, ledger), [sessions, tags, ledger])
   const moved = useMemo(() => (form ? momentumLine(form, track) : undefined), [form, track])
   const streak = useMemo(() => streakLine(sessions, Date.now(), { ledger, cadence, practice: practiceSessions }), [sessions, ledger, cadence, practiceSessions])
@@ -545,7 +550,7 @@ function ProgressBody({
             {/* Why the parts go in this order, beside the six moments, the latest fix marked (Summit S2.6). */}
             <SixMomentsFold
               racket={latest?.handedness ?? 'right'}
-              fix={latest && { moment: faultMoment(latest.fundamentals, latest.focus.flaw) ?? latestPhase, flaw: latest.focus.flaw }}
+              fix={latest && { moment: faultMoment(latest.fundamentals, latest.focus.flaw) ?? latestPhase, flaw: latest.focus.flaw, miss: latest.focus.miss }}
               tier={latest?.triage?.tier?.current}
             />
           </div>

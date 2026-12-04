@@ -20,7 +20,7 @@ import { previewSupported } from './lib/framing/access'
 import { withTransition } from './components/viewTransition'
 import { leaveForHome } from './components/runDecisions'
 import { forgetAll } from './lib/analysisCache'
-import type { FlawId } from './lib/analysis/flaws'
+import type { FixKey } from './lib/analysis/progressions'
 import { faultMoveOnTrip, rotationMoveOnTrip, scoreMoveAgainst, scoringVersionOf, streakLine, typeOf } from './lib/progress'
 import { bestPriorTo } from './lib/bestServe'
 import { selfRead } from './lib/selfRead'
@@ -245,7 +245,7 @@ export default function App() {
   const [prefs, setPrefs] = useState<Prefs>(readPrefs)
 
   /** The drill a week-plan "Check this drill" tap chose (N1.4), until it moves. */
-  const [checkTarget, setCheckTarget] = useState<{ flaw: FlawId; drill: string }>()
+  const [checkTarget, setCheckTarget] = useState<{ flaw: FixKey; drill: string }>()
 
   /** The player moving a fault's ladder a rung, from the report. */
   const moveLadder = useCallback((flaw: string, step: number, from?: number) => {
@@ -762,7 +762,7 @@ export default function App() {
               onOpenPracticeSession={openPracticeSession}
               onFilm={startFilming}
               onCheckDrill={(flaw, drill) => {
-                setCheckTarget({ flaw: flaw as FlawId, drill })
+                setCheckTarget({ flaw: flaw as FixKey, drill })
                 setFilm({ rearm: false })
               }}
               onLadderStep={moveLadder}
@@ -944,7 +944,7 @@ export default function App() {
               ladder={prefs.ladder}
               onLadderStep={moveLadder}
               onFilmCheck={(flaw, drill) => {
-                setCheckTarget({ flaw: flaw as FlawId, drill })
+                setCheckTarget({ flaw: flaw as FixKey, drill })
                 captureAgain('framing')
               }}
               // From a reopened report too (N1.8): the glance reads the report,

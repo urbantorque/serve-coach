@@ -25,6 +25,8 @@ import { DeltaChip } from '../components/DeltaChip'
 import { deviceNoun } from '../lib/device'
 import type { InfoPageId } from '../lib/routes'
 import { useCan } from '../components/usePlan'
+import { useMissLadders } from '../components/useMissLadders'
+import { fixOf } from '../lib/weekPlan'
 import { MOVE_UP } from '../lib/phrases'
 
 const FirstRunStage = lazy(() => import('../components/FirstRunStage'))
@@ -166,15 +168,23 @@ export default function Home({
   const known = sessionsLoaded && sessions.length > 0
   const evidence = useMemo(() => sessionEvidence(practiceSessions), [practiceSessions])
   const more = useMemo(() => ({ tags, ledger, practice: practiceSessions }), [tags, ledger, practiceSessions])
-  const programme = useMemo(() => (known ? programmeFor(sessions, prefs, Date.now(), evidence, more) : undefined), [known, sessions, prefs, evidence, more])
+  // A miss's road is worked out again once its ladder is in (Summit S2.7).
+  const ladders = useMissLadders()
+  const programme = useMemo(
+    () => (known ? programmeFor(sessions, prefs, Date.now(), evidence, more) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `ladders` changes what the pure functions read
+    [known, sessions, prefs, evidence, more, ladders],
+  )
   // The newest report that asked for something, for Today when no goal is planned (Teach T1.8). A
   // refused clip asked for nothing, nor did a serve with nothing to fix (`pickFocus`'s own title).
   const firstFix = useMemo(
     () => (known ? sessions.find((s) => s.triage?.status !== 'rejected' && s.focus?.drill && s.focus.title !== 'Keep serving like this') : undefined),
     [known, sessions],
   )
-  const moments = useMemo(() => (known ? momentsFor(sessions, prefs, Date.now(), evidence, more) : []), [known, sessions, prefs, evidence, more])
-  const recap = useMemo(() => (known ? weekRecap(sessions, prefs, Date.now(), evidence, more) : undefined), [known, sessions, prefs, evidence, more])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- as `programme`
+  const moments = useMemo(() => (known ? momentsFor(sessions, prefs, Date.now(), evidence, more) : []), [known, sessions, prefs, evidence, more, ladders])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- as `programme`
+  const recap = useMemo(() => (known ? weekRecap(sessions, prefs, Date.now(), evidence, more) : undefined), [known, sessions, prefs, evidence, more, ladders])
   const form = useMemo(() => (known ? buildProgress(sessions, undefined, ledger) : undefined), [known, sessions, ledger])
   const track = useMemo(() => (known ? milestoneTrack(sessions, tags, ledger) : undefined), [known, sessions, tags, ledger])
   const moved = useMemo(() => (form ? momentumLine(form, track, 0) : undefined), [form, track])
@@ -360,7 +370,11 @@ export default function Home({
               {programme.title}
             </span>
             {/* The fault's own name, as the report and Progress say it (Teach T3.3). */}
-            {programme.goal.kind === 'fault' && <span className="next-meta">{becauseLine(programme.goal.flaw)}</span>}
+            {programme.goal.kind === 'fault' ? (
+              <span className="next-meta">{becauseLine(programme.goal.flaw)}</span>
+            ) : (
+              programme.because && <span className="next-meta">{programme.because}</span>
+            )}
             <span className="next-road" aria-label={`${current.label} of ${programme.weeks.length}`}>
               {programme.weeks.map((w) => (
                 <span key={w.label} className={`next-tick next-tick--${w.state}`} />
@@ -499,8 +513,9 @@ export default function Home({
               onFilmCheck={() => {
                 setSheet(null)
                 const first = programme.plan.items[0]
-                // A step with no served ball films a plain serve, with nothing counted for it (W5.2).
-                if (first?.flaw && filmable(first.flaw, first.drill.name)) onCheckDrill?.(first.flaw, first.drill.name)
+                const fix = fixOf(first)
+                // A step with no served ball films a plain serve, with nothing counted for it (W5.2). A miss is counted on its row (Summit S2.7).
+                if (fix && filmable(fix, first.drill.name)) onCheckDrill?.(fix, first.drill.name)
                 else onFilm()
               }}
             />

@@ -4,20 +4,20 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2903 lines in 178 files.
+2911 lines in 178 files.
 
 | Where | Files | Lines |
 |---|---|---|
 | The report | 7 | 200 |
 | Today | 1 | 38 |
 | Progress | 1 | 63 |
-| The court screen | 1 | 27 |
+| The court screen | 1 | 29 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 124 |
 | Shared components and sheets | 68 | 552 |
 | Coaching and grading tables | 27 | 1129 |
-| Other words from src/lib | 70 | 701 |
+| Other words from src/lib | 70 | 707 |
 
 ## The report
 
@@ -154,7 +154,6 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/screens/report/DrillCard.tsx
 
-- Film {…} serves on this step, and move up when {…} of their reports no longer name this.
 - Now on step {…} of {…}: {…}.
 - Step
 - of
@@ -168,7 +167,8 @@ each. `{…}` is a value filled in when the line is shown.
 - Every step to the goal
 - Too hard?
 - Watch for:
-- For a step you film, you move up when {…} of {…} serves show none of this fault.
+- For a step you film, you move up when
+- serves show none of this fault.
 
 ### src/screens/report/DrilledLine.tsx
 
@@ -357,6 +357,8 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/screens/Glance.tsx
 
+- good on this serve
+- not yet
 - gone on this serve
 - I couldn’t judge this one
 - the model
@@ -2802,10 +2804,14 @@ each. `{…}` is a value filled in when the line is shown.
 - the legs
 - the racket drop
 - the timing of the swing
-- {…}: not seen on {…} of your last {…} serves, over {…} sessions.
+- This part of your serve
+- not seen
+- {…}: {…} on {…} of your last {…} serves, over {…} sessions.
 - Next: {…}.
 - Keep filming to hold it.
-- Time to re-check {…}: film {…} serves and see if the fault stays away.
+- Time to re-check {…}: film {…} serves and see if {…}.
+- it stays good
+- the fault stays away
 
 ### src/lib/guidedSet.ts
 
@@ -2878,7 +2884,8 @@ each. `{…}` is a value filled in when the line is shown.
 - New best position
 - First serve filmed
 - Your history starts here. Film again next time you play and I can start comparing.
-- {…}: not seen on {…} of your last {…} serves.
+- {…}: {…} on {…} of your last {…} serves.
+- not seen
 - {…} came up less often.
 - {…} came up more often.
 - in one session
@@ -2980,11 +2987,12 @@ each. `{…}` is a value filled in when the line is shown.
 - Second serves, tagged
 - Serve a basket of second serves. After each, tap second serve and where it landed.
 - {…} second serves or more
-- I’ll say so on the report when {…} of {…} come back without this fault.
+- without this fault
+- I’ll say so on the report when {…} of {…} come back {…}.
 - You judge this one yourself. I have no served ball to read on this step.
 - Keep it fixed for two sessions
 - Film {…} serves in each of two sessions.
-- I call it fixed when {…} of your last {…} serves come back without this fault, across two sessions.
+- I call it fixed when {…} of your last {…} serves come back {…}, across two sessions.
 - Tag your second serves
 - Tag at least {…} second serves, and where each landed.
 - You will know when your second serves go in clearly more often than {…} in a session.

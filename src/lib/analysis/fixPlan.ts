@@ -20,7 +20,7 @@ import { METRICS } from './coaching'
 import type { FlawId } from './flaws'
 import { LESSONS, type Lesson } from './lessons'
 import { MISS_ALIASES, MISS_COACHING, missKey, type MissKey } from './missCoaching'
-import { drillForMetric, faultForMetric, missSide, progressionFor, rungFor, type MissSide, type Progression } from './progressions'
+import { drillForMetric, faultForMetric, missSide, progressionFor, registerMissLadders, rungFor, type MissSide, type Progression } from './progressions'
 import type { Severity } from './tiers'
 import { SOFT_MEASUREMENT } from './softness'
 import type { Analysis, Drill, Fundamental, PhaseId } from './types'
@@ -64,13 +64,16 @@ export function partsOf(plan: FixPlan): Record<'saw' | 'why' | 'feel' | 'steps' 
 /**
  * A miss's own ladder (Teach T1.2): written for it in `missCoaching.ts`, or the
  * fault's that its own line names (`MISS_ALIASES`). Borrowed, not shared: the
- * player's rung on it is the miss's, and nothing judges serves against that
- * fault for it, because the engine never named the fault on this serve.
+ * player's rung on it is the miss's, and its serves are judged by the miss's
+ * own row (Summit S2.7), never by the fault, which the engine didn't name.
  */
 export function ladderForMiss(miss: MissKey): Progression | undefined {
   const alias = MISS_ALIASES[miss]
   return alias ? progressionFor(alias) : MISS_COACHING[miss]?.ladder
 }
+
+// The first screen walks a miss's road through this lookup, once this module is in (Summit S2.7).
+registerMissLadders(ladderForMiss)
 
 /**
  * The ladder for a graded miss (Teach T1.1): the fault's, where the row shares

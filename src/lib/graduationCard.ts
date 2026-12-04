@@ -9,7 +9,7 @@
  * that was clean on it. Nothing here leaves the phone; the share button is
  * the only door, and the player opens it.
  */
-import { judgeServe } from './analysis/progressions'
+import { isMiss, judgeServe, type FixKey } from './analysis/progressions'
 import { STILL_EVIDENCE } from './analysis/stillEvidence'
 import { FAULT_NAME, graduationLine, type Graduation } from './graduation'
 import { filmstripPoses, poseFrameAt } from './storage/poseTrack'
@@ -117,8 +117,10 @@ export function stepPassPair(
 export function graduationCard(
   sessions: readonly Session[],
   g: Graduation,
-  next?: FlawId,
+  next?: FixKey,
 ): GraduationCard | undefined {
+  // A miss has no keyframe of its own to draw it at (Summit S2.7): its line says it.
+  if (isMiss(g.flaw)) return undefined
   const pair = beforeAfter(sessions, g.flaw, g.since)
   if (!pair) return undefined
   return { flaw: g.flaw, name: FAULT_NAME[g.flaw], line: graduationLine(g, next), ...pair }

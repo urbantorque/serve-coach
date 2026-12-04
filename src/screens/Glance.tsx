@@ -11,9 +11,8 @@ import { scoreMoveCaption, scoreMoveWords, type ScoreMove } from '../lib/progres
 import { canMoveUp, tripCheckLine, tripDrillCheck } from '../lib/tripCheck'
 import CheckDots from '../components/CheckDots'
 import { repLine, setDone } from '../lib/guidedSet'
-import { judgeServe, progressionFor, rungFor } from '../lib/analysis/progressions'
+import { isMiss, judgeServe, ladderOf, rungFor, type FixKey } from '../lib/analysis/progressions'
 import SetupCourt from '../components/SetupCourt'
-import type { FlawId } from '../lib/analysis/flaws'
 import { beforeAfter } from '../lib/graduationCard'
 import FixedPair from '../components/FixedPair'
 import TermCue from '../components/TermCue'
@@ -23,11 +22,11 @@ import { onCourtDefault } from '../lib/framing/handsFree'
 import { defaultSpeedUnit, speedFigures, speedGlanceLine, speedRangeLine, speedSpokenLine } from '../lib/speedCopy'
 import '../styles/court.css'
 import { MOVE_UP } from '../lib/phrases'
-import { FAULT_NAME } from '../lib/graduation'
+import { fixName } from '../lib/graduation'
 import { refusalPicture } from '../lib/refusalPicture'
 import { courtMove } from '../lib/courtMove'
 import RefusalDiagram from '../components/RefusalDiagram'
-import { DEMOS } from '../lib/faultDemoDials'
+import { DEMOS, MISS_DEMOS } from '../lib/faultDemoDials'
 
 /** The serve itself beside its reading, on a laptop only (E5.7). */
 const GlanceFigure = lazy(() => import('../components/GlanceFigure'))
@@ -152,7 +151,7 @@ interface Props {
   /** The saved serves: for the trip's drill check (N1.3) and a passed step's before and after (N3.3). */
   history?: readonly Session[]
   /** What the trip check needs besides the history: the ladder, when it moved, a chosen drill (N1.4). */
-  trip?: { ladder?: Partial<Record<string, number>>; movedAt?: Partial<Record<string, number>>; target?: FlawId; drill?: string }
+  trip?: { ladder?: Partial<Record<string, number>>; movedAt?: Partial<Record<string, number>>; target?: FixKey; drill?: string }
 }
 
 export default function Glance({
@@ -189,7 +188,8 @@ export default function Glance({
   )
   const stepPair = useMemo(
     () =>
-      tripCheck?.outcome === 'passed' && history
+      // A miss has no keyframe pair to draw (Summit S2.7): its dots and line say it.
+      tripCheck?.outcome === 'passed' && history && !isMiss(tripCheck.flaw)
         ? beforeAfter([...history.filter((s) => s.id !== analysis.id), analysis as Session], tripCheck.flaw, tripCheck.since)
         : undefined,
     [tripCheck, history, analysis],
@@ -257,7 +257,9 @@ export default function Glance({
    * voice said "not yet" about the one being checked.
    */
   const setJudged = guided && trip?.target ? judgeServe(analysis as Session, trip.target) : undefined
-  const setLine = guided && trip?.target ? `${FAULT_NAME[trip.target]}: ${setJudged === 'clean' ? 'gone on this serve' : setJudged === 'named' ? 'still there' : 'I couldn’t judge this one'}` : undefined
+  // A miss is a row in its band or out of it (Summit S2.7), not a fault gone or still there.
+  const said = trip?.target && isMiss(trip.target) ? { clean: 'good on this serve', named: 'not yet' } : { clean: 'gone on this serve', named: 'still there' }
+  const setLine = guided && trip?.target ? `${fixName(trip.target)}: ${setJudged === 'clean' ? said.clean : setJudged === 'named' ? said.named : 'I couldn’t judge this one'}` : undefined
   /*
    * Under the fault, what to change on the next serve: the fault alone named a
    * problem from the fence and stopped there. Not in a guided set, where the
@@ -276,7 +278,7 @@ export default function Glance({
    * held at its moment, painted only when this serve had it. In a guided set
    * on court that is the set's fault; otherwise the first fix.
    */
-  const figureFix = court && setLine && trip?.target ? { title: FAULT_NAME[trip.target], flaw: trip.target } : first
+  const figureFix = court && setLine && trip?.target ? { title: fixName(trip.target), ...(isMiss(trip.target) ? {} : { flaw: trip.target }) } : first
   const figurePaint = court && setLine ? setJudged === 'named' : !!first
   /*
    * The why, said once (Mirror M5.1): not when the last serve on this trip
@@ -299,7 +301,7 @@ export default function Glance({
    * a fault the model can show. The model's box is drawn at once, so nothing
    * under it moves when it loads.
    */
-  const setLadder = guided && trip?.target ? progressionFor(trip.target) : undefined
+  const setLadder = guided && trip?.target ? ladderOf(trip.target) : undefined
   const setStep =
     tripCheck?.step ?? (setLadder && trip?.target ? setLadder.steps[rungFor(trip.target, setLadder, trip.ladder)]?.name : undefined)
   const drillShape =
@@ -309,7 +311,7 @@ export default function Glance({
         brief
         className="glance-drill"
         aside={
-          DEMOS[trip.target] ? (
+          (isMiss(trip.target) ? MISS_DEMOS[trip.target] : DEMOS[trip.target]) ? (
             <span className="glance-drill-model">
               <Suspense fallback={<span className="drill-pose" />}>
                 <ModelPose flaw={trip.target} racket={prefs.handedness ?? analysis.handedness ?? 'right'} />

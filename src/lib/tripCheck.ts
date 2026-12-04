@@ -23,8 +23,7 @@
  *
  * Pure. The glance draws it; `App.tsx` hands it the history.
  */
-import { CHECK_SERVES, checkDrill, currentDrillName, filmable, judgeServe, lastSeverity, progressionFor, rungFor, type DrillCheck, type Progression } from './analysis/progressions'
-import type { FlawId } from './analysis/flaws'
+import { CHECK_SERVES, checkDrill, currentDrillName, filmable, judgeServe, ladderOf, lastSeverity, rungFor, type DrillCheck, type FixKey, type Progression } from './analysis/progressions'
 import { tripsOf } from './progress'
 import type { Session } from './storage/db'
 import { drilledFault } from './weekPlan'
@@ -53,7 +52,7 @@ export interface TripCheck extends DrillCheck {
  * whichever it has, up to the first step a served ball can show. Otherwise it
  * is the player's own step, and one with no served ball is theirs to check.
  */
-export function countedStep(flaw: FlawId, ladder: Progression, rung: number, set?: { drill?: string }): { rung: number; self?: string } {
+export function countedStep(flaw: FixKey, ladder: Progression, rung: number, set?: { drill?: string }): { rung: number; self?: string } {
   if (set) {
     const chosen = set.drill === undefined ? -1 : ladder.steps.findIndex((s) => s.name === currentDrillName(set.drill!))
     const from = chosen >= 0 ? chosen : rung
@@ -70,8 +69,8 @@ export function tripDrillCheck(
   latest: Session,
   rungs?: Partial<Record<string, number>>,
   movedAt?: Partial<Record<string, number>>,
-  /** A drill the player chose to check from the week plan (N1.4), over the plan's top. */
-  target?: FlawId,
+  /** A drill the player chose to check from the week plan (N1.4), over the plan's top: a fault or a miss (Summit S2.7). */
+  target?: FixKey,
   /** The step chosen with it, which a guided set counts toward (Summit S2.5). */
   drill?: string,
 ): TripCheck | undefined {
@@ -83,9 +82,9 @@ export function tripDrillCheck(
   // this serve: the trip's own serves would otherwise move the target under
   // the player halfway through checking it.
   const primary = latest.triage?.status === 'ok' ? latest.triage.primary_flaw?.flaw : undefined
-  const flaw: FlawId | undefined = target ?? drilledFault(all, trip[0].createdAt, rungs) ?? primary
+  const flaw: FixKey | undefined = target ?? drilledFault(all, trip[0].createdAt, rungs) ?? primary
   if (!flaw) return undefined
-  const ladder = progressionFor(flaw)
+  const ladder = ladderOf(flaw)
   if (!ladder) return undefined
 
   const since = movedAt?.[flaw] ?? -Infinity

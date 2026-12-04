@@ -15,8 +15,9 @@
  * Stateless: worked out from the history every time, so a relapse — the fault
  * named again on enough of its newest serves — undoes a graduation by itself.
  */
-import { CHECK_SERVES, judgeServe, progressionFor } from './analysis/progressions'
-import { HIERARCHY, hierarchyFor } from './analysis/faultOrder'
+import { CHECK_SERVES, isMiss, judgeServe, ladderOf, type FixKey } from './analysis/progressions'
+import { groupOf, hierarchyFor } from './analysis/faultOrder'
+import { METRIC_SPECS } from './analysis/coachingCore'
 import type { FlawId } from './analysis/flaws'
 import { MIN_THEN_AND_NOW_GAP_MS, currentRubricEra, sameTrip, tripsOf } from './progress'
 import type { Session } from './storage/db'
@@ -55,15 +56,27 @@ export const PART_NAME: Record<string, string> = {
   contact: 'contact',
 }
 
-/** Where a fault sits in the hierarchy at a level: grip first, contact last (L3.9). */
-export const hierarchyIndex = (flaw: FlawId | undefined, tier?: number): number => {
+/**
+ * A fix's short name (Summit S2.7): a fault's, or a miss's row as the card
+ * names it, without the "Your": "Swing after the trophy".
+ */
+export function fixName(key: FixKey): string {
+  if (!isMiss(key)) return FAULT_NAME[key]
+  const label = METRIC_SPECS[key.slice(0, key.lastIndexOf('/'))]?.label.replace(/^Your /, '') ?? 'This part of your serve'
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+/** Where a fix sits in the hierarchy at a level: grip first, contact last (L3.9), a miss by its row's part. */
+export const hierarchyIndex = (flaw: FixKey | undefined, tier?: number): number => {
   const order = hierarchyFor(tier)
-  const i = flaw ? order.findIndex((g) => g.flaws.includes(flaw)) : -1
+  const group = groupOf(flaw)
+  const i = group ? order.findIndex((g) => g.group === group) : -1
   return i < 0 ? order.length : i
 }
 
 export interface Graduation {
-  flaw: FlawId
+  /** The fault, or the miss (Summit S2.7). */
+  flaw: FixKey
   /** Of the last `read` judged serves, how many came back clean. */
   clean: number
   read: number
@@ -74,7 +87,7 @@ export interface Graduation {
 }
 
 /** The serves a fault could be judged on, oldest first. */
-function judged(oldestFirst: Session[], flaw: FlawId): { at: number; clean: boolean }[] {
+function judged(oldestFirst: Session[], flaw: FixKey): { at: number; clean: boolean }[] {
   const out: { at: number; clean: boolean }[] = []
   for (const s of oldestFirst) {
     const v = judgeServe(s, flaw)
@@ -98,13 +111,13 @@ function tripsIn(run: { at: number }[]): number {
  * Over the current rubric era, every serve type: a fault is about the body,
  * and the bands each type is judged against are already in the verdicts.
  */
-export function graduation(sessions: readonly Session[], flaw: FlawId): Graduation | undefined {
+export function graduation(sessions: readonly Session[], flaw: FixKey): Graduation | undefined {
   return standing(sessions, flaw).held
 }
 
 /** Where a fault stands, for the serve path (L3.5). */
 export interface Standing {
-  flaw: FlawId
+  flaw: FixKey
   /** Serves it could be judged on, in the current rubric era. */
   judged: number
   /** Of its last `CHECK_SERVES` judged serves, how many named it. */
@@ -117,7 +130,7 @@ export interface Standing {
   heldBefore: boolean
 }
 
-export function standing(sessions: readonly Session[], flaw: FlawId): Standing {
+export function standing(sessions: readonly Session[], flaw: FixKey): Standing {
   const oldestFirst = currentRubricEra([...sessions].sort((a, b) => a.createdAt - b.createdAt))
   const serves = judged(oldestFirst, flaw)
   const recent = serves.slice(-CHECK_SERVES)
@@ -129,7 +142,7 @@ export function standing(sessions: readonly Session[], flaw: FlawId): Standing {
     heldBefore: false,
   }
   if (serves.length < CHECK_SERVES) return base
-  const pass = progressionFor(flaw)?.pass ?? CHECK_SERVES - 1
+  const pass = ladderOf(flaw)?.pass ?? CHECK_SERVES - 1
   const window = (end: number) => serves.slice(end - CHECK_SERVES + 1, end + 1)
   const holds = (end: number) => {
     const w = window(end)
@@ -161,10 +174,13 @@ const count = (n: number) => COUNT_WORDS[n] ?? String(n)
  * The one line a fixed fault earns, and what comes next in the serve path:
  * "Racket drop: clean on 5 of your last 6 serves, over two trips. Next: the toss."
  */
-export function graduationLine(g: Graduation, next?: FlawId): string {
-  const part = next ? PART_NAME[HIERARCHY[hierarchyIndex(next)]?.group] : undefined
+export function graduationLine(g: Graduation, next?: FixKey): string {
+  const group = groupOf(next)
+  const part = group ? PART_NAME[group] : undefined
+  // A miss is a row in its band, which "not seen" doesn't say (Summit S2.7).
+  const held = isMiss(g.flaw) ? 'good' : 'not seen'
   return (
-    `${FAULT_NAME[g.flaw]}: not seen on ${g.clean} of your last ${g.read} serves, over ${count(g.trips)} sessions. ` +
+    `${fixName(g.flaw)}: ${held} on ${g.clean} of your last ${g.read} serves, over ${count(g.trips)} sessions. ` +
     (part ? `Next: ${part}.` : 'Keep filming to hold it.')
   )
 }
@@ -196,4 +212,4 @@ export function recheckDue(
 
 /** What a re-check asks for. */
 export const recheckLine = (g: Graduation): string =>
-  `Time to re-check ${FAULT_NAME[g.flaw].toLowerCase()}: film ${CHECK_SERVES} serves and see if the fault stays away.`
+  `Time to re-check ${fixName(g.flaw).toLowerCase()}: film ${CHECK_SERVES} serves and see if ${isMiss(g.flaw) ? 'it stays good' : 'the fault stays away'}.`

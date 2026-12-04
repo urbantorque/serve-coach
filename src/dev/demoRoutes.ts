@@ -14,7 +14,7 @@ import type { View } from '../App'
 import { bandsFor, keyframeOverlay } from '../lib/analysis/analyze'
 import type { FaultMove } from '../lib/analysis/carryForward'
 import { buildConsistency, pairStills, type ServePairFrames } from '../lib/analysis/consistency'
-import { checkDrill, progressionFor } from '../lib/analysis/progressions'
+import { checkDrill, progressionFor, type FixKey } from '../lib/analysis/progressions'
 import type { FlawId } from '../lib/analysis/flaws'
 import type { Analysis } from '../lib/analysis/types'
 import type { PracticeLog, Session } from '../lib/storage/db'
@@ -31,7 +31,7 @@ export interface DemoContext {
   /** The object URL of a generated clip, so `App.tsx` can release it with the rest. */
   keepVideoUrl: (url: string) => void
   /** The drill a guided set is checking (C1.1), as "Film a check" sets it. */
-  setCheckTarget: (target: { flaw: FlawId; drill: string }) => void
+  setCheckTarget: (target: { flaw: FixKey; drill: string }) => void
 }
 
 /**
@@ -154,6 +154,37 @@ export async function runDemoRoute(
     })
     seedHistory({ sessions: serves, practice: [] })
     setCheckTarget({ flaw, drill: progressionFor(flaw)!.steps.find((s) => s.check.by === 'engine')!.name })
+    setView({ kind: 'glance', analysis: serves[serves.length - 1] })
+    return
+  }
+  /*
+   * A guided set on a miss (Summit S2.7): "No stop at the top", the owner's
+   * own example, four serves in. The sample serve with no fault named and its
+   * racket's pause read in its band, or past it where the stop shows.
+   */
+  if (demo === 'guided-miss') {
+    const [{ ladderForMiss }, { METRICS }] = await Promise.all([import('../lib/analysis/fixPlan'), import('../lib/analysis/coaching')])
+    const miss = 'loadRatio/high' as const
+    const ladder = ladderForMiss(miss)!
+    const base = sampleAnalysis()
+    const now = Date.now()
+    const serves = [...'cncn'].map((p, i) => {
+      const fundamentals = base.fundamentals?.map((f) => ({
+        ...f,
+        metrics: f.metrics.map((m) => (m.id === 'loadRatio' ? { ...m, value: p === 'n' ? 55 : 34, status: p === 'n' ? 'work' : 'great' } : m)),
+      }))
+      return {
+        ...base,
+        id: `guided-miss-${i}`,
+        createdAt: now - (3 - i) * 3 * 60_000,
+        fundamentals,
+        triage: { ...base.triage, primary_flaw: undefined },
+        diagnosis: { ...base.diagnosis, flaws: (base.diagnosis?.flaws ?? []).map((f) => ({ ...f, detected: false, severity: 'none' })) },
+        focus: { title: METRICS.loadRatio.title?.high ?? METRICS.loadRatio.label, why: METRICS.loadRatio.fix.high, drill: ladder.steps[1], miss, row: 'loadRatio' },
+      } as unknown as Session
+    })
+    seedHistory({ sessions: serves, practice: [] })
+    setCheckTarget({ flaw: miss, drill: ladder.steps.find((s) => s.check.by === 'engine')!.name })
     setView({ kind: 'glance', analysis: serves[serves.length - 1] })
     return
   }

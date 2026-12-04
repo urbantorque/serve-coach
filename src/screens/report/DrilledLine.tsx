@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import type { Analysis } from '../../lib/analysis/types'
 import { drillCheckLine } from '../../lib/analysis/progressions'
-import { FAULT_NAME } from '../../lib/graduation'
+import { fixName } from '../../lib/graduation'
 import { MOVE_UP } from '../../lib/phrases'
 
 /** The fault the player was drilling, when it has stopped being the first fix. */
@@ -23,7 +23,7 @@ export function DrilledLine({
   onLadderStep?: (flaw: string, step: number, from?: number) => void
 }) {
   const [moved, setMoved] = useState(false)
-  const name = FAULT_NAME[check.flaw]
+  const name = fixName(check.flaw)
   return (
     <div className="drill-check">
       <p>{moved ? `${name}: now on step ${rung + 2} of ${steps}, ${stepName}.` : `${name}, which you were drilling: ${drillCheckLine(check)}`}</p>

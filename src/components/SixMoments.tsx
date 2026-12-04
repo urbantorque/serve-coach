@@ -13,7 +13,7 @@
  */
 import { useMemo } from 'react'
 import { PHASE_COPY } from '../lib/analysis/phases'
-import { HIERARCHY, PART_WHY, hierarchyFor } from '../lib/analysis/faultOrder'
+import { PART_WHY, groupOf, hierarchyFor } from '../lib/analysis/faultOrder'
 import type { FlawId } from '../lib/analysis/flaws'
 import type { PhaseId } from '../lib/analysis/types'
 import { modelServe } from '../lib/faultDemo'
@@ -25,8 +25,8 @@ import Term from './Term'
 
 export interface SixMomentsProps {
   racket: 'left' | 'right'
-  /** The player's first fix: the moment it's read at, and its fault where it has one. */
-  fix?: { moment?: PhaseId; flaw?: FlawId }
+  /** The player's first fix: the moment it's read at, and its fault or miss where it has one (S2.7). */
+  fix?: { moment?: PhaseId; flaw?: FlawId; miss?: string }
   /** The player's level: at club level and below the racket drop comes before the legs (L3.9). */
   tier?: number
 }
@@ -45,7 +45,7 @@ export default function SixMoments({ racket, fix, tier }: SixMomentsProps) {
     [serve, racket],
   )
   const order = hierarchyFor(tier).filter((g) => PART_WHY[g.group])
-  const fixGroup = fix?.flaw ? HIERARCHY.find((g) => g.flaws.includes(fix.flaw!))?.group : undefined
+  const fixGroup = groupOf(fix?.flaw ?? fix?.miss)
 
   return (
     <div className="six">

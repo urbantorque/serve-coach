@@ -11,7 +11,7 @@
 import { useMemo } from 'react'
 import type { FlawId } from '../lib/analysis/flaws'
 import type { PhaseId } from '../lib/analysis/types'
-import { judgeServe } from '../lib/analysis/progressions'
+import { judgeServe, type FixKey } from '../lib/analysis/progressions'
 import { fixPose } from '../lib/faultDemo'
 import { swingOf, workParts, type Swing } from '../lib/figure/swing'
 import { faultMoment } from '../lib/lookFor'
@@ -23,7 +23,7 @@ const FIT = { height: 0.86, feet: 0.95 }
 /** "the trophy", "contact": the moment as the held frame's caption names it. */
 const at = (moment: PhaseId) => heldAt(moment).replace(/^Paused at /, '')
 
-export function ModelPose({ flaw, racket }: { flaw: FlawId; racket: 'left' | 'right' }) {
+export function ModelPose({ flaw, racket }: { flaw: FixKey; racket: 'left' | 'right' }) {
   const pose = useMemo(() => fixPose(flaw, racket), [flaw, racket])
   const swing = useMemo<Swing | undefined>(
     () => pose && { frames: pose.serve.frames, moments: Object.fromEntries(pose.serve.phases.map((p) => [p.id, p.frame])), racket },

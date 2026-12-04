@@ -49,7 +49,9 @@ import { FLAWS, MIN_EVIDENCE, type FlawId } from './flaws'
 import { ENGINE, POINTS, THREE_DEPTHS, selfChecked, served } from './ladderSteps'
 import { CARD_SIGNAL, SIGNALS, type Severity } from './tiers'
 import type { Triage } from './triage'
-import type { Drill, FundamentalId } from './types'
+import type { Drill, Fundamental, FundamentalId } from './types'
+import type { MissKey } from './missCoaching'
+import { SOFT_MEASUREMENT } from './softness'
 import { PASSED_STEP, STAY_ON_STEP, faultGone } from '../phrases'
 
 /**
@@ -489,7 +491,8 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
  * because a step passed on serves nobody could read is a step nobody passed.
  */
 export interface DrillCheck {
-  flaw: FlawId
+  /** The fault, or the miss (Summit S2.7). */
+  flaw: FixKey
   /** Serves the fault could be judged on. */
   read: number
   /** Of those, the ones it was not named on. */
@@ -502,7 +505,41 @@ export interface DrillCheck {
 /** A serve's verdict on one fault: clean, named, or not judged at all. */
 export type Judged = 'clean' | 'named' | 'unread'
 
-/** One serve against one fault — exported for graduation (L3.4), which counts the same way. */
+/**
+ * A fix, by its key (Summit S2.7): a fault the engine names, or a graded miss
+ * with no fault of its own, `metric/side` (`missCoaching.ts`).
+ *
+ * Eleven faults had a road: weeks up a ladder, a guided set, a place on the
+ * serve path. The misses had a lesson and then one row, "Film your next serve
+ * and see whether this reading moves", and a goal walked past them, the
+ * owner's own example among them: "No stop at the top". Everything that walks
+ * a ladder now takes either key.
+ */
+export type FixKey = FlawId | MissKey
+
+/** Whether a key is a miss's: a fault's never has a slash. */
+export const isMiss = (key: string | undefined): key is MissKey => key !== undefined && key.includes('/')
+
+/*
+ * The misses' ladders, once they've loaded (Summit S2.7). Their coaching is the
+ * report's (`fixPlan.ts`, about 27 kB), and the first screen's budget can't
+ * carry it, so `fixPlan.ts` hands its lookup here as it loads, and the app
+ * asks for that module at start. Until then a miss keeps the one row its report
+ * stored, and nothing is judged for the wait.
+ */
+let missLadders: ((miss: MissKey) => Progression | undefined) | undefined
+
+export function registerMissLadders(lookup: (miss: MissKey) => Progression | undefined): void {
+  missLadders = lookup
+}
+
+export const missLaddersReady = (): boolean => missLadders !== undefined
+
+/** A fix's ladder: the fault's, its first step the toss's axis where it has one, or the miss's own. */
+export function ladderOf(key: FixKey, axis?: BodyAxis): Progression | undefined {
+  return isMiss(key) ? missLadders?.(key) : progressionFor(key, axis)
+}
+
 /**
  * Whether a drill can be filmed as a check (W5.2): a step the app judges from a
  * served ball. A toss caught, a throw or a swing with no ball has nothing for
@@ -510,18 +547,34 @@ export type Judged = 'clean' | 'named' | 'unread'
  * is not doing. A drill that is not a ladder step is the fault's own, and is.
  */
 export function filmable(flaw: string | undefined, drill: string): boolean {
-  const step = flaw ? PROGRESSIONS[flaw as FlawId]?.steps.find((s) => s.name === currentDrillName(drill)) : undefined
+  const step = flaw ? ladderOf(flaw as FixKey)?.steps.find((s) => s.name === currentDrillName(drill)) : undefined
   return step?.check.by !== 'self'
 }
 
+/** One serve against one fix: exported for graduation (L3.4), which counts the same way. */
 export function judgeServe(
-  serve: { diagnosis?: Diagnosis; triage?: Triage },
-  flaw: FlawId,
+  serve: { diagnosis?: Diagnosis; triage?: Triage; fundamentals?: readonly Fundamental[] },
+  flaw: FixKey,
 ): Judged {
   if (serve.triage?.status !== 'ok') return 'unread'
+  if (isMiss(flaw)) return judgeMiss(serve.fundamentals, flaw)
   const finding = serve.diagnosis?.flaws.find((f) => f.flaw === flaw)
   if (!finding || !(finding.confidence >= MIN_EVIDENCE)) return 'unread'
   return finding.detected ? 'named' : 'clean'
+}
+
+/**
+ * One serve against a miss (Summit S2.7), by its own row: clean inside the
+ * band the report grades it on, and not clean outside it on either side. A
+ * swing that stopped at the top and now rushes has swapped one miss for
+ * another. A row too soft to grade (`SOFT_MEASUREMENT`), or not read at all,
+ * isn't counted either way, as a fault below its evidence isn't.
+ */
+function judgeMiss(fundamentals: readonly Fundamental[] | undefined, miss: MissKey): Judged {
+  const metric = miss.slice(0, miss.lastIndexOf('/'))
+  const row = fundamentals?.flatMap((f) => f.metrics).find((m) => m.id === metric)
+  if (!row?.ideal || !(row.confidence >= SOFT_MEASUREMENT)) return 'unread'
+  return missSide(row) ? 'named' : 'clean'
 }
 
 /**
@@ -533,10 +586,11 @@ export function judgeServe(
  * player is told to film more rather than told they failed.
  */
 export function checkDrill(
-  flaw: FlawId,
-  serves: { diagnosis?: Diagnosis; triage?: Triage }[],
+  flaw: FixKey,
+  serves: { diagnosis?: Diagnosis; triage?: Triage; fundamentals?: readonly Fundamental[] }[],
 ): DrillCheck | undefined {
-  const ladder = PROGRESSIONS[flaw]
+  // The ladder's own, never the toss's axis variant: the bar is the same.
+  const ladder = isMiss(flaw) ? ladderOf(flaw) : PROGRESSIONS[flaw]
   if (!ladder) return undefined
   const verdicts = serves.map((s) => judgeServe(s, flaw))
   const clean = verdicts.filter((v) => v === 'clean').length
@@ -601,7 +655,8 @@ export function startingRung(ladder: Progression, severity?: Severity): number {
  */
 export function lastSeverity(
   sessions: readonly { createdAt: number; diagnosis?: Diagnosis }[],
-  flaw: FlawId,
+  /** A miss has no grade of its own, and starts where a medium fault does. */
+  flaw: FixKey,
 ): Severity | undefined {
   let at = -Infinity
   let out: Severity | undefined

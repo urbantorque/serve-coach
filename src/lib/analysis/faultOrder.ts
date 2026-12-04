@@ -53,6 +53,35 @@ export const HIERARCHY: { group: string; flaws: FlawId[] }[] = [
 ]
 
 /**
+ * The part of the serve each graded miss belongs to (Summit S2.7), by its card
+ * row: where it sits on the serve path and in the order fixes go in. A row the
+ * hierarchy above has no fault for still has a part: the stop at the top is
+ * the swing's timing, a toss let go low is the toss.
+ */
+export const ROW_GROUP: Readonly<Record<string, string>> = {
+  releaseHeight: 'toss',
+  tossArmHold: 'toss',
+  contactBelowPeak: 'toss',
+  kneeBend: 'legs',
+  shoulderTilt: 'posture',
+  elbowAtDrop: 'drop',
+  handUnderElbow: 'drop',
+  dropToContact: 'drop',
+  dropDepth: 'drop',
+  loadRatio: 'sequence',
+  armExtension: 'contact',
+  contactHeight: 'contact',
+  ballContactHeight: 'contact',
+}
+
+/** A fix's part of the serve: a fault's group, or a miss's row's (`metric/side`). */
+export function groupOf(key: string | undefined): string | undefined {
+  if (!key) return undefined
+  if (key.includes('/')) return ROW_GROUP[key.slice(0, key.lastIndexOf('/'))]
+  return HIERARCHY.find((g) => g.flaws.includes(key as FlawId))?.group
+}
+
+/**
  * Why each part sits where it does, for the player (Summit S2.6): the reasons
  * in the comments above, a line each, shown beside the serve's six moments.
  */

@@ -14,10 +14,16 @@
  * Read off `standing` (graduation.ts), so the path, the week plan and the
  * graduation lines cannot disagree about a fault. A relapse is a fault that
  * held once and does not now; the path moves its part back and says so.
+ *
+ * A MISS HAS A PLACE TOO (Summit S2.7): one a report led with, a card row out
+ * of its band, sits in its row's part (`ROW_GROUP`) beside the faults there.
+ * Only one a report led with: every row is read on every serve, and a part
+ * working on each row a serve happened to miss slightly would never hold.
  */
-import { HIERARCHY } from './analysis/faultOrder'
-import { lastSeverity, progressionFor, rungFor } from './analysis/progressions'
+import { HIERARCHY, groupOf } from './analysis/faultOrder'
+import { isMiss, ladderOf, lastSeverity, rungFor, type FixKey } from './analysis/progressions'
 import { FLAWS, type FlawId } from './analysis/flaws'
+import type { MissKey } from './analysis/missCoaching'
 import { PART_NAME, RECHECK_EVERY, standing, tripsAfter, type Standing } from './graduation'
 import type { Session } from './storage/db'
 
@@ -29,8 +35,10 @@ export interface PathPart {
   /** "The toss", as a line names it. */
   name: string
   state: PartState
-  /** The fault being worked on, when the part is. */
+  /** The fault being worked on, when the part is and it is a fault. */
   flaw?: FlawId
+  /** The fix being worked on, a fault or a miss (Summit S2.7). */
+  fix?: FixKey
   /** Its ladder rung, when it has a ladder. */
   step?: { at: number; of: number }
   /** It held once and has slipped back, said plainly. */
@@ -68,8 +76,10 @@ export function servePath(
 ): ServePath | undefined {
   const parts: PathPart[] = []
   let judgedAny = false
+  // The misses a report led with, once each (Summit S2.7).
+  const misses = [...new Set(sessions.filter((s) => s.triage?.status !== 'rejected').map((s) => s.focus?.miss).filter((m): m is MissKey => isMiss(m)))]
   for (const level of HIERARCHY) {
-    const faults = level.flaws.filter((f) => NAMED.has(f))
+    const faults: FixKey[] = [...level.flaws.filter((f) => NAMED.has(f)), ...misses.filter((m) => groupOf(m) === level.group)]
     if (!faults.length) continue
     const stand = faults.map((f) => standing(sessions, f))
     if (stand.some((s) => s.judged > 0)) judgedAny = true
@@ -84,8 +94,9 @@ export function servePath(
 
     const part: PathPart = { group: level.group, name, state }
     if (working) {
-      part.flaw = working.flaw
-      const ladder = progressionFor(working.flaw)
+      part.fix = working.flaw
+      if (!isMiss(working.flaw)) part.flaw = working.flaw
+      const ladder = ladderOf(working.flaw)
       if (ladder) {
         const rung = rungFor(working.flaw, ladder, rungs, lastSeverity(sessions, working.flaw))
         part.step = { at: rung + 1, of: ladder.steps.length }

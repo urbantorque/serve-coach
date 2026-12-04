@@ -322,7 +322,10 @@ export async function importBackup(
         !here.goal &&
         goal &&
         typeof goal.startedAt === 'number' &&
-        (goal.kind === 'speed' || goal.kind === 'second' || (goal.kind === 'fault' && typeof goal.flaw === 'string'))
+        (goal.kind === 'speed' ||
+          goal.kind === 'second' ||
+          (goal.kind === 'fault' && typeof goal.flaw === 'string') ||
+          (goal.kind === 'miss' && typeof goal.miss === 'string' && goal.miss.includes('/')))
       ) {
         patch.goal = goal
       }

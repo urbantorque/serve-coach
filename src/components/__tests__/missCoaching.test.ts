@@ -112,13 +112,16 @@ check('the lesson shows the steps, the easier way in, the mistake and the why wi
     'Too hard?',
     'Watch for:',
     'you took about four tenths of a second',
-    'I can do this, move up a step',
   ]) {
     assert(text.includes(want), `the lesson doesn’t show “${want}”`)
   }
-  // Its served steps aren't counted from a basket: the bar says the player moves up against the reports.
-  assert(text.includes('of their reports no longer name this'), 'a miss’s bar promises a count nothing makes')
-  assert(!text.includes('Film serves to check it'), 'a miss offered a filmed check')
+  // Its served steps are counted on its row, as a fault's are (Summit S2.7): no moving up on the player's word.
+  assert(text.includes(`Move up when the fault is gone on ${ladder.pass} of them.`) && text.includes('serves show none of this fault'), 'a miss’s served step has no count')
+  assert(!text.includes('I can do this, move up a step'), 'a filmed step moved on the player’s word')
+  const filmed = renderToStaticMarkup(
+    createElement(DrillCard, { item: serve.focus, miss, racket: 'right', rung: startingRung(ladder), onLadderStep: noop, onFilmCheck: noop }),
+  )
+  assert(filmed.includes('Film serves to check it'), 'a miss offered no filmed check')
   // Its own demo, the stop at the top beside the serve without it (Summit S2.4).
   assert(out.includes('class="fault-demo"'), 'the lesson shows no demo of the stop at the top')
 })

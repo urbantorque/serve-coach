@@ -35,7 +35,7 @@ import Term from '../components/Term'
 import { faultMetric, faultMoment, momentChecks } from '../lib/lookFor'
 import { targetDrawn } from '../lib/analysis/targetShape'
 import TargetShape from '../components/TargetShape'
-import { missSide, progressionFor, rungFor, startingRung } from '../lib/analysis/progressions'
+import { ladderOf, missSide, rungFor, startingRung } from '../lib/analysis/progressions'
 import { focusRowOf, ladderOfFix, lessonOfFix, measuredLine, measuredSpan, missOfFocus } from '../lib/analysis/fixPlan'
 import { fromLine } from '../lib/analysis/lessons'
 import { causeOn } from '../lib/analysis/causes'
@@ -492,9 +492,10 @@ export default function Report({
 
   // A basket judged against the fix on screen, or against the fault the player
   // was drilling when that is no longer this report's first fix.
-  const check = analysis.drillCheck?.flaw === first.flaw ? analysis.drillCheck : undefined
+  // On the fix itself, a fault or a miss (Summit S2.7).
+  const check = analysis.drillCheck && analysis.drillCheck.flaw === (first.flaw ?? first.miss) ? analysis.drillCheck : undefined
   const drilledCheck = analysis.drillCheck && !check ? analysis.drillCheck : undefined
-  const drilledLadder = drilledCheck ? progressionFor(drilledCheck.flaw) : undefined
+  const drilledLadder = drilledCheck ? ladderOf(drilledCheck.flaw) : undefined
   const drilledRung = drilledCheck && drilledLadder ? rungFor(drilledCheck.flaw, drilledLadder, rungs) : -1
 
   const suppressed = suppressedNote(analysis.triage, plan.length)
@@ -1276,7 +1277,7 @@ export default function Report({
           {secondBlock}
           {momentCard}
           {/* The serve in six moments on the model, this fix marked on its own, and the order fixes go in (Summit S2.6). */}
-          <SixMomentsFold racket={analysis.handedness} fix={{ moment: focusMoment, flaw: first.flaw }} tier={analysis.triage?.tier?.current} />
+          <SixMomentsFold racket={analysis.handedness} fix={{ moment: focusMoment, flaw: first.flaw, miss: first.miss }} tier={analysis.triage?.tier?.current} />
           {againstBest && (
             <p className="against-best">
               <Cue text={againstBest} />
@@ -1638,11 +1639,12 @@ export default function Report({
             rung={rungOf(plan[lesson])}
             onLadderStep={onLadderStep}
             onFilmCheck={
-              onFilmCheck && plan[lesson].flaw
+              // A miss's guided set too, now its row can count one (Summit S2.7).
+              onFilmCheck && (plan[lesson].flaw ?? missOf(plan[lesson]))
                 ? () => {
                     const item = plan[lesson]
                     setLesson(undefined)
-                    onFilmCheck(item.flaw!, item.drill.name)
+                    onFilmCheck((item.flaw ?? missOf(item))!, item.drill.name)
                   }
                 : undefined
             }

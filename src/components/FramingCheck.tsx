@@ -21,7 +21,7 @@ import { loadEngine, nextVideoTimestamp } from '../lib/pose/poseEngine'
 import { recordingConstraints } from '../lib/framing/camera'
 import { primeSpeech, speakLocally, speakThen } from '../lib/speech'
 import { setIntro } from '../lib/guidedSet'
-import type { FlawId } from '../lib/analysis/flaws'
+import type { FixKey } from '../lib/analysis/progressions'
 import {
   COUNTDOWN_S,
   RECORDING_DUTY,
@@ -132,7 +132,7 @@ interface Props {
    * (C1.1): the step, the count and the cue are said once before the first
    * countdown. Not on a re-armed opening, which is the same set continuing.
    */
-  targetFlaw?: FlawId
+  targetFlaw?: FixKey
   /**
    * Opened from the glance's "Record another" with hands-free on (C3): the
    * player has walked back to the baseline, so the next countdown starts by
