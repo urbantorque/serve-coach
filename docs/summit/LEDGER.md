@@ -415,7 +415,40 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     narrow 2.6. Each has one lime, nothing under 14 px and no console error.
     Split sheets 19.99 kB gzip (19.86), so the room left is 0.01 kB, and
     S1.6 onwards must find its own.
-- [ ] **S1.6 The studio for every serve.**
+- [x] **S1.6 The studio for every serve.**
+
+  - **One studio.** `useStudio` holds the tool, the zoom, the pan, the point
+    and the keys; `Studio.tsx` draws its row (`StudioRow`) and its marks
+    (`StudioMarks`). `PosePlayer`, `KeptVideo` and `TrackPlayer` all take
+    them from there, and none keeps a zoom of its own.
+  - **The kept clip on the app's controls.** A reopened serve's video lost
+    the browser's controls. It plays on the live read's own: play, Slow, the
+    frame steps, the track with a tick at each moment, and the moment chips.
+    The pressed moment follows the clip, as on the live read: Ready at the
+    start, Finish after 40 frame steps. Before, every reopened serve had
+    Contact pressed while it sat on its first frame. Two up and four up share
+    the same row and play every clip together.
+  - **Points from the keyboard.** With Line or Angle picked from the
+    keyboard, the point starts in the middle of the picture and focus moves to
+    the player. The arrows move it a hundredth, or a twentieth with Shift.
+    Enter places it. Checked by hand on the reopened serve: Line, four Shift
+    lefts, Enter, six Shift rights, Enter drew "90° from upright", and Undo
+    mark took it away.
+  - **The Studio button** opens the newest serve with a kept clip or a stored
+    swing (`studioServe`), so its tools have a picture under them. With
+    neither anywhere, it opens the newest, as before. Its label says so.
+  - **What each player gets.** The kept clip, alone, gets the whole row:
+    Line, Angle, zoom, Undo mark, Save still and Save clip. Two up and four up
+    get no drawing, since a mark belongs to one picture. The stored swing
+    gets zoom only: marks are kept on the clip's picture, and the stored
+    swing is placed differently on its stage, so a line drawn on one would
+    land wrong on the other.
+  - **Measured on a laptop.** `23` and `07b` 2.0 screens (Wave 0: 1.8; the
+    tool row is the difference), `06` 2.2 (2.2). The studio's first screen
+    holds 192 words (244). Each has one lime and no console error.
+    `studioTools.test.ts` holds it in 7 checks. Split sheets 19.98 kB gzip:
+    the controls' styles were already in `player.css`, and two dead rules
+    went. Entry chunk 125.96 kB gzip.
 - [ ] **S1.7 Every state designed.**
 - [ ] **S1.8 Readable by everyone.**
 - [ ] **S1.9 On court at 27 px.**

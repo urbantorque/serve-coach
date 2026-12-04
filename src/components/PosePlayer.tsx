@@ -15,7 +15,8 @@ import { pairedLookup, type TrackPair } from '../lib/trackPair'
 import { Icon } from './primitives'
 import PlayerControls, { type WatchRate } from './PlayerControls'
 import { LOOK_FOR, momentMark } from '../lib/lookFor'
-import StudioLayer, { type StudioTool } from './StudioLayer'
+import { STUDIO_KEYS, STUDIO_SHORTCUTS, useStudio } from './useStudio'
+import { StudioMarks, StudioRow } from './Studio'
 import type { StudioMark } from '../lib/storage/db'
 import { canRecordClip, exportStill, recordStudioClip } from '../lib/studioStill'
 
@@ -52,9 +53,6 @@ const GHOST_STEPS = [
   { alpha: 0, label: 'off' },
 ] as const
 
-/** The studio's zoom steps: the picture, then up to four times. */
-const ZOOMS = [1, 1.5, 2, 3, 4]
-
 /**
  * The clip with the tracked skeleton drawn over it.
  *
@@ -74,9 +72,7 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
   const [activePhase, setActivePhase] = useState<PhaseId>('ready')
   const [skeletonOn, setSkeletonOn] = useState(true)
   const [cursor, setCursor] = useState(0)
-  const [zoom, setZoom] = useState(0)
-  const [pan, setPan] = useState({ x: 0, y: 0 })
-  const [tool, setTool] = useState<StudioTool>()
+  const rootRef = useRef<HTMLDivElement>(null)
   const [recording, setRecording] = useState(false)
   /** The serve's window, played from its start and recorded with the lines and marks (W6.5). */
   const saveClip = async () => {
@@ -98,18 +94,6 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
   const [ghostAt, setGhostAt] = useState(0)
   const ghostAlpha = GHOST_STEPS[ghostAt].alpha
   const nextGhost = () => setGhostAt((i) => (i + 1) % GHOST_STEPS.length)
-  const scale = ZOOMS[zoom]
-  /** Zoom one step, keeping the pan inside the picture. */
-  const zoomBy = (d: number) => {
-    const next = Math.max(0, Math.min(ZOOMS.length - 1, zoom + d))
-    setZoom(next)
-    if (next === 0) setPan({ x: 0, y: 0 })
-  }
-  /** Move the zoomed picture, never past its own edge. */
-  const panBy = (dx: number, dy: number) => {
-    const room = (scale - 1) / 2
-    setPan((p) => ({ x: Math.max(-room, Math.min(room, p.x + dx)), y: Math.max(-room, Math.min(room, p.y + dy)) }))
-  }
 
   /**
    * Steadies the skeleton against per-frame pose noise, for drawing only.
@@ -124,6 +108,8 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
 
   const { frames, phases, window: win, video } = analysis
   const aspect = video.width / Math.max(1, video.height)
+  // The studio's tools, zoom and keys, shared with the kept clip and the stored swing (Summit S1.6).
+  const studio = useStudio({ aspect, marks, onMarks, time: frames[cursor]?.t ?? 0, on: tools, surface: rootRef })
 
   /**
    * The frames and flight as the *pixels* saw them.
@@ -715,6 +701,8 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
     // explain it. The slider is deliberately not covered: it has no native
     // Space behaviour to protect, and play/pause from the scrubber is useful.
     if (e.key === ' ' && (e.target as HTMLElement).closest('button')) return
+    // Zoom, the tool and placing a point are the studio's (Summit S1.6).
+    if (studio.onKey(e)) return
 
     const keys: Record<string, () => void> = {
       ArrowRight: () => step(1),
@@ -724,11 +712,6 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
       j: () => step(-1),
       k: toggle,
       l: () => step(1),
-      '+': () => zoomBy(1),
-      '=': () => zoomBy(1),
-      '-': () => zoomBy(-1),
-      '0': () => zoomBy(-ZOOMS.length),
-      Escape: () => setTool(undefined),
       g: () => paired && nextGhost(),
       Home: () => seekTo(win.start),
       End: () => seekTo(win.end - 0.01),
@@ -757,21 +740,15 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
     // own serve at all, and it should not require a mouse.
     <div
       className="player"
+      ref={rootRef}
       tabIndex={0}
       onKeyDown={onKeyDown}
       role="group"
-      aria-keyshortcuts="ArrowLeft ArrowRight J K L Space 1 2 3 4 5 6 + -"
-      aria-label="Serve video. Left and right arrows or J and L step one frame, space or K plays, keys 1 to 6 jump to each key position, plus and minus zoom."
+      aria-keyshortcuts={`ArrowLeft ArrowRight J K L Space 1 2 3 4 5 6${tools ? ` ${STUDIO_SHORTCUTS}` : ''}`}
+      aria-label={`Serve video. Left and right arrows or J and L step one frame, space or K plays, keys 1 to 6 jump to each key position.${tools ? ` ${STUDIO_KEYS}` : ''}`}
     >
       <div className="player-stage" style={{ aspectRatio: `${video.width} / ${video.height}` }}>
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            transform: scale > 1 ? `translate(${pan.x * 100}%, ${pan.y * 100}%) scale(${scale})` : undefined,
-            transformOrigin: '50% 50%',
-          }}
-        >
+        <div style={studio.frame}>
         <video
           ref={videoRef}
           src={videoUrl}
@@ -801,18 +778,7 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
           onClick={toggle}
         />
         <canvas ref={canvasRef} onClick={toggle} aria-hidden="true" />
-        {(marks.length > 0 || tool || scale > 1) && (
-          <StudioLayer
-            marks={marks}
-            aspect={aspect}
-            tool={tool}
-            time={frames[cursor]?.t ?? 0}
-            zoomed={scale > 1}
-            onPan={panBy}
-            onTap={toggle}
-            onAdd={(m) => onMarks?.([...marks, m])}
-          />
-        )}
+        <StudioMarks studio={studio} onTap={toggle} />
         {/* The reading where the ball left the racket (C6), in the DOM so it
             stays crisp and readable. Parked on contact or the finish only: in
             between, the picture is still on its way there. */}
@@ -821,7 +787,7 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
         )}
         </div>
         {/* Out of the way while drawing, zoomed, or over marks it would hide (E1.2); the video itself still plays on a tap. */}
-        {!tool && scale === 1 && !marks.length && (
+        {studio.idle && (
           <button className="player-scrim" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} tabIndex={-1}>
             {!playing && (
               <span className="player-play">
@@ -889,35 +855,16 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
           </button>
         }
         tools={
-          tools ? (
+          studio.on && (
+          <StudioRow
+          studio={studio}
+          before={paired && (
+            <button className="watch-lines" onClick={nextGhost} aria-label={`Your best serve drawn ${GHOST_STEPS[ghostAt].label}. Change it.`} title="Change how strongly your best serve is drawn under this one">
+              Best: {GHOST_STEPS[ghostAt].label}
+            </button>
+          )}
+          after={
             <>
-              {(['line', 'angle'] as const).map((t) => (
-                <button
-                  key={t}
-                  className={`watch-lines${tool === t ? ' is-on' : ''}`}
-                  onClick={() => setTool(tool === t ? undefined : t)}
-                  aria-pressed={tool === t}
-                  title={t === 'line' ? 'Measure a line: tap its two ends on the picture' : 'Measure an angle: tap one end, the corner, then the other end'}
-                >
-                  {t === 'line' ? 'Line' : 'Angle'}
-                </button>
-              ))}
-              {paired && (
-                <button className="watch-lines" onClick={nextGhost} aria-label={`Your best serve drawn ${GHOST_STEPS[ghostAt].label}. Change it.`} title="Change how strongly your best serve is drawn under this one">
-                  Best: {GHOST_STEPS[ghostAt].label}
-                </button>
-              )}
-              <button className="watch-lines" onClick={() => zoomBy(1)} disabled={zoom === ZOOMS.length - 1} aria-label="Zoom in" aria-keyshortcuts="+" title="Zoom in (+)">
-                Zoom in
-              </button>
-              <button className="watch-lines" onClick={() => zoomBy(-1)} disabled={zoom === 0} aria-label="Zoom out" aria-keyshortcuts="-" title="Zoom out (−)">
-                Zoom out
-              </button>
-              {marks.length > 0 && (
-                <button className="watch-lines" onClick={() => onMarks?.(marks.slice(0, -1))} title="Take away the last line or angle you drew">
-                  Undo mark
-                </button>
-              )}
               <button
                 className="watch-lines"
                 onClick={() => videoRef.current && void exportStill(videoRef.current, canvasRef.current, marks, aspect, analysis.createdAt)}
@@ -931,7 +878,9 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
                 </button>
               )}
             </>
-          ) : undefined
+          }
+          />
+          )
         }
       />
     </div>

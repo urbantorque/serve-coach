@@ -256,6 +256,8 @@ const HISTORY_CONSUMERS = [
   'graduationCard',
   'tripsOf',
   'weekPlan',
+  // The serve the Studio tab opens: the newest with a kept clip or a stored swing (Summit S1.6).
+  'openStudio',
 ]
 
 check('every function that reads a whole history is on the list R55 must cover', () => {

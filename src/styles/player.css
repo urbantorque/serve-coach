@@ -210,9 +210,8 @@
 
 /* --- a kept clip (D6.4) ----------------------------------------------------- */
 
-/* The player's own video on a reopened report: the stage's frame and black,
-   without a canvas over it, and one or two of them. */
-.kept-video,
+/* Earlier serves' clips beside this one: the stage's frame and black. A single
+   kept clip plays on the player's own stage (Summit S1.6). */
 .kept-one video {
   display: block;
   width: 100%;

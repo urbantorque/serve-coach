@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2601 lines in 166 files.
+2608 lines in 168 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -15,7 +15,7 @@ each. `{…}` is a value filled in when the line is shown.
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 121 |
-| Shared components and sheets | 60 | 508 |
+| Shared components and sheets | 62 | 515 |
 | Coaching and grading tables | 25 | 957 |
 | Other words from src/lib | 69 | 619 |
 
@@ -915,13 +915,18 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/components/KeptVideo.tsx
 
 - This serve
+- Your serve’s video. Left and right arrows step one frame, space plays, number keys jump to each key position.{…}
 - How many serves to show
 - Two up
 - Four up
 - The model serve at {…}.
 - Model serve, at
-- Play all from the toss
-- Play both from the toss
+- Position in the serve
+- Save this frame as a picture, with your lines on it
+- Save still
+- Save the clip as a video, with your lines on it
+- Saving the clip
+- Save clip
 
 ### src/components/LevelPicker.tsx
 
@@ -978,21 +983,13 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/components/PosePlayer.tsx
 
-- Serve video. Left and right arrows or J and L step one frame, space or K plays, keys 1 to 6 jump to each key position, plus and minus zoom.
+- Serve video. Left and right arrows or J and L step one frame, space or K plays, keys 1 to 6 jump to each key position.{…}
 - Position in the serve
 - Draw the body I tracked over the video
 - Body lines
-- Measure a line: tap its two ends on the picture
-- Measure an angle: tap one end, the corner, then the other end
 - Your best serve drawn {…}. Change it.
 - Change how strongly your best serve is drawn under this one
 - Best:
-- Zoom in
-- Zoom in (+)
-- Zoom out
-- Zoom out (−)
-- Take away the last line or angle you drew
-- Undo mark
 - Save this frame as a picture, with your lines on it
 - Save still
 - Save the clip as a video, with your lines on it
@@ -1148,9 +1145,20 @@ each. `{…}` is a value filled in when the line is shown.
 - Import from a file
 - To move it to a new phone, send the file to yourself by email or AirDrop. Then tap Import from a file there.
 
+### src/components/Studio.tsx
+
+- Measure a line: tap its two ends, or move the point with the arrow keys and press Enter
+- Measure an angle: tap one end, the corner, then the other end, or use the arrow keys and Enter
+- Zoom in
+- Zoom in (+)
+- Zoom out
+- Zoom out (−)
+- Take away the last line or angle you drew
+- Undo mark
+
 ### src/components/StudioLayer.tsx
 
-- Drawing {…}
+- Drawing {…}, or move the point with the arrow keys and press Enter. {…} placed.
 - a line: tap its two ends
 - an angle: tap one end, the corner, then the other end
 
@@ -1160,7 +1168,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Film a serve
 - Film
 - Progress
-- Studio: review your latest serve
+- Studio: your newest serve with its video, to draw on and step through
 - Studio
 
 ### src/components/TargetShape.tsx
@@ -1199,7 +1207,8 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/components/TrackPlayer.tsx
 
-- Your serve as the tracked body. Left and right arrows step one frame, space plays, number keys jump to each key position.
+- Your serve as the tracked body. Left and right arrows step one frame, space plays, number keys jump to each key position.{…}
+- Plus and minus zoom.
 - Position in the serve
 
 ### src/components/Trend.tsx
@@ -1271,6 +1280,10 @@ each. `{…}` is a value filled in when the line is shown.
 - Try it again. A long video can stall when the phone is busy.
 - If it fails again, trim it into clips of a few minutes and pick one.
 - Your session
+
+### src/components/useStudio.ts
+
+- Plus and minus zoom. With Line or Angle on, the arrow keys move the point and Enter places it.
 
 ### src/components/useWakeLock.ts
 

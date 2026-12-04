@@ -1128,7 +1128,7 @@ export default function App() {
           onTab={(tab) => setView({ kind: tab === 'today' ? 'home' : 'progress' })}
           onFilm={startFilming}
           loading={warming?.stage === 'downloading' ? warming.ratio : undefined}
-          onStudio={() => setView({ kind: 'saved', session: sessions[0] })}
+          onStudio={() => void import('./lib/studioPick').then(({ openStudio }) => openStudio(sessions)).then((s) => s && setView({ kind: 'saved', session: s }))}
         />
       )}
 

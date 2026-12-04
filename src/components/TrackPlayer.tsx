@@ -10,6 +10,8 @@ import type { Frame, Phase, PhaseId, Fundamental } from '../lib/analysis/types'
 import { Icon } from './primitives'
 import PlayerControls, { type WatchRate } from './PlayerControls'
 import { LOOK_FOR, momentMark } from '../lib/lookFor'
+import { STUDIO_SHORTCUTS, useStudio } from './useStudio'
+import { StudioMarks, StudioRow } from './Studio'
 
 interface Props {
   /** A moment chosen on this player's own chips, for the page to follow (Teach T2.6). */
@@ -41,6 +43,8 @@ interface Props {
   bodyHeight?: number
   /** The report's rows, so each moment can say how it went. */
   fundamentals?: readonly Fundamental[]
+  /** The studio's zoom and keys (Summit S1.6). No drawing: marks are kept on the clip's picture, placed differently from this one. */
+  tools?: boolean
 }
 
 /**
@@ -71,8 +75,11 @@ interface Props {
  * video underneath it is the raw recording; here there is no video, and levelled
  * image space is the only space in the room. A stored track is already in it.
  */
-export default function TrackPlayer({ track, replay, phases, racket, paired, bodyHeight, fundamentals, onMoment }: Props) {
+export default function TrackPlayer({ track, replay, phases, racket, paired, bodyHeight, fundamentals, onMoment, tools = false }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  // The stage is square and the swing is placed on it, so its picture is one high for one wide.
+  const studio = useStudio({ aspect: 1, time: 0, on: tools, surface: rootRef })
   const stageRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
   const rafRef = useRef(0)
@@ -446,6 +453,7 @@ export default function TrackPlayer({ track, replay, phases, racket, paired, bod
     // same guard stopped this handler eating the activation key off every
     // control inside it.
     if (e.key === ' ' && (e.target as HTMLElement).closest('button')) return
+    if (studio.onKey(e)) return
 
     const digit = Number(e.key)
     if (digit >= 1 && digit <= marked.length) {
@@ -472,10 +480,12 @@ export default function TrackPlayer({ track, replay, phases, racket, paired, bod
   return (
     <div
       className="player"
+      ref={rootRef}
       tabIndex={0}
       onKeyDown={onKeyDown}
       role="group"
-      aria-label="Your serve as the tracked body. Left and right arrows step one frame, space plays, number keys jump to each key position."
+      aria-keyshortcuts={`ArrowLeft ArrowRight Space 1 2 3 4 5 6${tools ? ` ${STUDIO_SHORTCUTS}` : ''}`}
+      aria-label={`Your serve as the tracked body. Left and right arrows step one frame, space plays, number keys jump to each key position.${tools ? ' Plus and minus zoom.' : ''}`}
     >
       {/* `--pose` rather than the video stage: this draws on the same surface
           the keyframe bodies use, so a drawn serve never sits in the black box
@@ -484,7 +494,11 @@ export default function TrackPlayer({ track, replay, phases, racket, paired, bod
         className="player-stage player-stage--pose player-stage--square"
         ref={stageRef}
       >
-        <canvas ref={canvasRef} />
+        <div style={studio.frame}>
+          <canvas ref={canvasRef} />
+          <StudioMarks studio={studio} onTap={toggle} />
+        </div>
+        {studio.idle && (
         <button
           className="player-scrim"
           onClick={toggle}
@@ -497,6 +511,7 @@ export default function TrackPlayer({ track, replay, phases, racket, paired, bod
             </span>
           )}
         </button>
+        )}
       </div>
 
       <div
@@ -548,6 +563,7 @@ export default function TrackPlayer({ track, replay, phases, racket, paired, bod
           onMoment?.(id)
         }}
         caption={active ? LOOK_FOR[active.id] : undefined}
+        tools={studio.on && <StudioRow studio={studio} />}
       />
     </div>
   )

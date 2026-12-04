@@ -925,6 +925,10 @@ export default function Report({
         phases={analysis.phases}
         aspect={analysis.video.width / Math.max(1, analysis.video.height)}
         marks={marks}
+        // The studio on a reopened serve too (Summit S1.6); the example keeps no marks.
+        tools={studio}
+        onMarks={example ? undefined : onMarks}
+        filedAt={analysis.createdAt}
         others={(keptClip.others ?? []).map((o) => ({
           label: KEPT_LABEL[o.who](o.session.createdAt),
           url: o.url,
@@ -952,6 +956,7 @@ export default function Report({
         paired={ghost?.pair}
         bodyHeight={analysis.scale?.bodyHeight}
         fundamentals={analysis.fundamentals}
+        tools={studio}
       />
       <p className="player-note">
         {example

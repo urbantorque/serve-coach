@@ -1,25 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
-import { MIN_MARK_SPAN, type StudioMark } from '../lib/storage/db'
+import type { StudioMark } from '../lib/storage/db'
 import { labelAt, markLabel } from '../lib/studioMarks'
 
 export type StudioTool = 'line' | 'angle'
+
+type Pt = { x: number; y: number }
 
 interface Props {
   marks: StudioMark[]
   /** The picture's width for each unit of height. */
   aspect: number
   tool?: StudioTool
-  /** The clip time a new mark is drawn at. */
-  time: number
-  onAdd: (mark: StudioMark) => void
+  /** The points placed so far of the mark being drawn. */
+  draft: Pt[]
+  /** The point the arrow keys move (Summit S1.6), drawn as a crosshair. */
+  point?: Pt
+  /** A point placed on the picture, from 0 to 1 each way. */
+  onPoint: (p: Pt) => void
   /** Zoomed in, a drag moves the picture: by this much of its own size. */
   onPan?: (dx: number, dy: number) => void
   zoomed: boolean
   /** A tap with no tool and no drag: the player's own play and pause. */
   onTap: () => void
 }
-
-type Pt = { x: number; y: number }
 
 /**
  * The studio's drawing surface (E1.2): lines and angles over the picture, each
@@ -28,12 +31,13 @@ type Pt = { x: number; y: number }
  *
  * Sized in the stage's own pixels (its layout size, which a zoom transform does
  * not change) and mapped through `getScreenCTM`, which does count the zoom, so a
- * click lands where the eye put it.
+ * click lands where the eye put it. What a point makes, a mark or the next
+ * point of one, is the studio's (`Studio.tsx`), so a tap and the Enter key
+ * place points the same way.
  */
-export default function StudioLayer({ marks, aspect, tool, time, onAdd, onPan, zoomed, onTap }: Props) {
+export default function StudioLayer({ marks, aspect, tool, draft, point, onPoint, onPan, zoomed, onTap }: Props) {
   const svgRef = useRef<SVGSVGElement>(null)
   const [box, setBox] = useState({ x: 0, y: 0, w: 0, h: 0 })
-  const [draft, setDraft] = useState<Pt[]>([])
   const drag = useRef<{ x: number; y: number; moved: boolean } | undefined>()
 
   // The contained picture inside the stage: object-fit contain, worked out once per resize.
@@ -52,8 +56,6 @@ export default function StudioLayer({ marks, aspect, tool, time, onAdd, onPan, z
     ro.observe(stage)
     return () => ro.disconnect()
   }, [aspect])
-
-  useEffect(() => setDraft([]), [tool])
 
   /** A pointer, as a point on the picture from 0 to 1. */
   const pointOf = (e: React.PointerEvent): Pt | undefined => {
@@ -86,26 +88,25 @@ export default function StudioLayer({ marks, aspect, tool, time, onAdd, onPan, z
     if (d?.moved) return
     if (!tool) return onTap()
     const p = pointOf(e)
-    if (!p) return
-    // A second tap on the same spot is not a new point (W5.1).
-    const last = draft[draft.length - 1]
-    if (last && Math.hypot(p.x - last.x, p.y - last.y) < MIN_MARK_SPAN) return
-    const pts = [...draft, p]
-    if (pts.length === (tool === 'line' ? 2 : 3)) {
-      onAdd({ kind: tool, pts, t: time })
-      setDraft([])
-    } else setDraft(pts)
+    if (p) onPoint(p)
   }
 
   const at = (p: Pt) => ({ x: p.x * box.w, y: p.y * box.h })
   const path = (pts: Pt[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${at(p).x},${at(p).y}`).join(' ')
   const active = Boolean(tool) || zoomed
+  const c = point && at(point)
+  // The line to the point, so the next segment shows before it is placed.
+  const reach = point && draft.length ? [...draft, point] : draft
 
   return (
     <svg
       ref={svgRef}
       role={tool ? 'img' : undefined}
-      aria-label={tool ? `Drawing ${tool === 'line' ? 'a line: tap its two ends' : 'an angle: tap one end, the corner, then the other end'}` : undefined}
+      aria-label={
+        tool
+          ? `Drawing ${tool === 'line' ? 'a line: tap its two ends' : 'an angle: tap one end, the corner, then the other end'}, or move the point with the arrow keys and press Enter. ${draft.length} placed.`
+          : undefined
+      }
       aria-hidden={tool ? undefined : true}
       width={box.w}
       height={box.h}
@@ -131,11 +132,7 @@ export default function StudioLayer({ marks, aspect, tool, time, onAdd, onPan, z
             {m.pts.map((p, j) => (
               <circle key={j} cx={at(p).x} cy={at(p).y} r={4} className="studio-dot" />
             ))}
-            <text
-              x={l.x + 8}
-              y={l.y - 8}
-              className="studio-label"
-            >
+            <text x={l.x + 8} y={l.y - 8} className="studio-label">
               {markLabel(m, aspect)}
             </text>
           </g>
@@ -144,7 +141,14 @@ export default function StudioLayer({ marks, aspect, tool, time, onAdd, onPan, z
       {draft.map((p, j) => (
         <circle key={`d${j}`} cx={at(p).x} cy={at(p).y} r={5} className="studio-draft-dot" />
       ))}
-      {draft.length > 1 && <path d={path(draft)} className="studio-draft" />}
+      {reach.length > 1 && <path d={path(reach)} className="studio-draft" />}
+      {c && (
+        <path
+          className="studio-draft"
+          d={`M${c.x - 16},${c.y}H${c.x - 5}M${c.x + 5},${c.y}H${c.x + 16}M${c.x},${c.y - 16}V${c.y - 5}M${c.x},${c.y + 5}V${c.y + 16}`}
+          style={{ strokeDasharray: 'none' }}
+        />
+      )}
     </svg>
   )
 }
