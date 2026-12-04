@@ -97,7 +97,7 @@ function fixedFault(sessions: readonly Session[]): Milestone | undefined {
       ? 'Film a few more serves to see a fault go.'
       : close.clean
         ? `${FAULT_NAME[close.flaw]}: gone on ${close.clean} of your last ${close.lately} serves. ${close.pass} of ${CHECK_SERVES} fixes it.`
-        : `${FAULT_NAME[close.flaw]}: still there on all of your last ${close.lately} serves. ${close.pass} clean of ${CHECK_SERVES} fixes it.`,
+        : `${FAULT_NAME[close.flaw]}: still there on ${close.lately === 1 ? 'your one serve so far' : `all of your last ${close.lately} serves`}. ${close.pass} clean of ${CHECK_SERVES} fixes it.`,
     near: close?.near ?? 0,
   }
 }
@@ -227,5 +227,6 @@ export function momentumLine(form: Progress | undefined, track: MilestoneTrack |
   const flat = said !== undefined && said.endsWith('about where you started.')
   if (said && !flat) return said
   if (track?.latest) return flat ? `${track.latest.line} Your typical score is about where you started.` : track.latest.line
-  return said ?? track?.closest?.line
+  // The closest only once something has moved toward it: on a first serve the streak says more.
+  return said ?? (track?.closest && track.closest.near > 0 ? track.closest.line : undefined)
 }

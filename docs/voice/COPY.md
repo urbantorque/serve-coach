@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2606 lines in 166 files.
+2608 lines in 166 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -17,7 +17,7 @@ each. `{…}` is a value filled in when the line is shown.
 | Information pages | 1 | 121 |
 | Shared components and sheets | 60 | 516 |
 | Coaching and grading tables | 25 | 957 |
-| Other words from src/lib | 69 | 617 |
+| Other words from src/lib | 69 | 619 |
 
 ## The report
 
@@ -2585,7 +2585,9 @@ each. `{…}` is a value filled in when the line is shown.
 - {…} fixed: not seen on {…} of your last {…} serves.
 - Film a few more serves to see a fault go.
 - {…}: gone on {…} of your last {…} serves. {…} of {…} fixes it.
-- {…}: still there on all of your last {…} serves. {…} clean of {…} fixes it.
+- {…}: still there on {…}. {…} clean of {…} fixes it.
+- your one serve so far
+- all of your last {…} serves
 - Your typical serve reached {…} on {…}.
 - Your typical serve is {…} {…} below {…}.
 - More second serves in

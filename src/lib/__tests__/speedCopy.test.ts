@@ -77,6 +77,11 @@ check('a figure and its unit never break across a line (N7.8)', () => {
   }
 })
 
+check('the short label on a serve card says about, as every speed does (Summit S1.4)', () => {
+  const line = aboutSpeedShort({ ms: 36.1, low: 34.04, high: 38.36 }, 'mph')
+  assert(/^about \d+.mph$/.test(line) && line.charCodeAt(line.length - 4) === 0xa0, line)
+})
+
 heading('A reading beside the coaching, never part of it')
 
 check('nothing that scores, grades or plans reads the speed', () => {

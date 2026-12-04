@@ -356,7 +356,34 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **Budgets.** The track's styles live with the ribbon's in `today.css`,
     as Today draws it too (S1.4): split sheets 19.86 kB gzip (was 19.77),
     the entry sheet 9.72 (was 9.48). Phone Progress is 3.1 screens (3.0).
-- [ ] **S1.4 Today says what moved.**
+- [x] **S1.4 Today says what moved.**
+
+  Today's line under the score is now `momentumLine`, the one Progress opens
+  with, in place of the six-week line alone. When the score moved, it says
+  the score. When the score sat still and a milestone was reached, it names
+  that first and then says the score sat still. On a short history, it names
+  the closest milestone, but only once something has moved toward it.
+  - **On the tour's season** Today said "6 weeks in, a typical serve scores
+    79, about where you started". It now says "Clearly faster than when you
+    started, on Dec 1. Your typical score is about where you started."
+    `milestones.test.ts` holds this on simulated histories (14 checks):
+    - a still score with a faster serve names the speed;
+    - a moved score says the score;
+    - a first serve keeps its streak line;
+    - Today calls `momentumLine`, not `sixWeekMilestone` alone.
+  - **The track on Today.** The laptop's right pane draws the milestone track
+    under the ribbon ("2 of 4 reached", closest: 6 points below 85). The
+    phone keeps the one line and leaves the track to Progress, as it leaves
+    the ribbon. So S4.3 stays open for Wave 4 to settle the phone.
+  - **Found on the way.**
+    - Today's serve cards said a bare "85 mph", 5 flags on the Wave 0 tour.
+      `aboutSpeedShort` now says "about 85 mph", as every speed does, and
+      `speedCopy.test.ts` holds it.
+    - The fault line said "all of your last 1 serves" on a single serve. It
+      now says "your one serve so far".
+  - **Measured.** Phone Today 1.4 screens, first-run Today 1.2, laptop Today
+    1.3, each with one lime and nothing under 14 px. Entry chunk 370.62 kB
+    raw, 125.88 kB gzip.
 - [ ] **S1.5 The landing demonstrates.**
 - [ ] **S1.6 The studio for every serve.**
 - [ ] **S1.7 Every state designed.**

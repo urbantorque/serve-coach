@@ -2,7 +2,9 @@ import { Suspense, lazy, useCallback, useMemo, useState } from 'react'
 import { Icon, Sheet } from '../components/primitives'
 import { NUDGE_COPY, type StorageNudge } from '../lib/storage/nudge'
 import { sessionEvidence } from '../lib/session/evidence'
-import { buildProgress, streakLine, deltaStatus, sixWeekMilestone } from '../lib/progress'
+import { buildProgress, streakLine, deltaStatus } from '../lib/progress'
+import { milestoneTrack, momentumLine } from '../lib/milestones'
+import MilestoneTrackView from '../components/MilestoneTrack'
 import { momentsFor, weekRecap } from '../lib/moments'
 import MomentCard from '../components/MomentCard'
 import FirstFixCard from '../components/FirstFixCard'
@@ -170,6 +172,8 @@ export default function Home({
   const moments = useMemo(() => (known ? momentsFor(sessions, prefs, Date.now(), evidence, more) : []), [known, sessions, prefs, evidence, more])
   const recap = useMemo(() => (known ? weekRecap(sessions, prefs, Date.now(), evidence, more) : undefined), [known, sessions, prefs, evidence, more])
   const form = useMemo(() => (known ? buildProgress(sessions, undefined, ledger) : undefined), [known, sessions, ledger])
+  const track = useMemo(() => (known ? milestoneTrack(sessions, tags, ledger) : undefined), [known, sessions, tags, ledger])
+  const moved = useMemo(() => (form ? momentumLine(form, track, 0) : undefined), [form, track])
   const [wide] = useState(laptop)
   const streak = useMemo(
     () => (known ? streakLine(sessions, Date.now(), { ledger, cadence: prefs.cadence, practice: practiceSessions }) : undefined),
@@ -420,14 +424,18 @@ export default function Home({
         </button>
       )}
       {/* Is it getting better (D1.3): said in a line, even when the change is too small for a chip. */}
-      {/* One line under the numbers, not two: the six-week read where there is one, else the streak. */}
-      {(form && sixWeekMilestone(form, 0)) || streak ? <p className="today-streak">{(form && sixWeekMilestone(form, 0)) || streak}</p> : null}
+      {/* One line under the numbers, not two (Summit S1.4): what moved, the score or the newest
+          milestone reached, never only "about where you started" when a fault or the speed moved;
+          else the closest milestone, else the streak. */}
+      {moved || streak ? <p className="today-streak">{moved || streak}</p> : null}
       {/* On a laptop the right pane sat empty under three numbers (E5.1): the shape of the serve fills it. */}
       {wide && form && form.trips.length > 1 && (
         <section className="today-ribbon" aria-label="Your typical score over time">
           <Suspense fallback={null}>
             <ScoreRibbon points={form.trips} />
           </Suspense>
+          {/* The milestone track under it (S4.3), where the laptop's right pane has the room. */}
+          {track && track.items.length > 1 && <MilestoneTrackView track={track} />}
         </section>
       )}
 

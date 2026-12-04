@@ -106,10 +106,10 @@ export function aboutSpeed(s: Ranged, unit: SpeedUnit): string {
   return `about ${f.best}${NBSP}${f.unit}, likely ${f.low} to ${f.high}`
 }
 
-/** A reading as a short label: "81 mph". */
+/** A reading as a short label, "about 81 mph": a speed says "about" wherever it stands (DESIGN.md, Summit S1.4). */
 export function aboutSpeedShort(s: Ranged, unit: SpeedUnit = defaultSpeedUnit()): string {
   const f = speedFigures(s, unit)
-  return `${f.best}${NBSP}${f.unit}`
+  return `about ${f.best}${NBSP}${f.unit}`
 }
 
 /** The fastest serve on record, on Progress (N2.8). */

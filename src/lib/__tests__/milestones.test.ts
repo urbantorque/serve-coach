@@ -3,12 +3,16 @@
  * filed over time, each by a test the app already has, and nothing on the
  * track the player can't move toward.
  */
-import { milestoneTrack, trackCount, type MilestoneId } from '../milestones'
+// @ts-expect-error - node's fs, and this project carries no @types/node
+import fsUntyped from 'fs'
+import { milestoneTrack, momentumLine, trackCount, type MilestoneId } from '../milestones'
+import { buildProgress } from '../progress'
 import { cueIssues } from '../analysis/voice'
 import { CHECK_SERVES } from '../analysis/progressions'
 import type { ServeTag, Session } from '../storage/db'
 import { assert, check, heading, note, report } from '../analysis/__tests__/harness'
 
+const fs = fsUntyped as { readFileSync: (p: string, e: 'utf8') => string }
 const DAY = 24 * 60 * 60 * 1000
 
 interface Shape {
@@ -145,6 +149,39 @@ check('every line keeps the copy rules', () => {
       assert(!/[A-Za-z]'[A-Za-z]/.test(m.line + m.name), `a straight apostrophe: ${m.line}`)
     }
   }
+})
+
+heading('What moved, on Today (S1.4)')
+
+check('never only “about where you started” when the speed or a fault clearly moved', () => {
+  // Three trips a week apart at the same score: the score sat still, the speed did not.
+  const still = [...trip(0, 3, { overall: 74, ms: 33 }), ...trip(2, 3, { overall: 74, ms: 36 }), ...trip(4, 3, { overall: 75, ms: 40 })]
+  const form = buildProgress(still)!
+  const line = momentumLine(form, milestoneTrack(still), 0)!
+  note(line)
+  assert(/^Clearly faster/.test(line) && line.includes('about where you started'), `the speed moved and the line says: ${line}`)
+  assert(cueIssues(line).length === 0, `“${line}”: ${cueIssues(line).join(', ')}`)
+  // With nothing else moved, the score's own line stands.
+  const flat = [...trip(0, 3, { overall: 74 }), ...trip(2, 3, { overall: 74 }), ...trip(4, 3, { overall: 75 })]
+  const plain = momentumLine(buildProgress(flat)!, milestoneTrack(flat), 0)!
+  assert(plain.endsWith('about where you started.') && !/faster|fixed/.test(plain), plain)
+})
+
+check('a score that moved is said as the score; with no stretch yet, the closest milestone once something moved toward it', () => {
+  const up = [...trip(0, 3, { overall: 62 }), ...trip(2, 3, { overall: 72 })]
+  const said = momentumLine(buildProgress(up)!, milestoneTrack(up), 0)!
+  assert(/62/.test(said) && /72/.test(said), `the score moved and the line says: ${said}`)
+  const early = [...trip(0, 2, { flaws: { toss_height: true } }), ...trip(1, 2, { flaws: { toss_height: false } })]
+  const closest = momentumLine(buildProgress(early)!, milestoneTrack(early), 0)
+  note(String(closest))
+  assert(closest === undefined || /Toss height/.test(closest), `the closest isn’t the fault moving: ${closest}`)
+  const first = [serve(0, 0, { flaws: { toss_height: true } })]
+  assert(momentumLine(buildProgress(first)!, milestoneTrack(first), 0) === undefined, 'a first serve got a milestone line over the streak')
+})
+
+check('Today says the momentum line, not the six-week line alone', () => {
+  const home = fs.readFileSync('src/screens/Home.tsx', 'utf8')
+  assert(home.includes('momentumLine(form, track, 0)') && !home.includes('sixWeekMilestone('), 'Today still says the six-week line on its own')
 })
 
 report()
