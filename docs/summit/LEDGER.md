@@ -789,7 +789,67 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
       ladder's rules.
     - The split sheets are 19.53 kB gzip together, down from 19.69, because
       the old lists' rules were removed.
-- [ ] **S2.3 Drills shown moving.**
+- [x] **S2.3 Drills shown moving.**
+
+  - **The model plays the part of the serve a step works on** (`StepMotion`,
+    under the step's setup in the lesson). Each part is cut from the clean
+    rig serve, the one the fault demos fix to (`modelSegment` in
+    `faultDemo.ts`), and its caption says it is the model:
+    - **From the racket drop up** (7 steps): from the trophy, through the
+      drop and contact, to the finish.
+    - **The toss on its own** (11): from the start to the ball at its peak,
+      the ball drawn and fitted in the picture.
+    - **At half pace** (11): the whole serve built at twice its time to
+      contact (`motionSeconds`), the same shape slower. It is not the full
+      serve played slowly: the player's own speed button does that.
+    - **With no stop at the top** (3): the whole serve at its own pace.
+  - **The other 33 steps are drawn only,** by their setup, and
+    `stepMotion.ts` says why for each:
+    - 6 are throws, and the model only serves;
+    - 4 are points played, whole serves the fault's demo already plays;
+    - 6 are serves aimed at places on court, which the drawing shows;
+    - 11 are a whole serve or swing with one thing to watch, which the
+      fault's demo plays;
+    - 2 use a sock, 1 a bench and 1 a hop, which the model can't;
+    - 2 are a ball on the racket, with no swing.
+  - **On a laptop the moving model takes the lesson's empty left pane.**
+    That pane was the fault demo's (M4.1), so a miss, which has no demo, left
+    it bare: the `08` shots of S2.1 and S2.2 show half the sheet empty. Where
+    there is a demo, the demo keeps it and the step plays on the right.
+  - **Looked at,** at phone and laptop sizes, with no console errors. Three
+    fixes came from the pictures:
+    - on a laptop the figure stood 570 px tall and pushed its caption off the
+      sheet, so the stage stops at `min(44svh, 22rem)`;
+    - the moments ran off a phone's edge in one scrolling row, so a part's
+      few moments wrap;
+    - the dev server had kept the card from between two edits, which
+      showed as `StepMotion is not defined` until it reloaded.
+  - **Proof,** `stepMotion.test.ts`:
+    - every one of the 65 steps is played or drawn only, never both, with no
+      stale names;
+    - the part agrees with the step's own words: a step counted in tosses is
+      the toss and only those are, one said at half pace is played at half
+      pace, throws and points are drawn only, and a sock, bench or hop step
+      says so;
+    - every caption and reason passes `cueIssues` and `machineIssues`, and
+      every caption starts "The model";
+    - each part is cut where it should be, for either hand: the toss runs
+      past the ball's peak with no contact, the drop runs trophy to finish,
+      and half pace holds the same six moments and takes 2.17 s to contact
+      against 1.15 s;
+    - the lesson plays the part under how to do the step, and a throw step
+      plays none.
+    - `laptopPanes.test.ts` reads that a step shown moving takes the left
+      pane where there is no demo.
+  - **The tour,** set `s2-motion`: `08` at both sizes, with no console errors.
+    On a laptop its first screen now holds 179 words in both panes (160).
+  - **The gate:** the full run failed only `laptopPanes`, whose selector check
+    hadn't been taught a shared rule yet. That test was fixed and passes, and
+    typecheck and lint were run again.
+  - **Budgets:** the entry chunk is unchanged at 374.28 kB. The parts are
+    built in `faultDemo`'s lazy chunk (1.78 kB), and the table and player
+    load with the report. The entry stylesheet is 10.84 kB gzip (10.78), and
+    the split sheets are unchanged at 19.53 kB.
 - [ ] **S2.4 Demos for the miss ladders.**
 - [ ] **S2.5 The court check counts only what it can see.**
 - [ ] **S2.6 Your serve in six moments.**

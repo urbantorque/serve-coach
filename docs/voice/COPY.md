@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2803 lines in 173 files.
+2884 lines in 175 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -15,9 +15,9 @@ each. `{…}` is a value filled in when the line is shown.
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 124 |
-| Shared components and sheets | 65 | 541 |
+| Shared components and sheets | 66 | 545 |
 | Coaching and grading tables | 26 | 1122 |
-| Other words from src/lib | 69 | 619 |
+| Other words from src/lib | 70 | 696 |
 
 ## The report
 
@@ -1140,6 +1140,13 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/components/SpeedUnitPicker.tsx
 
 - Show speeds in
+
+### src/components/StepMotion.tsx
+
+- A model serve from the top: the racket falls behind the back, then swings up to the ball.
+- A model serve’s toss on its own, from the start to the ball at its height.
+- A whole model serve at half pace: the same shape, taking twice as long.
+- A whole model serve in one movement, with no stop at the top.
 
 ### src/components/StepPassed.tsx
 
@@ -3304,6 +3311,86 @@ each. `{…}` is a value filled in when the line is shown.
 - a second
 - no time at all
 - about {…} tenths of a second
+
+### src/lib/stepMotion.ts
+
+- The model, from the racket drop up.
+- The model’s toss, on its own.
+- The model at half pace.
+- The model, with no stop at the top.
+- A throw, and the model only serves.
+- Points played, which are whole serves the fault’s demo already plays.
+- Serves aimed at places on court: the drawing shows where they land.
+- A whole serve or swing with one thing to watch, which the fault’s demo already plays.
+- A ball in a sock, and the model holds a racket.
+- Served sitting on a bench, and the model stands.
+- A hop over a line, which the model doesn’t make.
+- A ball held or bounced on the racket, with no swing.
+- Toss and point
+- Toss in front
+- Toss onto a racket in front
+- Lift and let go
+- Toss to a fence rail
+- Toss and catch
+- Toss onto a racket
+- Baseline toss
+- Fence line toss
+- Fingertip release
+- Toss from a bend
+- Edge-first swings
+- Swing from behind your back
+- Swing then serve
+- Racket-up serves
+- Start behind your back
+- Throw it from the service line
+- Tuck as you swing
+- Half pace with the arm up
+- Lead with the racket edge
+- Swing at every toss
+- Listen for the bounce
+- Let the racket fall
+- Half-pace serves
+- Turn your chest late
+- Toss and swing as one
+- Bend as you toss
+- Tall serves from the service line
+- Half pace with a tuck
+- Two words with no gap
+- Serve to a count of three
+- Start the swing at the peak
+- Throw from behind your back
+- Overhead throws
+- Toss one and throw one
+- Push up and throw
+- Loose overarm throws
+- Quick bend and throw
+- Play ten points
+- Grip check points
+- One-serve points
+- Eyes up on first serves
+- One toss for two targets
+- Serve to three lengths
+- Long serves
+- Land past the line
+- Toss into the court
+- Serve and step into the court
+- Point and hold
+- Service line edge serves
+- Same height at full pace
+- Point high and swing
+- Chin up after contact
+- Hips turn first
+- Stay sideways longer
+- Back-leg serves
+- Swing up from the service line
+- Swish at the ball
+- Loose arm serve
+- Sock then racket
+- Ball in a sock
+- Seated serves
+- Hop the line
+- Edge bounces
+- Find your highest point
 
 ### src/lib/storage/db.ts
 

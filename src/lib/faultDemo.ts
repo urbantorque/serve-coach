@@ -39,6 +39,7 @@ import type { FlawId } from './analysis/flaws'
 import type { Frame, Phase, PhaseId } from './analysis/types'
 import type { BallFlight } from './vision/ballTrack'
 import { DEMOS, yawOf, type DemoPart, type DemoView } from './faultDemoDials'
+import type { Segment } from './stepMotion'
 
 /**
  * The rate the demonstration serves are built at. Faster than any clip the app
@@ -171,6 +172,28 @@ export function fixPose(flaw: FlawId, racket: 'left' | 'right'): { serve: DemoSe
   if (!fixes.has(key)) fixes.set(key, built({ ...CLEAN_SERVE, cameraYaw }, racket))
   const serve = fixes.get(key)
   return serve ? { serve, moment: demo.moment } : undefined
+}
+
+/**
+ * The part of the clean serve a drill step works on (Summit S2.3): see
+ * `lib/stepMotion.ts`. Half pace is the same serve built at twice its time,
+ * the same shape slower, and not the full serve played slowly: the player's
+ * own speed control does that. The toss runs on to the ball's peak where that
+ * comes after the trophy, so the toss is seen to its height.
+ */
+export function modelSegment(segment: Segment, racket: 'left' | 'right'): DemoServe | undefined {
+  const serve = built(segment === 'half' ? { ...CLEAN_SERVE, motionSeconds: CLEAN_SERVE.motionSeconds * 2 } : CLEAN_SERVE, racket)
+  if (!serve) return undefined
+  const trophy = serve.phases.find((p) => p.id === 'trophy')?.frame
+  if (trophy === undefined) return undefined
+  const last = serve.frames.length - 1
+  const peak = serve.ball ? serve.frames.findIndex((f) => f.t >= serve.ball!.apex.t) : -1
+  const [from, to] = segment === 'toss' ? [0, Math.max(trophy, peak)] : segment === 'drop' ? [trophy, last] : [0, last]
+  return {
+    ...serve,
+    frames: serve.frames.slice(from, to + 1),
+    phases: serve.phases.filter((p) => p.frame >= from && p.frame <= to).map((p) => ({ ...p, frame: p.frame - from })),
+  }
 }
 
 export const demoFrames = (dials: Partial<ServeDials>, racket: 'left' | 'right'): Frame[] | undefined =>

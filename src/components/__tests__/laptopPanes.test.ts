@@ -16,8 +16,9 @@ import { assert, check, heading, report } from '../../lib/analysis/__tests__/har
 const fs = fsUntyped as { readFileSync: (p: string, e: string) => string }
 const read = (p: string) => fs.readFileSync(p, 'utf8')
 const wide = read('src/styles/wide.css').replace(/\/\*[\s\S]*?\*\//g, '')
+/** A selector's rule, alone or in a list of selectors sharing it. */
 const has = (selector: string, decl: RegExp) => {
-  const at = wide.indexOf(`${selector} {`)
+  const at = [`${selector} {`, `${selector},`].map((s) => wide.indexOf(s)).find((i) => i >= 0) ?? -1
   return at >= 0 && decl.test(wide.slice(at, wide.indexOf('}', at)))
 }
 
@@ -30,6 +31,8 @@ check('the lesson and today’s session are wide sheets, each in two panes (M4.1
   assert(/<Sheet wide open=\{sheet === 'session'\}/.test(read('src/screens/Home.tsx')), 'today’s session isn’t a wide sheet')
   assert(has('.sheet--wide', /max-width:\s*920px/), 'a wide sheet isn’t wider on a laptop')
   assert(has('.sheet--wide .drill-card > .fault-demo', /grid-column:\s*1/), 'the lesson’s pictures don’t hold the left pane')
+  // A step the model plays takes it where the fault has no demo (Summit S2.3), so the pane isn’t left empty.
+  assert(has('.sheet--wide .drill-card:not(:has(> .fault-demo)) > .step-motion', /grid-column:\s*1/), 'a step shown moving doesn’t take an empty left pane')
   assert(has('.sheet--wide .session-today > .session-blocks', /grid-column:\s*1/), 'the session’s rows don’t hold the left pane')
 })
 

@@ -651,7 +651,8 @@
     grid-column: 2;
   }
 
-  .sheet--wide .drill-card > .fault-demo {
+  .sheet--wide .drill-card > .fault-demo,
+  .sheet--wide .drill-card:not(:has(> .fault-demo)) > .step-motion {
     grid-column: 1;
     grid-row: 1 / span 12;
     position: sticky;
