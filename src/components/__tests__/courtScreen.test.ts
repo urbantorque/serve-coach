@@ -169,4 +169,61 @@ check('no move in a guided set, on a clean serve, or off court', () => {
   }
 })
 
+heading('Every line on court at 27 px (Summit S1.9)')
+
+/** The least a font size can come to, in px at 16 px to the rem: a clamp's floor, a max's largest term. */
+const leastPx = (v: string): number => {
+  const term = (t: string) => (/^[\d.]+rem$/.test(t) ? Number(t.slice(0, -3)) * 16 : /^[\d.]+px$/.test(t) ? Number(t.slice(0, -2)) : NaN)
+  const args = (inner: string) => inner.split(/,(?![^(]*\))/).map((a) => a.trim())
+  if (v.startsWith('clamp(')) return leastPx(args(v.slice(6, -1))[0])
+  if (v.startsWith('max(')) return Math.max(...args(v.slice(4, -1)).map(term).filter((n) => !Number.isNaN(n)))
+  return term(v)
+}
+
+check('every size the glance sets is 27 px or more, a heading and the fault a size over, its readout included', () => {
+  const sheets = ['states.css', 'wide.css'].map((f) => fs.readFileSync(`src/styles/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
+  const sizes: string[] = []
+  for (const sheet of sheets) {
+    for (const [, selector, body] of sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/\.glance|\.court-(readout|next|numbers)/.test(selector) || /fill:/.test(body)) continue
+      const size = body.match(/font-size:\s*([^;]+);/)?.[1].trim()
+      if (!size) continue
+      const px = leastPx(size)
+      sizes.push(`${selector.trim().split('\n').pop()} ${px}`)
+      assert(px >= 27, `${selector.trim()} can come to ${px} px on court`)
+    }
+  }
+  note(`${sizes.length} sizes, the least ${Math.min(...sizes.map((s) => Number(s.split(' ').pop())))} px`)
+  assert(sizes.length >= 10, `only ${sizes.length} sizes found, so this proves little`)
+  const states = sheets[0]
+  assert(leastPx(states.match(/\.glance \.t-headline \{[^}]*font-size:\s*([^;]+);/)![1]) > 27, 'a heading on the glance isn’t a size over its lines')
+  assert(leastPx(states.match(/\.court-readout-line \{[^}]*font-size:\s*([^;]+);/)![1]) > 27, 'the fault isn’t a size over the lines under it')
+  // The readout's rules moved out of the camera's sheet: none left there to undo them.
+  assert(!/court-readout|court-next/.test(fs.readFileSync('src/styles/court.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'court.css still sizes the readout')
+})
+
+check('a guided set draws its drill’s shape on the model, over its tally while it counts and under it once it has its answer', () => {
+  const target = 'shallow_drop' as FlawId
+  const set = court(sampleAnalysis(), { ladder: { [target]: 1 }, target })
+  const figure = set.slice(set.indexOf('<figure class="glance-drill">'), set.indexOf('</figure>', set.indexOf('glance-drill')))
+  assert(figure.includes('class="drill-pose"'), 'the picture’s box isn’t drawn before the model loads, so the screen moves under it')
+  assert(figure.includes('<figcaption>The model: the shape this drill builds.</figcaption>'), 'the set’s picture isn’t said to be the model')
+  assert(!court(sampleAnalysis()).includes('glance-drill'), 'a serve outside a set drew a drill’s picture')
+  const glance = fs.readFileSync('src/screens/Glance.tsx', 'utf8')
+  const shapeAt = glance.indexOf('const drillShape')
+  assert(shapeAt > 0 && /guided && trip\?\.target && DEMOS\[trip\.target\] && !laptop\(\)/.test(glance.slice(shapeAt, shapeAt + 200)), 'the picture isn’t kept to a fault the model can show, on a phone')
+  const running = glance.indexOf('{!setOver && drillShape}')
+  const tally = glance.indexOf('{tripCheck && (')
+  const over = glance.indexOf('{setOver && drillShape}')
+  assert(running > 0 && running < tally && tally < over, 'the picture isn’t over the tally while the set counts and under it once it’s over')
+})
+
+check('a refusal read from the walk back puts the next serve before its countdown', () => {
+  const live = sampleAnalysis()
+  const analysis = { ...live, triage: { ...live.triage, status: 'rejected', reason: 'too_few_frames' } } as typeof live
+  const out = onCourt(() => renderToStaticMarkup(createElement(Glance, { analysis, onOpenReport: noop, onBack: noop, onRecordAnother: noop })))
+  assert(out.includes('glance--refused') && out.includes('Back to the camera in'), 'the refusal on court didn’t count down')
+  assert(out.indexOf('Film another serve') < out.indexOf('Back to the camera in'), 'the countdown sits over the button it presses')
+})
+
 report()

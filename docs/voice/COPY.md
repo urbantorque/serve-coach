@@ -4,14 +4,14 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2625 lines in 170 files.
+2626 lines in 170 files.
 
 | Where | Files | Lines |
 |---|---|---|
 | The report | 7 | 205 |
 | Today | 1 | 38 |
 | Progress | 1 | 63 |
-| The court screen | 1 | 26 |
+| The court screen | 1 | 27 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 124 |
@@ -364,6 +364,7 @@ each. `{…}` is a value filled in when the line is shown.
 
 - gone on this serve
 - I couldn’t judge this one
+- The model: the shape this drill builds.
 - Nothing stood out on that one. Hit another.
 - Back to the camera in
 - s

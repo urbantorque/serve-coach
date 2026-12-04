@@ -569,7 +569,89 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     - Entry sheet 10.07 (9.89). App.tsx 1198 lines.
     - The lint warning S1.7 left in `ProgressCharts.tsx` went with
       `exampleSeason`, which moved to `lib/exampleSeason.ts`.
-- [ ] **S1.9 On court at 27 px.**
+- [x] **S1.9 On court at 27 px.**
+
+  - **Every line on the glance is 27 px or more**, on court and off, at
+    every width. The glance is the court screen whether hands-free is on or
+    not, so all of it was lifted. Before and after, at phone size:
+    - The readout's "about", "mph" and "score" were a fifth of the figure,
+      23.8 px. They are never under 27 now.
+    - The speed's range and the score's move went from 15.5 to 27. The move
+      under the fault went from 19 to 27.
+    - The fault itself went from 27.3 to 32, so it stays a size over the
+      lines under it.
+    - The countdown went from 15 to 27, with tabular figures, in the muted
+      grey it had on court.
+    - The drill check, a fault moving, the strain warning and a set's line
+      went from 14 to 27, and their glyph grows with them. The drill's name
+      now sits on its own line: at 27 px the dot between it and the count
+      was left hanging at a line's end.
+    - Off court (a laptop, or hands-free off):
+      - the heading went from 24 to between 32 and 40;
+      - the why went from 15 to 27;
+      - the speed line and "serves in that clip" went from 14 to 27;
+      - the laptop picture's caption went from 15 to 27.
+    - A refusal's heading went from 22.6 to 32, and its hints from 15 to 27.
+    - Controls (chips, the fold's summary, buttons) keep their own 15 px.
+  - **Two figures still share a row.** With 27 px units, two full-size
+    figures no longer fit across 320 px, and the score dropped under the
+    speed, 200 px further down. The figure is now capped at 60cqw − 5.75rem:
+    two digits are 0.83 of the size, and the units and gap 9.3rem. At
+    320 px the figures are 76 px side by side. At 390 px nothing changed
+    (118 against 119). Past that, as with large text, the score wraps.
+  - **The refusal keeps its action on the screen.** At 27 px its hints put
+    "Film another serve" under the fold. The button now comes before the
+    countdown, as it already did on court. A refusal also keeps the court
+    glance's tighter spacing and a 48 px mark. At phone size the button ends
+    at 761 px and the countdown at 835, inside the 844 px screen.
+  - **Labels drawn in a picture stay with the picture.** The refusal
+    diagrams' labels are 14.7 px as drawn on a phone. A player reads them up
+    close, beside the shapes they name. The tour now lists them apart, at
+    their drawn size, and doesn't count them as court lines. DESIGN.md says
+    so in the floor paragraph.
+  - **The guided set's lower half holds the drill's picture.** It shows the
+    model at the moment the drill's fault is read, labelled "The model: the
+    shape this drill builds."
+    - While the set counts, it sits over the tally, in the half the set's
+      lines left empty.
+    - Once the set has its answer, it moves under the tally, whose "Move up a
+      step" is the screen's one action.
+    - It shows only for the faults the model can show, 10 of 25 today. S2.1's
+      setup drawing joins it for every step.
+    - Its box is drawn at once, and only the model loads after, so nothing
+      under it moves.
+    - In a set on court, the hidden heading the screen's focus reads (S1.8)
+      now names the set's line, not another fault.
+  - **The glance's readout moved out of `court.css`** into `states.css`,
+    beside the rest of the glance. Split CSS went from 19.98 to 19.69 kB gzip.
+    The entry sheet went from 10.07 to 10.45 kB. The entry chunk stayed at
+    126.91 kB.
+  - **The tour counted what a closed fold hides.** The rows inside a closed
+    `<details>` still have boxes, so the tag fold's three labels counted as
+    seen on every glance. They were 3 of each glance's "under 27 px" and
+    added to its first-screen words. A row inside a closed fold no longer
+    counts. Any other screen with a closed fold was counted high the same
+    way, and the next full tour reads it right.
+  - **Proof:** `courtScreen.test.ts`.
+    - Every size the glance's rules set comes to 27 px or more: 13 sizes,
+      the least 27. The heading and the fault are a size over, and
+      `court.css` no longer sizes the readout.
+    - A guided set draws the model's box and its caption. A serve outside a
+      set draws none.
+    - The picture sits over the tally while the set counts and under it
+      once it's over.
+    - A refusal on court puts the next serve before its countdown.
+  - **The tour,** set `s1-court`, the eight court screens at each size:
+
+    | Size | Lines under 27 px, before | After | Lime action on the first screen |
+    |---|---|---|---|
+    | Phone | 4 to 13 | 0 | 8 of 8 |
+    | Laptop | 3 to 11 | 0 | 8 of 8 |
+    | 320 px | 4 to 10 | 0 | 5 of 8 |
+
+    At 320 × 640, the two refusals' button and the passed set's "Move up a
+    step" now fall under the fold, after a short scroll. Every line at 27 px
+    doesn't fit on a screen that small. No console errors.
 
 ## Wave 2: coaching a player can see
 

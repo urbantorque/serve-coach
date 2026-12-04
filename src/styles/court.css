@@ -1,5 +1,5 @@
 /* ============================================================================
-   The court surfaces — the viewfinder and the glance's readout (C0–C3)
+   The court surfaces — the viewfinder (C0–C2)
 
    Loaded with the screens that use them, never from main.tsx: the entry sheet
    has no room left, and these rules only matter once a camera or a result is
@@ -306,110 +306,8 @@
   padding: 9px 14px;
 }
 
-/* ============================================================================
-   The glance, read from the walk back (C3)
-
-   One figure as big as the screen allows and one line under it: the speed if
-   there is one, otherwise the score. Sized by its own box, so the same rules
-   fill a phone on its side and sit smaller in a portrait glance.
-   ========================================================================= */
-
-.court-readout {
-  container-type: inline-size;
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  margin-bottom: 4px;
-}
-
-.court-numbers {
-  min-width: 0;
-  display: flex;
-  /* With large text the score goes under the speed (S1.8). */
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 4px;
-}
-
-.court-readout-figure {
-  font-size: clamp(5.25rem, 34cqw, 15rem);
-  font-stretch: var(--wd-number);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.015em;
-  line-height: 0.84;
-  /* Never a status colour: a speed is not graded, and a grade is a word. */
-  color: var(--fg);
-}
-
-.court-readout-figure--speed {
-  color: var(--lime);
-}
-
-.court-readout-unit {
-  margin-left: 0.08em;
-  font-size: 0.2em;
-  font-stretch: 100%;
-  font-weight: 680;
-  letter-spacing: 0;
-}
-
-/* Over the figure, so a speed says "about" where it is read (E3.1), on its own
-   line: beside it, it pushed the score's label off a 390 px phone (E3.5). */
-.court-readout-about {
-  display: block;
-  margin: 0 0 0.1em;
-}
-
-.court-readout-note {
-  font-size: 0.96875rem;
-  line-height: 1.32;
-  color: var(--fg-muted);
-}
-
-.court-readout-line {
-  margin-top: 8px;
-  font-size: clamp(1.6875rem, 7.8cqw, 2.75rem);
-  font-stretch: var(--wd-head);
-  font-weight: 720;
-  letter-spacing: -0.012em;
-  line-height: 1.1;
-  color: var(--fg);
-}
-
-.court-readout-line strong {
-  font-weight: inherit;
-}
-
-/* What to change on the next serve, under the fault: a size down from it, and
-   still readable from the fence. */
-.court-readout-move {
-  margin-top: 6px;
-  font-size: clamp(1.1875rem, 5.2cqw, 1.6875rem);
-  font-weight: 560;
-  line-height: 1.22;
-  color: var(--fg);
-  text-wrap: pretty;
-}
-
-.court-readout-move strong {
-  font-weight: 720;
-}
-
-/* The way back to the camera, counted down where a player walking back can
-   see it, with the tap that stops it right beside it. */
-.court-next {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 0.9375rem;
-  font-weight: var(--wt-key);
-  color: var(--fg);
-}
+/* The glance's readout, read from the walk back (C3), lives with the rest of
+   the glance in states.css (Summit S1.9). */
 
 /* A tilt correction on the preview would be a lie: the phone really is crooked
    and the picture is what proves it. So nothing in the picture moves but the

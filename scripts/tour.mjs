@@ -302,10 +302,11 @@ const SCREENS = [
 
 /** The page's own measure of itself. Runs in the page. */
 function measure() {
+  // A closed fold's rows still have boxes, so they were counted as seen (S1.9).
   const visible = (el) => {
     const r = el.getBoundingClientRect()
     const s = getComputedStyle(el)
-    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05 && !el.closest('details:not([open]) > :not(summary)')
   }
   const onFirst = (el) => {
     const r = el.getBoundingClientRect()
@@ -346,6 +347,9 @@ function measure() {
   // every screen, read on the court ones. A control has its own floor, 15 px,
   // so text inside one isn't counted here.
   const court = new Set()
+  // A label drawn in a picture, at the size it is drawn (S1.9): read up close
+  // with its picture, so listed on its own rather than as a line on court.
+  const labels = new Set()
   for (const el of document.querySelectorAll('body *')) {
     if (!visible(el)) continue
     const own = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())
@@ -353,6 +357,11 @@ function measure() {
     const px = parseFloat(getComputedStyle(el).fontSize)
     const name = `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''}`
     if (px < 14) small.add(`${name} ${px}px`)
+    if (el instanceof SVGElement) {
+      const scale = el.getScreenCTM()?.a ?? 1
+      if (el.getBoundingClientRect().top < innerHeight) labels.add(`“${el.textContent.trim().slice(0, 24)}” ${+(px * scale).toFixed(1)}px drawn`)
+      continue
+    }
     if (px < 27 && !el.closest('button, a, summary, [role=button], .sr-only') && el.getBoundingClientRect().top < innerHeight) {
       court.add(`${name} ${px}px: “${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 32)}”`)
     }
@@ -487,6 +496,7 @@ function measure() {
     limeActions,
     underFloor: [...small].slice(0, 12),
     underCourt: [...court].slice(0, 16),
+    pictureLabels: [...labels].slice(0, 16),
     bareSpeeds: bareSpeeds.slice(0, 8),
     // Against the page's own width, not the window's: on a phone, a page wider than
     // the screen widens the window to fit and zooms out, so the two agree (S1.8).
@@ -636,7 +646,7 @@ async function shoot(browser, set, sizeName, screen) {
         `${entry.meaningsCut.length ? `, ${entry.meaningsCut.length} MEANING CUT` : ''}${entry.rowsCut.length ? `, ${entry.rowsCut.length} ROW CUT` : ''}` +
         `, width ${entry.widthUse}${entry.paneRun ? `, panes off by ${entry.paneRun}` : ''}` +
         `${entry.firstMissing.length ? `, FIRST SCREEN LACKS ${entry.firstMissing.join(' ')}` : entry.firstHeld.length ? `, first screen holds ${entry.firstHeld.length}` : ''}` +
-        `${screen.group === 'On court' ? `, ${entry.underCourt.length} under 27px` : ''}${entry.bareSpeeds.length ? `, ${entry.bareSpeeds.length} BARE SPEED` : ''}` +
+        `${screen.group === 'On court' ? `, ${entry.underCourt.length} under 27px${entry.pictureLabels.length ? ` (${entry.pictureLabels.length} picture labels apart)` : ''}` : ''}${entry.bareSpeeds.length ? `, ${entry.bareSpeeds.length} BARE SPEED` : ''}` +
         `${console_.some((c) => c.type === 'error' || c.type === 'pageerror') ? ', CONSOLE ERRORS' : ''}`,
     )
     for (const what of [...(entry.clippedText ?? []), ...entry.meaningsCut, ...entry.rowsCut]) console.log(`    cut: ${what}`)

@@ -540,9 +540,10 @@
     max-width: 440px;
   }
 
+  /* A line the glance says, at the court's 27 px (S1.9). */
   .glance-figure figcaption {
-    padding-top: 10px;
-    font-size: 0.9375rem;
+    padding-top: 12px;
+    font-size: 1.6875rem;
     font-weight: 600;
     color: var(--fg-muted);
   }

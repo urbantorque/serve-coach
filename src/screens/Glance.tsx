@@ -25,9 +25,12 @@ import { FAULT_NAME } from '../lib/graduation'
 import { refusalPicture } from '../lib/refusalPicture'
 import { courtMove } from '../lib/courtMove'
 import RefusalDiagram from '../components/RefusalDiagram'
+import { DEMOS } from '../lib/faultDemoDials'
 
 /** The serve itself beside its reading, on a laptop only (E5.7). */
 const GlanceFigure = lazy(() => import('../components/GlanceFigure'))
+/** A guided set's drill, drawn on the model, on a phone (Summit S1.9). */
+const ModelPose = lazy(() => import('../components/DrillPose').then((m) => ({ default: m.ModelPose })))
 const laptop = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches
 
 /** An invisible copy of the Stay here chip, holding the row's height once the countdown stops. */
@@ -283,6 +286,22 @@ export default function Glance({
   // A refusal's fix, drawn (Mirror M2.2): where the camera stood, what it had in the picture, or why slow motion (Summit S1.7).
   const refusedKind = refusal ? refusalPicture(refusal.reason) : null
   const refusedPicture = refusedKind ? <RefusalDiagram kind={refusedKind} /> : null
+  /*
+   * The shape the set's drill builds, on a phone (S1.9): over the set's tally
+   * while it counts, in the lower half the set's few lines left empty, and
+   * under it once the set has its answer, whose step up is the one action.
+   * A laptop's left pane has the serve itself. Only for a fault the model can
+   * show, and its box drawn at once, so nothing under it moves when it loads.
+   */
+  const drillShape =
+    guided && trip?.target && DEMOS[trip.target] && !laptop() ? (
+      <figure className="glance-drill">
+        <Suspense fallback={<span className="drill-pose" />}>
+          <ModelPose flaw={trip.target} racket={prefs.handedness ?? analysis.handedness ?? 'right'} />
+        </Suspense>
+        <figcaption>The model: the shape this drill builds.</figcaption>
+      </figure>
+    ) : null
 
   // And then back to the camera, counted down where it can be seen, with any
   // touch of this screen — a tag, a scroll — keeping it here instead.
@@ -349,7 +368,7 @@ export default function Glance({
     ) : null
 
   return (
-    <div className={`screen glance${court ? ' glance--court' : ''}`} onPointerDown={backIn !== null ? () => setBackIn(null) : undefined}>
+    <div className={`screen glance${court ? ' glance--court' : refusal ? ' glance--refused' : ''}`} onPointerDown={backIn !== null ? () => setBackIn(null) : undefined}>
       <header className="glance-top">
         <button className="icon-btn" onClick={onBack} aria-label="Back">
           <Icon name="back" size={20} />
@@ -480,7 +499,8 @@ export default function Glance({
 
           {first ? (
             <>
-              <h1 className={court ? 'sr-only' : 't-headline glance-fix'}>{first.title}</h1>
+              {/* On court in a set, the line the screen shows, which its focus reads (S1.8). */}
+              <h1 className={court ? 'sr-only' : 't-headline glance-fix'}>{court && setLine ? setLine : first.title}</h1>
               {!court && !whySaid && (
                 <p className="glance-why">
                   <TermCue text={first.why} />
@@ -507,6 +527,7 @@ export default function Glance({
             </p>
           )}
 
+          {!setOver && drillShape}
           {/* The drill check across this trip's serves (N1.3). The one place the
               record-and-glance route can say "move up a step": until this, only
               a basket picked from the gallery was ever checked. */}
@@ -514,7 +535,11 @@ export default function Glance({
             <div className="glance-move glance-check" role="status">
               <Icon name={tripCheck.outcome === 'passed' ? 'check' : 'info'} size={15} />
               <span>
-                <strong>Drill: {tripCheck.step}</strong> · <Cue text={tripCheckLine(tripCheck)} />
+                {/* The drill's name on a line of its own: at 27 px a dot between
+                    them was left hanging at a line's end (S1.9). */}
+                <strong>Drill: {tripCheck.step}</strong>
+                <span className="sr-only">. </span>
+                <Cue text={tripCheckLine(tripCheck)} />
               </span>
               {canMoveUp(tripCheck) && onLadderStep && (
                 <button
@@ -530,6 +555,7 @@ export default function Glance({
           {/* Two figures side by side are a screen to study, not a glance from
               the fence (Q8): in court mode they wait for "Show me everything". */}
           {stepPair && !court && <FixedPair then={stepPair.then} now={stepPair.now} title="That step, then and now" />}
+          {setOver && drillShape}
 
           {/* The racket against the last serve. Same class, same shape, and the
               neutral icon in both directions on purpose: nothing grades this
@@ -700,14 +726,16 @@ export default function Glance({
         </div>
       )}
 
+      {/* The next serve first and the countdown under it, as on court: the
+          refusal's lines at 27 px put the button under the fold (S1.9). */}
       <footer className="glance-actions">
-        {!court && nextRow}
         {onRecordAnother && !court && (
           <button className={`${filmClass} btn--full`} onClick={onRecordAnother}>
             <Icon name="camera" size={18} />
             Film another serve
           </button>
         )}
+        {!court && nextRow}
         <button className="btn btn--quiet btn--full" onClick={onOpenReport}>
           Open the full report
         </button>

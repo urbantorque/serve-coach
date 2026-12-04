@@ -64,7 +64,10 @@ width axis does the work a second family would do.
 **The floor.** Nothing a player reads is under 14 px: that is for incidental
 metadata only (a date under a tile, an axis tick). Labels, chips and controls are
 15 px or more. Body copy is 16 to 18 px. Anything a player reads on court is 27 px
-or more. `wordsInChrome.test.ts` holds the floor on every stylesheet.
+or more: every line on the glance, in every mode and at every width, with its
+heading and the fault a size over. A control there keeps its own 15 px, and a
+label drawn in a picture is read up close with its picture. `wordsInChrome.test.ts`
+holds the floor on every stylesheet, and `courtScreen.test.ts` the court's.
 
 **Sizes are set in rem**, 16 px to the rem, so a player's own text size in the
 browser reaches every line: the px above are what they read at the default, and
