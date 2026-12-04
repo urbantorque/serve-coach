@@ -34,7 +34,8 @@ check('a fault that went is the one marked, at its own moment, painted on the se
   assert(mark!.moment === faultMoment(then.fundamentals, mark!.flaw), 'not held at the moment the fault is read at')
   const line = thenNowLine(mark!, 'Oct 10', 'Nov 19')
   note(line)
-  assert(line.includes('has gone') && cueIssues(line).length === 0, `${line}: ${cueIssues(line).join(', ')}`)
+  // Two serves show it gone from the later one, not fixed: that takes a fault's pass mark (Summit S1.3).
+  assert(line.includes('Not seen on the later serve') && !/has gone|fixed/.test(line) && cueIssues(line).length === 0, `${line}: ${cueIssues(line).join(', ')}`)
 })
 
 check('the fault asked for comes before one merely still there', () => {

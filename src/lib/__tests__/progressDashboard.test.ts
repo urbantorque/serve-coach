@@ -38,10 +38,11 @@ const html = renderToStaticMarkup(
 
 heading('The shape first')
 
-check('the typical serve and the ribbon come before every section, and the records right under them', () => {
+check('the typical serve, the ribbon and the milestone track come before every section, and the records right under them', () => {
   const shape = html.indexOf('class="shape"')
   assert(shape >= 0, 'no shape')
-  const firstSection = html.indexOf('class="block')
+  // A section, not a heading's own class (the track's and the fold's are block titles).
+  const firstSection = html.search(/class="block[" ]/)
   assert(shape < firstSection, 'a section comes before the shape')
   const form = buildProgress(sessions)!
   const path = servePath(sessions)!
@@ -49,9 +50,29 @@ check('the typical serve and the ribbon come before every section, and the recor
   const top = html.slice(shape, firstSection)
   assert(top.includes(`>${form.latestTrip.overall}<`), 'the head doesn’t show the trip median')
   assert(top.includes('class="ribbon'), 'no ribbon')
+  // Under it, the milestone track (Summit S1.3), before the records.
+  assert(top.indexOf('class="milestones"') > top.indexOf('class="ribbon'), 'the milestone track isn’t under the ribbon')
   assert(top.includes('id="progress-records"') && top.includes('serves recorded'), 'the records aren’t under the ribbon')
   // The path stays one tap away, every part on it.
   assert((html.match(/class="path-part /g) ?? []).length === path.parts.length, 'one row per part of the path')
+})
+
+check('the ribbon draws the next band, the rest of the number is one fold, and the faults carry their key and clean counts (Summit S1.3)', () => {
+  const form = buildProgress(sessions)!
+  const shape = html.slice(html.indexOf('class="shape"'), html.search(/class="block[" ]/))
+  if (form.latestTrip.overall < 85) assert(shape.includes('class="ribbon-next"'), 'the next band isn’t drawn on the ribbon')
+  // One line beside the number, and the rest in one fold under the track.
+  const head = shape.slice(0, shape.indexOf('class="ribbon'))
+  assert((head.match(/<span/g) ?? []).length <= 2, 'the head still holds more than the type and one line')
+  const fold = shape.slice(shape.indexOf('class="shape-more"'))
+  assert(fold.includes('The next step up is') || fold.includes('top band'), 'the next step up isn’t in the fold')
+  assert(shape.indexOf('class="shape-more"') > shape.indexOf('class="milestones"'), 'the fold isn’t under the track')
+  const faults = html.slice(html.indexOf('Faults, serve by serve'))
+  if (faults.length > 0 && html.includes('Faults, serve by serve')) {
+    assert(faults.includes('class="fault-key"') && faults.includes('Clean serve') && faults.includes('Fault seen'), 'the fault key isn’t in its own row')
+    assert(/\d+ of \d+ clean/.test(faults), 'a fault doesn’t count its clean serves')
+    assert(!faults.includes('Each square is a serve'), 'the key is still a paragraph under the grid')
+  }
 })
 
 heading('Every serve, in its own sheet')

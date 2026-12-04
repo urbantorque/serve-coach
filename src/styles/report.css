@@ -726,11 +726,6 @@
   color: var(--fg);
 }
 
-/* A <details> since the tags were folded: its children are spaced by margin, as a details box does not lay them out with gap everywhere. */
-.serve-tags > :not(summary) {
-  margin-top: 12px;
-}
-
 /* Each label sits over its chips: beside them, "Where it landed" wrapped onto two lines. */
 .serve-tags-row {
   display: grid;

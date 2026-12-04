@@ -47,8 +47,12 @@ function runsOf(points: readonly TripPoint[]): number[][] {
  * else the one `note` the screen gives it. A change of scoring is labelled on
  * the chart at the break itself, where it applies, and said in the text
  * version; the tap hint went, since a dot under a finger answers it.
+ *
+ * The next band above the typical score is drawn across it as a dashed line
+ * with its number (Summit S1.3), so how far there is to go is a distance on
+ * the chart, not a sentence beside it. The axis stretches to hold it.
  */
-export function ScoreRibbon({ points, note }: { points: TripPoint[]; note?: string }) {
+export function ScoreRibbon({ points, note, next }: { points: TripPoint[]; note?: string; next?: { at: number; label: string } }) {
   const [picked, setPicked] = useState<number>()
   if (!points.length) return null
   const lows = points.map((p) => p.low)
@@ -60,6 +64,7 @@ export function ScoreRibbon({ points, note }: { points: TripPoint[]; note?: stri
     lo = mid - 12
     hi = mid + 12
   }
+  if (next) hi = Math.max(hi, next.at + 4)
   lo = Math.max(0, lo)
   hi = Math.min(100, hi)
   const x = (i: number) => (points.length === 1 ? W / 2 : SIDE + (i * (W - SIDE * 2)) / (points.length - 1))
@@ -83,7 +88,7 @@ export function ScoreRibbon({ points, note }: { points: TripPoint[]; note?: stri
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`Typical score across ${points.length} sessions, most recent ${newest.overall}.${breaks.length ? ' The gap in the line is where I changed how I score serves.' : ''}`}
+        aria-label={`Typical score across ${points.length} sessions, most recent ${newest.overall}.${next ? ` The next step up, ${next.label}, is drawn as a dashed line.` : ''}${breaks.length ? ' The gap in the line is where I changed how I score serves.' : ''}`}
         onPointerDown={pick}
         // A mouse reads a trip by hovering, a finger by touching (N5.4).
         onPointerMove={(e) => (e.buttons || e.pointerType === 'mouse') && pick(e)}
@@ -97,11 +102,22 @@ export function ScoreRibbon({ points, note }: { points: TripPoint[]; note?: stri
         {[lo + (hi - lo) / 3, lo + ((hi - lo) * 2) / 3].map((v) => (
           <g key={v}>
             <line className="ribbon-grid" x1={SIDE} x2={W - SIDE} y1={y(v)} y2={y(v)} />
-            <text className="ribbon-axis" x={W - SIDE} y={y(v) - 4} textAnchor="end">
-              {Math.round(v)}
-            </text>
+            {/* A grid number close under the next band's label would sit on it: the label says enough there. */}
+            {!(next && Math.abs(y(v) - y(next.at)) < 18) && (
+              <text className="ribbon-axis" x={W - SIDE} y={y(v) - 4} textAnchor="end">
+                {Math.round(v)}
+              </text>
+            )}
           </g>
         ))}
+        {next && (
+          <g className="ribbon-next">
+            <line x1={SIDE} x2={W - SIDE} y1={y(next.at)} y2={y(next.at)} />
+            <text className="ribbon-axis ribbon-next-label" x={W - SIDE} y={y(next.at) - 5} textAnchor="end">
+              {next.label}
+            </text>
+          </g>
+        )}
         {runs.map((run) => {
           const stale = points[run[0]].scoringVersion !== newest.scoringVersion
           const top = run.map((i) => ({ x: x(i), y: y(points[i].high) }))
@@ -166,12 +182,26 @@ export function ScoreRibbon({ points, note }: { points: TripPoint[]; note?: stri
  * look like; now the frame and the bar say how close the recent serves are.
  * The bar is the drill check's own measure, not a pass: a step is passed only
  * by a check, which this does not claim.
+ *
+ * The key is a row of its own above the faults (Summit S1.3), drawn with the
+ * squares it explains, and each fault counts its clean serves beside its name.
  */
 export function FaultGrid({ faults }: { faults: readonly FaultTrend[] }) {
   const rows = faults.filter((f) => f.sequence.length > 0).slice(0, 4)
   if (!rows.length) return null
   return (
     <div className="fault-grid">
+      <p className="fault-key">
+        <span>
+          <i aria-hidden="true" /> Clean serve
+        </span>
+        <span>
+          <i className="is-named" aria-hidden="true" /> Fault seen
+        </span>
+        <span>
+          <i className="is-window" aria-hidden="true" /> Your last {CHECK_SERVES}, newest on the right
+        </span>
+      </p>
       {rows.map((f) => {
         const recent = f.sequence.slice(-CHECK_SERVES)
         const older = f.sequence.slice(0, f.sequence.length - recent.length)
@@ -181,7 +211,12 @@ export function FaultGrid({ faults }: { faults: readonly FaultTrend[] }) {
         return (
           <div className="fault-row" key={f.flaw}>
             <div className="fault-row-head">
-              <strong>{f.title}</strong>
+              <span className="fault-row-title">
+                <strong>{f.title}</strong>
+                <span className="fault-clean">
+                  {f.judged - f.named} of {f.judged} clean
+                </span>
+              </span>
               <span className={gone >= (need ?? Infinity) || f.direction === 'fewer' ? 'is-better' : undefined}>
                 {line}
               </span>

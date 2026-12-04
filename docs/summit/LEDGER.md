@@ -321,7 +321,41 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     measurements' own fold.
   - **Guidelines.** On a phone a part reached by the keyboard now scrolls
     clear of the fixed bar (`scroll-padding-bottom`).
-- [ ] **S1.3 Progress starts with the ribbon.**
+- [x] **S1.3 Progress starts with the ribbon.**
+
+  Progress opens on the typical score with one line on what moved, then the
+  ribbon, then the milestone track, then one fold for the rest.
+  - **The ribbon** draws the next band as a dashed line with its number and
+    name ("85: a seriously good serve"), and the axis stretches to hold it. A
+    grid number that would sit under that label is left off.
+  - **The milestone track** (`milestones.ts`, `MilestoneTrack.tsx`) is S4.3's
+    pure function, built here because S1.3 and S1.4 both need it. Its stops:
+    a fault fixed (its graduation, held now), the 70 and 85 lines crossed by
+    a typical serve, second serves clearly more often in (`clearlyMoreIn`),
+    clearly faster (`apart`), and the steadiest session (the tightest gap,
+    set after the first basket). A stop the player can't move toward is left
+    off: no 70 for a player who started at 79, no second-serve stop without
+    tagged second serves. `milestones.test.ts` holds each on simulated
+    histories (11 checks). On the tour's season it reads "2 of 4 reached",
+    with the closest said under it: "Your typical serve is 6 points below 85."
+  - **The six sentences** are one line and a fold. The line is
+    `momentumLine`: the score over the stretch when it moved, else the newest
+    milestone reached. On the tour's season it was "6 weeks in, a typical
+    serve scores 79, about where you started"; it is now "Clearly faster than
+    when you started, on Dec 1. Your typical score is about where you
+    started." The day and range, the next step up and the first fix's worth
+    are in "More on your typical serve". The set-aside note is the ribbon's
+    one caption.
+  - **Faults, serve by serve** has its key as a row drawn with its own
+    squares (clean, fault seen, your last 6), and each fault counts its clean
+    serves beside its name ("1 of 10 clean"). The paragraph under the grid is
+    gone.
+  - **Found on the way.** The then-and-now said "That fault has gone" from
+    two serves while the track, which needs the fault's pass mark, said no
+    fault was fixed. It now says "Not seen on the later serve."
+  - **Budgets.** The track's styles live with the ribbon's in `today.css`,
+    as Today draws it too (S1.4): split sheets 19.86 kB gzip (was 19.77),
+    the entry sheet 9.72 (was 9.48). Phone Progress is 3.1 screens (3.0).
 - [ ] **S1.4 Today says what moved.**
 - [ ] **S1.5 The landing demonstrates.**
 - [ ] **S1.6 The studio for every serve.**

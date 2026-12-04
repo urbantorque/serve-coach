@@ -30,7 +30,6 @@ import {
   gapDeltaLine,
   longestStreakLine,
   recurringStrainOf,
-  sixWeekMilestone,
   streakLine,
   tripDay,
   tripRangeLine,
@@ -60,6 +59,8 @@ import { FREE_HISTORY } from '../lib/plans'
 import { playerBaseline } from '../lib/baseline'
 import { serveLinks } from '../lib/serveLinks'
 import { FaultGrid, InRateBars, LoadBars, ScoreRibbon } from '../components/ProgressCharts'
+import MilestoneTrackView from '../components/MilestoneTrack'
+import { milestoneTrack, momentumLine } from '../lib/milestones'
 import { weekPlan } from '../lib/weekPlan'
 import type { PracticeSession } from '../lib/session/session'
 import { SERVE_NUMBER_LABEL } from '../lib/serveTagCopy'
@@ -180,7 +181,8 @@ function ProgressBody({
       })
       .filter((c): c is NonNullable<typeof c> => c !== undefined)
   }, [sessions, ladder])
-  const milestone = useMemo(() => (form ? sixWeekMilestone(form) : undefined), [form])
+  const track = useMemo(() => milestoneTrack(sessions, tags, ledger), [sessions, tags, ledger])
+  const moved = useMemo(() => (form ? momentumLine(form, track) : undefined), [form, track])
   const streak = useMemo(() => streakLine(sessions, Date.now(), { ledger, cadence, practice: practiceSessions }), [sessions, ledger, cadence, practiceSessions])
   const tagMap = useMemo(() => tagsById(tags), [tags])
   const numbers = useMemo(() => byServeNumber(sessions, tags, form?.serveType), [sessions, tags, form])
@@ -315,39 +317,50 @@ function ProgressBody({
       </header>
       {views}
 
+      {/*
+       * Progress starts with the ribbon (Summit S1.3): the typical score and one line on what
+       * moved, the score's range over time with the next band drawn on it, the milestone
+       * track, and the rest of what the number means in one fold.
+       */}
       <section className="shape" aria-label="Your typical serve over time">
         <div className="shape-head">
           <span className="t-score">{trip.overall}</span>
           <p>
             <strong>Typical {SERVE_TYPE_SPECS[form.serveType].word} serve</strong>
-            {/* The answer first (Mirror M5.2): whether it is getting better,
-                read before the chart that shows it, not as its caption. */}
-            {milestone && <span className="shape-answer">{milestone}</span>}
-            <span>{[tripDay(trip.createdAt), range].filter(Boolean).join(', ')}</span>
-            {/* Above the chart, not under it (E2.4): what the line leaves out is part of what it is. */}
-            {form.setAside > 0 && (
-              <span>
-                Only your {SERVE_TYPE_SPECS[form.serveType].word} serves are shown. Your {form.setAside} other {form.setAside === 1 ? 'serve is' : 'serves are'} scored a different way.
-              </span>
-            )}
-            <span className="shape-next">
+            {/* The answer first (Mirror M5.2), and never only "about where you started" when a fault or the speed moved (S1.4). */}
+            {moved && <span className="shape-answer">{moved}</span>}
+          </p>
+        </div>
+        <ScoreRibbon
+          points={form.trips}
+          next={next && { at: next.from, label: `${next.from}: ${lowered(VERDICT[next.status])}` }}
+          note={form.setAside > 0 ? `Only your ${SERVE_TYPE_SPECS[form.serveType].word} serves are shown. Your ${form.setAside} other ${form.setAside === 1 ? 'serve is' : 'serves are'} scored a different way.` : undefined}
+        />
+        {track && <MilestoneTrackView track={track} />}
+        <details className="shape-more">
+          <summary className="block-title">
+            <span>More on your typical serve</span>
+            <Icon name="chevron" size={18} />
+          </summary>
+          <div className="more-block-body">
+            <p>{[tripDay(trip.createdAt), range].filter(Boolean).join(', ')}</p>
+            <p>
               {next
                 ? `The next step up is ${next.from}: ${lowered(VERDICT[next.status])}, ${gap} ${gap === 1 ? 'point' : 'points'} above your typical serve.`
                 : 'Your typical serve is in the top band. The work now is serving like this every time.'}
-            </span>
+            </p>
             {next && latestWorth && latestWorth.gain > 0 && (
-              <span className="shape-next">
+              <p>
                 Fixing the first thing on your latest report would be worth about {latestWorth.gain} {latestWorth.gain === 1 ? 'point' : 'points'}.
-              </span>
+              </p>
             )}
             {form.tripDelta !== undefined && deltaStatus(form.tripDelta, 'trip') !== 'flat' && (
-              <span className="shape-delta">
+              <p className="shape-delta">
                 <DeltaChip delta={form.tripDelta} scope="trip" /> since last time
-              </span>
+              </p>
             )}
-          </p>
-        </div>
-        <ScoreRibbon points={form.trips} />
+          </div>
+        </details>
 
         {(fig || sheetBestScore) && (
           <div className="record-tiles" id="progress-records">
@@ -387,7 +400,6 @@ function ProgressBody({
         <section className="block">
           <h2 className="block-title">Faults, serve by serve</h2>
           <FaultGrid faults={faults} />
-          <p className="progress-foot">Each square is a serve, oldest first, and the ones without the fault are green. The box holds your last six.</p>
         </section>
       )}
 

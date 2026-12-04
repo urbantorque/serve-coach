@@ -143,9 +143,10 @@ check('one line of words under the chart at most, and none of them a hint (E2.4)
 
 check('Progress leads with its answer, read before the chart, not as its caption (Mirror M5.2)', () => {
   const progress = (fsUntyped as { readFileSync: (p: string, e: string) => string }).readFileSync('src/screens/Progress.tsx', 'utf8')
-  const answer = progress.indexOf('<span className="shape-answer">{milestone}</span>')
+  // What moved, since Summit S1.3: the score over the stretch, or the newest milestone reached.
+  const answer = progress.indexOf('<span className="shape-answer">{moved}</span>')
   assert(answer > 0 && answer < progress.indexOf('<ScoreRibbon'), 'the answer isn’t above the chart')
-  assert(!/<ScoreRibbon[^>]*note={milestone/.test(progress), 'the chart still says the answer under itself')
+  assert(!/<ScoreRibbon[^>]*note={moved/.test(progress), 'the chart still says the answer under itself')
 })
 
 report()

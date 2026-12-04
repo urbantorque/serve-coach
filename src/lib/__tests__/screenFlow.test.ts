@@ -217,6 +217,8 @@ const HISTORY_CONSUMERS = [
   'byServeNumber',
   'clearedStrainOf',
   'faultMoveOnTrip',
+  // The milestone track and what moved (Summit S1.3, S4.3).
+  'milestoneTrack',
   // Each named fault across the recent serves (D6.6).
   'faultTrends',
   'findPracticeFocus',

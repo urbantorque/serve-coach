@@ -522,6 +522,17 @@
   stroke-dasharray: 3 4;
 }
 
+/* The next band, drawn across the ribbon (Summit S1.3). */
+.ribbon-next line {
+  stroke: var(--fg-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.ribbon-next-label {
+  fill: var(--fg-muted);
+}
+
 .ribbon-dot {
   fill: var(--lime);
 }
@@ -530,4 +541,107 @@
   fill: var(--lime);
   stroke: var(--ink);
   stroke-width: 3;
+}
+
+/* ---------------------------------------------- the milestone track (S1.3)
+
+   Each stop a test the app already runs: filled and ticked when reached, the
+   closest one ringed, its own line under the track. One row on a phone, the
+   names under their stops at the reading floor. Here with the ribbon, as
+   Today and Progress both draw it (S4.3). */
+
+.milestones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.milestones-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.milestones-count {
+  font-size: 15px;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.milestone-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.milestone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  text-align: center;
+}
+
+/* The line between stops: from the stop before to this one. */
+.milestone + .milestone::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  right: 50%;
+  width: calc(100% + 4px);
+  height: 2px;
+  background: var(--ink-4);
+}
+
+.milestone-stop {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink-4);
+  color: var(--ink);
+}
+
+.milestone.is-reached .milestone-stop {
+  background: var(--great);
+  box-shadow: none;
+}
+
+.milestone.is-next .milestone-stop {
+  box-shadow: inset 0 0 0 2px var(--lime);
+}
+
+.milestone-name {
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--fg-muted);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.milestone.is-reached .milestone-name,
+.milestone.is-next .milestone-name {
+  color: var(--fg);
+}
+
+.milestone-line {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--fg);
+}
+
+.milestone-line-label {
+  margin-right: 4px;
+  font-weight: var(--wt-label);
+  color: var(--fg-muted);
 }

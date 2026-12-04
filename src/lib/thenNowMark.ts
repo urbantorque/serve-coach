@@ -63,7 +63,7 @@ export function thenNowMark(then: Session, now: Session, prefer?: FlawId): ThenN
 
 /** The picture in words, for a screen reader and for anyone who reads before looking. */
 export function thenNowLine(m: ThenNowMark, thenDay: string, nowDay: string): string {
-  if (m.change === 'gone') return `${m.name}: on ${thenDay}, ${lower(m.then.readout)}; on ${nowDay}, ${lower(m.now.readout)}. That fault has gone.`
+  if (m.change === 'gone') return `${m.name}: on ${thenDay}, ${lower(m.then.readout)}; on ${nowDay}, ${lower(m.now.readout)}. Not seen on the later serve.`
   if (m.change === 'came') return `${m.name}: on ${thenDay}, ${lower(m.then.readout)}; on ${nowDay}, ${lower(m.now.readout)}.`
   return `${m.name}: on ${thenDay}, ${lower(m.then.readout)}; on ${nowDay}, ${lower(m.now.readout)}. Still one to work on.`
 }

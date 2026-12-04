@@ -766,3 +766,59 @@
 .progress-part + .progress-part {
   margin-top: 28px;
 }
+
+/* The rest of what the number means, folded under the track (S1.3). */
+.shape-more {
+  border-top: 1px solid var(--hairline);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--fg-muted);
+}
+
+/* Faults, serve by serve (S1.3): the key in a row of its own, and each row's clean count. */
+.fault-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 14px;
+  color: var(--fg-muted);
+}
+
+.fault-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fault-key i {
+  display: inline-block;
+  width: 16px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--great);
+}
+
+.fault-key i.is-named {
+  background: var(--ink-3);
+}
+
+.fault-key i.is-window {
+  width: 22px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.fault-row-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fault-clean {
+  flex: none;
+  font-size: 14px;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}

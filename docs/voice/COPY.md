@@ -4,20 +4,20 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2580 lines in 164 files.
+2606 lines in 166 files.
 
 | Where | Files | Lines |
 |---|---|---|
 | The report | 6 | 205 |
 | Today | 1 | 35 |
-| Progress | 1 | 63 |
+| Progress | 1 | 60 |
 | The court screen | 1 | 26 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 121 |
-| Shared components and sheets | 59 | 507 |
+| Shared components and sheets | 60 | 516 |
 | Coaching and grading tables | 25 | 957 |
-| Other words from src/lib | 68 | 597 |
+| Other words from src/lib | 69 | 617 |
 
 ## The report
 
@@ -302,12 +302,10 @@ each. `{…}` is a value filled in when the line is shown.
 - Your typical serve over time
 - Typical
 - serve
-- Only your
-- serves are shown. Your
-- other
+- Only your {…} serves are shown. Your {…} other {…} scored a different way.
 - serve is
 - serves are
-- scored a different way.
+- More on your typical serve
 - The next step up is {…}: {…}, {…} {…} above your typical serve.
 - Your typical serve is in the top band. The work now is serving like this every time.
 - Fixing the first thing on your latest report would be worth about
@@ -318,7 +316,6 @@ each. `{…}` is a value filled in when the line is shown.
 - serves recorded
 - After a dozen serves over three sessions, I can compare each new serve with your usual one.
 - Faults, serve by serve
-- Each square is a serve, oldest first, and the ones without the fault are green. The box holds your last six.
 - with a speed to compare.
 - Serve speed
 - Your typical first serve speed each session, in
@@ -946,6 +943,12 @@ each. `{…}` is a value filled in when the line is shown.
 - Part of Plus
 - See what Plus adds
 
+### src/components/MilestoneTrack.tsx
+
+- Milestones
+- , the closest
+- Closest:
+
 ### src/components/ModelExposure.tsx
 
 - A real serve from a motion capture lab, drawn as one picture.
@@ -1036,15 +1039,21 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/components/ProgressCharts.tsx
 
 - C{…},{…} {…},{…} {…},{…}
-- Typical score across {…} sessions, most recent {…}.{…}
+- Typical score across {…} sessions, most recent {…}.{…}{…}
+- The next step up, {…}, is drawn as a dashed line.
 - The gap in the line is where I changed how I score serves.
 - New scoring
 - : typical
 - , one serve
 - , {…} serves from {…} to {…}
+- Clean serve
+- Fault seen
+- Your last
+- , newest on the right
+- of
+- clean
 - {…}: seen on {…} of {…} serves, oldest first. {…}
 - {…}: in on {…} of {…}
-- of
 - Serves a week, this week {…}{…}. Week by week from {…}: {…}.
 - This week
 - Week of {…}
@@ -2570,6 +2579,29 @@ each. `{…}` is a value filled in when the line is shown.
 - Arm at full stretch, the ball met at your highest point.
 - Racket swinging across your body, landing inside the court.
 
+### src/lib/milestones.ts
+
+- A fault fixed
+- {…} fixed: not seen on {…} of your last {…} serves.
+- Film a few more serves to see a fault go.
+- {…}: gone on {…} of your last {…} serves. {…} of {…} fixes it.
+- {…}: still there on all of your last {…} serves. {…} clean of {…} fixes it.
+- Your typical serve reached {…} on {…}.
+- Your typical serve is {…} {…} below {…}.
+- More second serves in
+- Second serves in: {…} on {…}, up from {…}.
+- Second serves in: {…} last time, against {…} at the start. Not clearly more yet.
+- Second serves in: {…}. Tag where they land next time to compare.
+- Clearly faster
+- Clearly faster than when you started, on {…}.
+- Your speed still sits inside the range of your first session.
+- Steadiest session
+- Your steadiest session yet, on {…}: {…} points between your best serve and your worst.
+- Your first basket is still your steadiest: {…} points between your best serve and your worst.
+- Typical serve {…}
+- {…} of {…} reached
+- {…} Your typical score is about where you started.
+
 ### src/lib/missLinks.ts
 
 - into the net
@@ -3085,7 +3117,7 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/lib/thenNowMark.ts
 
-- {…}: on {…}, {…}; on {…}, {…}. That fault has gone.
+- {…}: on {…}, {…}; on {…}, {…}. Not seen on the later serve.
 - {…}: on {…}, {…}; on {…}, {…}.
 - {…}: on {…}, {…}; on {…}, {…}. Still one to work on.
 
