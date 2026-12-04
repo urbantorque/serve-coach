@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2626 lines in 170 files.
+2790 lines in 172 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -15,8 +15,8 @@ each. `{…}` is a value filled in when the line is shown.
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 124 |
-| Shared components and sheets | 63 | 524 |
-| Coaching and grading tables | 25 | 957 |
+| Shared components and sheets | 64 | 537 |
+| Coaching and grading tables | 26 | 1108 |
 | Other words from src/lib | 69 | 619 |
 
 ## The report
@@ -364,7 +364,7 @@ each. `{…}` is a value filled in when the line is shown.
 
 - gone on this serve
 - I couldn’t judge this one
-- The model: the shape this drill builds.
+- the model
 - Nothing stood out on that one. Hit another.
 - Back to the camera in
 - s
@@ -1108,6 +1108,22 @@ each. `{…}` is a value filled in when the line is shown.
 - Serve at {…}, not checked yet
 - Serve at {…}, too unclear to check
 - Serve at {…}, {…}
+
+### src/components/SetupCourt.tsx
+
+- you
+- net
+- box
+- deep
+- fence
+- wide
+- middle
+- bench
+- ball on the racket
+- one loop, no stop
+- baseline
+- Seen from above: {…}, {…}{…}.
+- ; the target: {…}
 
 ### src/components/SlowMotionDiagram.tsx
 
@@ -2196,6 +2212,160 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/lib/analysis/spatial.ts
 
 - Rest it on something steady {…}, {…} to your side.
+
+### src/lib/analysis/stepSetup.ts
+
+- Behind the baseline
+- At the service line
+- On a bench, side-on
+- Beside a fence
+- Behind a line on the court
+- Anywhere with room to swing
+- no ball
+- one ball to toss
+- old balls to throw
+- a basket of balls
+- one ball on your racket
+- a ball in a sock
+- catch it
+- onto the strings
+- onto the line
+- brush the fence
+- into the box
+- past this line
+- runs on
+- middle and wide
+- high and far
+- the fence
+- Toss and point
+- Your finger points at the ball until you catch it.
+- Point and hold
+- Your finger still points up as the racket starts.
+- Half pace, arm up
+- Your tossing arm is still up as the racket swings up.
+- Toss in front
+- The ball lands a racket length in front of your foot.
+- Toss onto a racket in front
+- The ball lands on the strings.
+- Toss into the court
+- You move up and forward, and land inside the baseline.
+- Serve and step into the court
+- You step into the court on every serve.
+- Edge bounces
+- You swap edge and strings without losing the ball.
+- Edge-first swings
+- The edge of the frame leads every swing.
+- Service line edge serves
+- The strings turn to the ball only at the hit.
+- Lead with the racket edge
+- The strings never face the sky on the way up.
+- Grip check points
+- A hammer grip before every serve, first and second.
+- Lift and let go
+- The ball leaves your fingers above your head.
+- Toss to a fence rail
+- The ball peaks level with the rail.
+- Swing at every toss
+- You swing at every toss, the bad ones too.
+- Same height, full serve
+- Every toss peaks at the same height.
+- One-serve points
+- One serve a point, the same toss height each time.
+- Toss and catch
+- You catch it without moving your feet.
+- Toss onto a racket
+- One toss, two targets
+- The same toss for the middle and out wide.
+- Baseline toss
+- The ball lands on the baseline.
+- Fence line toss
+- The ball brushes the fence on its way up.
+- Fingertip release
+- The ball rolls off your fingertips with your arm straight.
+- Toss from a bend
+- Your heels stay down until the ball has gone.
+- Point high and swing
+- Your hitting shoulder dips under the tossing arm.
+- Chin up after contact
+- Your chin is still up when the ball lands.
+- Listen for the bounce
+- You look up until you hear the bounce.
+- Eyes up on first serves
+- Eyes up until the bounce on every first serve.
+- Tall serves from the service line
+- Your hips stay under your shoulders as you hit.
+- Swing from behind your back
+- One swing from your back to full reach.
+- Throw from behind your back
+- The ball flies high and far from that start.
+- Let the racket fall
+- The racket tip points at the court behind you.
+- Swing, then serve
+- The racket falls as far on the serve as on the swing.
+- Overhead throws
+- Each throw peaks well above the net.
+- Toss one, throw one
+- The thrown ball lands in the box.
+- Racket-up serves
+- In the box, with your elbow at shoulder height.
+- Half-pace serves
+- The racket swings up and forward at the ball.
+- Loose overarm throws
+- Your hand turns over after the throw by itself.
+- Swish at the ball
+- The swish is loudest out in front of you.
+- Loose arm serve
+- Your arm straightens only as you reach the ball.
+- Throw it from the service line
+- The racket head is thrown up at the ball.
+- Ball in a sock
+- The sock never stops on its way round.
+- Tuck as you swing
+- Your tossing hand reaches your chest as the racket passes your head.
+- Half pace, tuck the arm
+- Your tossing hand tucks in as you swing up.
+- Seated serves
+- The ball reaches the fence from the bench.
+- Hips turn first
+- Your hips turn before your chest does.
+- Stay sideways longer
+- You stay sideways longer than feels natural.
+- Turn your chest late
+- Your chest turns only as the racket comes up.
+- Push up and throw
+- Your legs start the throw before your arm.
+- Back-leg serves
+- You push up off your back leg into the ball.
+- Long serves
+- The ball runs on far past its bounce.
+- Bend as you toss
+- The push and the swing start together.
+- Service line, one, two, three
+- Even gaps between one, two and three.
+- Hop the line
+- You land over the line in one bounce.
+- Quick bend and throw
+- No wait between the dip and the throw.
+- Sock, then racket
+- Neither the sock nor the racket stops at the top.
+- Start behind your back
+- You swing up as the ball leaves your hand.
+- Toss and swing as one
+- The toss and the swing are one movement.
+- Two words, no gap
+- No gap between “up” and “hit”.
+- Find your highest point
+- The ball rolls off at the same top point.
+- Swing up from the service line
+- You swing up, and the ball still lands in the box.
+- Land past the line
+- The ball lands past the line.
+- Start the swing at the peak
+- You meet the ball as it starts to fall.
+- Play ten points
+- Every serve keeps the change you’re working on.
+- Serve to three lengths
+- Two in each length, every round.
 
 ### src/lib/analysis/stillEvidence.ts
 

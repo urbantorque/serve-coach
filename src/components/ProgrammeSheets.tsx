@@ -11,6 +11,7 @@ import { NEXT_TIME, lastPracticeLine } from '../lib/session/sessionCopy'
 import type { PracticeSession } from '../lib/session/session'
 import { CourtCard } from './CourtCard'
 import { ModelPose, OwnPose } from './DrillPose'
+import SetupCourt from './SetupCourt'
 import '../styles/programme.css'
 
 /** Today's session, in minutes, with the court card and the way to film the check. */
@@ -41,10 +42,12 @@ export function SessionBody({
   const racket = readPrefs().handedness ?? lastServe?.handedness ?? 'right'
   const items = programme.plan.items
   const ownCheck = programme.goal.kind === 'fault' && lastServe && first?.flaw ? first.flaw : undefined
+  /** The plan's item a drill row is for: the rows come in the plan's order. */
+  const itemAt = (i: number) => items[blocks.slice(0, i).filter((x) => x.kind === 'drill').length]
   const poseFor = (b: (typeof blocks)[number], i: number) => {
     if (b.kind === 'check') return ownCheck && lastServe ? <OwnPose session={lastServe} flaw={ownCheck} /> : null
     if (b.kind !== 'drill') return null
-    const flaw = items[blocks.slice(0, i).filter((x) => x.kind === 'drill').length]?.flaw
+    const flaw = itemAt(i)?.flaw
     return flaw ? <ModelPose flaw={flaw} racket={racket} /> : null
   }
   const posed = blocks.some((b, i) => poseFor(b, i) !== null)
@@ -106,6 +109,8 @@ export function SessionBody({
               <span>{b.line}</span>
             )}
             {poseFor(b, i)}
+            {/* Where to stand and what to aim at, under the row (Summit S2.1). */}
+            {b.kind === 'drill' && itemAt(i) && <SetupCourt name={itemAt(i)!.drill.name} />}
           </li>
         ))}
       </ol>

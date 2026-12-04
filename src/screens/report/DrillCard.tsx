@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import FaultDemoPanel from '../../components/FaultDemoPanel'
+import SetupCourt from '../../components/SetupCourt'
 import { Cue, Icon } from '../../components/primitives'
 import type { DrillCheck } from '../../lib/analysis/progressions'
 import { CHECK_SERVES, drillCheckLine, filmable, stepCheckLine } from '../../lib/analysis/progressions'
@@ -109,6 +110,8 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
       )}
 
       <p className="drill-how">{drill.how}</p>
+      {/* Where you stand, the ball, the target and a good one, drawn (Summit S2.1). */}
+      <SetupCourt name={drill.name} />
       {ladder && (
         <p className="drill-feel">
           <strong>Feel:</strong> {ladder.cue}

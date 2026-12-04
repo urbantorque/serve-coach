@@ -358,8 +358,9 @@ function measure() {
     const px = parseFloat(getComputedStyle(el).fontSize)
     const name = `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''}`
     if (px < 14) small.add(`${name} ${px}px`)
-    if (el instanceof SVGElement) {
-      const scale = el.getScreenCTM()?.a ?? 1
+    // Or one laid over a picture in HTML, marked as such (S2.1): the model's tag on its figure.
+    if (el instanceof SVGElement || el.closest('[data-picture-label]')) {
+      const scale = el instanceof SVGElement ? (el.getScreenCTM()?.a ?? 1) : 1
       if (el.getBoundingClientRect().top < innerHeight) labels.add(`“${el.textContent.trim().slice(0, 24)}” ${+(px * scale).toFixed(1)}px drawn`)
       continue
     }

@@ -492,18 +492,33 @@
   height: 48px;
 }
 
-/* A guided set's picture (S1.9): the drill's shape on the model, large. */
+/* A guided set's picture (S1.9): the step's setup from above for every
+   step (S2.1), and under it the drill's shape on the model beside what a good
+   one looks like, for a fault the model can show. */
 .glance-drill {
-  margin: 0;
-  display: grid;
   gap: 10px;
+}
+
+.setup--aside {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  column-gap: 12px;
+}
+
+.setup--aside > svg {
+  grid-column: 1 / -1;
+}
+
+.glance-drill-model {
+  position: relative;
+  display: block;
 }
 
 .glance-drill .drill-pose {
   position: relative;
   display: block;
   width: 100%;
-  height: min(30svh, 17rem);
+  height: min(26svh, 14rem);
   overflow: hidden;
   border-radius: var(--r-lg);
   background: var(--stage);
@@ -516,11 +531,21 @@
   height: 100%;
 }
 
-.glance-drill figcaption {
+/* A label drawn in the picture, read up close, as the court's are. */
+.glance-drill-tag {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  font-size: 0.875rem;
+  font-weight: var(--wt-label);
+  color: var(--fg-muted);
+}
+
+.setup.glance-drill figcaption {
   font-size: 1.6875rem;
   line-height: 1.2;
   font-weight: var(--wt-label);
-  color: var(--fg-muted);
+  color: var(--fg);
 }
 
 /* ------------------------------------------------- when something goes wrong */
@@ -662,4 +687,45 @@
 /* An info page's contents (S1.7): only on a laptop, held beside a long page. */
 .info-toc {
   display: none;
+}
+
+/* A drill step's setup, drawn from above with its caption (Summit S2.1).
+   Here and not in a split sheet: four screens draw it, the lesson, the
+   drill full screen, the session sheet and the guided set. */
+.setup {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+/* No wider than a phone draws it, so its labels stay the size of the words beside it. */
+.setup > svg {
+  max-width: 360px;
+}
+
+.setup figcaption {
+  display: grid;
+  gap: 2px;
+  font-size: 0.9375rem;
+  line-height: var(--lh-snug);
+}
+
+.setup-where {
+  color: var(--fg-muted);
+  font-weight: var(--wt-label);
+}
+
+.setup-good {
+  color: var(--fg);
+}
+
+/* On the drill full screen, read from the baseline at the card's own size. */
+.court-card-setup figcaption {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+/* Under a drill row on the session sheet, across the row's words and figure. */
+.session-block .setup {
+  grid-column: 2 / -1;
 }

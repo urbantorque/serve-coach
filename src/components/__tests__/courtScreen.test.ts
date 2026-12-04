@@ -185,7 +185,8 @@ check('every size the glance sets is 27 px or more, a heading and the fault a si
   const sizes: string[] = []
   for (const sheet of sheets) {
     for (const [, selector, body] of sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      if (!/\.glance|\.court-(readout|next|numbers)/.test(selector) || /fill:/.test(body)) continue
+      // A label drawn in a picture is read up close, beside what it names, as the court's own are (S1.9).
+      if (!/\.glance|\.court-(readout|next|numbers)/.test(selector) || /fill:/.test(body) || /\.glance-drill-tag/.test(selector)) continue
       const size = body.match(/font-size:\s*([^;]+);/)?.[1].trim()
       if (!size) continue
       const px = leastPx(size)
@@ -202,16 +203,25 @@ check('every size the glance sets is 27 px or more, a heading and the fault a si
   assert(!/court-readout|court-next/.test(fs.readFileSync('src/styles/court.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'court.css still sizes the readout')
 })
 
-check('a guided set draws its drill’s shape on the model, over its tally while it counts and under it once it has its answer', () => {
+check('a guided set draws its step’s setup and its drill’s shape on the model, over its tally while it counts and under it once it has its answer', () => {
   const target = 'shallow_drop' as FlawId
   const set = court(sampleAnalysis(), { ladder: { [target]: 1 }, target })
-  const figure = set.slice(set.indexOf('<figure class="glance-drill">'), set.indexOf('</figure>', set.indexOf('glance-drill')))
-  assert(figure.includes('class="drill-pose"'), 'the picture’s box isn’t drawn before the model loads, so the screen moves under it')
-  assert(figure.includes('<figcaption>The model: the shape this drill builds.</figcaption>'), 'the set’s picture isn’t said to be the model')
+  const at = set.indexOf('glance-drill')
+  const figure = set.slice(set.lastIndexOf('<figure', at), set.indexOf('</figure>', at))
+  // Step 2 of the racket drop's ladder, thrown high and far (S2.1).
+  assert(figure.includes('aria-label="Seen from above: behind the baseline'), 'the set’s step isn’t drawn from above')
+  assert(figure.includes('The ball flies high and far from that start.'), 'the set’s picture doesn’t say what a good one looks like')
+  assert(!figure.includes('setup-where'), 'the court screen spells out what its picture already shows')
+  assert(figure.includes('class="drill-pose"'), 'the model’s box isn’t drawn before the model loads, so the screen moves under it')
+  assert(/class="glance-drill-tag" data-picture-label="[^"]*">the model</.test(figure), 'the set’s figure isn’t said to be the model')
   assert(!court(sampleAnalysis()).includes('glance-drill'), 'a serve outside a set drew a drill’s picture')
+  // Another fault's set, on its first step: its own setup, close up.
+  const grip = court(sampleAnalysis(), { ladder: { waiters_tray: 0 }, target: 'waiters_tray' as FlawId })
+  assert(grip.includes('glance-drill') && grip.includes('without losing the ball'), 'a set on the grip drew another step’s setup')
   const glance = fs.readFileSync('src/screens/Glance.tsx', 'utf8')
   const shapeAt = glance.indexOf('const drillShape')
-  assert(shapeAt > 0 && /guided && trip\?\.target && DEMOS\[trip\.target\] && !laptop\(\)/.test(glance.slice(shapeAt, shapeAt + 200)), 'the picture isn’t kept to a fault the model can show, on a phone')
+  assert(shapeAt > 0 && /guided && trip\?\.target && setStep && !laptop\(\)/.test(glance.slice(shapeAt, shapeAt + 200)), 'the picture isn’t kept to a set, on a phone')
+  assert(/DEMOS\[trip\.target\] \?/.test(glance.slice(shapeAt, shapeAt + 600)), 'the model isn’t kept to a fault it can show')
   const running = glance.indexOf('{!setOver && drillShape}')
   const tally = glance.indexOf('{tripCheck && (')
   const over = glance.indexOf('{setOver && drillShape}')

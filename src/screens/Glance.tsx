@@ -10,7 +10,8 @@ import { hasLocalVoice, onVoicesChanged, speakLocally, stopSpeaking } from '../l
 import { scoreMoveCaption, scoreMoveWords, type ScoreMove } from '../lib/progress'
 import { canMoveUp, tripCheckLine, tripDrillCheck } from '../lib/tripCheck'
 import { repLine, setDone } from '../lib/guidedSet'
-import { judgeServe } from '../lib/analysis/progressions'
+import { judgeServe, progressionFor, rungFor } from '../lib/analysis/progressions'
+import SetupCourt from '../components/SetupCourt'
 import type { FlawId } from '../lib/analysis/flaws'
 import { beforeAfter } from '../lib/graduationCard'
 import FixedPair from '../components/FixedPair'
@@ -287,20 +288,38 @@ export default function Glance({
   const refusedKind = refusal ? refusalPicture(refusal.reason) : null
   const refusedPicture = refusedKind ? <RefusalDiagram kind={refusedKind} /> : null
   /*
-   * The shape the set's drill builds, on a phone (S1.9): over the set's tally
-   * while it counts, in the lower half the set's few lines left empty, and
-   * under it once the set has its answer, whose step up is the one action.
-   * A laptop's left pane has the serve itself. Only for a fault the model can
-   * show, and its box drawn at once, so nothing under it moves when it loads.
+   * The set's drill, drawn, on a phone (S1.9): over the set's tally while it
+   * counts, in the lower half the set's few lines left empty, and under it
+   * once the set has its answer, whose step up is the one action. A laptop's
+   * left pane has the serve itself.
+   *
+   * The step's setup from above for every step (S2.1), and under it, beside
+   * what a good one looks like, the shape the drill builds on the model, for
+   * a fault the model can show. The model's box is drawn at once, so nothing
+   * under it moves when it loads.
    */
+  const setLadder = guided && trip?.target ? progressionFor(trip.target) : undefined
+  const setStep =
+    tripCheck?.step ?? (setLadder && trip?.target ? setLadder.steps[rungFor(trip.target, setLadder, trip.ladder)]?.name : undefined)
   const drillShape =
-    guided && trip?.target && DEMOS[trip.target] && !laptop() ? (
-      <figure className="glance-drill">
-        <Suspense fallback={<span className="drill-pose" />}>
-          <ModelPose flaw={trip.target} racket={prefs.handedness ?? analysis.handedness ?? 'right'} />
-        </Suspense>
-        <figcaption>The model: the shape this drill builds.</figcaption>
-      </figure>
+    guided && trip?.target && setStep && !laptop() ? (
+      <SetupCourt
+        name={setStep}
+        brief
+        className="glance-drill"
+        aside={
+          DEMOS[trip.target] ? (
+            <span className="glance-drill-model">
+              <Suspense fallback={<span className="drill-pose" />}>
+                <ModelPose flaw={trip.target} racket={prefs.handedness ?? analysis.handedness ?? 'right'} />
+              </Suspense>
+              <span className="glance-drill-tag" data-picture-label>
+                the model
+              </span>
+            </span>
+          ) : undefined
+        }
+      />
     ) : null
 
   // And then back to the camera, counted down where it can be seen, with any

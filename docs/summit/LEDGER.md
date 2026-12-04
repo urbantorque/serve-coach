@@ -655,7 +655,77 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
 
 ## Wave 2: coaching a player can see
 
-- [ ] **S2.1 A setup for every drill step.**
+- [x] **S2.1 A setup for every drill step.**
+
+  - **Every step now has a setup.** It says where you stand, whether there's
+    a ball, the target, and what a good one looks like. The count is the
+    step's own `reps`, so there's one source for it. That covers the 63 steps
+    on the 25 ladders, and the toss's two first steps for the way it
+    wandered, the baseline and the fence: 65 in all.
+  - **It's a table by name, not a field on `Step`.** The ladders
+    (`progressions.ts`, 18 kB) load with the first screen, and the entry
+    chunk has 11 kB of room left. The setups are read only by the four
+    screens that draw them, which all load later. So `stepSetup.ts` keys them
+    by the step's name, as a ladder finds its step, and a step met on two
+    ladders is set up once. The coverage test holds it as a required field
+    would: a step with no setup fails, and so does a setup for a step no
+    ladder has.
+  - **It's drawn as a court from above,** in the filming guide's style:
+    hairline lines, you in lime, the target in lime (`SetupCourt.tsx`).
+    - A ball that crosses the net, served or thrown, is drawn on the whole
+      court, from where you stand to where it lands. The targets drawn there
+      are the box, past a line, both boxes for points, middle and wide, the
+      three lengths, high and far, and landing inside the baseline.
+    - A toss, a swing with no ball, a bench serve or a hop is drawn close
+      up, where a racket length is big enough to see. Those targets are the
+      catch, a spot or a racket in front, the baseline, a fence rail, the
+      fence brushed, the fence ahead and the line hopped. A swing with no
+      ball is drawn as its path from behind you to in front.
+    - Under the picture, a line says where you stand and whether there's a
+      ball, then one sentence says what a good one looks like. The picture
+      says itself to a screen reader.
+  - **Where it's drawn:**
+    - **The lesson** (`08`): under how to do the step.
+    - **The drill full screen:** at the card's own 24 px.
+    - **The session sheet** (`11`): under each drill row.
+    - **The guided set** (`18`), for every step. The court's caption is only
+      the good one at 27 px, because the picture says the rest. The model
+      sits beside that line for a fault it can show, tagged "the model" in
+      the picture. S1.9's figure showed for 10 faults only and said "The
+      model: the shape this drill builds." under it.
+    - On a laptop the drawing stops at a phone's width (360 px), so its
+      labels stay the size of the words beside it.
+  - **The copy lint caught two lines.** "The ball still drops in" used
+    "drop", which means only the racket drop. "Just after it peaks" was a
+    hedge. Both were rewritten.
+  - **The tour reads a label laid over a picture as a picture label.** The
+    model's tag is HTML, not SVG, so it's marked `data-picture-label`, and
+    the tour lists it with the drawn labels rather than as a line on court.
+  - **Proof:**
+    - `stepSetup.test.ts`:
+      - every step of all 25 ladders has a setup, and there are no stale
+        ones;
+      - the setup agrees with the step's own words, so "from the service
+        line" stands at the service line, a step counted in tosses tosses,
+        and one counted in serves serves;
+      - a ball across the net is drawn on the whole court;
+      - each good line is one sentence of 13 words or fewer that passes
+        `cueIssues` and `machineIssues`.
+    - `setupCourt.test.ts`:
+      - every drawing stays inside its frame and has its spoken label;
+      - the lesson, the drill full screen and the session sheet draw it,
+        one under each drill row.
+    - `courtScreen.test.ts`: a guided set draws its own step's setup and the
+      tagged model, a grip set draws its own close up, and a serve outside a
+      set draws none.
+  - **The tour,** set `s2-setup`: `08`, `11` and `18` at both sizes, with no
+    console errors. On a phone, `18` has no lines under 27 px, with its 4
+    picture labels listed apart. A contact sheet of all 65 drawings was
+    checked for labels crossing lines. The catch's "you" sat in its ring and
+    "onto the strings" crossed the baseline; both were moved.
+  - **Budgets:** the entry chunk is 373.77 kB (373.71), and the entry
+    stylesheet is 10.64 kB gzip (10.45), which holds the setup's rules. The
+    split sheets are near their 20 kB, so they took none.
 - [ ] **S2.2 The ladder strip.**
 - [ ] **S2.3 Drills shown moving.**
 - [ ] **S2.4 Demos for the miss ladders.**
