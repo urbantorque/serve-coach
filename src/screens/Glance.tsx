@@ -9,6 +9,7 @@ import { OUTCOME_LABEL, SERVE_NUMBER_LABEL, serveTagSummary } from '../lib/serve
 import { hasLocalVoice, onVoicesChanged, speakLocally, stopSpeaking } from '../lib/speech'
 import { scoreMoveCaption, scoreMoveWords, type ScoreMove } from '../lib/progress'
 import { canMoveUp, tripCheckLine, tripDrillCheck } from '../lib/tripCheck'
+import CheckDots from '../components/CheckDots'
 import { repLine, setDone } from '../lib/guidedSet'
 import { judgeServe, progressionFor, rungFor } from '../lib/analysis/progressions'
 import SetupCourt from '../components/SetupCourt'
@@ -151,7 +152,7 @@ interface Props {
   /** The saved serves: for the trip's drill check (N1.3) and a passed step's before and after (N3.3). */
   history?: readonly Session[]
   /** What the trip check needs besides the history: the ladder, when it moved, a chosen drill (N1.4). */
-  trip?: { ladder?: Partial<Record<string, number>>; movedAt?: Partial<Record<string, number>>; target?: FlawId }
+  trip?: { ladder?: Partial<Record<string, number>>; movedAt?: Partial<Record<string, number>>; target?: FlawId; drill?: string }
 }
 
 export default function Glance({
@@ -183,7 +184,7 @@ export default function Glance({
   // on the last serve that named it before, beside today's clean one.
   // Worked out here, in the glance's own chunk, so the entry carries none of it.
   const tripCheck = useMemo(
-    () => (history ? tripDrillCheck(history as Session[], analysis as Session, trip?.ladder, trip?.movedAt, trip?.target) : undefined),
+    () => (history ? tripDrillCheck(history as Session[], analysis as Session, trip?.ladder, trip?.movedAt, trip?.target, trip?.drill) : undefined),
     [history, analysis, trip],
   )
   const stepPair = useMemo(
@@ -558,7 +559,9 @@ export default function Glance({
                     them was left hanging at a line's end (S1.9). */}
                 <strong>Drill: {tripCheck.step}</strong>
                 <span className="sr-only">. </span>
-                <Cue text={tripCheckLine(tripCheck)} />
+                {/* Six dots for the serves it counts, or none for a step serves can't show (Summit S2.5). */}
+                {!tripCheck.self && <CheckDots marks={tripCheck.marks} />}
+                {tripCheckLine(tripCheck) && <Cue text={tripCheckLine(tripCheck)} />}
               </span>
               {canMoveUp(tripCheck) && onLadderStep && (
                 <button

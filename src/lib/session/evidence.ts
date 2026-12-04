@@ -10,13 +10,14 @@
  *     session's lines sit inside one trip by the app's own rule, so a session
  *     counts as one trip towards graduation, never as twelve.
  *   - `sessionDrillCheck` holds the session's newest judged serves against the
- *     bar of the fault the player came in drilling, as a trip's check does.
+ *     bar of the fault the player came in drilling, as a trip's check does,
+ *     and like it counts nothing for a step serves can't show (Summit S2.5).
  */
 import { CHECK_SERVES, lastSeverity, progressionFor, rungFor } from '../analysis/progressions'
 import type { FlawId } from '../analysis/flaws'
 import { SCORING_VERSION } from '../analysis/types'
 import type { Session } from '../storage/db'
-import type { TripCheck } from '../tripCheck'
+import { countedStep, type Mark, type TripCheck } from '../tripCheck'
 import { drilledFault } from '../weekPlan'
 import type { PracticeSession } from './session'
 
@@ -52,6 +53,9 @@ export function sessionDrillCheck(
   const ladder = progressionFor(flaw)
   if (!ladder) return undefined
   const since = movedAt?.[flaw] ?? -Infinity
+  const at = countedStep(flaw, ladder, rungFor(flaw, ladder, rungs, lastSeverity([...reports], flaw)))
+  const where = { rung: at.rung, steps: ladder.steps.length, step: ladder.steps[at.rung].name, since: practice.createdAt }
+  if (at.self) return { flaw, read: 0, clean: 0, need: ladder.pass, outcome: 'unread', marks: [], self: at.self, ...where }
   const judged = practice.lines
     .filter((l) => l.status === 'read' && l.judged?.includes(flaw) && practice.createdAt + l.t * 1000 >= since)
     .sort((a, b) => a.t - b.t)
@@ -62,6 +66,6 @@ export function sessionDrillCheck(
   const need = ladder.pass
   const outcome: TripCheck['outcome'] =
     clean >= need ? 'passed' : named > CHECK_SERVES - need || judged.length >= CHECK_SERVES ? 'not_yet' : 'unread'
-  const rung = rungFor(flaw, ladder, rungs, lastSeverity([...reports], flaw))
-  return { flaw, read: judged.length, clean, need, outcome, rung, steps: ladder.steps.length, step: ladder.steps[rung].name, since: practice.createdAt }
+  const marks: Mark[] = judged.map((l) => (l.named?.includes(flaw) ? 'named' : 'clean'))
+  return { flaw, read: judged.length, clean, need, outcome, marks, ...where }
 }

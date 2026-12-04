@@ -20,13 +20,12 @@ export const STAY_ON_STEP = 'Stay on this step for now.'
 /** The button that moves a passed step up the ladder, wherever a pass is shown. */
 export const MOVE_UP = 'Move up a step'
 
+/** A step with no served ball, on court: serves can't show it, so the player checks it by its own bar (Summit S2.5). */
+export const CHECK_YOURSELF = 'Check it yourself:'
+
 /** How many of the checked serves came back without the fault, and where. */
 export const faultGone = (clean: number, read: number, where?: string): string =>
   `Fault gone on ${clean} of ${read} ${where === undefined ? 'so far' : `serves ${where}`}.`
-
-/** A check still counting: what is left to film. */
-export const filmMoreToCheck = (left: number): string =>
-  `Film ${left} more ${left === 1 ? 'serve' : 'serves'} and I’ll tell you if you’ve passed this step.`
 
 /** A visit to the court is a session (the owner's word, 2026-11-25), counted. */
 export const sessions = (n: number): string => `${n} ${n === 1 ? 'session' : 'sessions'}`

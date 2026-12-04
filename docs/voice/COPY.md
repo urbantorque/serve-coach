@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2884 lines in 175 files.
+2888 lines in 175 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -17,7 +17,7 @@ each. `{…}` is a value filled in when the line is shown.
 | Information pages | 1 | 124 |
 | Shared components and sheets | 66 | 545 |
 | Coaching and grading tables | 26 | 1122 |
-| Other words from src/lib | 70 | 696 |
+| Other words from src/lib | 70 | 700 |
 
 ## The report
 
@@ -2874,8 +2874,8 @@ each. `{…}` is a value filled in when the line is shown.
 - You’ve passed the last step of this drill.
 - Stay on this step for now.
 - Move up a step
+- Check it yourself:
 - Fault gone on {…} of {…} {…}.
-- Film {…} more {…} and I’ll tell you if you’ve passed this step.
 
 ### src/lib/placement.ts
 
@@ -3442,6 +3442,10 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/lib/tripCheck.ts
 
 - in this practice
+- fault gone on {…}
+- still there on {…}
+- {…} of {…} serves checked{…}.{…}
+- {…} more to film.
 
 ### src/lib/weekPlan.ts
 

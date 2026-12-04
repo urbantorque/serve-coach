@@ -235,6 +235,31 @@
   margin-top: 6px;
 }
 
+/* The check's serves as six dots (Summit S2.5): green where the fault was gone,
+   as Progress draws it, filled grey where it was still there, and rings for
+   the ones still to film. In em, so they grow with the court's 27 px. */
+.check-dots {
+  display: flex;
+  gap: 0.3em;
+  margin: 0.3em 0 0.2em;
+}
+
+.check-dots i {
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 2px var(--fg-faint);
+}
+
+.check-dots i.is-clean {
+  background: var(--great);
+  box-shadow: none;
+}
+
+.check-dots i.is-named {
+  background: var(--fg-faint);
+}
+
 /* The glyph sized with the words, centred on the first line. In rem: an em
    inside an svg is the svg's own 16 px. */
 .glance-move svg {

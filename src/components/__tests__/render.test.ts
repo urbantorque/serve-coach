@@ -69,7 +69,7 @@ import { modelMotion } from '../../lib/figure/modelMotion'
 import { PHASE_COPY } from '../../lib/analysis/phases'
 import { DEMO_DIALS, sampleAnalysis, sampleBasket } from '../../dev/sampleAnalysis'
 import type { PracticeFocus } from '../../lib/practice'
-import { progressionFor, stepCheckLine, filmable } from '../../lib/analysis/progressions'
+import { everyProgression, progressionFor, stepCheckLine, filmable } from '../../lib/analysis/progressions'
 import { causalPlan } from '../../lib/analysis/verdict'
 import { buildConsistency } from '../../lib/analysis/consistency'
 import { normalise, type Session } from '../../lib/storage/db'
@@ -737,6 +737,21 @@ check('the glance shows the trip drill check, and offers the move only once it i
   const steps = progressionFor('shallow_drop')!.steps.length
   assert(!glance(clean, steps - 1).includes(MOVE_UP), 'the last step offered a move past the end of the ladder')
   assert(!html(createElement(Glance, { analysis: live, onOpenReport: noop, onBack: noop })).includes('glance-check'), 'a check was drawn with no history')
+  // Six dots for the serves counted, oldest first (Summit S2.5): green, grey, and rings still to film.
+  // Three of this trip and the live serve, which the engine read clean of the drop.
+  const counting = glance([0, 1, 2].map((k) => judged(k, k === 1)))
+  const dots = counting.slice(counting.indexOf('check-dots'), counting.indexOf('</span>', counting.indexOf('check-dots')))
+  assert((dots.match(/<i/g) ?? []).length === 6, 'not six dots')
+  assert((dots.match(/is-clean/g) ?? []).length === 3 && (dots.match(/is-named/g) ?? []).length === 1, `the dots aren’t the serves: ${dots}`)
+  assert(dots.includes('4 of 6 serves checked: fault gone on 3, still there on 1. 2 more to film.'), 'the dots aren’t said')
+  assert(!/Film d more serve/.test(counting), 'still asks for more serves the dots show')
+  // An ordinary trip, no drill chosen, on a step serves can't show: its own bar, no dots.
+  const self = html(createElement(Glance, { analysis: live, onOpenReport: noop, onBack: noop, history: clean, trip: { ladder: { shallow_drop: 1 } } }))
+  const named = /Drill: ([^<]+)</.exec(self)?.[1]
+  const step = everyProgression().flatMap(([, l]) => l.steps).find((x) => x.name === named)
+  assert(step?.check.by === 'self', `the glance's own step, ${named}, has a served ball, so this proves nothing`)
+  assert(self.includes('Check it yourself: move up when'), 'a self step was counted on serves')
+  assert(!self.includes('check-dots') && !self.includes(MOVE_UP), 'a self step drew dots, or offered a move from serves')
 })
 
 check('the trip chart draws each trip with the range its serves ran over (L3.2)', () => {

@@ -7,6 +7,7 @@
 import { sessionDrillCheck, sessionEvidence } from '../session/evidence'
 import { graduation } from '../graduation'
 import { progressionFor } from '../analysis/progressions'
+import { tripCheckLine } from '../tripCheck'
 import type { FlawId } from '../analysis/flaws'
 import { SCORING_VERSION } from '../analysis/types'
 import type { PracticeSession, ServeLine } from '../session/session'
@@ -15,6 +16,8 @@ import { assert, check, heading, report } from '../analysis/__tests__/harness'
 
 const DAY = 86_400_000
 const DROP: FlawId = 'shallow_drop'
+/** On "Let the racket fall", a step with a served ball (Summit S2.5). */
+const ON = { [DROP]: 2 }
 
 /** A saved report naming the drop: what makes it the fault being drilled. */
 const named = (at: number) =>
@@ -44,16 +47,22 @@ heading('Practice sessions as evidence for the ladder')
 
 check('six clean judged serves in a practice pass the step of the fault being drilled', () => {
   const reports = [named(0), named(DAY)]
-  const c = sessionDrillCheck(practice(8 * DAY, 'cccccc'), reports)!
+  const c = sessionDrillCheck(practice(8 * DAY, 'cccccc'), reports, ON)!
   assert(c.flaw === DROP && c.outcome === 'passed', `${c.flaw} ${c.outcome}`)
-  const short = sessionDrillCheck(practice(8 * DAY, 'cnncnn'), reports)!
+  const short = sessionDrillCheck(practice(8 * DAY, 'cnncnn'), reports, ON)!
   assert(short.outcome === 'not_yet', `a mostly-named practice was ${short.outcome}`)
-  assert(sessionDrillCheck(practice(8 * DAY, 'uuu'), reports) === undefined, 'unclear serves were judged')
+  assert(sessionDrillCheck(practice(8 * DAY, 'uuu'), reports, ON) === undefined, 'unclear serves were judged')
+})
+
+check('a practice on a step serves can’t show counts nothing, and says check it yourself (Summit S2.5)', () => {
+  const c = sessionDrillCheck(practice(8 * DAY, 'cccccc'), [named(0)], { [DROP]: 1 })!
+  assert(c.self !== undefined && c.read === 0 && c.outcome === 'unread', `${c.step}: ${c.read} counted`)
+  assert(tripCheckLine(c, 'practice').startsWith('Check it yourself: '), tripCheckLine(c, 'practice'))
 })
 
 check('only the newest six count, and none from before the ladder moved', () => {
   const reports = [named(0)]
-  const faded = sessionDrillCheck(practice(8 * DAY, 'ccccccnnnnnn'), reports)!
+  const faded = sessionDrillCheck(practice(8 * DAY, 'ccccccnnnnnn'), reports, ON)!
   assert(faded.clean === 0, `a practice that faded counted ${faded.clean} clean`)
   const moved = sessionDrillCheck(practice(8 * DAY, 'cccccc'), reports, { [DROP]: 2 }, { [DROP]: 8 * DAY + 50_000 })!
   assert(moved.read === 3, `counted ${moved.read} serves from either side of the move`)

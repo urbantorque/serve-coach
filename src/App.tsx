@@ -830,7 +830,7 @@ export default function App() {
               // `glanceStrain`. Same reasoning as `move` above: it needs the
               // session list, which this screen has no business holding.
               strain={glanceStrainLine(view.analysis)}
-              trip={{ ladder: prefs.ladder, movedAt: prefs.ladderMovedAt, target: checkTarget?.flaw }}
+              trip={{ ladder: prefs.ladder, movedAt: prefs.ladderMovedAt, target: checkTarget?.flaw, drill: checkTarget?.drill }}
               history={sessions}
               onLadderStep={moveLadder}
               speak={prefs.speakGlance}

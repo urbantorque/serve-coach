@@ -921,7 +921,59 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **Budgets:** the entry chunk is unchanged at 374.28 kB. The demos build in
     `faultDemo`'s lazy chunk (1.87 kB, from 1.78), and the stylesheets are
     unchanged: 10.84 kB gzip for the entry and 19.53 kB for the split sheets.
-- [ ] **S2.5 The court check counts only what it can see.**
+- [x] **S2.5 The court check counts only what it can see.**
+
+  - **A step serves can't show is the player's to check** (`countedStep` in
+    `tripCheck.ts`, by `filmable`). On an ordinary trip, a player on a toss
+    caught, a throw or a swing with no ball is told "Check it yourself:" and
+    the step's own bar, and nothing is counted. Shot `14` said "Drill: Toss and
+    point" over "Film 5 more serves". It now says "Check it yourself: move up
+    when you point all the way to the catch on twelve of fifteen."
+  - **A guided set counts toward the drill chosen for it,** or the next step
+    up that a served ball can show. Before, it counted toward the player's
+    rung whatever the set was for: shot `18` counted "Throw from behind your
+    back" on serves, and now counts "Let the racket fall", the drill it was
+    filmed for, and draws that drill's setup. The chosen drill now reaches the
+    check (`trip.drill`, from `App.tsx`).
+  - **Six dots replace "Film 5 more serves"** (`CheckDots`): one per counted
+    serve, oldest first, green where the fault was gone and filled grey where
+    it was still there, as Progress draws them, and rings for the ones still to
+    film. The line under them is the tally alone, once a serve is clean, and
+    the dots are said ("4 of 6 serves checked: fault gone on 3, still there on
+    1. 2 more to film.").
+  - **The practice video's check goes the same way** (`sessionDrillCheck`): it
+    had the same fault, and draws the same box.
+  - **The bar had to be folded into the line.** "Check it yourself." ahead of
+    a two-sentence bar made three sentences, so it reads "Check it yourself:
+    move up when…".
+  - **Looked at** on shots `14`, `18`, `19` and `20` at both sizes, with no
+    console errors. The dots scale with the court's 27 px and sit under the
+    drill's name. The practice demo has no drilled fault, so its box is held
+    by the render test.
+  - **Proof:**
+    - `tripCheck.test.ts`:
+      - a self step counts nothing, says its own bar, and offers no move, even
+        over six clean serves and on a trip's first serve;
+      - a guided set counts toward its chosen drill, the next step with a
+        served ball above a self step, or above the player's rung when no
+        drill is named;
+      - all 19 self-checked steps have a step a set can count toward above
+        them, and their lines pass the copy lint;
+      - the dots are the counted serves oldest first, and their label says
+        what's left.
+    - `sessionEvidence.test.ts`: a practice on a self step counts nothing.
+    - `render.test.ts`: the glance draws six dots that match the serves, says
+      no "Film N more", and on a self step draws no dots and no move.
+    - The tests that counted on serves now put the player on a step with a
+      served ball. Medium faults start on step 2, which on the drop and the
+      toss is self-checked. One of them had been passing on the toss's count.
+  - **The tour,** set `s2-court`: `14`, `18`, `19` and `20` at both sizes,
+    with no console errors.
+  - **The gate** passed whole.
+  - **Budgets:** the entry chunk is 376.01 kB (374.28): the counting step and
+    the dots' label sit with the court screen, in the first chunk. The dots are
+    their own chunk (0.29 kB). The entry stylesheet is 10.91 kB gzip (10.84) and
+    the split sheets are unchanged at 19.53 kB.
 - [ ] **S2.6 Your serve in six moments.**
 - [ ] **S2.7 Every fix gets a road.**
 - [ ] **S2.8 Fewer words, one voice.**

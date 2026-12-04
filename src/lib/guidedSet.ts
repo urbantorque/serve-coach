@@ -43,7 +43,8 @@ export const setDone = (check: TripCheck | undefined): boolean => !!check && che
 export function repLine(flaw: FlawId, judged: Judged, check: TripCheck | undefined): string | undefined {
   const ladder = progressionFor(flaw)
   if (!ladder) return undefined
-  if (check && setDone(check)) return tripCheckLine(check)
+  // A set counts toward a step with a served ball, so this is a ladder with none left (Summit S2.5).
+  if (check?.self || (check && setDone(check))) return tripCheckLine(check)
   if (judged === 'unread') return `I couldn’t judge that one for this drill, so it doesn’t count. ${ladder.say}.`
   const so = check ? `, ${check.clean} of ${check.read} without the fault so far` : ''
   return judged === 'clean' ? `Clean${so}.` : `Not yet${so}. ${ladder.say}.`
