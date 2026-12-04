@@ -974,7 +974,57 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     the dots' label sit with the court screen, in the first chunk. The dots are
     their own chunk (0.29 kB). The entry stylesheet is 10.91 kB gzip (10.84) and
     the split sheets are unchanged at 19.53 kB.
-- [ ] **S2.6 Your serve in six moments.**
+- [x] **S2.6 Your serve in six moments.**
+
+  - **One fold, "Your serve in six moments"** (`SixMoments`, opened by
+    `SixMomentsFold`):
+    - the model held at each moment, with its `PHASE_COPY` caption, each still
+      labelled the model;
+    - "Your fix is here" on the moment the first fix is read at;
+    - the parts of the serve in the order fixes go in, each with a line on why
+      it comes there (`PART_WHY` in `faultOrder.ts`), the fix's part marked.
+      At club level and below the racket drop comes before the legs, as the
+      plan orders them.
+  - **Where it is:** on the report, in "More on this serve" after the moment
+    card; on Progress, under the serve path in "More detail"; and in the
+    glossary as "serve", which the fold's first line opens. The model is built
+    only when the fold opens (`modelServe`, once per hand), in its own chunk.
+  - **Two things the first look found:**
+    - `.moment` was already Today's class, and painted every still lime. The
+      fold's classes now all start `six-`.
+    - "Your fix: Your arm stays straight…" said "your" twice, since most fix
+      titles start with it. The moment says "Your fix is here" instead.
+  - **Sized by the fold, not the screen.** Six across on a laptop left the
+    report's column with 65 px stills, so the fold goes six across only where
+    it's 40rem wide itself: three in the report's column, six on Progress. The
+    model is drawn at 0.7 of a still's height, so the racket at contact stays
+    in.
+  - **What it can't mark yet:** a fix from a card row has no part of the serve
+    until S2.7 gives misses a place on the path. On the real serve the moment
+    is marked and no part is.
+  - **Looked at** on the real serve's report and the history's Progress, at
+    both sizes, with no console errors and no sideways scroll. The fold keeps
+    the house folds' summary, focus ring and hidden chevron, and the
+    web-design-guidelines pass found nothing new.
+  - **Proof:** `sixMoments.test.ts`:
+    - the model builds for both hands with all six moments, built once;
+    - six moments in order, each with its caption and a still labelled the
+      model;
+    - the fix marked once on its moment and once on its part;
+    - the parts in `hierarchyFor`'s order at every level, each with its
+      reason, the drop before the legs at club level;
+    - every reason and the glossary's "serve" pass the copy and machine-voice
+      lints (the first "serve" line was 28 words, and was cut to 24);
+    - the report and Progress each fold it in once.
+  - **The tour,** set `s2-moments`: new shots `09b-six-moments` and
+    `12b-progress-six`, which open the fold, at both sizes, with no console
+    errors.
+  - **The gate** passed whole.
+  - **Budgets:** the entry chunk is 376.63 kB (376.01), for the parts' reasons
+    and the glossary's "serve". The fold is its own chunk and the six moments
+    another (1.83 kB), loaded on the tap. The entry stylesheet is 11.20 kB gzip
+    (10.91), for the fold's rules, and the split sheets are unchanged at
+    19.53 kB.
 - [ ] **S2.7 Every fix gets a road.**
 - [ ] **S2.8 Fewer words, one voice.**
 

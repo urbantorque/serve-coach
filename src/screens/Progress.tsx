@@ -9,7 +9,7 @@ import { DeltaChip, DeltaBars, GapTrend, TrendTable } from '../components/Trend'
 import { Cue, Icon, Sheet } from '../components/primitives'
 import { SERVE_TYPE_SPECS } from '../lib/analysis/coachingCore'
 import { nextBand, scoreIfFixed } from '../lib/analysis/scoreWorth'
-import { faultMetric } from '../lib/lookFor'
+import { faultMetric, faultMoment } from '../lib/lookFor'
 import { VERDICT } from '../components/statusLabels'
 import { strainClearedLine, strainLine } from '../lib/analysis/verdict'
 import type { PracticeFocus } from '../lib/practice'
@@ -42,6 +42,7 @@ import { tagsById, type ServeTag, type Session } from '../lib/storage/db'
 import type { TripRecord } from '../lib/storage/ledger'
 import type { Cadence } from '../lib/storage/prefs'
 import { partLabel, servePath, type PartState } from '../lib/servePath'
+import SixMomentsFold from '../components/SixMomentsFold'
 import { bodyBestLine, bodyBests } from '../lib/bests'
 import { fastestServe, speedByServeNumber, speedByTrip, speedTrend } from '../lib/speedTrend'
 import SpeedTrips from '../components/SpeedTrips'
@@ -307,6 +308,7 @@ function ProgressBody({
   const latest = [...sessions].sort((a, b) => b.createdAt - a.createdAt).find((s) => s.focus && s.fundamentals?.length)
   const latestRow = latest ? (latest.focus.row ?? faultMetric(latest.fundamentals, latest.focus.flaw)?.id) : undefined
   const latestWorth = latest && latestRow ? scoreIfFixed(latest.fundamentals, latestRow) : undefined
+  const latestPhase = latest?.fundamentals.flatMap((f) => f.metrics).find((m) => m.id === latestRow)?.phase
   const gap = next ? next.from - trip.overall : 0
   const fig = fastest ? speedFigures(fastest, unit) : undefined
 
@@ -540,6 +542,12 @@ function ProgressBody({
                 </li>
               ))}
             </ol>
+            {/* Why the parts go in this order, beside the six moments, the latest fix marked (Summit S2.6). */}
+            <SixMomentsFold
+              racket={latest?.handedness ?? 'right'}
+              fix={latest && { moment: faultMoment(latest.fundamentals, latest.focus.flaw) ?? latestPhase, flaw: latest.focus.flaw }}
+              tier={latest?.triage?.tier?.current}
+            />
           </div>
         )}
 

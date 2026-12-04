@@ -73,6 +73,15 @@ const openProgress = async (p) => {
   await p.getByRole('button', { name: 'Progress', exact: true }).first().click()
   await p.waitForTimeout(1600)
 }
+/** The serve in six moments (Summit S2.6), opened and brought to the top of the screen. */
+const openSix = async (p) => {
+  const fold = p.locator('details.six-fold').first()
+  await fold.locator('summary').scrollIntoViewIfNeeded()
+  await fold.locator('summary').click()
+  await p.waitForTimeout(1600)
+  await fold.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+  await p.waitForTimeout(400)
+}
 const openShare = async (p) => {
   await p.getByRole('button', { name: 'Share this serve' }).first().click()
   await p.waitForTimeout(900)
@@ -167,6 +176,20 @@ const SCREENS = [
     },
   },
   { group: 'The report', name: '09-report-after-drill', title: 'The report after a drill', url: '/?demo=loop', wait: 5200 },
+  // The serve in six moments (Summit S2.6), in "More on this serve", the fix marked on its moment.
+  {
+    group: 'The report',
+    name: '09b-six-moments',
+    title: 'Your serve in six moments',
+    url: '/?demo=real',
+    wait: 4000,
+    full: false,
+    steps: async (p) => {
+      await p.locator('details.report-more > summary').first().click()
+      await p.waitForTimeout(800)
+      await openSix(p)
+    },
+  },
 
   // Today and Progress
   { group: 'Today and Progress', name: '10-today', title: 'Today, with a season behind it', url: '/?demo=history', wait: 2400 },
@@ -195,6 +218,21 @@ const SCREENS = [
     },
   },
   { group: 'Today and Progress', name: '12-progress', title: 'Progress', url: '/?demo=history', wait: 2400, steps: openProgress },
+  // The six moments under the serve path (Summit S2.6), in "More detail".
+  {
+    group: 'Today and Progress',
+    name: '12b-progress-six',
+    title: 'Progress, the serve in six moments',
+    url: '/?demo=history',
+    wait: 2400,
+    full: false,
+    steps: async (p) => {
+      await openProgress(p)
+      await p.locator('details.progress-deeper > summary').first().click()
+      await p.waitForTimeout(800)
+      await openSix(p)
+    },
+  },
   {
     group: 'Today and Progress',
     name: '13-settings',

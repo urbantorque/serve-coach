@@ -40,6 +40,13 @@ export const GLOSSARY = {
     meaning: `A real serve recorded in a sports lab, turned to face the way you did in your video. That player’s serves score about ${LAB_SERVES.median} here.`,
     auto: false,
   },
+  // The serve as a whole (Summit S2.6): its six moments, and why fixes start early in it.
+  // Linked only from the six moments themselves: "serve" is in nearly every line.
+  serve: {
+    word: 'Serve',
+    meaning: 'Six moments: ready, toss, trophy, racket drop, contact and finish. Each sets up the next, so fixes start at the first that goes wrong.',
+    auto: false,
+  },
   goodServeSide: {
     word: 'A good serve',
     meaning: `A real serve recorded in a sports lab and shown from the side. That player’s serves score about ${LAB_SERVES.median} here.`,

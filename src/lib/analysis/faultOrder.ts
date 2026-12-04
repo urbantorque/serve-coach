@@ -53,6 +53,20 @@ export const HIERARCHY: { group: string; flaws: FlawId[] }[] = [
 ]
 
 /**
+ * Why each part sits where it does, for the player (Summit S2.6): the reasons
+ * in the comments above, a line each, shown beside the serve's six moments.
+ */
+export const PART_WHY: Record<string, string> = {
+  grip: 'The grip decides what the racket face can do, so every other fix waits on it.',
+  toss: 'Everything else has to meet the ball where you put it. A toss in the wrong place causes faults further down.',
+  legs: 'The legs lift your body into the ball, so the swing has something under it.',
+  posture: 'Your body has to stay tall under the ball while you swing.',
+  drop: 'The racket drop gives the swing room to build speed.',
+  sequence: 'Your body turns in order: hips, then chest, then the arm.',
+  contact: 'What happens at the ball comes last. It’s the easiest part to see, and a part above it is often the cause.',
+}
+
+/**
  * The rung at and below which the arm comes before the legs (L3.9).
  */
 export const ARM_FIRST_AT = 4

@@ -260,6 +260,132 @@
   background: var(--fg-faint);
 }
 
+/* The serve in six moments (Summit S2.6), folded on the report and on Progress:
+   the model held at each moment, three across, or six where the fold itself is
+   wide (the report's column on a laptop is not), the player's fix on its moment,
+   and the order fixes go in. */
+.six-fold {
+  margin-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.six-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.six-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.six-fold[open] > summary svg {
+  transform: rotate(90deg);
+}
+
+.six {
+  container: six / inline-size;
+}
+
+.six-wait {
+  min-height: 12rem;
+}
+
+.six-lead {
+  margin: 0 0 12px;
+  color: var(--fg-muted);
+}
+
+.six-list,
+.six-order {
+  display: grid;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.six-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+
+@container six (width >= 40rem) {
+  .six-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.six-moment {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--r-sm);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--fg-muted);
+}
+
+.six-moment strong,
+.six-order strong,
+.six-fix {
+  color: var(--fg);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.six-moment.is-fix,
+.six-order .is-fix {
+  background: var(--chosen);
+  box-shadow: var(--chosen-edge);
+}
+
+.six-still {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: var(--stage);
+}
+
+.six-still .athlete {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.six-order {
+  gap: 6px;
+  counter-reset: part;
+}
+
+.six-order li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px 8px 40px;
+  border-radius: var(--r-sm);
+  color: var(--fg-muted);
+  counter-increment: part;
+}
+
+.six-order li::before {
+  content: counter(part);
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-faint);
+}
+
 /* The glyph sized with the words, centred on the first line. In rem: an em
    inside an svg is the svg's own 16 px. */
 .glance-move svg {

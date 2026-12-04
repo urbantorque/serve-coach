@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2888 lines in 175 files.
+2903 lines in 178 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -15,9 +15,9 @@ each. `{…}` is a value filled in when the line is shown.
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 124 |
-| Shared components and sheets | 66 | 545 |
-| Coaching and grading tables | 26 | 1122 |
-| Other words from src/lib | 70 | 700 |
+| Shared components and sheets | 68 | 552 |
+| Coaching and grading tables | 27 | 1129 |
+| Other words from src/lib | 70 | 701 |
 
 ## The report
 
@@ -1127,6 +1127,19 @@ each. `{…}` is a value filled in when the line is shown.
 - Seen from above: {…}, {…}{…}.
 - ; the target: {…}
 
+### src/components/SixMoments.tsx
+
+- Your fix is here
+- Every
+- serve
+- goes through these six moments, shown on the model.
+- The model serve, {…}
+- The order fixes go in
+
+### src/components/SixMomentsFold.tsx
+
+- Your serve in six moments
+
 ### src/components/SlowMotionDiagram.tsx
 
 - M{…} {…} A{…} {…} 0 {…} 1 {…} {…}
@@ -1730,6 +1743,16 @@ each. `{…}` is a value filled in when the line is shown.
 - Almost nothing moved across {…} serves. That repeatability holds up under pressure.
 - Your motion repeats well across {…} serves. {…} drifts.
 - {…} changes most from serve to serve. Make it steady once your first fix holds.
+
+### src/lib/analysis/faultOrder.ts
+
+- The grip decides what the racket face can do, so every other fix waits on it.
+- Everything else has to meet the ball where you put it. A toss in the wrong place causes faults further down.
+- The legs lift your body into the ball, so the swing has something under it.
+- Your body has to stay tall under the ball while you swing.
+- The racket drop gives the swing room to build speed.
+- Your body turns in order: hips, then chest, then the arm.
+- What happens at the ball comes last. It’s the easiest part to see, and a part above it is often the cause.
 
 ### src/lib/analysis/fixPlan.ts
 
@@ -2757,6 +2780,7 @@ each. `{…}` is a value filled in when the line is shown.
 - The speed a radar would read off your racket probably falls in this range. On simulated serves it did, nineteen times in twenty.
 - A good serve
 - A real serve recorded in a sports lab, turned to face the way you did in your video. That player’s serves score about {…} here.
+- Six moments: ready, toss, trophy, racket drop, contact and finish. Each sets up the next, so fixes start at the first that goes wrong.
 - A real serve recorded in a sports lab and shown from the side. That player’s serves score about {…} here.
 
 ### src/lib/graduation.ts

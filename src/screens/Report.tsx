@@ -30,6 +30,7 @@ import { SOFT_READ, readQuality, VERDICT } from '../components/statusLabels'
 import { nextBand, pointsLost, scoreIfFixed } from '../lib/analysis/scoreWorth'
 import { LAB_SERVES } from '../lib/scoreScale'
 import ModelServe from '../components/ModelServe'
+import SixMomentsFold from '../components/SixMomentsFold'
 import Term from '../components/Term'
 import { faultMetric, faultMoment, momentChecks } from '../lib/lookFor'
 import { targetDrawn } from '../lib/analysis/targetShape'
@@ -1274,6 +1275,8 @@ export default function Report({
           {scoreWhy}
           {secondBlock}
           {momentCard}
+          {/* The serve in six moments on the model, this fix marked on its own, and the order fixes go in (Summit S2.6). */}
+          <SixMomentsFold racket={analysis.handedness} fix={{ moment: focusMoment, flaw: first.flaw }} tier={analysis.triage?.tier?.current} />
           {againstBest && (
             <p className="against-best">
               <Cue text={againstBest} />

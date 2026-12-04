@@ -38,7 +38,7 @@ import { mirrorFrames } from './analysis/mirror'
 import type { FlawId } from './analysis/flaws'
 import type { Frame, Phase, PhaseId } from './analysis/types'
 import type { BallFlight } from './vision/ballTrack'
-import { DEMOS, MISS_DEMOS, yawOf, type DemoPart, type DemoSpec, type DemoView } from './faultDemoDials'
+import { DEMOS, MISS_DEMOS, VIEW_YAW, yawOf, type DemoPart, type DemoSpec, type DemoView } from './faultDemoDials'
 import type { Segment } from './stepMotion'
 import type { MissKey } from './analysis/missCoaching'
 
@@ -182,6 +182,13 @@ export function fixPose(flaw: FlawId, racket: 'left' | 'right'): { serve: DemoSe
   if (!fixes.has(key)) fixes.set(key, built({ ...CLEAN_SERVE, cameraYaw }, racket))
   const serve = fixes.get(key)
   return serve ? { serve, moment: demo.moment } : undefined
+}
+
+/** The clean model serve from the side, for its six moments (Summit S2.6): one per hand, built once. */
+export function modelServe(racket: 'left' | 'right'): DemoServe | undefined {
+  const key = `${VIEW_YAW.side}|${racket}`
+  if (!fixes.has(key)) fixes.set(key, built({ ...CLEAN_SERVE, cameraYaw: VIEW_YAW.side }, racket))
+  return fixes.get(key)
 }
 
 /**
