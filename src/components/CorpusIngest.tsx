@@ -52,7 +52,7 @@ export default function CorpusIngest() {
   return (
     <section className="devcheck">
       <p className="sheet-note">
-        Every clip in the folder is analysed here, on this device, exactly as a player&apos;s own
+        Every clip in the folder is analysed here, on this device, exactly as a player’s own
         would be. What downloads is the tracked landmarks and the measurements — never the video.
         See CORPUS.md.
       </p>

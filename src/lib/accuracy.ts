@@ -23,14 +23,17 @@ import { REAL_CHANGE } from './analysis/realChange'
 export const SCORE_STEADY = REAL_CHANGE.overall - 1
 
 /**
- * How far the headline number moved between copies of one real serve (N7.5):
- * two small, dark public clips, each re-read darker, further away, smaller and
- * a frame later (LEDGER N2.2, `docs/next/bench/retest.json`). Wider than
- * `SCORE_STEADY`, which is measured on the test serves' own ensembles, so the
- * page says both and claims neither as the camera's whole share. Those copies
- * are 320 by 240, which the retest record says overstates the noise.
+ * The most the headline number moved between two copies of one real serve
+ * that the app would show (N7.5, re-measured at Summit S0.3): two small, dark
+ * public clips, each as filmed and re-read plain, darker, further away,
+ * smaller and a frame later, every pair of shown copies held to each other
+ * (`docs/next/bench/retest.json`, 2026-12-04). Two in a typical pair. It was
+ * "1 to 9", from November's runs with broken copies, against a control only.
+ * Wider than `SCORE_STEADY`, which is measured on the test serves' own
+ * ensembles, so the page says both and claims neither as the camera's whole
+ * share. Those copies are 320 by 240, which overstates a phone's noise.
  */
-export const SCORE_ON_SMALL_CLIPS: readonly [number, number] = [1, 9]
+export const SCORE_ON_SMALL_CLIPS = 7
 
 export interface AccuracyRow {
   id: string
@@ -67,8 +70,9 @@ export const plainSource = (text: string): string =>
   text
     .replace(/\bThe forty Bath serves\b/g, 'Forty lab serves')
     .replace(/\bthe forty Bath serves\b/g, 'forty lab serves')
-    .replace(/\bThe rig's\b/g, 'My test serve\'s')
-    .replace(/\bthe rig's\b/g, 'my test serve\'s')
+    .replace(/\bThe rig’s\b/g, 'My test serve’s')
+    .replace(/\bthe rig’s\b/g, 'my test serve’s')
+    .replace(/\bThe rig\b/g, 'My test serve')
     .replace(/\bthe rig\b/g, 'my test serve')
     .replace(/\(Bath\)/g, '(the lab serves)')
 

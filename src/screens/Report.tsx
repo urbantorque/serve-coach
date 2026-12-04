@@ -549,7 +549,7 @@ export default function Report({
       {besideModel && !showCompare && (
         <Locked feature="compare">
           <p>
-            Your <strong>{focusPhase!.label.toLowerCase()}</strong>, set beside a model serve's at the same moment.
+            Your <strong>{focusPhase!.label.toLowerCase()}</strong>, set beside a model serve’s at the same moment.
           </p>
           {best && best.id !== analysis.id && (
             <p>

@@ -201,6 +201,13 @@ export interface RetestRow {
   moves: Record<string, number>
   pastNoise: string[]
   speedMoveKmh?: number
+  /**
+   * The readings themselves (Summit S0.3). Moves are held to the control, and
+   * a control the gate refused leaves its clip's shown copies with nothing to
+   * be held to; with the values, any two copies the app would show can be
+   * held to each other.
+   */
+  readings?: Record<string, number>
 }
 
 const PAST = 2 * Math.SQRT2
@@ -243,6 +250,10 @@ async function run() {
     const from = Math.max(0, first.window[0] - 0.6)
     const to = first.window[1] + 0.6
     log(`${clip}: window ${first.window[0].toFixed(2)}–${first.window[1].toFixed(2)} s`)
+    // The file as it is, before any copy: whether the gate shows it at all.
+    const o = first.reading
+    rows.push({ clip, change: 'original', outcome: o?.outcome ?? 'none', overall: o?.overall, blur: o?.blur, swingSamples: o?.swingSamples, moves: {}, pastNoise: [], readings: o?.metrics })
+    log(`  original: ${o?.outcome} [blur ${o?.blur ?? '-'}, swing ${o?.swingSamples ?? '-'}], overall ${o?.overall ?? '-'}`)
     let control: Reading | undefined
     for (const change of CHANGES) {
       const recorded = await recordWhole(url, from, to, change)
@@ -269,6 +280,7 @@ async function run() {
         row.overall = r.overall
         row.blur = r.blur
         row.swingSamples = r.swingSamples
+        row.readings = r.metrics
         if (control && change.id !== 'control') {
           if (r.overall !== undefined && control.overall !== undefined) row.overallMove = r.overall - control.overall
           row.bothMeasured = r.outcome === 'measured' && control.outcome === 'measured'

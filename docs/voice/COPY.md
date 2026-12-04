@@ -14,10 +14,10 @@ each. `{…}` is a value filled in when the line is shown.
 | The court screen | 1 | 26 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
-| Information pages | 1 | 122 |
+| Information pages | 1 | 121 |
 | Shared components and sheets | 59 | 507 |
 | Coaching and grading tables | 25 | 957 |
-| Other words from src/lib | 68 | 596 |
+| Other words from src/lib | 68 | 597 |
 
 ## The report
 
@@ -30,7 +30,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Watch your serve
 - Watch your whole serve
 - Your
-- , set beside a model serve's at the same moment.
+- , set beside a model serve’s at the same moment.
 - Your best so far scored
 - How to read this:
 - On the left, your serve to play, then it next to a good serve, paused where the problem shows. On the right, what to work on and how.
@@ -499,10 +499,9 @@ each. `{…}` is a value filled in when the line is shown.
 - I compare each graded measurement of your serve with its target range, then combine the areas into one score out of 100.
 - When I check my test serves again, it moves
 - points or fewer, nine times in ten.
-- On copies of two small, dark real videos, it moved
-- to
+- On copies of two small, dark real videos, it moved up to
 - points. A change of a few points can come from the camera rather than your serve.
-- No coach or ranking has checked what a score means for a real player. Compare it with your own serves, not anyone else&apos;s.
+- No coach or ranking has checked what a score means for a real player. Compare it with your own serves, not anyone else’s.
 - What I grade, and how reliable it is
 - For each measurement: how much it changes when I check the same serve again, and how often an unchanged serve keeps its grade.
 - Checked again, it changes by about
@@ -533,8 +532,8 @@ each. `{…}` is a value filled in when the line is shown.
 - says where your video goes: nowhere.
 - Your video stays here
 - I check your serve inside this browser, on this
-- . The video never goes to a server, mine or anyone else's.
-- A clip you choose to keep stays in this browser's own storage, on this
+- . The video never goes to a server, mine or anyone else’s.
+- A clip you choose to keep stays in this browser’s own storage, on this
 - What I keep, and where
 - Your scores, the joint positions I track and your settings live in this browser, on this
 - Clearing this site’s data in your browser deletes them. A backup file you export stays yours to keep or delete.
@@ -647,7 +646,7 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/components/CorpusIngest.tsx
 
 - No video files in that folder.
-- Every clip in the folder is analysed here, on this device, exactly as a player&apos;s own would be. What downloads is the tracked landmarks and the measurements — never the video. See CORPUS.md.
+- Every clip in the folder is analysed here, on this device, exactly as a player’s own would be. What downloads is the tracked landmarks and the measurements — never the video. See CORPUS.md.
 - Pick a folder of clips
 - of
 - Stop and keep what is read
@@ -2327,8 +2326,9 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/lib/accuracy.ts
 
 - Forty lab serves
-- My test serve's
-- my test serve's
+- My test serve’s
+- my test serve’s
+- My test serve
 - my test serve
 - (the lab serves)
 - {…}% of your height

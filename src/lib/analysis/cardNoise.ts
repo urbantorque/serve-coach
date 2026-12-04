@@ -123,34 +123,39 @@ export const CHAIN_NOISE_SD: Record<string, number> = {
 export const STEADY_ENOUGH = 85
 
 /**
- * What one read moves on real footage, where it is more than the rig says (N2.1).
+ * What one read moves on real footage, where it is more than the rig says (N2.1,
+ * re-measured at Summit S0.3).
  *
- * `retest.html` took two openly licensed amateur clips (320 x 240, the worst a
- * phone gives), re-encoded the serve's own stretch through a canvas, and read it
- * again darker, from a step further back, at 60% of the pixels and 1/40 s later.
- * Each row here is the root mean square of its move from the plain re-encode,
- * divided by 1.41 for the two reads in every difference, over twelve changed
- * copies in two runs (2026-11-17, `docs/next/bench/retest.json`), rounded up.
- * Rows that stayed inside `CARD_NOISE_SD` there are not listed.
+ * `retest.html` takes two openly licensed amateur clips (320 x 240, the worst a
+ * phone gives) and reads each as filmed, then re-encoded through a canvas plain,
+ * darker, from a step further back, at 60% of the pixels and 1/40 s later. Each
+ * row here is the root mean square of its move between every two copies the app
+ * would show, divided by 1.41 for the two reads in every difference, rounded up:
+ * 30 pairs of 12 shown copies, originals included (2026-12-04,
+ * `docs/next/bench/retest.json`). Rows that stayed inside `CARD_NOISE_SD` there
+ * are not listed. The drop to contact rests on 9 pairs, the ones where both
+ * copies saw the drop; the contact ahead on one, too few to list.
+ *
+ * November's table (2026-11-17) was read before the engine read a clip the same
+ * way twice (M6.1), from copies some of which were broken, and held each copy to
+ * the plain re-encode alone. Its knee bend, hand under elbow and drop depth sit
+ * inside the rig's noise now; its drop depth of 0.081 came from the broken copies.
  *
  * The heights move most: the stature they are divided by is read off the same
  * frames, so a darker or smaller picture moves the ruler as well as the hand.
  *
- * MEASURED, NOT ADOPTED. Used as the floor under the player's usual, a basket's
- * wander and a new best, it cost eight checks that prove a real change is still
- * found on the rig (a wandering basket, a racket drop's first best, a lower
- * contact against the usual). Two 320 x 240 clips overstate what a 1080p phone
- * does, so the table waits for sharper open footage through the same bench
- * before it moves any claim. Nothing reads it yet; the ledger has the numbers.
+ * MEASURED, NOT ADOPTED as a floor. Used as the floor under the player's usual,
+ * a basket's wander and a new best, it cost eight checks that prove a real change
+ * is still found on the rig. Two 320 x 240 clips overstate what a 1080p phone
+ * does, so grading waits for sharper open footage through the same bench. The
+ * accuracy page shows it beside the rig's figure, as what small, dark footage does.
  */
 export const RETEST_SD: Record<string, number> = {
-  dropDepth: 0.081,
-  contactHeight: 0.046,
-  legDrive: 0.019,
-  releaseHeight: 0.018,
-  loadRatio: 3.9,
-  kneeBend: 5.8,
-  handUnderElbow: 3.5,
-  tossArmHold: 2.4,
+  contactHeight: 0.047,
+  legDrive: 0.032,
+  releaseHeight: 0.02,
+  loadRatio: 2.5,
+  tossArmHold: 6.1,
+  dropToContact: 43,
 }
 

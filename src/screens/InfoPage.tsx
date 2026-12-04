@@ -251,13 +251,11 @@ function Accuracy({ onPage }: { onPage: Go }) {
           When I check my test serves again, it moves <strong className="tnum">{SCORE_STEADY}</strong> points or fewer, nine times in ten.
         </p>
         <p>
-          On copies of two small, dark real videos, it moved{' '}
-          <strong className="tnum">
-            {SCORE_ON_SMALL_CLIPS[0]} to {SCORE_ON_SMALL_CLIPS[1]}
-          </strong>{' '}
-          points. A change of a few points can come from the camera rather than your serve.
+          On copies of two small, dark real videos, it moved up to{' '}
+          <strong className="tnum">{SCORE_ON_SMALL_CLIPS}</strong> points. A change of a few points can come from the
+          camera rather than your serve.
         </p>
-        <p>No coach or ranking has checked what a score means for a real player. Compare it with your own serves, not anyone else&apos;s.</p>
+        <p>No coach or ranking has checked what a score means for a real player. Compare it with your own serves, not anyone else’s.</p>
       </Section>
 
       <Section title="What I grade, and how reliable it is">
@@ -345,8 +343,8 @@ function Privacy() {
   return (
     <>
       <Section title="Your video stays here">
-        <p>I check your serve inside this browser, on this {here}. The video never goes to a server, mine or anyone else's.</p>
-        <p>A clip you choose to keep stays in this browser's own storage, on this {here}.</p>
+        <p>I check your serve inside this browser, on this {here}. The video never goes to a server, mine or anyone else’s.</p>
+        <p>A clip you choose to keep stays in this browser’s own storage, on this {here}.</p>
       </Section>
       <Section title="What I keep, and where">
         <p>Your scores, the joint positions I track and your settings live in this browser, on this {here}.</p>

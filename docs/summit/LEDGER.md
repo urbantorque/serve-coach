@@ -175,7 +175,71 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     - `23` is the same first screen as `07b`, pixel for pixel: the rail's
       Studio button opens the newest saved report, and a saved report has no
       studio tools. That is S1.6's finding, not a broken shot.
-- [ ] **S0.3 The read's honest baseline.**
+- [x] **S0.3 The read's honest baseline.**
+
+  The headline number moves **up to 7 points** between two copies of one
+  real serve that the app would show, 2 in a typical pair. The accuracy
+  page said "1 to 9". `RETEST_SD` is re-measured, and three of its rows
+  turned out to be inside the rig's noise.
+  - **The bench.** `retest.html` now reads each clip as filmed as well as
+    its five re-encoded copies (plain, darker, further, smaller, a frame
+    later), and keeps every copy's raw readings
+    (`docs/next/bench/retest.json`, 18 rows). November held each copy to
+    the plain re-encode alone, so a refused control left its clip with
+    nothing to compare. Now every two shown copies of a clip are held to
+    each other: 30 pairs from 12 copies of the two 320 by 240 clips,
+    originals included. Saque_con_pelota showed 78 to 85, 0SAQUE 81 to 84.
+  - **The first run was thin.** Saque's late copy was refused at blur 0.97
+    and 0SAQUE's control at 0.79. In the second run every one of those 12
+    copies read. So the blur gate can flip on a re-encoded copy between two
+    recordings of the same bench. Read-repeat (below) shows the originals
+    don't flip. This goes to S3.5 as a fourth known fault.
+  - **`RETEST_SD`, one read, pairwise RMS ÷ √2, rounded up:**
+
+    | Reading | Was | Now | Rig (`CARD_NOISE_SD`) | Pairs |
+    |---|---|---|---|---|
+    | Contact height | 0.046 | 0.047 | 0.0087 | 30 |
+    | Leg drive | 0.019 | 0.032 | 0.0072 | 30 |
+    | Release height | 0.018 | 0.02 | 0.0077 | 30 |
+    | Tossing arm hold | 2.4 | 6.1 | 2.33 | 30 |
+    | Swing after the trophy | 3.9 | 2.5 | 2.38 | 30 |
+    | Drop to contact (ms) | | 43 | 16.4 | 9 |
+    | Knee bend | 5.8 | inside, 2.5 | 4.27 | 30 |
+    | Hand under elbow | 3.5 | inside, 1.3 | 2.65 | 30 |
+    | Drop depth | 0.081 | inside, 0.0081 | 0.0099 | 30 |
+
+    Drop to contact rests on the 9 pairs where both copies saw the drop.
+    Contact ahead had 1 pair, too few to list. November's drop depth of
+    0.081 came from broken copies. The heights still move most, as before,
+    because the ruler is read off the same frames. The table is still not a
+    floor under grading. The accuracy page shows it as "On two small, dark
+    public clips", and the stale "Nothing reads it yet" in its doc is gone.
+  - **Read-repeat on all three readable clips**, five runs each, one
+    browser:
+    - Saque_con_pelota: 84, "Your arm stays straight in the racket drop".
+    - 0SAQUE: 83, the same fix.
+    - Both: 25 and 23 of 86 frames refined; the same frame times on every
+      run; the same moments but for one toss 3 ms off on one run each. That
+      is M6.1's point jitter, and it never reached a score.
+    - Blaz_Rola_NCAAs_2013: refused as too blurry on all five runs, every
+      moment the same.
+    - Body-point fingerprints differ run to run on all three clips, as in
+      M6.1. No speed is shown on any of them.
+    - `read-repeat.mjs` now prints each run's outcome and speed and checks
+      both.
+  - **Found: the Rola clip is refused.** The whole read refuses it at blur 1,
+    the rule that calls a wrist frozen between the drop and contact a blur
+    (`triage.ts:244`, from August). Apex's probe bench read its body points
+    and did not pass it through triage, so whether the app ever showed this
+    serve is not known. If a real serve from behind the baseline is refused
+    for a still wrist, that is a wrong refusal. It goes to S3.5, with the
+    flipping gate.
+  - **Found on the way: five straight apostrophes.** They were on the
+    accuracy and privacy pages, the report's comparison line and the corpus
+    page, two of them written as `&apos;`. All five are curled.
+    `copyVoice.test.ts` now fails on any player line with a straight one.
+    `plainSource` matched only straight apostrophes in "the rig's", and the
+    sources use curly ones, so it now matches those.
 - [x] **S0.4 Room to build.**
 
   The entry chunk went from 380.02 kB raw (128.47 gzip) to 365.72 (124.44):
@@ -238,7 +302,9 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
 - [ ] **S3.2 The hand stays in the crop at contact.**
 - [ ] **S3.3 The noise table on the read the app makes.**
 - [ ] **S3.4 The ball rows' noise.**
-- [ ] **S3.5 Three known faults closed.**
+- [ ] **S3.5 Three known faults closed.** S0.3 found two more:
+  - the blur gate flips between recordings on a re-encoded copy;
+  - the Rola serve is refused for a still wrist (blur 1).
 - [ ] **S3.6 The filming guide and the framing check agree.**
 - [ ] **S3.7 The order the body fires in.**
 

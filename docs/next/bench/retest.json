@@ -1,336 +1,654 @@
 {
-  "note": "Two runs of scripts/retest.mjs on 2026-11-17; run 1 on Saque_con_pelota only. Moves are |reading - control| in units of CARD_NOISE_SD.",
-  "runs": [
+  "ranAt": "2026-12-03T23:59:17.443Z",
+  "rows": [
     {
-      "run": 1,
-      "ranAt": "2026-11-16T13:40:37.686Z",
-      "rows": [
-        {
-          "clip": "Saque_con_pelota.webm",
-          "change": "control",
-          "outcome": "measured",
-          "moves": {},
-          "pastNoise": [],
-          "overall": 83
-        },
-        {
-          "clip": "Saque_con_pelota.webm",
-          "change": "darker",
-          "outcome": "measured",
-          "moves": {
-            "releaseHeight": 3.94,
-            "tossArmHold": 1.95,
-            "kneeBend": 2.35,
-            "shoulderTilt": 0.33,
-            "legDrive": 4.56,
-            "dropDepth": 0.69,
-            "handUnderElbow": 0,
-            "contactHeight": 5.78,
-            "armExtension": 0.22,
-            "loadRatio": 0.15
-          },
-          "pastNoise": [
-            "releaseHeight",
-            "legDrive",
-            "contactHeight"
-          ],
-          "overall": 81,
-          "overallMove": -2,
-          "focusSame": true,
-          "flawsSame": true
-        },
-        {
-          "clip": "Saque_con_pelota.webm",
-          "change": "further",
-          "outcome": "measured",
-          "moves": {
-            "releaseHeight": 2.27,
-            "tossArmHold": 0.09,
-            "kneeBend": 0.35,
-            "shoulderTilt": 0.13,
-            "legDrive": 0.47,
-            "dropDepth": 0.08,
-            "handUnderElbow": 0,
-            "contactHeight": 5.82,
-            "armExtension": 0.08,
-            "loadRatio": 4.45
-          },
-          "pastNoise": [
-            "contactHeight",
-            "loadRatio"
-          ],
-          "overall": 79,
-          "overallMove": -4,
-          "focusSame": true,
-          "flawsSame": true
-        },
-        {
-          "clip": "Saque_con_pelota.webm",
-          "change": "smaller",
-          "outcome": "refused: too_blurry",
-          "moves": {
-            "releaseHeight": 4.6,
-            "tossArmHold": 1.95,
-            "kneeBend": 3.69,
-            "shoulderTilt": 1.47,
-            "legDrive": 4.58,
-            "dropDepth": 2.82,
-            "handUnderElbow": 3.14,
-            "contactHeight": 8.57,
-            "armExtension": 0.17
-          },
-          "pastNoise": [
-            "releaseHeight",
-            "kneeBend",
-            "legDrive",
-            "handUnderElbow",
-            "contactHeight"
-          ],
-          "overall": 74,
-          "overallMove": -9,
-          "focusSame": false,
-          "flawsSame": true
-        },
-        {
-          "clip": "Saque_con_pelota.webm",
-          "change": "late",
-          "outcome": "measured",
-          "moves": {
-            "releaseHeight": 5.83,
-            "tossArmHold": 0.2,
-            "kneeBend": 0.69,
-            "shoulderTilt": 0.14,
-            "legDrive": 1.39,
-            "dropDepth": 1.42,
-            "handUnderElbow": 0,
-            "contactHeight": 4.05,
-            "armExtension": 0.14,
-            "loadRatio": 0.22
-          },
-          "pastNoise": [
-            "releaseHeight",
-            "contactHeight"
-          ],
-          "overall": 82,
-          "overallMove": -1,
-          "focusSame": true,
-          "flawsSame": true
-        }
-      ]
+      "clip": "Saque_con_pelota.webm",
+      "change": "original",
+      "outcome": "measured",
+      "overall": 83,
+      "blur": 0.2,
+      "swingSamples": 13,
+      "moves": {},
+      "pastNoise": [],
+      "readings": {
+        "releaseHeight": 1.276247149318978,
+        "tossArmHold": 80,
+        "tossPathWobble": 1.6022925540958994,
+        "kneeBend": 64.18874624894872,
+        "shoulderTilt": 23.458124717402356,
+        "legDrive": 0.13144685439936887,
+        "dropDepth": -0.07196312314228967,
+        "handUnderElbow": 0,
+        "contactHeight": 1.2742401484085215,
+        "armExtension": 174.58431528180665,
+        "contactAhead": -6.480624260232015,
+        "loadRatio": 31.438259662843404
+      }
     },
     {
-      "run": 2,
-      "ranAt": "2026-11-16T13:56:12.834Z",
-      "rows": [
-        {
-          "clip": "Saque_con_pelota.webm",
-          "change": "control",
-          "outcome": "measured",
-          "moves": {},
-          "pastNoise": [],
-          "overall": 83
-        },
-        {
-          "clip": "Saque_con_pelota.webm",
-          "change": "darker",
-          "outcome": "measured",
-          "moves": {
-            "releaseHeight": 3.52,
-            "tossArmHold": 2.38,
-            "kneeBend": 2.12,
-            "shoulderTilt": 0.22,
-            "legDrive": 2.75,
-            "dropDepth": 1.15,
-            "handUnderElbow": 0,
-            "contactHeight": 4.14,
-            "armExtension": 0.35,
-            "loadRatio": 2.38
-          },
-          "pastNoise": [
-            "releaseHeight",
-            "contactHeight"
-          ],
-          "overall": 80,
-          "overallMove": -3,
-          "focusSame": true,
-          "flawsSame": true
-        },
-        {
-          "clip": "Saque_con_pelota.webm",
-          "change": "further",
-          "outcome": "refused: too_blurry",
-          "moves": {
-            "releaseHeight": 0.97,
-            "tossArmHold": 2.52,
-            "kneeBend": 2.73,
-            "shoulderTilt": 0.3,
-            "legDrive": 6.16,
-            "dropDepth": 1.26,
-            "handUnderElbow": 0,
-            "contactHeight": 2.62,
-            "armExtension": 0.77
-          },
-          "pastNoise": [
-            "legDrive"
-          ],
-          "overall": 74,
-          "overallMove": -9,
-          "focusSame": false,
-          "flawsSame": true
-        },
-        {
-          "clip": "Saque_con_pelota.webm",
-          "change": "smaller",
-          "outcome": "measured",
-          "moves": {
-            "releaseHeight": 4.76,
-            "tossArmHold": 0,
-            "kneeBend": 2.03,
-            "shoulderTilt": 0.06,
-            "legDrive": 1.51,
-            "dropDepth": 0.47,
-            "handUnderElbow": 0,
-            "contactHeight": 2.37,
-            "armExtension": 0.44
-          },
-          "pastNoise": [
-            "releaseHeight"
-          ],
-          "overall": 82,
-          "overallMove": -1,
-          "focusSame": true,
-          "flawsSame": true
-        },
-        {
-          "clip": "Saque_con_pelota.webm",
-          "change": "late",
-          "outcome": "measured",
-          "moves": {
-            "releaseHeight": 0.84,
-            "tossArmHold": 0,
-            "kneeBend": 1.03,
-            "shoulderTilt": 0.22,
-            "legDrive": 8.39,
-            "dropDepth": 0.78,
-            "handUnderElbow": 0,
-            "contactHeight": 20.15,
-            "armExtension": 1.08,
-            "loadRatio": 0.33
-          },
-          "pastNoise": [
-            "legDrive",
-            "contactHeight"
-          ],
-          "overall": 80,
-          "overallMove": -3,
-          "focusSame": false,
-          "flawsSame": true
-        },
-        {
-          "clip": "0SAQUE.webm",
-          "change": "control",
-          "outcome": "refused: too_few_frames",
-          "moves": {},
-          "pastNoise": [],
-          "overall": 85
-        },
-        {
-          "clip": "0SAQUE.webm",
-          "change": "darker",
-          "outcome": "measured",
-          "moves": {
-            "releaseHeight": 1.74,
-            "tossArmHold": 0.56,
-            "kneeBend": 1.05,
-            "shoulderTilt": 0.27,
-            "legDrive": 1.69,
-            "dropDepth": 20.85,
-            "handUnderElbow": 3.97,
-            "contactHeight": 2.42,
-            "armExtension": 0.42
-          },
-          "pastNoise": [
-            "dropDepth",
-            "handUnderElbow"
-          ],
-          "overall": 78,
-          "overallMove": -7,
-          "focusSame": false,
-          "flawsSame": true
-        },
-        {
-          "clip": "0SAQUE.webm",
-          "change": "further",
-          "outcome": "measured",
-          "moves": {
-            "releaseHeight": 2.66,
-            "tossArmHold": 0.56,
-            "kneeBend": 1.1,
-            "shoulderTilt": 0.14,
-            "legDrive": 0.02,
-            "dropDepth": 20.1,
-            "handUnderElbow": 3.97,
-            "contactHeight": 4.6,
-            "armExtension": 0.55
-          },
-          "pastNoise": [
-            "dropDepth",
-            "handUnderElbow",
-            "contactHeight"
-          ],
-          "overall": 80,
-          "overallMove": -5,
-          "focusSame": true,
-          "flawsSame": true
-        },
-        {
-          "clip": "0SAQUE.webm",
-          "change": "smaller",
-          "outcome": "measured",
-          "moves": {
-            "releaseHeight": 1.06,
-            "tossArmHold": 1.58,
-            "kneeBend": 1.6,
-            "shoulderTilt": 0.25,
-            "legDrive": 0.39,
-            "dropDepth": 19.24,
-            "handUnderElbow": 0.2,
-            "contactHeight": 1.2,
-            "armExtension": 1.32
-          },
-          "pastNoise": [
-            "dropDepth"
-          ],
-          "overall": 81,
-          "overallMove": -4,
-          "focusSame": true,
-          "flawsSame": true
-        },
-        {
-          "clip": "0SAQUE.webm",
-          "change": "late",
-          "outcome": "measured",
-          "moves": {
-            "releaseHeight": 0.26,
-            "tossArmHold": 1.58,
-            "kneeBend": 1.06,
-            "shoulderTilt": 0.44,
-            "legDrive": 0.71,
-            "dropDepth": 19.49,
-            "handUnderElbow": 0.2,
-            "contactHeight": 4.46,
-            "armExtension": 0.22
-          },
-          "pastNoise": [
-            "dropDepth",
-            "contactHeight"
-          ],
-          "overall": 81,
-          "overallMove": -4,
-          "focusSame": true,
-          "flawsSame": true
-        }
-      ]
+      "clip": "Saque_con_pelota.webm",
+      "change": "control",
+      "outcome": "measured",
+      "moves": {},
+      "pastNoise": [],
+      "overall": 80,
+      "blur": 0.39,
+      "swingSamples": 8,
+      "readings": {
+        "releaseHeight": 1.3122697479473724,
+        "tossArmHold": 71.42857142857143,
+        "kneeBend": 60.50554568716237,
+        "shoulderTilt": 25.036522583175692,
+        "legDrive": 0.21111209366557446,
+        "dropDepth": -0.06768417521590109,
+        "elbowAtDrop": 151.92351016056574,
+        "dropToContact": 290.39088705555696,
+        "handUnderElbow": 0,
+        "contactHeight": 1.252102187797352,
+        "armExtension": 166.0813848062849,
+        "loadRatio": 35.577367487061544
+      }
+    },
+    {
+      "clip": "Saque_con_pelota.webm",
+      "change": "darker",
+      "outcome": "measured",
+      "moves": {
+        "releaseHeight": 0.48,
+        "tossArmHold": 5.11,
+        "kneeBend": 1.19,
+        "shoulderTilt": 0.87,
+        "legDrive": 7.9,
+        "dropDepth": 1.18,
+        "elbowAtDrop": 0.03,
+        "dropToContact": 7.36,
+        "handUnderElbow": 0,
+        "contactHeight": 11.46,
+        "armExtension": 1.36,
+        "loadRatio": 0.8
+      },
+      "pastNoise": [
+        "tossArmHold",
+        "legDrive",
+        "dropToContact",
+        "contactHeight"
+      ],
+      "overall": 85,
+      "blur": 0.34,
+      "swingSamples": 6,
+      "readings": {
+        "releaseHeight": 1.3086125027175368,
+        "tossArmHold": 83.33333333333334,
+        "kneeBend": 55.40967961905558,
+        "shoulderTilt": 22.383047276217024,
+        "legDrive": 0.1540275707594221,
+        "dropDepth": -0.05606951312297915,
+        "elbowAtDrop": 152.09985901221515,
+        "dropToContact": 169.72389951736534,
+        "handUnderElbow": 0,
+        "contactHeight": 1.1519036559889742,
+        "armExtension": 179.65270217803285,
+        "loadRatio": 33.679975897813584
+      },
+      "overallMove": 5,
+      "bothMeasured": true,
+      "focusSame": true,
+      "flawsSame": true
+    },
+    {
+      "clip": "Saque_con_pelota.webm",
+      "change": "further",
+      "outcome": "measured",
+      "moves": {
+        "releaseHeight": 1.25,
+        "tossArmHold": 3.23,
+        "kneeBend": 0.03,
+        "shoulderTilt": 0.53,
+        "legDrive": 9.16,
+        "dropDepth": 1.08,
+        "elbowAtDrop": 1.53,
+        "dropToContact": 2.8,
+        "handUnderElbow": 0,
+        "contactHeight": 3.71,
+        "armExtension": 0.79,
+        "loadRatio": 1.8
+      },
+      "pastNoise": [
+        "tossArmHold",
+        "legDrive",
+        "contactHeight"
+      ],
+      "overall": 78,
+      "blur": 0.54,
+      "swingSamples": 9,
+      "readings": {
+        "tossPeakHeight": 1.057690624122578,
+        "releaseHeight": 1.3218809092299943,
+        "tossArmHold": 78.94736842105263,
+        "tossPathWobble": 1.7181815794441835,
+        "kneeBend": 60.36391123574164,
+        "shoulderTilt": 23.433818299136885,
+        "legDrive": 0.14490594956704045,
+        "dropDepth": -0.07828476582790692,
+        "elbowAtDrop": 143.0553810264951,
+        "dropToContact": 244.53112535047293,
+        "handUnderElbow": 0,
+        "contactHeight": 1.284527124457818,
+        "contactBelowPeak": 0.005043126647456511,
+        "armExtension": 173.94006447010824,
+        "contactAhead": -14.066828341959296,
+        "loadRatio": 31.285817554172056
+      },
+      "overallMove": -2,
+      "bothMeasured": true,
+      "focusSame": false,
+      "flawsSame": true
+    },
+    {
+      "clip": "Saque_con_pelota.webm",
+      "change": "smaller",
+      "outcome": "measured",
+      "moves": {
+        "releaseHeight": 2.77,
+        "tossArmHold": 1.39,
+        "kneeBend": 0.61,
+        "shoulderTilt": 1.04,
+        "legDrive": 4.25,
+        "dropDepth": 0.43,
+        "handUnderElbow": 1.72,
+        "contactHeight": 5.02,
+        "armExtension": 1.19,
+        "loadRatio": 0.98
+      },
+      "pastNoise": [
+        "legDrive",
+        "contactHeight"
+      ],
+      "overall": 78,
+      "blur": 0.5,
+      "swingSamples": 12,
+      "readings": {
+        "releaseHeight": 1.2910294021608308,
+        "tossArmHold": 68.18181818181817,
+        "kneeBend": 63.12922491090579,
+        "shoulderTilt": 21.885990339702214,
+        "legDrive": 0.2418141218015021,
+        "dropDepth": -0.07193714070498634,
+        "handUnderElbow": 4.545454545454546,
+        "contactHeight": 1.2082156947280085,
+        "armExtension": 154.1878334915605,
+        "loadRatio": 37.9177549640029
+      },
+      "overallMove": -2,
+      "bothMeasured": true,
+      "focusSame": false,
+      "flawsSame": true
+    },
+    {
+      "clip": "Saque_con_pelota.webm",
+      "change": "late",
+      "outcome": "measured",
+      "moves": {
+        "releaseHeight": 1.36,
+        "tossArmHold": 3.68,
+        "kneeBend": 0.08,
+        "shoulderTilt": 0.24,
+        "legDrive": 4.57,
+        "dropDepth": 0.92,
+        "elbowAtDrop": 0.1,
+        "dropToContact": 2.18,
+        "handUnderElbow": 0,
+        "contactHeight": 3.68,
+        "armExtension": 0.25,
+        "loadRatio": 0.71
+      },
+      "pastNoise": [
+        "tossArmHold",
+        "legDrive",
+        "contactHeight"
+      ],
+      "overall": 80,
+      "blur": 0.53,
+      "swingSamples": 8,
+      "readings": {
+        "releaseHeight": 1.322725457515828,
+        "tossArmHold": 80,
+        "kneeBend": 60.178242628403694,
+        "shoulderTilt": 25.767879287315154,
+        "legDrive": 0.17806682678948707,
+        "dropDepth": -0.05858028499604942,
+        "elbowAtDrop": 151.36805572198745,
+        "dropToContact": 254.6016122083481,
+        "handUnderElbow": 0,
+        "contactHeight": 1.2842251088090915,
+        "armExtension": 163.59946444847967,
+        "loadRatio": 37.26839506841632
+      },
+      "overallMove": 0,
+      "bothMeasured": true,
+      "focusSame": true,
+      "flawsSame": true
+    },
+    {
+      "clip": "0SAQUE.webm",
+      "change": "original",
+      "outcome": "measured",
+      "overall": 83,
+      "blur": 0.41,
+      "swingSamples": 8,
+      "moves": {},
+      "pastNoise": [],
+      "readings": {
+        "releaseHeight": 1.2993786416835282,
+        "tossArmHold": 83.33333333333334,
+        "kneeBend": 57.24891115279215,
+        "shoulderTilt": 23.004343506895392,
+        "legDrive": 0.12511938099532077,
+        "dropDepth": -0.08240673904866798,
+        "elbowAtDrop": 141.02165007128878,
+        "dropToContact": 256.7252893231782,
+        "handUnderElbow": 0,
+        "contactHeight": 1.2330686960392276,
+        "armExtension": 172.73126326976097,
+        "loadRatio": 28.777617290488756
+      }
+    },
+    {
+      "clip": "0SAQUE.webm",
+      "change": "control",
+      "outcome": "measured",
+      "moves": {},
+      "pastNoise": [],
+      "overall": 81,
+      "blur": 0.69,
+      "swingSamples": 8,
+      "readings": {
+        "releaseHeight": 1.3041258480496625,
+        "tossArmHold": 77.77777777777779,
+        "kneeBend": 55.48522559613335,
+        "shoulderTilt": 22.74885518558149,
+        "legDrive": 0.12124215116949595,
+        "dropDepth": -0.06711478372781107,
+        "elbowAtDrop": 147.59411735259704,
+        "dropToContact": 226.4526315977351,
+        "handUnderElbow": 0,
+        "contactHeight": 1.229616806191948,
+        "armExtension": 172.97503714624773,
+        "loadRatio": 26.331596354377407
+      }
+    },
+    {
+      "clip": "0SAQUE.webm",
+      "change": "darker",
+      "outcome": "measured",
+      "moves": {
+        "releaseHeight": 1.89,
+        "tossArmHold": 0,
+        "kneeBend": 0.32,
+        "shoulderTilt": 0.39,
+        "legDrive": 1.66,
+        "dropDepth": 0.22,
+        "handUnderElbow": 0,
+        "contactHeight": 4.15,
+        "armExtension": 0.02,
+        "loadRatio": 1.37
+      },
+      "pastNoise": [
+        "contactHeight"
+      ],
+      "overall": 81,
+      "blur": 0.62,
+      "swingSamples": 9,
+      "readings": {
+        "releaseHeight": 1.2896735510810933,
+        "tossArmHold": 77.77777777777779,
+        "kneeBend": 54.128780556367474,
+        "shoulderTilt": 21.56477785131678,
+        "legDrive": 0.13321335512301422,
+        "dropDepth": -0.06497807577234328,
+        "handUnderElbow": 0,
+        "contactHeight": 1.265879662149608,
+        "armExtension": 173.13759582657573,
+        "loadRatio": 29.587994758590874
+      },
+      "overallMove": 0,
+      "bothMeasured": true,
+      "focusSame": false,
+      "flawsSame": true
+    },
+    {
+      "clip": "0SAQUE.webm",
+      "change": "further",
+      "outcome": "measured",
+      "moves": {
+        "releaseHeight": 2.58,
+        "tossArmHold": 2.38,
+        "kneeBend": 0.19,
+        "shoulderTilt": 0.96,
+        "legDrive": 0.95,
+        "dropDepth": 0.49,
+        "elbowAtDrop": 0.64,
+        "dropToContact": 0.64,
+        "handUnderElbow": 0,
+        "contactHeight": 2.49,
+        "armExtension": 0.36,
+        "loadRatio": 0.29
+      },
+      "pastNoise": [],
+      "overall": 83,
+      "blur": 0.72,
+      "swingSamples": 8,
+      "readings": {
+        "releaseHeight": 1.3239009011024256,
+        "tossArmHold": 83.33333333333334,
+        "kneeBend": 54.65720016492358,
+        "shoulderTilt": 25.661350791997563,
+        "legDrive": 0.1281090653280873,
+        "dropDepth": -0.062249169012825054,
+        "elbowAtDrop": 143.8843259076328,
+        "dropToContact": 236.97055122784727,
+        "handUnderElbow": 0,
+        "contactHeight": 1.251414271075125,
+        "armExtension": 176.58141517522358,
+        "loadRatio": 27.016596112528767
+      },
+      "overallMove": 2,
+      "bothMeasured": true,
+      "focusSame": true,
+      "flawsSame": true
+    },
+    {
+      "clip": "0SAQUE.webm",
+      "change": "smaller",
+      "outcome": "measured",
+      "moves": {
+        "releaseHeight": 5.28,
+        "tossArmHold": 6.86,
+        "kneeBend": 0.63,
+        "shoulderTilt": 0.3,
+        "legDrive": 3.34,
+        "dropDepth": 0.97,
+        "handUnderElbow": 0,
+        "contactHeight": 8.58,
+        "armExtension": 0.36,
+        "loadRatio": 0.9
+      },
+      "pastNoise": [
+        "releaseHeight",
+        "tossArmHold",
+        "legDrive",
+        "contactHeight"
+      ],
+      "overall": 84,
+      "blur": 0.49,
+      "swingSamples": 10,
+      "readings": {
+        "releaseHeight": 1.263703875844223,
+        "tossArmHold": 93.75,
+        "kneeBend": 58.18278060071896,
+        "shoulderTilt": 23.666521533750338,
+        "legDrive": 0.09706297812318891,
+        "dropDepth": -0.07663374022522429,
+        "handUnderElbow": 0,
+        "contactHeight": 1.1546117587101696,
+        "armExtension": 176.60971422820933,
+        "loadRatio": 24.188748483959415
+      },
+      "overallMove": 3,
+      "bothMeasured": true,
+      "focusSame": false,
+      "flawsSame": true
+    },
+    {
+      "clip": "0SAQUE.webm",
+      "change": "late",
+      "outcome": "measured",
+      "moves": {
+        "releaseHeight": 0.18,
+        "tossArmHold": 0,
+        "kneeBend": 0.48,
+        "shoulderTilt": 0.4,
+        "legDrive": 0.56,
+        "dropDepth": 0.27,
+        "handUnderElbow": 0,
+        "contactHeight": 1.02,
+        "armExtension": 0.15,
+        "loadRatio": 0.95
+      },
+      "pastNoise": [],
+      "overall": 83,
+      "blur": 0.43,
+      "swingSamples": 8,
+      "readings": {
+        "releaseHeight": 1.302729517619328,
+        "tossArmHold": 77.77777777777779,
+        "tossPathWobble": 2.3783266990092784,
+        "kneeBend": 57.54057263421248,
+        "shoulderTilt": 21.53505866706002,
+        "legDrive": 0.12525777134594093,
+        "dropDepth": -0.06980560562142135,
+        "handUnderElbow": 0,
+        "contactHeight": 1.2384999490557123,
+        "armExtension": 174.50157145716497,
+        "loadRatio": 28.584802941086345
+      },
+      "overallMove": 2,
+      "bothMeasured": true,
+      "focusSame": false,
+      "flawsSame": true
+    },
+    {
+      "clip": "Blaz_Rola_NCAAs_2013.webm",
+      "change": "original",
+      "outcome": "refused: too_blurry",
+      "overall": 71,
+      "blur": 1,
+      "swingSamples": 10,
+      "moves": {},
+      "pastNoise": [],
+      "readings": {
+        "tossPeakHeight": 1.6515924593637263,
+        "releaseHeight": 1.1775318644254653,
+        "tossArmHold": 100,
+        "tossPathWobble": 2.992257264048267,
+        "kneeBend": 66.81663876909982,
+        "shoulderTilt": 3.359297531089282,
+        "legDrive": 0.2664544806279698,
+        "dropDepth": 0.027004832368579257,
+        "elbowAtDrop": 173.35333981713248,
+        "dropToContact": 321.4875483637911,
+        "handUnderElbow": 40.74074074074074,
+        "contactHeight": 1.571420408268862,
+        "contactBelowPeak": 1.4183940047584704,
+        "armExtension": 162.78478612297295,
+        "loadRatio": 39.80833122584731
+      }
+    },
+    {
+      "clip": "Blaz_Rola_NCAAs_2013.webm",
+      "change": "control",
+      "outcome": "refused: too_blurry",
+      "moves": {},
+      "pastNoise": [],
+      "overall": 81,
+      "blur": 1,
+      "swingSamples": 5,
+      "readings": {
+        "releaseHeight": 1.1786723115704487,
+        "tossArmHold": 78.94736842105263,
+        "kneeBend": 72.92340674239352,
+        "shoulderTilt": -7.666119083455176,
+        "legDrive": 0.12279153509959893,
+        "handUnderElbow": 52.63157894736842,
+        "contactHeight": 1.534281571059187,
+        "armExtension": 165.9134828143898,
+        "loadRatio": 30.65787990064551
+      }
+    },
+    {
+      "clip": "Blaz_Rola_NCAAs_2013.webm",
+      "change": "darker",
+      "outcome": "refused: too_blurry",
+      "moves": {
+        "releaseHeight": 4.96,
+        "tossArmHold": 0.5,
+        "kneeBend": 2.06,
+        "shoulderTilt": 3.46,
+        "legDrive": 16.35,
+        "contactHeight": 30.82,
+        "armExtension": 1.09,
+        "loadRatio": 7.4
+      },
+      "pastNoise": [
+        "releaseHeight",
+        "shoulderTilt",
+        "legDrive",
+        "contactHeight",
+        "loadRatio"
+      ],
+      "overall": 74,
+      "blur": 1,
+      "swingSamples": 2,
+      "readings": {
+        "releaseHeight": 1.2166334867033022,
+        "tossArmHold": 77.77777777777779,
+        "tossPathWobble": 1.7237784964790879,
+        "kneeBend": 81.73872511429467,
+        "shoulderTilt": 2.860952848984935,
+        "legDrive": 0.00454758534768132,
+        "contactHeight": 1.2649142618041955,
+        "armExtension": 155.02874064924399,
+        "loadRatio": 13.05414609068485
+      },
+      "overallMove": -7,
+      "bothMeasured": false,
+      "focusSame": false,
+      "flawsSame": true
+    },
+    {
+      "clip": "Blaz_Rola_NCAAs_2013.webm",
+      "change": "further",
+      "outcome": "refused: too_blurry",
+      "moves": {
+        "releaseHeight": 0.07,
+        "tossArmHold": 1.88,
+        "kneeBend": 0.17,
+        "shoulderTilt": 5.73,
+        "legDrive": 24.67,
+        "handUnderElbow": 7.28,
+        "contactHeight": 4.11,
+        "armExtension": 0.2,
+        "loadRatio": 0.53
+      },
+      "pastNoise": [
+        "shoulderTilt",
+        "legDrive",
+        "handUnderElbow",
+        "contactHeight"
+      ],
+      "overall": 83,
+      "blur": 1,
+      "swingSamples": 9,
+      "readings": {
+        "releaseHeight": 1.179217595303351,
+        "tossArmHold": 83.33333333333334,
+        "tossPathWobble": 1.6874616557350657,
+        "kneeBend": 72.20058339398835,
+        "shoulderTilt": 9.751928404677638,
+        "legDrive": 0.3011252011499702,
+        "handUnderElbow": 33.33333333333333,
+        "contactHeight": 1.4983587987087155,
+        "armExtension": 163.89784156728294,
+        "loadRatio": 31.92789863472963
+      },
+      "overallMove": 2,
+      "bothMeasured": false,
+      "focusSame": true,
+      "flawsSame": true
+    },
+    {
+      "clip": "Blaz_Rola_NCAAs_2013.webm",
+      "change": "smaller",
+      "outcome": "refused: too_blurry",
+      "moves": {
+        "releaseHeight": 1.39,
+        "tossArmHold": 0.45,
+        "kneeBend": 0.69,
+        "shoulderTilt": 3.4,
+        "legDrive": 23.31,
+        "handUnderElbow": 6.65,
+        "contactHeight": 4.31,
+        "armExtension": 0.04,
+        "loadRatio": 2.82
+      },
+      "pastNoise": [
+        "shoulderTilt",
+        "legDrive",
+        "handUnderElbow",
+        "contactHeight"
+      ],
+      "overall": 75,
+      "blur": 1,
+      "swingSamples": 9,
+      "readings": {
+        "releaseHeight": 1.168003955310344,
+        "tossArmHold": 80,
+        "tossPathWobble": 0.664501653834741,
+        "kneeBend": 69.966880765627,
+        "shoulderTilt": 2.6613570526184986,
+        "legDrive": 0.29134973582553825,
+        "dropDepth": 0.10747876865082495,
+        "elbowAtDrop": 163.8131959934296,
+        "dropToContact": 305.81624862435984,
+        "handUnderElbow": 35,
+        "contactHeight": 1.571934334291499,
+        "armExtension": 166.26546556768838,
+        "loadRatio": 37.37353761830226
+      },
+      "overallMove": -6,
+      "bothMeasured": false,
+      "focusSame": false,
+      "flawsSame": true
+    },
+    {
+      "clip": "Blaz_Rola_NCAAs_2013.webm",
+      "change": "late",
+      "outcome": "refused: too_blurry",
+      "moves": {
+        "releaseHeight": 2.87,
+        "tossArmHold": 1.06,
+        "kneeBend": 3.14,
+        "shoulderTilt": 6.74,
+        "legDrive": 20.2,
+        "handUnderElbow": 4.56,
+        "contactHeight": 4.64,
+        "armExtension": 0.09
+      },
+      "pastNoise": [
+        "releaseHeight",
+        "kneeBend",
+        "shoulderTilt",
+        "legDrive",
+        "handUnderElbow",
+        "contactHeight"
+      ],
+      "overall": 81,
+      "blur": 1,
+      "swingSamples": 16,
+      "readings": {
+        "releaseHeight": 1.20066036129486,
+        "tossArmHold": 76.47058823529412,
+        "kneeBend": 59.50756373830299,
+        "shoulderTilt": 12.812560720681926,
+        "legDrive": 0.2688462356555673,
+        "handUnderElbow": 64.70588235294117,
+        "contactHeight": 1.5748545413549144,
+        "armExtension": 165.00336064831305
+      },
+      "overallMove": 0,
+      "bothMeasured": false,
+      "focusSame": false,
+      "flawsSame": true
     }
   ]
 }

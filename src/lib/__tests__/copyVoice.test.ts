@@ -99,4 +99,14 @@ check('no line a player can read shows one of the machine’s habits', () => {
   assert(found.length === 0, `${found.length} lines read as machine-written:\n      ${found.slice(0, 8).join('\n      ')}`)
 })
 
+/*
+ * The house apostrophe is curly (S0.3): five straight ones, two of them
+ * written as `&apos;`, had reached the accuracy page, the privacy page and
+ * the report's comparison before the gate looked for them.
+ */
+check('no line a player can read has a straight apostrophe', () => {
+  const straight = inventory().filter(({ line }) => /[A-Za-z]'[A-Za-z]|&apos;/.test(line))
+  assert(straight.length === 0, straight.map(({ file, line }) => `${file}: “${line}”`).join('\n      '))
+})
+
 report()

@@ -52,6 +52,9 @@ for (let i = 0; i < runs; i++) {
       return (h >>> 0).toString(16).padStart(8, '0')
     }
     return {
+      // Whether the gate shows the read, and the speed, whose pass has its own clock (Summit S0.3).
+      outcome: a.triage?.status === 'rejected' ? `refused: ${a.triage.reason}` : 'measured',
+      speed: a.speed && 'speed' in a.speed ? Math.round(a.speed.speed.ms * 360) / 100 : null,
       overall: a.overall,
       focus: a.focus.title,
       phases: a.phases.map((p) => `${p.id}@${p.t.toFixed(3)}`).join(' '),
@@ -63,9 +66,9 @@ for (let i = 0; i < runs; i++) {
     }
   }, { url: `/bench-data/clips/${clip}`, name: clip })
   rows.push(row)
-  console.log(`run ${i + 1}: ${row.overall} "${row.focus}" refined ${row.refined} of ${row.frames} frames, ${(row.ms / 1000).toFixed(1)} s, times ${row.times}, points ${row.points}`)
+  console.log(`run ${i + 1}: ${row.outcome}, ${row.overall}, speed ${row.speed ?? '-'} km/h, "${row.focus}" refined ${row.refined} of ${row.frames} frames, ${(row.ms / 1000).toFixed(1)} s, times ${row.times}, points ${row.points}`)
   console.log(`        ${row.phases}`)
 }
 await browser.close()
 const same = (k) => rows.every((r) => r[k] === rows[0][k])
-console.log(`same score: ${same('overall')}, same fix: ${same('focus')}, same moments: ${same('phases')}, same frame times: ${same('times')}, same points: ${same('points')}`)
+console.log(`same outcome: ${same('outcome')}, same speed: ${same('speed')}, same score: ${same('overall')}, same fix: ${same('focus')}, same moments: ${same('phases')}, same frame times: ${same('times')}, same points: ${same('points')}`)
