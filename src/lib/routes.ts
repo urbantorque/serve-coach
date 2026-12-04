@@ -44,6 +44,9 @@ export const INFO_TITLES: Record<InfoPageId, string> = {
   credits: 'Credits',
 }
 
+/** The pages the landing's top links reach (`FirstRunChrome`): its foot lists only the rest (Summit S1.5). */
+export const TOP_PAGES: readonly InfoPageId[] = ['pricing', 'privacy']
+
 /** What an address asks for when the page is loaded at it. */
 export type Route =
   | { kind: 'home' }

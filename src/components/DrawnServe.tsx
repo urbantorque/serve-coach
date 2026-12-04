@@ -21,8 +21,9 @@ export default function DrawnServe({ racket }: { racket: 'left' | 'right' }) {
       mode="loop"
       at={swing.moments.contact ?? 0}
       rate={0.4}
-      // Feet at 70%, not 84% (N7.6): the peek sits under the serve.
-      fit={{ height: 0.48, feet: 0.7, across: 0.44 }}
+      // Beside the read, not under it (Summit S1.5): the read takes the
+      // stage's left side, so the body stands in the right.
+      fit={{ height: 0.62, feet: 0.86, across: 0.72 }}
       label="A real serve from a motion capture lab, playing slowly."
       className="stage-canvas"
     />

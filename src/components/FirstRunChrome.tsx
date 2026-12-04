@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react'
-import { pathFor, type InfoPageId } from '../lib/routes'
+import { INFO_TITLES, TOP_PAGES, pathFor, type InfoPageId } from '../lib/routes'
 
 /*
  * The landing's way around: a first-time visitor's top links. Its way to act
@@ -36,16 +36,12 @@ export default function FirstRunTop({ onShowPage }: { onShowPage?: (page: InfoPa
         <a style={LINK} href="#first-how" onClick={toHow}>
           How it works
         </a>
-        {onShowPage && (
-          <>
-            <a style={LINK} href={pathFor({ kind: 'page', page: 'pricing' }, import.meta.env.BASE_URL)} onClick={open('pricing')}>
-              Plans
+        {onShowPage &&
+          TOP_PAGES.map((p) => (
+            <a key={p} style={LINK} href={pathFor({ kind: 'page', page: p }, import.meta.env.BASE_URL)} onClick={open(p)}>
+              {INFO_TITLES[p]}
             </a>
-            <a style={LINK} href={pathFor({ kind: 'page', page: 'privacy' }, import.meta.env.BASE_URL)} onClick={open('privacy')}>
-              Privacy
-            </a>
-          </>
-        )}
+          ))}
       </nav>
     </header>
   )

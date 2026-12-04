@@ -23,43 +23,48 @@
   max-width: var(--measure);
 }
 
-.first-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* How it works, one picture of the landing's serve (Summit S1.5), its steps
+   numbered under it as they are on it. */
+.first-how {
+  display: grid;
+  gap: 14px;
+  margin: 0;
 }
 
-.first-steps li {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  padding: 18px 20px;
-  border-radius: var(--r-lg);
-  background: var(--panel);
-  box-shadow: var(--panel-edge);
+.first-how-picture {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
 }
 
-.first-steps li > svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--fg-muted);
+.first-how-number {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--fg);
 }
 
-.first-steps li div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.first-how-steps {
+  display: grid;
+  gap: 10px;
+  counter-reset: how;
   font-size: 16px;
   line-height: var(--lh-snug);
 }
 
-.first-steps strong {
-  font-weight: var(--wt-key);
-  color: var(--fg);
+.first-how-steps li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  counter-increment: how;
 }
 
-.first-steps span {
-  color: var(--fg-muted);
+.first-how-steps li::before {
+  content: counter(how);
+  flex: none;
+  width: 24px;
+  font-weight: 700;
+  color: var(--fg-faint);
+  text-align: center;
 }
 
 .first-honest {
@@ -87,31 +92,48 @@
   color: var(--fg-muted);
 }
 
-/* The three things to know, under the steps: notes, not more steps. */
-.first-steps.first-steps--plain li {
-  padding: 2px 0;
-  background: none;
-  box-shadow: none;
-}
-
 @media (min-width: 1024px) {
   .first-more {
     gap: 88px;
     padding-top: 72px;
   }
 
-  /* How it works reads across, three steps side by side. */
-  .first-steps {
+  /* The picture under the serve, the words beside it, as the stage above. */
+  .first-more-section {
     display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: 64px;
+    align-items: start;
+  }
+
+  .first-more-section > * {
+    grid-column: 2;
+  }
+
+  .first-more-section > h2 {
+    grid-column: 1 / -1;
+  }
+
+  .first-more-section > .first-how {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+  }
+
+  /* The steps under their panels, three across; the panels carry the numbers. */
+  .first-how-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 600px;
     gap: 16px;
+    text-align: center;
   }
 
-  .first-steps li {
-    flex-direction: column;
-    padding: 24px;
+  .first-how-steps li {
+    justify-content: center;
   }
 
+  .first-how-steps li::before {
+    display: none;
+  }
 }
 
 /* How sure I am, privacy, terms and credits, under the two choices (N6.3). */

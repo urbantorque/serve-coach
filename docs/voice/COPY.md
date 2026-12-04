@@ -4,18 +4,18 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2608 lines in 166 files.
+2601 lines in 166 files.
 
 | Where | Files | Lines |
 |---|---|---|
 | The report | 6 | 205 |
-| Today | 1 | 35 |
+| Today | 1 | 36 |
 | Progress | 1 | 60 |
 | The court screen | 1 | 26 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 121 |
-| Shared components and sheets | 60 | 516 |
+| Shared components and sheets | 60 | 508 |
 | Coaching and grading tables | 25 | 957 |
 | Other words from src/lib | 69 | 619 |
 
@@ -253,8 +253,9 @@ each. `{…}` is a value filled in when the line is shown.
 - Restore a backup
 - Save a backup now
 - Not now
-- A real serve I checked: work on this next
-- On this serve, work on this next
+- A real serve I checked
+- On this serve
+- Work on this next
 - Film one serve. See what to fix first.
 - I check your toss, legs, swing and contact on this
 - , then show the fix drawn on your own serve.
@@ -774,27 +775,17 @@ each. `{…}` is a value filled in when the line is shown.
 - Serve Coach
 - About Serve Coach
 - How it works
-- Plans
-- Privacy
 
 ### src/components/FirstRunMore.tsx
 
 - How it works
 - Prop your phone on a bag,
 - to your side.
-- I check the framing out loud before you serve. Or upload a video you already have.
-- I track every joint, on this
-- Your toss, your legs, the racket drop and contact, frame by frame.
-- You get up to two things to work on, each with steps.
-- Each says why it matters and what to try first. Film again to see it going away.
-- Good to know
-- I tell you what I can’t see.
-- Every number says how sure I am. Speed is a likely range, never a grade.
-- No account. Your video stays on this
-- I check it in your browser, and it works with no signal.
-- Every serve checked for free.
-- Your score and the top fix are free. Plus adds the full results.
-- Everything is free while Plus isn’t on sale.
+- I track every joint, frame by frame, on this
+- You get up to two fixes, drawn on your own serve, each with steps.
+- Every number says how sure I am, and your video never leaves this
+- Your score and the top fix are free.
+- Every serve is checked for free.
 - More about accuracy, privacy and plans
 - What I grade, and what I only show
 - Knee bend, toss, contact height
@@ -812,10 +803,12 @@ each. `{…}` is a value filled in when the line is shown.
 - Free and Plus
 - Your score and the top fix for every serve are free. Plus adds the full results, a step-by-step plan and more.
 - Plus is
+- Everything is free while Plus isn’t on sale.
 - See the plans
 - Free
 - Plus adds
 - About Serve Coach
+- Three steps on the serve above: a phone on a bag films it from the side, I track every joint, and the hitting arm is picked out where its fix is.
 
 ### src/components/FirstRunStage.tsx
 

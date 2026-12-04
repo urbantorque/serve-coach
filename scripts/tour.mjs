@@ -109,7 +109,9 @@ const sharedFile = (option) => async (p, context) => {
  */
 const SCREENS = [
   // First run
-  { group: 'First run', name: '01-landing', title: 'The landing', prefs: null },
+  // Shot in the hold (Summit S1.5): the serve slows into the drop about two
+  // seconds in and holds there with the fault drawn, the landing's point.
+  { group: 'First run', name: '01-landing', title: 'The landing', prefs: null, wait: 3400 },
   {
     group: 'First run',
     name: '02-sample-report',

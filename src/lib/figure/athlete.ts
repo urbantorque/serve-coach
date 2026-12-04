@@ -480,11 +480,15 @@ export function paintRibbon(ctx: CanvasRenderingContext2D, path: readonly Pt[], 
 /**
  * The part to work on, laid over a photograph: the same solids, in the
  * accent for work, translucent so the player's own arm shows through.
+ *
+ * `bold` (the landing, Summit S1.5) rings the part in dark first and fills it
+ * fuller: a stranger's clip may dress the arm in the work colour itself, as
+ * the landing's red shirt does, and the part must still stand out.
  */
 export function paintWorkOn(
   ctx: CanvasRenderingContext2D,
   placed: Placed,
-  o: { racket: Side; work: string[]; stature?: number; near?: Side; alpha: number },
+  o: { racket: Side; work: string[]; stature?: number; near?: Side; alpha: number; bold?: boolean },
 ) {
   const shapes = shapesOf(placed, { stature: o.stature, near: o.near, racket: o.racket })
   ctx.save()
@@ -494,14 +498,19 @@ export function paintWorkOn(
     for (const s of part.solids) {
       if (!o.work.some((w) => s.id.includes(w))) continue
       const path = smoothClosed(s.outline)
+      if (o.bold) {
+        ctx.strokeStyle = 'rgba(9, 11, 16, 0.8)'
+        ctx.lineWidth = Math.max(3, shapes.u * 1.6)
+        ctx.stroke(path)
+      }
       const [a, b] = s.across
       const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y)
-      g.addColorStop(0, withAlpha(WORK, 0.34))
-      g.addColorStop(1, withAlpha(WORK, 0.66))
+      g.addColorStop(0, withAlpha(WORK, o.bold ? 0.62 : 0.34))
+      g.addColorStop(1, withAlpha(WORK, o.bold ? 0.88 : 0.66))
       ctx.fillStyle = g
       ctx.fill(path)
       ctx.strokeStyle = withAlpha('#ffd9d3', 0.9)
-      ctx.lineWidth = Math.max(1, shapes.u * 0.34)
+      ctx.lineWidth = Math.max(o.bold ? 2 : 1, shapes.u * (o.bold ? 0.5 : 0.34))
       ctx.stroke(path)
     }
   }

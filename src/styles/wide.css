@@ -387,10 +387,17 @@
   }
 
   .first-run > .first-stage {
+    --side: 0.42;
     grid-column: 1;
     grid-row: 1 / -1;
+    height: auto;
     margin: 32px 0;
     border-radius: var(--r-xl);
+  }
+
+  /* No headline over the stage here: the veil only grades the court's foot. */
+  .first-stage > .hero-veil {
+    height: 30%;
   }
 
   .first-run > .first-copy {

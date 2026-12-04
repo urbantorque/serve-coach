@@ -384,7 +384,37 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **Measured.** Phone Today 1.4 screens, first-run Today 1.2, laptop Today
     1.3, each with one lime and nothing under 14 px. Entry chunk 370.62 kB
     raw, 125.88 kB gzip.
-- [ ] **S1.5 The landing demonstrates.**
+- [x] **S1.5 The landing demonstrates.**
+
+  - **The stage.** The real serve has the stage: on a phone, 54% of the
+    screen, up from a strip about 140 px high under the card. The body is
+    framed in the stage's right part, held to its furthest reach so the
+    swing never runs off the edge.
+  - **The fix beside it.** The read sits on the open side in plain type, no
+    glass card over the body: the 84, "Work on this next", the fix and its
+    drill, with the clip's credit above them.
+  - **The fault drawn.** At the hold the hitting arm is drawn bolder:
+    `paintWorkOn`'s `bold` rings it dark and fills it fuller. In coral alone
+    it was lost on this player's red shirt. The tour now shoots the landing
+    in the hold, so `01` shows the fault drawn.
+  - **"How it works" is one picture** of this serve (`HowPicture`), its poses
+    copied from the read (`landingPose.ts`, held to `serve.json` by
+    `landingServe.test.ts`):
+    1. the phone on a bag filming it from the side;
+    2. every joint dotted;
+    3. the hitting arm in coral with a lime ring where it bends, the pair
+       DESIGN.md gives for "from this, to that".
+
+    The numbered steps sit under it. The three cards and three icon rows are
+    gone. The icon rows' three points are one line: how sure I am, where the
+    video goes, what it costs. On a laptop the picture sits under the serve
+    with the words beside it, as the stage above.
+  - **The foot** lists only what the top links don't: How sure I am, Terms,
+    Credits. Both now read one list (`TOP_PAGES`).
+  - **Measured.** Phone landing 2.1 screens (Wave 0: 2.4), laptop 1.8 (1.9),
+    narrow 2.6. Each has one lime, nothing under 14 px and no console error.
+    Split sheets 19.99 kB gzip (19.86), so the room left is 0.01 kB, and
+    S1.6 onwards must find its own.
 - [ ] **S1.6 The studio for every serve.**
 - [ ] **S1.7 Every state designed.**
 - [ ] **S1.8 Readable by everyone.**

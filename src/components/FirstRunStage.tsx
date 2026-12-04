@@ -119,12 +119,20 @@ function RealServe({ replay, video: videoRef, onFailed }: { replay: LandingRepla
     const frames = replay.frames.map((f) => ({
       image: Array.from({ length: f.image.length / 2 }, (_, i) => ({ x: f.image[2 * i], y: f.image[2 * i + 1] })),
     }))
-    // The body framed in the top of the stage: the peek and the headline sit
-    // over its foot, so the crop is fitted above them and the picture runs on
-    // under them.
-    const under = Math.min(H * 0.32, 190 * dpr)
-    const fit = cropOn(frames as unknown as Frame[], W / (H - under), aspect)
-    const crop = { ...fit, h: (fit.h * H) / (H - under) }
+    // The body framed beside the read (Summit S1.5): the read takes the
+    // stage's open side (`--side` in today.css), so the crop is fitted to the
+    // rest and the picture runs on under the read, where this clip has court.
+    // The headline's edge sits over the foot, so the body stands above it.
+    const share = Number(getComputedStyle(canvas).getPropertyValue('--side')) || 0.44
+    const side = W * share
+    const under = Math.min(H * 0.1, 56 * dpr)
+    const fit = cropOn(frames as unknown as Frame[], (W - side) / (H - under), aspect)
+    const wide = (fit.w * W) / (W - side)
+    // Held to the body's furthest reach on the right, so the swing never runs
+    // off that edge; what doesn't fit beside the read runs on under it.
+    let reach = 0
+    for (const f of frames) for (const p of f.image) reach = Math.max(reach, p.x)
+    const crop = { x: Math.max(0, Math.min(aspect, reach + fit.w * 0.06) - wide), y: fit.y, w: wide, h: (fit.h * H) / (H - under) }
     const place = (p: { x: number; y: number }) => ({ x: ((p.x - crop.x) / crop.w) * W, y: ((p.y - crop.y) / crop.h) * H })
     const at = replay.phases.find((p) => p.id === replay.moment) ?? replay.phases[replay.phases.length - 1]
     const toss = replay.phases.find((p) => p.id === 'toss') ?? replay.phases[0]
@@ -139,11 +147,24 @@ function RealServe({ replay, video: videoRef, onFailed }: { replay: LandingRepla
       ctx.clearRect(0, 0, W, H)
       ctx.drawImage(video, crop.x * vh, crop.y * vh, crop.w * vh, crop.h * vh, 0, 0, W, H)
       // Graded down, as the report's is, so the player stands out and the type over it reads.
-      const v = ctx.createRadialGradient(W * 0.5, H * 0.36, H * 0.18, W * 0.5, H * 0.45, H * 0.8)
+      const cx = side + (W - side) / 2
+      const v = ctx.createRadialGradient(cx, H * 0.36, H * 0.18, cx, H * 0.45, H * 0.8)
       v.addColorStop(0, 'rgba(9, 11, 16, 0.06)')
       v.addColorStop(1, 'rgba(9, 11, 16, 0.74)')
       ctx.fillStyle = v
       ctx.fillRect(0, 0, W, H)
+      // The open side darker still, and the top where the credit sits, so the
+      // words on them are type on a ground.
+      const open = ctx.createLinearGradient(0, 0, side + 40 * dpr, 0)
+      open.addColorStop(0, 'rgba(9, 11, 16, 0.7)')
+      open.addColorStop(1, 'rgba(9, 11, 16, 0)')
+      ctx.fillStyle = open
+      ctx.fillRect(0, 0, side + 40 * dpr, H)
+      const top = ctx.createLinearGradient(0, 0, 0, H * 0.22)
+      top.addColorStop(0, 'rgba(9, 11, 16, 0.66)')
+      top.addColorStop(1, 'rgba(9, 11, 16, 0)')
+      ctx.fillStyle = top
+      ctx.fillRect(0, 0, W, H * 0.22)
       // Where the clip runs out above the stage's foot, its edge fades into the
       // stage rather than stopping on a line.
       const foot = ((1 - crop.y) / crop.h) * H
@@ -160,7 +181,7 @@ function RealServe({ replay, video: videoRef, onFailed }: { replay: LandingRepla
       return true
     }
     const paint = (alpha: number) => {
-      if (placed && replay.work.length) paintWorkOn(ctx, placed, { racket: replay.handedness, work: replay.work, stature, near, alpha })
+      if (placed && replay.work.length) paintWorkOn(ctx, placed, { racket: replay.handedness, work: replay.work, stature, near, alpha, bold: true })
     }
 
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches

@@ -239,19 +239,20 @@ export default function Home({
             <FirstRunStage racket={prefs.handedness} onDrawn={onDrawn} />
           </Suspense>
           <div className="hero-veil" aria-hidden="true" />
-          {/* What a report says, on the picture (N7.6): the landing shows
-              rather than promises. The real serve's own read (Apex F); where
-              the drawn serve stands in for it, the label says whose read it is. */}
+          {/* What a report says, beside the serve it is about (N7.6; Summit
+              S1.5): the landing shows rather than promises. The real serve's
+              own read (Apex F), in plain type on the picture's open side, the
+              body framed beside it with the fault drawn; no card over it.
+              Where the drawn serve stands in, the label says whose read it is. */}
           <div className="first-peek">
+            <span className="first-peek-label">{drawn ? 'A real serve I checked' : 'On this serve'}</span>
             <span className="first-peek-score">
               <strong className="tnum">{LANDING_PEEK.score}</strong>/100
             </span>
-            <span className="first-peek-text">
-              <span className="first-peek-label">{drawn ? 'A real serve I checked: work on this next' : 'On this serve, work on this next'}</span>
-              <strong>{LANDING_PEEK.fix}</strong>
-              <span>
-                {LANDING_PEEK.drill}, {LANDING_PEEK.reps}
-              </span>
+            <span className="first-peek-next">Work on this next</span>
+            <strong className="first-peek-fix">{LANDING_PEEK.fix}</strong>
+            <span>
+              {LANDING_PEEK.drill}, {LANDING_PEEK.reps}
             </span>
           </div>
         </div>

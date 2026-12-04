@@ -18,6 +18,7 @@ import { rescoreStoredCard } from '../analysis/metrics'
 import { SCORING_VERSION, rescorable, type Analysis, type Fundamental } from '../analysis/types'
 import { rowParts } from '../figure/swing'
 import { LANDING_CREDIT } from '../figure/modelCredit'
+import { JOINTS, LANDING_POSES } from '../figure/landingPose'
 import { LANDING_PEEK } from '../samplePeek'
 import type { LandingReplay } from '../../components/FirstRunStage'
 import { assert, check, heading, note, report } from '../analysis/__tests__/harness'
@@ -82,6 +83,18 @@ check('the points fit the clip: whole bodies, in time, upright, the moment insid
   assert(Math.abs(replay.frames[held!.frame].t - held!.t) < 0.02, 'the moment’s frame isn’t at its time')
   assert(replay.phases.some((p) => p.id === 'toss'), 'no toss to slow down at')
   assert(replay.world.length === 33, 'the held moment has no 3D points for its near side')
+})
+
+check('the “How it works” picture draws this serve: its trophy and its drop (Summit S1.5)', () => {
+  for (const [moment, pose] of Object.entries(LANDING_POSES)) {
+    const phase = replay.phases.find((p) => p.id === moment)
+    assert(!!phase, `the read has no ${moment}`)
+    const image = replay.frames[phase!.frame].image
+    for (const [joint, [x, y]] of Object.entries(pose)) {
+      const i = JOINTS[joint as keyof typeof JOINTS]
+      assert(Math.abs(image[2 * i] - x) < 6e-4 && Math.abs(image[2 * i + 1] - y) < 6e-4, `${moment} ${joint} drifted from the read: run the copy again`)
+    }
+  }
 })
 
 heading('Small, credited, and not in every visitor’s download')
