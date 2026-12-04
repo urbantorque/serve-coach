@@ -10,8 +10,43 @@ rules are `DESIGN.md`, and `README.md` says how to run it.
 
 The current programme is **Summit** (`docs/summit/PROMPT.md`, ledger
 `docs/summit/LEDGER.md`): an end-to-end review, then a holistic uplift in
-six waves. **Wave 0 is done and live (2026-12-04).** It measured where the
-app starts.
+six waves. **Waves 0 and 1 are done and live (2026-12-04).** Wave 2, coaching
+a player can see, is next.
+
+**Wave 1, the journey** (tour set `s1`, every screen at phone and laptop size):
+- **The report's first phone screen does its job** (S1.1, S1.2). Every
+  report the tour opens holds the picture, the fix by its miss, the feel,
+  the step, the score with its band and the one action, on a phone and a
+  laptop. One fix reads as see it, feel it, drill it, check it, and the rest
+  is in one fold, "More on this serve".
+- **Progress and Today.** Progress opens on the typical score and the
+  ribbon, with the next band drawn, then the milestone track (S1.3). Today
+  says what moved, naming the newest milestone (S1.4).
+- **The landing and the studio.** The landing gives its real serve the
+  stage, with the fix beside it (S1.5). Every serve gets the studio: one
+  tool row and key map, and a kept clip on the app's own controls (S1.6).
+- **Every state designed** (S1.7). A refused upload has its own screen with
+  a picture for each reason, a failure is said in a line where it was
+  tried, an empty Progress draws an example season, and no signal has its
+  own screen.
+- **Readable by everyone** (S1.8). Type is in rem, so a browser's text size
+  reaches every line. Nothing is cut or pushed sideways at 200%, at 320 px
+  or with reduced motion. Focus moves to each screen's heading, and
+  `a11y.test.ts` covers 17 screens.
+- **On court at 27 px** (S1.9). Every line on the court screen is 27 px or
+  more, and a guided set shows the drill's shape on the model.
+- **Against `s0`:**
+  - court lines under 27 px went from 142 to none;
+  - speeds without "about" went from 10 to none;
+  - lines under 14 px on the coach's page went from 4 to none.
+- **Open:**
+  - at 320 by 640 px, the two refusals' button and a passed set's "Move up a
+    step" sit just under the fold;
+  - the guided set's picture shows for the 10 faults the model can show,
+    until S2.1 draws a setup for every step;
+  - the entry chunk is 373.71 of 385 kB.
+
+**Wave 0** measured where the app starts.
 - **The tour sees what a player sees** (S0.1). It covers 41 screens at
   phone and laptop size, plus 320 px, reduced motion and 200% text. It
   also counts words above the fold, court lines under 27 px and speeds
