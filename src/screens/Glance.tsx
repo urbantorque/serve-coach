@@ -24,8 +24,7 @@ import { MOVE_UP } from '../lib/phrases'
 import { FAULT_NAME } from '../lib/graduation'
 import { refusalPicture } from '../lib/refusalPicture'
 import { courtMove } from '../lib/courtMove'
-import FramingDiagram from '../components/FramingDiagram'
-import PlacementDiagram from '../components/PlacementDiagram'
+import RefusalDiagram from '../components/RefusalDiagram'
 
 /** The serve itself beside its reading, on a laptop only (E5.7). */
 const GlanceFigure = lazy(() => import('../components/GlanceFigure'))
@@ -281,9 +280,9 @@ export default function Glance({
    * between serves, a reason repeated is a paragraph in the way of the next.
    */
   const whySaid = Boolean(trip?.target) || (first?.flaw !== undefined && move?.flaw === first.flaw)
-  // A refusal's fix, drawn where the reason is the camera (Mirror M2.2).
+  // A refusal's fix, drawn (Mirror M2.2): where the camera stood, what it had in the picture, or why slow motion (Summit S1.7).
   const refusedKind = refusal ? refusalPicture(refusal.reason) : null
-  const refusedPicture = refusedKind === 'framing' ? <FramingDiagram /> : refusedKind === 'placement' ? <PlacementDiagram /> : null
+  const refusedPicture = refusedKind ? <RefusalDiagram kind={refusedKind} /> : null
 
   // And then back to the camera, counted down where it can be seen, with any
   // touch of this screen — a tag, a scroll — keeping it here instead.
@@ -377,7 +376,7 @@ export default function Glance({
             <Icon name="warn" size={24} />
           </span>
           <h1 className="t-headline">{refusal.title}</h1>
-          {/* The fix drawn, where the reason is the camera (Mirror M2.2). */}
+          {/* The fix drawn (Mirror M2.2, Summit S1.7). */}
           {refusedPicture && !laptop() && <div className="glance-picture">{refusedPicture}</div>}
           {/* Every hint, not the first one. They are filming instructions in the
               order worth trying, and there are only ever two or three — cutting

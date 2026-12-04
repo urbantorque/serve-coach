@@ -20,6 +20,8 @@ import Analyzing from '../../screens/Analyzing'
 import { sampleAnalysis } from '../../dev/sampleAnalysis'
 import { REJECTIONS } from '../../lib/analysis/triage'
 import { REFUSAL_PICTURE } from '../../lib/refusalPicture'
+import { refusalFor } from '../../lib/analysis/verdict'
+import Refused from '../../screens/report/Refused'
 import { PLACEMENT } from '../../lib/placement'
 import { assert, check, heading, report } from '../../lib/analysis/__tests__/harness'
 
@@ -32,6 +34,18 @@ const code = (file: string) =>
 
 heading('Pictures that explain (Mirror Wave 2)')
 
+/** Which refusal picture a rendering draws, by its words for a screen reader. */
+const pictured = (out: string) =>
+  out.includes('feet at the bottom, racket at full reach')
+    ? 'framing'
+    : out.includes('the phone stands')
+      ? 'placement'
+      : out.includes('smears the racket')
+        ? 'blur'
+        : out.includes('catches the racket two or three times')
+          ? 'frames'
+          : null
+
 check('the camera’s first-time card draws where the phone goes, and says only the rest (M2.1)', () => {
   const svg = renderToStaticMarkup(createElement(PlacementDiagram))
   assert(svg.includes('role="img"') && svg.includes(`the phone stands ${PLACEMENT.distance} to your side`), 'the diagram has no words for a screen reader')
@@ -42,7 +56,7 @@ check('the camera’s first-time card draws where the phone goes, and says only 
   assert(code('components/FilmingGuide.tsx').includes('<PlacementDiagram />'), 'the guide draws its own copy, not the one picture')
 })
 
-check('a refusal draws its fix where the reason is the camera, and only there (M2.2)', () => {
+check('a refusal draws its fix for every reason: the camera’s place, the framing, or why slow motion (M2.2, S1.7)', () => {
   assert(JSON.stringify(Object.keys(REFUSAL_PICTURE).sort()) === JSON.stringify([...REJECTIONS].sort()), 'a refusal reason is undecided')
   const live = sampleAnalysis()
   const g = globalThis as { localStorage?: unknown; window?: unknown }
@@ -53,7 +67,7 @@ check('a refusal draws its fix where the reason is the camera, and only there (M
     const analysis = { ...live, triage: { ...live.triage, status: 'rejected', reason } } as typeof live
     const out = renderToStaticMarkup(createElement(Glance, { analysis, onOpenReport: () => {}, onBack: () => {} }))
     assert(out.includes('glance-hints'), `the ${reason} refusal didn’t render`)
-    return out.includes('feet at the bottom, racket at full reach') ? 'framing' : out.includes('the phone stands') ? 'placement' : null
+    return pictured(out)
   }
   try {
     for (const reason of REJECTIONS) assert(drawn(reason) === REFUSAL_PICTURE[reason], `${reason} draws ${drawn(reason)}, not ${REFUSAL_PICTURE[reason]}`)
@@ -65,6 +79,20 @@ check('a refusal draws its fix where the reason is the camera, and only there (M
   }
   const svg = renderToStaticMarkup(createElement(FramingDiagram))
   assert(svg.includes('role="img"') && svg.includes('aria-label="The phone upright, with all of you'), 'the framing picture has no words for a screen reader')
+})
+
+check('a refused upload is its own screen: the same fix drawn first, then why, then one action (S1.7)', () => {
+  for (const reason of REJECTIONS) {
+    const refusal = refusalFor({ status: 'rejected', reason } as Parameters<typeof refusalFor>[0])!
+    const out = renderToStaticMarkup(createElement(Refused, { refusal, topbar: null, onOverride: () => {}, onFilmAgain: () => {} }))
+    assert(out.includes('data-screen="refused"'), `the ${reason} refusal isn’t its own screen`)
+    assert(pictured(out) === REFUSAL_PICTURE[reason], `the report’s ${reason} refusal draws ${pictured(out)}, not the court screen’s ${REFUSAL_PICTURE[reason]}`)
+    assert(out.indexOf('refusal-picture') < out.indexOf('<h1'), `the ${reason} refusal says why before it draws the fix`)
+    assert((out.match(/btn--primary/g) ?? []).length === 1 && out.includes('Film it again'), `the ${reason} refusal has more or less than one action`)
+  }
+  const report = code('screens/Report.tsx')
+  assert(/if \(refusal && !overrode\) return <Refused\b/.test(report), 'the report draws its own refusal, not the screen')
+  assert(!code('screens/report/Refused.tsx').includes('RevealStage'), 'the refusal draws the serve from the numbers it says not to trust')
 })
 
 check('a practice video before checking is drawn as its serves, the sample’s marked by the picker itself (M2.3)', () => {

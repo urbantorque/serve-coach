@@ -68,8 +68,8 @@ body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0 a
 h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}h3{font-size:15px;margin:0 0 4px}
 .meta{color:#555;margin:0 0 16px}ol{padding-left:0;list-style:none}li{margin:0 0 14px}.drill{color:#333}
 .stills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}figure{margin:0}img{width:100%;background:#0f1218;border-radius:6px}
-figcaption{font-size:12px;color:#555}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #ddd}
-.foot{color:#777;font-size:12px;margin-top:24px}.notes{list-style:disc;padding-left:18px}.notes li{margin:0 0 6px}
+figcaption{font-size:14px;color:#555}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #ddd}
+.foot{color:#666;font-size:14px;margin-top:24px}.notes{list-style:disc;padding-left:18px}.notes li{margin:0 0 6px}
 </style>
 </head>
 <body>

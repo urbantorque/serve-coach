@@ -103,11 +103,13 @@ interface Props {
   interrupted?: string
   /** Where the history lives, when there is something to say about it (L6.5). */
   nudge?: StorageNudge
-  onExportBackup?: () => void
+  /** Saves the backup file: false when it didn't, which Today then says (Summit S1.7). */
+  onExportBackup?: () => Promise<boolean>
   onQuietMove?: () => void
   /** The history looks emptied or damaged and a copy can bring it back. */
   recovery?: string
-  onRestore?: () => void
+  /** Brings the history back from the copy: false when it couldn't, which Today then says (S1.7). */
+  onRestore?: () => Promise<boolean>
   onStartFresh?: () => void
 }
 
@@ -155,6 +157,8 @@ export default function Home({
   onStartFresh,
 }: Props) {
   const [sheet, setSheet] = useState<'session' | 'programme' | null>(null)
+  /** A restore or a backup that failed, said in the line it was offered in (S1.7). */
+  const [failed, setFailed] = useState<'restore' | 'backup'>()
   // The landing's real serve could not play, so the drawn one stands in (Apex F).
   const [drawn, setDrawn] = useState(false)
   const onDrawn = useCallback(() => setDrawn(true), [])
@@ -187,9 +191,9 @@ export default function Home({
 
   const restore = recovery && (
     <section className="recovery">
-      <p role="status">{recovery}</p>
+      <p role="status">{failed === 'restore' ? `I couldn’t restore your serves from the copy on this ${deviceNoun()}. Restore a backup file in Settings, or start fresh.` : recovery}</p>
       <div className="recovery-actions">
-        <button className="btn btn--primary btn--full" onClick={onRestore}>
+        <button className="btn btn--primary btn--full" onClick={() => void onRestore?.().then((ok) => setFailed(ok ? undefined : 'restore'))}>
           Restore my serves
         </button>
         <button className="btn btn--quiet btn--full" onClick={onStartFresh}>
@@ -201,13 +205,13 @@ export default function Home({
 
   const storage = nudge && (
     <div className="today-nudge">
-      <p role="status">{NUDGE_COPY[nudge]}</p>
+      <p role="status">{failed === 'backup' ? 'The backup didn’t save, and your serves are still here. Try again.' : NUDGE_COPY[nudge]}</p>
       {nudge === 'restore' ? (
         <button className="link-btn" onClick={onShowSettings}>
           Restore a backup
         </button>
       ) : (
-        <button className="link-btn" onClick={onExportBackup}>
+        <button className="link-btn" onClick={() => void onExportBackup?.().then((ok) => setFailed(ok ? undefined : 'backup'))}>
           Save a backup now
         </button>
       )}

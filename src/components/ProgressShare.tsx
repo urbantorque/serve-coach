@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Icon } from './primitives'
-import { useShareState } from './useShareState'
+import { FAILED_LINE, useShareState } from './useShareState'
 import { clipsWork, shareGraduationCard, shareSeasonCard, shareThenNowClip, shareTripCard, type SeasonRecords } from '../lib/share/reportCard'
 import type { GraduationCard } from '../lib/graduationCard'
 import { swingOf } from '../lib/figure/swing'
@@ -81,9 +81,9 @@ function ShareOption({ label, run }: { label: string; run: () => ReturnType<type
       disabled={sharing === 'working'}
     >
       <Icon name={sharing === 'done' ? 'check' : 'share'} size={15} />
-      {sharing === 'working' ? 'Preparing…' : sharing === 'done' ? 'Saved' : label}
+      {sharing === 'working' ? 'Preparing…' : sharing === 'done' ? 'Saved' : sharing === 'failed' ? FAILED_LINE : label}
       <span className="sr-only" role="status" aria-live="polite">
-        {sharing === 'done' ? 'Saved' : ''}
+        {sharing === 'done' ? 'Saved' : sharing === 'failed' ? FAILED_LINE : ''}
       </span>
     </button>
   )

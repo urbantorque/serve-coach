@@ -530,7 +530,9 @@ export async function runDemoRoute(
     setView({ kind: 'saved', session })
   } else {
     if (new URLSearchParams(location.search).has('stills')) rigStills(analysis)
-    const { frames: _f, ...session } = analysis
+    // `?demo=refused&reason=body_not_visible`, or another reason, for each refusal's own drawn fix (Summit S1.7).
+    const reason = demo === 'refused' ? new URLSearchParams(location.search).get('reason') : null
+    const { frames: _f, ...session } = reason ? ({ ...analysis, triage: { ...analysis.triage, status: 'rejected', reason } } as Analysis) : analysis
     void _f
     setView({ kind: 'saved', session })
   }

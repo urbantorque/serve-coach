@@ -77,6 +77,16 @@ export interface ImportResult {
  * A report already present wins if it is the newer of the two, so importing an
  * old backup onto a phone that has kept training does not roll it back.
  */
+/**
+ * A file refused for what it is, with words a player can act on. Anything else
+ * thrown on the way is the store's, and the caller says the import didn't
+ * work rather than show its message (Summit S1.7). By name as well as class,
+ * as a class duplicated across chunks fails instanceof.
+ */
+export class BackupRefused extends Error {
+  name = 'BackupRefused'
+}
+
 export async function importBackup(
   text: string,
   store: BackupStore = REAL_STORE,
@@ -85,12 +95,12 @@ export async function importBackup(
   try {
     parsed = JSON.parse(text)
   } catch {
-    throw new Error('That file isn’t readable. Pick the .json file the app exported.')
+    throw new BackupRefused('That file isn’t readable. Pick the .json file the app exported.')
   }
 
   const backup = parsed as Partial<Backup>
   if (!backup || backup.format !== FORMAT || !Array.isArray(backup.sessions)) {
-    throw new Error('That doesn’t look like a Serve Coach backup.')
+    throw new BackupRefused('That doesn’t look like a Serve Coach backup.')
   }
 
   const existing = new Map((await store.listSessions()).map((s) => [s.id, s]))

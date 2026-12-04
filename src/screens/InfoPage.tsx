@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import '../styles/info.css'
 import { Icon } from '../components/primitives'
 import { SCORE_ON_SMALL_CLIPS, SCORE_STEADY, accuracyRows, unmeasuredRows, wobbleText } from '../lib/accuracy'
@@ -57,6 +57,24 @@ export default function InfoPage({ page, onBack, onPage, onFilm }: Props) {
     e.preventDefault()
     onPage(p)
   }
+  // The page's own headings, held in the left pane beside a long page on a laptop (Summit S1.7).
+  const body = useRef<HTMLElement>(null)
+  const [heads, setHeads] = useState<{ id: string; text: string }[]>([])
+  useEffect(() => {
+    const found = [...(body.current?.querySelectorAll('h2') ?? [])].map((h, i) => {
+      if (!h.id) h.id = `${page}-${i + 1}`
+      return { id: h.id, text: h.textContent ?? '' }
+    })
+    setHeads(found)
+  }, [page])
+  const jump = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    const to = document.getElementById(id)
+    if (!to) return
+    e.preventDefault()
+    to.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    to.tabIndex = -1
+    to.focus({ preventScroll: true })
+  }
   return (
     <div className="screen info">
       <div className="info-side">
@@ -77,8 +95,18 @@ export default function InfoPage({ page, onBack, onPage, onFilm }: Props) {
             </a>
           ))}
         </nav>
+        {heads.length >= 4 && (
+          <nav className="info-toc" aria-label="On this page">
+            <span className="info-toc-label">On this page</span>
+            {heads.map((h) => (
+              <a key={h.id} href={`#${h.id}`} onClick={jump(h.id)}>
+                {h.text}
+              </a>
+            ))}
+          </nav>
+        )}
       </div>
-      <article className="info-body" aria-label={INFO_TITLES[page]}>
+      <article className="info-body" aria-label={INFO_TITLES[page]} ref={body}>
         {page === 'pricing' && <Pricing onFilm={onFilm} />}
         {page === 'accuracy' && <Accuracy onPage={go} />}
         {page === 'privacy' && <Privacy />}
@@ -364,7 +392,8 @@ function Privacy() {
           <p>This {here} keeps a small file that says when your Plus ends. It holds no name, no email and nothing about a serve.</p>
         </Section>
       )}
-      <Section title="Questions">
+      {/* A heading that asks for questions only where there is somewhere to send them (S1.7). */}
+      <Section title={SITE.contact ? 'Questions' : 'When this changed'}>
         {SITE.contact && <p>Write to {SITE.contact} about anything on this page.</p>}
         <p className="info-date">Last changed {POLICY_DATE}.</p>
       </Section>

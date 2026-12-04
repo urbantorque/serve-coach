@@ -4,18 +4,18 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2608 lines in 168 files.
+2625 lines in 170 files.
 
 | Where | Files | Lines |
 |---|---|---|
-| The report | 6 | 205 |
-| Today | 1 | 36 |
-| Progress | 1 | 60 |
+| The report | 7 | 205 |
+| Today | 1 | 38 |
+| Progress | 1 | 63 |
 | The court screen | 1 | 26 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
-| Information pages | 1 | 121 |
-| Shared components and sheets | 62 | 515 |
+| Information pages | 1 | 124 |
+| Shared components and sheets | 63 | 524 |
 | Coaching and grading tables | 25 | 957 |
 | Other words from src/lib | 69 | 619 |
 
@@ -62,10 +62,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Sample report
 - Example report
 - Share this serve
-- No score for this clip
-- I measured this video, but the footage was too hard to see for me to trust the numbers.
-- Show me the numbers anyway
-- Film it again
 - Why it matters
 - The drill, step by step
 - After this fix
@@ -184,6 +180,13 @@ each. `{…}` is a value filled in when the line is shown.
 - {…}: now on step {…} of {…}, {…}.
 - {…}, which you were drilling: {…}
 
+### src/screens/report/Refused.tsx
+
+- No score for this clip
+- I measured this video, but the footage was too hard to see for me to trust the numbers.
+- Show me the numbers anyway
+- Film it again
+
 ### src/screens/report/ShareChoice.tsx
 
 - A picture of this serve
@@ -248,8 +251,10 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/screens/Home.tsx
 
+- I couldn’t restore your serves from the copy on this {…}. Restore a backup file in Settings, or start fresh.
 - Restore my serves
 - Start fresh
+- The backup didn’t save, and your serves are still here. Try again.
 - Restore a backup
 - Save a backup now
 - Not now
@@ -294,12 +299,15 @@ each. `{…}` is a value filled in when the line is shown.
 - older
 - , still on this device.
 - Progress
-- Film two serves and this shows whether your changes are working.
+- Film one more serve
+- Film two serves
+- and this shows whether your changes are working.
+- Your first serve. The next one starts the line.
+- An example of a season, not yours.
 - Your usual score each time you play, as a range across your serves.
 - The faults you have fixed, and any that keep coming back.
 - Your serve then and now, set at the same moment.
 - Film a serve
-- This is a model serve, not yours.
 - Your typical serve over time
 - Typical
 - serve
@@ -470,7 +478,9 @@ each. `{…}` is a value filled in when the line is shown.
 - Your video never leaves your device. Here is everything I keep, and where it lives.
 - What Serve Coach is, what it isn’t, and what you agree to by using it.
 - The research, models and tools this app is built on.
+- (prefers-reduced-motion: reduce)
 - About Serve Coach
+- On this page
 - Everything is open for now
 - Every feature on this page is free while Plus isn’t on sale. When it starts, the free column is what stays free.
 - Free
@@ -545,6 +555,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Stripe takes the payment on its own page and keeps your card and email. I never see either.
 - This
 - keeps a small file that says when your Plus ends. It holds no name, no email and nothing about a serve.
+- When this changed
 - Write to
 - about anything on this page.
 - Last changed
@@ -724,6 +735,14 @@ each. `{…}` is a value filled in when the line is shown.
 - Delete them and reload
 - Keep them
 - Clear saved reports and reload
+- It didn’t load
+- No signal
+- This part of the app didn’t load
+- This part needs a signal the first time
+- A newer version may have replaced it. Your serves are safe on this {…}, and reloading fetches it.
+- It isn’t saved on this {…} yet. Your serves are safe, and I’ll carry on when the signal is back.
+- Try again
+- Back to Today
 
 ### src/components/FaultDemoPanel.tsx
 
@@ -922,11 +941,6 @@ each. `{…}` is a value filled in when the line is shown.
 - The model serve at {…}.
 - Model serve, at
 - Position in the serve
-- Save this frame as a picture, with your lines on it
-- Save still
-- Save the clip as a video, with your lines on it
-- Saving the clip
-- Save clip
 
 ### src/components/LevelPicker.tsx
 
@@ -946,10 +960,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Milestones
 - , the closest
 - Closest:
-
-### src/components/ModelExposure.tsx
-
-- A real serve from a motion capture lab, drawn as one picture.
 
 ### src/components/ModelServe.tsx
 
@@ -990,9 +1000,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Your best serve drawn {…}. Change it.
 - Change how strongly your best serve is drawn under this one
 - Best:
-- Save this frame as a picture, with your lines on it
-- Save still
-- Save the clip as a video, with your lines on it
 - likely
 
 ### src/components/PracticeCard.tsx
@@ -1029,7 +1036,7 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/components/ProgressCharts.tsx
 
 - C{…},{…} {…},{…} {…},{…}
-- Typical score across {…} sessions, most recent {…}.{…}{…}
+- An example, not yours.
 - The next step up, {…}, is drawn as a dashed line.
 - The gap in the line is where I changed how I score serves.
 - New scoring
@@ -1101,6 +1108,12 @@ each. `{…}` is a value filled in when the line is shown.
 - Serve at {…}, too unclear to check
 - Serve at {…}, {…}
 
+### src/components/SlowMotionDiagram.tsx
+
+- M{…} {…} A{…} {…} 0 {…} 1 {…} {…}
+- The racket’s path through the swing. In dim light each frame smears the racket into a blur; in bright light or slow motion each frame catches it sharp.
+- The racket’s path through the swing. A normal clip catches the racket two or three times; slow motion catches it many times over.
+
 ### src/components/SpeedTrips.tsx
 
 - Typical first serve speed each time you played, {…} times, from about {…} to about {…} {…}. Each bar is the likely range.
@@ -1134,6 +1147,7 @@ each. `{…}` is a value filled in when the line is shown.
 - {…} of your oldest {…} removed to make room. Your progress chart still shows {…}.
 - report was
 - that visit
+- The import didn’t work. Try the file again.
 - Keeping your history
 - Safari clears saved data after a week away. Add Serve Coach to your home screen: tap Share, then
 - Add to Home Screen
@@ -1155,6 +1169,10 @@ each. `{…}` is a value filled in when the line is shown.
 - Zoom out (−)
 - Take away the last line or angle you drew
 - Undo mark
+- Save still
+- Save this frame as a picture, with your lines on it
+- Save clip
+- Save the clip as a video, with your lines on it
 
 ### src/components/StudioLayer.tsx
 
@@ -1231,6 +1249,7 @@ each. `{…}` is a value filled in when the line is shown.
 - The coach is downloaded, so it works with no signal.
 - Downloading the coach: {…} of {…}{…}MB.
 - Downloading the coach: {…}%.
+- Your first serve needs a one-time download of {…}{…}MB, and there’s no signal now. It can start once there is.
 - Setting up the coach.
 - The download stopped.
 - The download didn’t finish.
@@ -1280,6 +1299,10 @@ each. `{…}` is a value filled in when the line is shown.
 - Try it again. A long video can stall when the phone is busy.
 - If it fails again, trim it into clips of a few minutes and pick one.
 - Your session
+
+### src/components/useShareState.ts
+
+- That didn’t work. Try again
 
 ### src/components/useStudio.ts
 

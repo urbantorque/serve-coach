@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { engineMegabytes } from '../lib/engineManifest'
 import { NBSP } from '../lib/speedCopy'
 import type { OfflineWarmup } from './useOfflineWarmup'
@@ -14,6 +15,9 @@ import type { OfflineWarmup } from './useOfflineWarmup'
  * so a visitor who only came to look would pay for the download unasked.
  *
  * Its own chunk, because the landing sits in the entry bundle's budget.
+ *
+ * With no signal it says so (Summit S1.7), where it used to say only that the
+ * download didn't finish, and offers the download again once there is one.
  */
 export default function WarmupNote({
   ready,
@@ -24,6 +28,7 @@ export default function WarmupNote({
   warming?: OfflineWarmup
   onGetReady?: () => void
 }) {
+  const online = useOnline()
   if (ready === undefined) return null
   const size = engineMegabytes()
   const line = ready
@@ -32,17 +37,19 @@ export default function WarmupNote({
       ? warming.totalMb
         ? `Downloading the coach: ${warming.loadedMb ?? 0} of ${warming.totalMb}${NBSP}MB.`
         : `Downloading the coach: ${Math.round((warming.ratio ?? 0) * 100)}%.`
-      : warming?.stage === 'starting'
-        ? 'Setting up the coach.'
-        : warming?.stage === 'failed'
-          ? warming.stalled
-            ? 'The download stopped.'
-            : 'The download didn’t finish.'
-          : warming?.stage === 'unkept'
-            ? 'Downloaded, but this browser won’t keep it, so it downloads again next visit.'
-            : `Your first serve needs a one-time download of ${size}${NBSP}MB, best done on Wi-Fi.`
+      : !online
+        ? `Your first serve needs a one-time download of ${size}${NBSP}MB, and there’s no signal now. It can start once there is.`
+        : warming?.stage === 'starting'
+          ? 'Setting up the coach.'
+          : warming?.stage === 'failed'
+            ? warming.stalled
+              ? 'The download stopped.'
+              : 'The download didn’t finish.'
+            : warming?.stage === 'unkept'
+              ? 'Downloaded, but this browser won’t keep it, so it downloads again next visit.'
+              : `Your first serve needs a one-time download of ${size}${NBSP}MB, best done on Wi-Fi.`
   // Offered before it starts, and again after a failure; never while it runs.
-  const offer = !ready && onGetReady && (!warming || warming.stage === 'failed')
+  const offer = online && !ready && onGetReady && (!warming || warming.stage === 'failed')
   return (
     <>
       {' '}
@@ -59,4 +66,20 @@ export default function WarmupNote({
       )}
     </>
   )
+}
+
+/** Whether the browser says there's a connection, kept current as it comes and goes. */
+function useOnline(): boolean {
+  const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false)
+  useEffect(() => {
+    const on = () => setOnline(true)
+    const off = () => setOnline(false)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => {
+      window.removeEventListener('online', on)
+      window.removeEventListener('offline', off)
+    }
+  }, [])
+  return online
 }

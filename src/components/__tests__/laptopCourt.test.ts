@@ -58,12 +58,14 @@ check('a laptop gets the picture, before the reading; a phone never does', () =>
   assert(!screen(false).includes('glance-figure'), 'a phone drew the laptop’s picture')
 })
 
-check('a refused clip draws no body', () => {
+check('a refused clip draws no body, only its fix (S1.7)', () => {
   // As `?demo=glance-refused` builds it.
   const refused = { ...live, triage: { ...live.triage, status: 'rejected', reason: 'too_few_frames' } } as typeof live
   const out = screen(true, refused)
   assert(out.includes('glance-hints'), 'the refusal didn’t render, so this proves nothing')
-  assert(!out.includes('glance-figure'), 'a refused clip was drawn')
+  assert(!out.includes('class="glance-figure"') && !out.includes('glance-stage'), 'a refused clip was drawn')
+  // Its fix is drawn instead, as every refusal's is since S1.7: here, why slow motion.
+  assert(out.includes('glance-figure--refusal') && out.includes('catches the racket two or three times'), 'the refusal’s fix isn’t drawn in the left pane')
 })
 
 check('a read with its clip holds the player’s own footage; one with nothing to place the body, the figure (Mirror M3.2, M6.2)', () => {

@@ -145,7 +145,8 @@ check('Progress leads with its answer, read before the chart, not as its caption
   const progress = (fsUntyped as { readFileSync: (p: string, e: string) => string }).readFileSync('src/screens/Progress.tsx', 'utf8')
   // What moved, since Summit S1.3: the score over the stretch, or the newest milestone reached.
   const answer = progress.indexOf('<span className="shape-answer">{moved}</span>')
-  assert(answer > 0 && answer < progress.indexOf('<ScoreRibbon'), 'the answer isn’t above the chart')
+  // The full screen's chart, not the empty screen's (S1.7), which has no answer to lead with.
+  assert(answer > 0 && answer < progress.indexOf('points={form.trips}'), 'the answer isn’t above the chart')
   assert(!/<ScoreRibbon[^>]*note={moved/.test(progress), 'the chart still says the answer under itself')
 })
 

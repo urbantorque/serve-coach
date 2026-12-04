@@ -58,7 +58,7 @@ import { useCan } from '../components/usePlan'
 import { FREE_HISTORY } from '../lib/plans'
 import { playerBaseline } from '../lib/baseline'
 import { serveLinks } from '../lib/serveLinks'
-import { FaultGrid, InRateBars, LoadBars, ScoreRibbon } from '../components/ProgressCharts'
+import { FaultGrid, InRateBars, LoadBars, ScoreRibbon, exampleSeason } from '../components/ProgressCharts'
 import MilestoneTrackView from '../components/MilestoneTrack'
 import { milestoneTrack, momentumLine } from '../lib/milestones'
 import { weekPlan } from '../lib/weekPlan'
@@ -69,15 +69,13 @@ import { replayFrom } from '../lib/storage/poseTrack'
 import { usePendingDelete } from '../components/usePendingDelete'
 
 const ThenNow = lazy(() => import('../components/ThenNow'))
-const ModelExposure = lazy(() => import('../components/ModelExposure'))
-
-/** A laptop's width, where an empty Progress gets a picture beside its words (N5.2). */
-const wide = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches
-
 /** One empty ledger for every render, so a memo keyed on it holds. */
 const NO_TRIPS: TripRecord[] = []
 /** Enough second serves to draw a line through. */
 const MIN_SECONDS = 4
+
+/** A band's name inside a sentence. */
+const lowered = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 /** A part's state as the status tags colour it: a part being worked on is not a failing grade. */
 const PART_TAG: Record<PartState, string> = {
@@ -256,9 +254,14 @@ function ProgressBody({
     </Locked>
   )
   const [servesOpen, setServesOpen] = useState(showServes)
-  const [wideScreen] = useState(wide)
 
   if (!form || form.points.length < 2) {
+    /*
+     * The chart this screen starts with (Summit S1.7): a first serve is its first point, with
+     * the next band drawn above it; with none, a season drawn as an example and said to be one.
+     */
+    const first = form?.trips.length ? form.trips : undefined
+    const above = first && nextBand(first[first.length - 1].overall)
     return (
       <div className="screen progress-screen">
         <header className="today-top">
@@ -266,10 +269,17 @@ function ProgressBody({
         </header>
         {views}
         <div className="progress-empty">
-          <p className="t-headline">Film two serves and this shows whether your changes are working.</p>
-          {/* What a second serve unlocks, plainly, so the screen is not one
-              sentence on an empty field (N5.2). Each line is a section the
-              full screen has: the ribbon, Fixed lately, then and now. */}
+          <p className="t-headline">
+            {first ? 'Film one more serve' : 'Film two serves'} and this shows whether your changes are working.
+          </p>
+          <ScoreRibbon
+            points={first ?? exampleSeason(Date.now())}
+            example={!first}
+            next={above && { at: above.from, label: `${above.from}: ${lowered(VERDICT[above.status])}` }}
+            note={first ? 'Your first serve. The next one starts the line.' : 'An example of a season, not yours.'}
+          />
+          {/* What a second serve unlocks, plainly (N5.2). Each line is a section
+              the full screen has: the ribbon, Fixed lately, then and now. */}
           <ul className="progress-promise">
             <li>Your usual score each time you play, as a range across your serves.</li>
             <li>The faults you have fixed, and any that keep coming back.</li>
@@ -280,16 +290,6 @@ function ProgressBody({
             Film a serve
           </button>
         </div>
-        {wideScreen && (
-          <figure className="progress-empty-stage">
-            <div className="progress-empty-pic">
-              <Suspense fallback={null}>
-                <ModelExposure racket={readPrefs().handedness === 'left' ? 'left' : 'right'} />
-              </Suspense>
-            </div>
-            <figcaption>This is a model serve, not yours.</figcaption>
-          </figure>
-        )}
         {sessions.length > 0 && onOpen && <HistoryList sessions={open} tags={tagMap} onOpen={onOpen} onDelete={remove} />}
         {sessions.length > 0 && onOpen && closedRow}
       </div>
@@ -307,7 +307,6 @@ function ProgressBody({
   const latestRow = latest ? (latest.focus.row ?? faultMetric(latest.fundamentals, latest.focus.flaw)?.id) : undefined
   const latestWorth = latest && latestRow ? scoreIfFixed(latest.fundamentals, latestRow) : undefined
   const gap = next ? next.from - trip.overall : 0
-  const lowered = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
   const fig = fastest ? speedFigures(fastest, unit) : undefined
 
   return (

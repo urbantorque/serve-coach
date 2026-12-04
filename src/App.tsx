@@ -739,10 +739,11 @@ export default function App() {
               })}
               recovery={recovery?.line}
               onRestore={() =>
-                void import('./lib/storage/protect').then(async (m) => {
-                  await m.restoreFromSnapshot()
-                  setRecovery(undefined)
-                  refreshSessions()
+                import('./lib/storage/protect').then(async (m) => {
+                  const done = Boolean(await m.restoreFromSnapshot().catch(() => undefined))
+                  if (done) setRecovery(undefined)
+                  if (done) refreshSessions()
+                  return done
                 })
               }
               onStartFresh={() =>
@@ -752,10 +753,9 @@ export default function App() {
                 })
               }
               onExportBackup={() =>
-                // The backup code loads on the tap, not with the entry (Mirror M0.4).
-                void import('./lib/storage/backup').then((m) => m.downloadBackup())
-                  .then(() => setPrefs(readPrefs()))
-                  .catch(() => {})
+                // The backup code loads on the tap, not with the entry (Mirror M0.4); Today says if it failed (S1.7).
+                import('./lib/storage/backup').then((m) => m.downloadBackup())
+                  .then(() => { setPrefs(readPrefs()); return true }, () => false)
               }
               onQuietMove={() => setPrefs(writePrefs({ moveQuietedAt: Date.now() }))}
               onOpen={openSaved}

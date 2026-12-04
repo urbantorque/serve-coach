@@ -449,7 +449,49 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     `studioTools.test.ts` holds it in 7 checks. Split sheets 19.98 kB gzip:
     the controls' styles were already in `player.css`, and two dead rules
     went. Entry chunk 125.96 kB gzip.
-- [ ] **S1.7 Every state designed.**
+- [x] **S1.7 Every state designed.**
+
+  - **A refused upload is its own screen** (`report/Refused.tsx`), not a
+    card on the report. It draws the fix for every reason: framing and
+    placement as before, and two new pictures for the two that had none
+    (`SlowMotionDiagram.tsx`). Too short, normal speed catches the racket
+    in three coral places and slow motion in twelve lime ones. Too blurry,
+    dim light smears it and bright light shows it sharp. On a laptop the
+    picture and the words sit side by side. "Film it again" is the one
+    lime; "Show me the numbers anyway" stays.
+  - **A failure says so where it was tried.** Share, save still, save clip,
+    the coach's page, the season card and the consistency card used to go
+    back to idle when the share or save failed. Each now says "That didn't
+    work. Try again" on its own button, and the share choice announces it.
+    Today's backup and restore say so in a line each, and a restore that
+    brought nothing back keeps its card. A store error on import no longer
+    shows the browser's message: only the file's own refusals keep their
+    words (`BackupRefused`).
+  - **An empty Progress draws its chart.** With no serves it shows an
+    example season, grey and said to be an example, to the screen reader
+    too. With one serve it draws that serve as the first point and asks
+    for one more. On a laptop the words and the chart sit side by side.
+  - **Offline.** A screen that can't be fetched gets its own screen ("No
+    signal", Try again, Back to Today), not "Something in the app broke",
+    and reloads by itself when the signal is back. Online, the same fault
+    reads as a newer version having replaced it. The landing's download
+    says there's no signal and offers no download that can't run.
+  - **Wave 0's findings.** The coach's page sets nothing under 14 px. The
+    privacy page's last heading is "When this changed" when no address is
+    set. Info pages with four or more headings get a contents list in the
+    laptop's left pane, so the pane does work beside a long page.
+  - **Kept as it is.** The share choice uses 0.34 of a laptop's width
+    because it is a dialog of three choices; a wider one would only stretch
+    the buttons. The accuracy page's panes-off reads 4.1 (4.6): the metric
+    counts its sticky contents pane, which is meant to stay put.
+  - **Measured.** `27` and the new `27b` (too short) are one screen with one
+    lime on both sizes: 75 and 76 words, width 0.92 phone and 0.79 laptop.
+    `30` 61 words phone, 0.73 laptop. `31` 2.1 screens (2.4). The new
+    `31b` is one screen of 35 words. `32b` 4.8 screens (5.0). No clipped
+    text, no console errors but 31b's deliberate failed fetch.
+    `states.test.ts` holds it in 7 checks, `pictures.test.ts` the refused
+    screen for every reason. Entry 126.51 kB gzip, entry sheet 9.89, split
+    sheets 19.90. App.tsx 1198 lines.
 - [ ] **S1.8 Readable by everyone.**
 - [ ] **S1.9 On court at 27 px.**
 

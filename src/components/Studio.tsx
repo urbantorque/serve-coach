@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import StudioLayer from './StudioLayer'
+import { FAILED_LINE, useShareState } from './useShareState'
+import { canRecordClip } from '../lib/studioStill'
 import { ZOOMS, type Studio } from './useStudio'
 
 /**
@@ -27,8 +29,32 @@ export function StudioMarks({ studio, onTap }: { studio: Studio; onTap: () => vo
   )
 }
 
-/** The tool row, for `PlayerControls`' tools: drawing where marks are kept, zoom everywhere, the player's own around them. */
-export function StudioRow({ studio, before, after }: { studio: Studio; before?: ReactNode; after?: ReactNode }) {
+/** A save from the studio, the still or the clip, that says when it didn't save (Summit S1.7). */
+function StudioSave({ label, busy, title, run }: { label: string; busy: string; title: string; run: () => Promise<boolean> }) {
+  const { sharing, trigger } = useShareState(async () => ((await run().catch(() => false)) ? 'downloaded' : 'failed'))
+  return (
+    <button className="watch-lines" onClick={() => void trigger()} disabled={sharing === 'working'} aria-busy={sharing === 'working'} title={title}>
+      {sharing === 'working' ? busy : sharing === 'done' ? 'Saved' : sharing === 'failed' ? FAILED_LINE : label}
+    </button>
+  )
+}
+
+/**
+ * The tool row, for `PlayerControls`' tools: drawing where marks are kept,
+ * zoom everywhere, the player's own tool before them, and the saves the
+ * player can make after: the still, and the clip where the browser records.
+ */
+export function StudioRow({
+  studio,
+  before,
+  still,
+  clip,
+}: {
+  studio: Studio
+  before?: ReactNode
+  still?: () => Promise<boolean>
+  clip?: () => Promise<boolean>
+}) {
   const { tool, zoom, marks } = studio
   return (
     <>
@@ -61,7 +87,8 @@ export function StudioRow({ studio, before, after }: { studio: Studio; before?: 
           Undo mark
         </button>
       )}
-      {after}
+      {still && <StudioSave label="Save still" busy="Saving the still" title="Save this frame as a picture, with your lines on it" run={still} />}
+      {clip && canRecordClip() && <StudioSave label="Save clip" busy="Saving the clip" title="Save the clip as a video, with your lines on it" run={clip} />}
     </>
   )
 }

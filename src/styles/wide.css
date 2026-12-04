@@ -209,37 +209,30 @@
     max-width: 420px;
   }
 
-  /* Empty: the words and the one action on the left, the model serve as one
-     picture on the right, so the width is used rather than left dark (N5.2). */
+  /* Empty (S1.7): the words and the one action on the left, the chart it
+     starts on the right, a first serve's point or a season said to be an
+     example, so the width is used rather than left dark (N5.2). */
   .progress-screen > .progress-empty {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 64px;
+    align-items: center;
+    padding-top: 4vh;
+  }
+
+  .progress-empty > :not(.ribbon) {
     grid-column: 1;
-    align-self: center;
-    padding-top: 0;
+  }
+
+  .progress-screen .progress-empty > .ribbon {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    max-width: 440px;
   }
 
   .progress-empty .btn {
     max-width: 420px;
-  }
-
-  .progress-screen > .progress-empty-stage {
-    grid-column: 2;
-    display: grid;
-    gap: 12px;
-    margin: 0;
-  }
-
-  .progress-empty-pic {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    max-height: 72vh;
-    border-radius: var(--r-xl);
-    background: var(--stage);
-    overflow: hidden;
-  }
-
-  .progress-empty-stage figcaption {
-    font-size: 14px;
-    color: var(--fg-faint);
   }
 
 
@@ -577,6 +570,37 @@
     top: 40px;
   }
 
+  /* The page's contents under its pages (S1.7), so a long page is read beside
+     where it goes, and a heading jumped to lands clear of the top. */
+  .info-toc {
+    display: grid;
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .info-toc-label {
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: var(--fg-faint);
+  }
+
+  .info-toc a {
+    padding: 6px 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+
+  .info-toc a:hover {
+    color: var(--fg);
+  }
+
+  .info-body h2 {
+    scroll-margin-top: 40px;
+  }
+
   .info .acc-rows {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -729,21 +753,15 @@
     box-shadow: var(--panel-edge);
   }
 
-  /* A refused report, with no clip for the left pane: the picture takes it,
-     and the one action sits under the words, not above the picture. */
+  /* A refused clip (S1.7): the drawn fix takes the left pane, the words and
+     the one action the right, the action under the words. */
   .report > .refusal {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 28px 44px;
-    /* The words end where the picture does, so the action under them is
-       the next thing read, not a screen's height further down. */
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 28px 56px;
     align-items: end;
-  }
-
-  .report > .refusal > .hero-stage {
-    height: min(64vh, 600px);
-    margin: 0;
+    margin-top: 6vh;
   }
 
   .report:has(> .refusal) > .report-bar {

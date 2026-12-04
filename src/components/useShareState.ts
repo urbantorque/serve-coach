@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
-export type SharingState = 'idle' | 'working' | 'done'
+export type SharingState = 'idle' | 'working' | 'done' | 'failed'
+
+/** What a share, save or export that failed says, in the place of the button's own words (Summit S1.7). */
+export const FAILED_LINE = 'That didn’t work. Try again'
 
 /**
  * The idle/working/done cycle every share button in this app goes through,
@@ -9,8 +12,9 @@ export type SharingState = 'idle' | 'working' | 'done'
  * Extracted after three call sites — `Report`, `ConsistencyPanel`,
  * `SeasonShareButton` — turned out to carry this verbatim, not just a
  * similar shape: the same state, the same cleanup-timer dance, the same
- * "cancelled/failed both read as nothing happened, only shared/downloaded
- * count as done" rule. A different question from the `*EverLine` family
+ * "only shared/downloaded count as done" rule. A cancel reads as nothing
+ * happened; a failure says so (Summit S1.7), and stays said until the next
+ * try, where it used to read as nothing happened too. A different question from the `*EverLine` family
  * (declined a shared helper): those three functions shared a sentence
  * *shape* with genuinely different verbs and clauses underneath; these
  * three shared the exact same *logic*, with only which card gets rendered
@@ -31,7 +35,7 @@ export function useShareState(share: () => Promise<'shared' | 'downloaded' | 'ca
     setSharing('working')
     const outcome = await share()
     const done = outcome === 'shared' || outcome === 'downloaded'
-    setSharing(done ? 'done' : 'idle')
+    setSharing(done ? 'done' : outcome === 'failed' ? 'failed' : 'idle')
     if (done) {
       clearTimeout(sharedTimer.current)
       sharedTimer.current = setTimeout(() => setSharing('idle'), 2500)

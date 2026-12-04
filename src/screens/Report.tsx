@@ -74,6 +74,7 @@ import { SCORING_VERSION, type Analysis, type PhaseId } from '../lib/analysis/ty
 import type { PracticeLog, ServeTag, Session, StudioMark } from '../lib/storage/db'
 import DrillCard from './report/DrillCard'
 import RevealStage from './report/RevealStage'
+import Refused from './report/Refused'
 import ShareChoice from './report/ShareChoice'
 import SideBySide from './report/SideBySide'
 import { deviceNoun } from '../lib/device'
@@ -767,41 +768,8 @@ export default function Report({
     </Sheet>
   )
 
-  // Refused, and not yet overridden: the numbers exist and stay off the screen.
-  if (refusal && !overrode) {
-    return (
-      <div className="screen report" data-screen="report">
-        {topbar}
-        <section className="refusal">
-          <div className="hero-stage hero-stage--short" aria-hidden="true">
-            {swing && <RevealStage analysis={analysis} swing={swing} moment="contact" work={[]} reveal={false} onSettled={() => {}} label="" />}
-            <div className="hero-veil" />
-          </div>
-          <div className="refusal-body">
-            <span className="t-overline refusal-label">No score for this clip</span>
-            <h1 className="t-display">{refusal.title}</h1>
-            <ul className="refusal-hints">
-              {refusal.hints.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-            <p className="refusal-note">
-              I measured this video, but the footage was too hard to see for me to trust the numbers.
-            </p>
-            <button className="link-btn link-btn--quiet" onClick={() => setOverrode(true)}>
-              Show me the numbers anyway
-            </button>
-          </div>
-        </section>
-        <div className="report-bar">
-          <button className="btn btn--primary btn--big report-bar-main" onClick={onFilmAgain ?? onAnalyzeAnother}>
-            <Icon name="camera" size={20} />
-            Film it again
-          </button>
-        </div>
-      </div>
-    )
-  }
+  // Refused, and not yet overridden: the numbers exist and stay off the screen, and the fix is drawn (S1.7).
+  if (refusal && !overrode) return <Refused refusal={refusal} topbar={topbar} onOverride={() => setOverrode(true)} onFilmAgain={onFilmAgain ?? onAnalyzeAnother} />
 
   const moved = previous && comparable ? analysis.overall - previous.overall : undefined
 

@@ -1,4 +1,4 @@
-import type { SharingState } from '../../components/useShareState'
+import { FAILED_LINE, type SharingState } from '../../components/useShareState'
 import { Icon } from '../../components/primitives'
 import { deviceNoun } from '../../lib/device'
 
@@ -29,7 +29,7 @@ export default function ShareChoice({ card, onCard, coach, onCoach, clip, onClip
           <Icon name={card === 'done' ? 'check' : 'trophy'} size={22} />
         </span>
         <span>
-          <strong>{card === 'working' ? 'Preparing…' : card === 'done' ? 'Saved' : 'A picture of this serve'}</strong>
+          <strong>{card === 'working' ? 'Preparing…' : card === 'done' ? 'Saved' : card === 'failed' ? FAILED_LINE : 'A picture of this serve'}</strong>
           <span>To send to a friend.</span>
         </span>
       </button>
@@ -39,7 +39,7 @@ export default function ShareChoice({ card, onCard, coach, onCoach, clip, onClip
             <Icon name={clip === 'done' ? 'check' : 'film'} size={22} />
           </span>
           <span>
-            <strong>{clip === 'working' ? 'Making your clip…' : clip === 'done' ? 'Saved' : 'A slow-motion clip'}</strong>
+            <strong>{clip === 'working' ? 'Making your clip…' : clip === 'done' ? 'Saved' : clip === 'failed' ? FAILED_LINE : 'A slow-motion clip'}</strong>
             <span>{clip === 'working' ? 'It records as it plays, about ten seconds.' : 'An animated drawing of your swing, so your video stays private.'}</span>
           </span>
         </button>
@@ -49,12 +49,12 @@ export default function ShareChoice({ card, onCard, coach, onCoach, clip, onClip
           <Icon name={coach === 'done' ? 'check' : 'target'} size={22} />
         </span>
         <span>
-          <strong>{coach === 'working' ? 'Preparing…' : coach === 'done' ? 'Ready to send' : 'A page for my coach'}</strong>
+          <strong>{coach === 'working' ? 'Preparing…' : coach === 'done' ? 'Ready to send' : coach === 'failed' ? FAILED_LINE : 'A page for my coach'}</strong>
           <span>{coachPlus ? 'Part of Plus: every measurement, the plan, and what to look at.' : 'Every measurement, the plan, and what to look at.'}</span>
         </span>
       </button>
       <p className="sr-only" role="status" aria-live="polite">
-        {[card, clip, coach].includes('working') ? 'Preparing' : [card, clip, coach].includes('done') ? 'Ready' : ''}
+        {[card, clip, coach].includes('working') ? 'Preparing' : [card, clip, coach].includes('done') ? 'Ready' : [card, clip, coach].includes('failed') ? FAILED_LINE : ''}
       </p>
       <p className="sheet-note">Nothing leaves your {deviceNoun()} until you choose where it goes.</p>
     </div>

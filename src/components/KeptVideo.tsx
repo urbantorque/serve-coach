@@ -3,7 +3,7 @@ import type { Phase, PhaseId } from '../lib/analysis/types'
 import type { Swing } from '../lib/figure/swing'
 import type { StudioMark } from '../lib/storage/db'
 import { LOOK_FOR } from '../lib/lookFor'
-import { canRecordClip, exportStill, recordStudioClip } from '../lib/studioStill'
+import { exportStill, recordStudioClip } from '../lib/studioStill'
 import AthleteCanvas from './AthleteCanvas'
 import PlayerControls, { type WatchRate } from './PlayerControls'
 import { Icon } from './primitives'
@@ -195,6 +195,18 @@ export default function KeptVideo({ url, phases, aspect, others = [], four = fal
     }
   }
 
+  /** The serve saved as a video with the lines on it, from just before its first moment to just after its last: false when nothing was. */
+  const saveClip = async () => {
+    const v = videos.current[0]
+    const from = Math.max(0, (phases[0]?.t ?? 0) - LEAD_SECONDS)
+    const to = Math.min(length || Infinity, (phases[phases.length - 1]?.t ?? length) + 0.5)
+    if (!v || !Number.isFinite(to) || to <= from) return false
+    v.pause()
+    v.currentTime = from
+    await new Promise((r) => v.addEventListener('seeked', r, { once: true }))
+    return recordStudioClip(v, null, marks ?? [], picture, to, filedAt, () => void v.play(), ((to - from) / rate) * 1000 + 3000).catch(() => false)
+  }
+
   /** The lead clip reports for all of them: playing, where it is, how long. */
   const lead = (i: number) =>
     i === 0
@@ -357,28 +369,8 @@ export default function KeptVideo({ url, phases, aspect, others = [], four = fal
           studio.on && (
             <StudioRow
               studio={studio}
-              after={
-                <>
-                  <button
-                    className="watch-lines"
-                    onClick={() => videos.current[0] && void exportStill(videos.current[0], null, marks ?? [], picture, filedAt)}
-                    title="Save this frame as a picture, with your lines on it"
-                  >
-                    Save still
-                  </button>
-                  {canRecordClip() && (
-                    <SaveClip
-                      video={() => videos.current[0]}
-                      marks={marks ?? []}
-                      aspect={picture}
-                      from={Math.max(0, (phases[0]?.t ?? 0) - LEAD_SECONDS)}
-                      to={Math.min(length || Infinity, (phases[phases.length - 1]?.t ?? length) + 0.5)}
-                      filedAt={filedAt}
-                      rate={rate}
-                    />
-                  )}
-                </>
-              }
+              still={async () => Boolean(videos.current[0] && (await exportStill(videos.current[0], null, marks ?? [], picture, filedAt)))}
+              clip={saveClip}
             />
           )
         }
@@ -387,22 +379,3 @@ export default function KeptVideo({ url, phases, aspect, others = [], four = fal
   )
 }
 
-/** The serve saved as a video with the lines on it: from just before its first moment to just after its last. */
-function SaveClip(o: { video: () => HTMLVideoElement | null; marks: StudioMark[]; aspect: number; from: number; to: number; filedAt: number; rate: number }) {
-  const [busy, setBusy] = useState(false)
-  const save = async () => {
-    const v = o.video()
-    if (!v || busy || !Number.isFinite(o.to) || o.to <= o.from) return
-    setBusy(true)
-    v.pause()
-    v.currentTime = o.from
-    await new Promise((r) => v.addEventListener('seeked', r, { once: true }))
-    await recordStudioClip(v, null, o.marks, o.aspect, o.to, o.filedAt, () => void v.play(), ((o.to - o.from) / o.rate) * 1000 + 3000).catch(() => false)
-    setBusy(false)
-  }
-  return (
-    <button className="watch-lines" onClick={() => void save()} disabled={busy} aria-busy={busy} title="Save the clip as a video, with your lines on it">
-      {busy ? 'Saving the clip' : 'Save clip'}
-    </button>
-  )
-}

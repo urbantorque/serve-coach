@@ -256,6 +256,8 @@ const SCREENS = [
   { group: 'Sharing', name: '25-poster', title: 'The picture a player shares', url: '/?demo=real', wait: 4000, full: false, steps: sharedFile('A picture of this serve') },
   { group: 'Sharing', name: '26-coach-page', title: "The coach's page", url: '/?demo=real', wait: 4000, steps: sharedFile('A page for my coach') },
   { group: 'States', name: '27-upload-refused', title: 'An uploaded clip, refused', url: '/?demo=refused', wait: 3000 },
+  // Each refusal draws its fix (Summit S1.7): the blur above, a clip too short here.
+  { group: 'States', name: '27b-upload-refused-short', title: 'An uploaded clip, refused: too short to read', url: '/?demo=refused&reason=too_few_frames', wait: 3000 },
   { group: 'States', name: '28-turned', title: 'A clip filmed with the phone on its side', url: '/?demo=turned', wait: 3000 },
   { group: 'States', name: '29-crash', title: 'Something broke', url: '/?demo=crash', wait: 2400 },
   { group: 'States', name: '30-progress-empty', title: 'Progress, with nothing filmed', url: '/progress', wait: 2400 },
@@ -272,15 +274,30 @@ const SCREENS = [
       // phone that blanked the landing (S0.1's finding, for S1.7).
       await p.evaluate(() => import('/src/lib/warmupRun.ts'))
       await context.setOffline(true)
-      await tap(p, 'Download it now')
-      await p.waitForTimeout(3000)
+      // With no signal the landing says so and offers no download that can't run (S1.7).
+      await p.waitForTimeout(1500)
     },
   },
-  { group: 'Info pages', name: '32a-plans', title: 'Plans', prefs: null, url: '/pricing', wait: 1600 },
-  { group: 'Info pages', name: '32b-accuracy', title: 'How sure I am', prefs: null, url: '/accuracy', wait: 1600 },
-  { group: 'Info pages', name: '32c-privacy', title: 'Privacy', prefs: null, url: '/privacy', wait: 1600 },
-  { group: 'Info pages', name: '32d-terms', title: 'Terms', prefs: null, url: '/terms', wait: 1600 },
-  { group: 'Info pages', name: '32e-credits', title: 'Credits', prefs: null, url: '/credits', wait: 1600 },
+  // A screen loaded on first use, opened with no signal (Summit S1.7): its own
+  // screen, not the crash screen. Progress is fetched on its first open.
+  {
+    group: 'States',
+    name: '31b-offline-screen',
+    title: 'A screen opened for the first time, with no signal',
+    url: '/?demo=history',
+    wait: 2400,
+    steps: async (p, context) => {
+      await context.setOffline(true)
+      await openProgress(p)
+    },
+  },
+  // Each from the page showing (S1.7): the page is its own chunk, and after a recompile it
+  // arrived late enough that a wait from the load shot its rise half done.
+  { group: 'Info pages', name: '32a-plans', title: 'Plans', prefs: null, url: '/pricing', ready: '.info-body', wait: 1600 },
+  { group: 'Info pages', name: '32b-accuracy', title: 'How sure I am', prefs: null, url: '/accuracy', ready: '.info-body', wait: 1600 },
+  { group: 'Info pages', name: '32c-privacy', title: 'Privacy', prefs: null, url: '/privacy', ready: '.info-body', wait: 1600 },
+  { group: 'Info pages', name: '32d-terms', title: 'Terms', prefs: null, url: '/terms', ready: '.info-body', wait: 1600 },
+  { group: 'Info pages', name: '32e-credits', title: 'Credits', prefs: null, url: '/credits', ready: '.info-body', wait: 1600 },
 ]
 
 /** The page's own measure of itself. Runs in the page. */

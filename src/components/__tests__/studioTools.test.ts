@@ -37,7 +37,8 @@ check('every studio tool button carries a title saying what it does', () => {
     .flatMap((f) => [...read(f).matchAll(/<button\b[\s\S]*?<\/button>/g)].map((m) => m[0]))
     .filter((b) => b.includes('watch-lines'))
   note(`${buttons.length} studio tool buttons`)
-  assert(buttons.length >= 9, `only ${buttons.length} tool buttons found: the scan has stopped seeing them`)
+  // Eight since S1.7: the saves are one button in the row (StudioSave), not one in each player.
+  assert(buttons.length >= 8, `only ${buttons.length} tool buttons found: the scan has stopped seeing them`)
   const bare = buttons.filter((b) => !/\btitle=/.test(b) && !/Play (all|both) from the toss/.test(b))
   assert(bare.length === 0, `tools with no title: ${bare.map((b) => b.replace(/\s+/g, ' ').slice(0, 80)).join('; ')}`)
 })

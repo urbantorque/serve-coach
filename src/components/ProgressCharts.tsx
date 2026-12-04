@@ -52,7 +52,40 @@ function runsOf(points: readonly TripPoint[]): number[][] {
  * with its number (Summit S1.3), so how far there is to go is a distance on
  * the chart, not a sentence beside it. The axis stretches to hold it.
  */
-export function ScoreRibbon({ points, note, next }: { points: TripPoint[]; note?: string; next?: { at: number; label: string } }) {
+/**
+ * A season, for an empty Progress to draw (Summit S1.7): six visits two weeks
+ * apart, the typical score climbing from 66 to 76 with a wobble, each visit's
+ * serves spread as a club player's are. Always said to be an example, on the
+ * chart and to a screen reader, and never mixed with a player's own serves.
+ */
+export function exampleSeason(now: number): TripPoint[] {
+  const day = 86_400_000
+  return [66, 68, 67, 71, 73, 76].map((overall, i) => ({
+    id: `example-${i}`,
+    createdAt: now - (5 - i) * 14 * day,
+    to: now - (5 - i) * 14 * day,
+    overall,
+    status: 'fair',
+    byArea: {},
+    scoringVersion: 0,
+    serves: 6,
+    low: overall - 7 + (i % 2),
+    high: overall + 5 - (i % 3),
+  }))
+}
+
+export function ScoreRibbon({
+  points,
+  note,
+  next,
+  example = false,
+}: {
+  points: TripPoint[]
+  note?: string
+  next?: { at: number; label: string }
+  /** Points that aren't the player's own (`exampleSeason`): said so first, to a screen reader too. */
+  example?: boolean
+}) {
   const [picked, setPicked] = useState<number>()
   if (!points.length) return null
   const lows = points.map((p) => p.low)
@@ -84,11 +117,11 @@ export function ScoreRibbon({ points, note, next }: { points: TripPoint[]; note?
     setPicked(best)
   }
   return (
-    <figure className="ribbon">
+    <figure className={example ? 'ribbon ribbon--example' : 'ribbon'}>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`Typical score across ${points.length} sessions, most recent ${newest.overall}.${next ? ` The next step up, ${next.label}, is drawn as a dashed line.` : ''}${breaks.length ? ' The gap in the line is where I changed how I score serves.' : ''}`}
+        aria-label={`${example ? 'An example, not yours. ' : ''}Typical score across ${points.length} ${points.length === 1 ? 'session' : 'sessions'}, most recent ${newest.overall}.${next ? ` The next step up, ${next.label}, is drawn as a dashed line.` : ''}${breaks.length ? ' The gap in the line is where I changed how I score serves.' : ''}`}
         onPointerDown={pick}
         // A mouse reads a trip by hovering, a finger by touching (N5.4).
         onPointerMove={(e) => (e.buttons || e.pointerType === 'mouse') && pick(e)}
@@ -102,8 +135,8 @@ export function ScoreRibbon({ points, note, next }: { points: TripPoint[]; note?
         {[lo + (hi - lo) / 3, lo + ((hi - lo) * 2) / 3].map((v) => (
           <g key={v}>
             <line className="ribbon-grid" x1={SIDE} x2={W - SIDE} y1={y(v)} y2={y(v)} />
-            {/* A grid number close under the next band's label would sit on it: the label says enough there. */}
-            {!(next && Math.abs(y(v) - y(next.at)) < 18) && (
+            {/* A grid number close under the next band's label, or under the newest point at the same edge, would sit on it. */}
+            {!(next && Math.abs(y(v) - y(next.at)) < 18) && !(Math.abs(y(v) - 4 - y(newest.overall)) < 14) && (
               <text className="ribbon-axis" x={W - SIDE} y={y(v) - 4} textAnchor="end">
                 {Math.round(v)}
               </text>
@@ -150,10 +183,13 @@ export function ScoreRibbon({ points, note, next }: { points: TripPoint[]; note?
         {points.map((p, i) => (
           <circle key={p.id} className={`ribbon-dot${i === at ? ' is-on' : ''}`} cx={x(i)} cy={y(p.overall)} r={i === at ? 6 : 4} />
         ))}
-        <text className="ribbon-axis" x={SIDE} y={H - 8}>
-          {shortDate(points[0].createdAt)}
-        </text>
-        <text className="ribbon-axis" x={W - SIDE} y={H - 8} textAnchor="end">
+        {/* One visit is one date, under its point. */}
+        {points.length > 1 && (
+          <text className="ribbon-axis" x={SIDE} y={H - 8}>
+            {shortDate(points[0].createdAt)}
+          </text>
+        )}
+        <text className="ribbon-axis" x={points.length > 1 ? W - SIDE : W / 2} y={H - 8} textAnchor={points.length > 1 ? 'end' : 'middle'}>
           {shortDate(newest.createdAt)}
         </text>
       </svg>

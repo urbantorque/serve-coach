@@ -1,7 +1,7 @@
 import FramePair from './FramePair'
 import { Icon } from './primitives'
 import { uncalibratedLine } from './statusLabels'
-import { useShareState } from './useShareState'
+import { FAILED_LINE, useShareState } from './useShareState'
 import { readoutOf } from '../lib/analysis/anatomy'
 import { STEADY_ENOUGH } from '../lib/analysis/cardNoise'
 import {
@@ -347,7 +347,7 @@ export default function ConsistencyPanel({ consistency: c, onDismiss, pair, crea
         aria-live="polite"
       >
         <Icon name={sharing === 'done' ? 'check' : 'share'} size={17} />
-        {sharing === 'working' ? 'Preparing…' : sharing === 'done' ? 'Saved' : 'Share these results'}
+        {sharing === 'working' ? 'Preparing…' : sharing === 'done' ? 'Saved' : sharing === 'failed' ? FAILED_LINE : 'Share these results'}
       </button>
 
       <button className="btn btn--ghost btn--full" onClick={onDismiss}>

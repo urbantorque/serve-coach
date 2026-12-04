@@ -1,23 +1,27 @@
 /**
  * The picture a refused clip shows, by why it was refused (Mirror M2.2).
  *
- * Only where the reason is the camera: where it stood, or what it had in the
- * picture. A picture of the fix settles those before the words are read. A
- * clip too short or too blurred is fixed by slow motion and light, which no
- * honest picture shows, so it keeps its words alone. Every reason is decided
- * here, a picture or none, and the type will not let a new one go undecided.
+ * Where the reason is the camera, where it stood or what it had in the
+ * picture, the fix is drawn: the placement or the framing. A clip too short
+ * or too blurred is fixed by slow motion and light (Summit S1.7). No honest
+ * picture shows the player's own clip sharper, but one does show why: the
+ * racket's path as a camera catches it, a few heads or smeared ones against
+ * many sharp ones. Every reason is decided here, and the type will not let a
+ * new one go undecided.
  */
 import type { RejectReason } from './analysis/triage'
 
-export type RefusalPicture = 'placement' | 'framing'
+export type RefusalPicture = 'placement' | 'framing' | 'frames' | 'blur'
 
 export const REFUSAL_PICTURE: Record<RejectReason, RefusalPicture | null> = {
   // "Keep your whole body in frame... from your feet to the racket at the top."
   body_not_visible: 'framing',
   // "Rest the phone on something steady... to your side."
   camera_unusable: 'placement',
-  too_few_frames: null,
-  too_blurry: null,
+  // "A normal clip only catches it two or three times... Film in slow motion."
+  too_few_frames: 'frames',
+  // "Film in brighter light... Slow motion fixes it too."
+  too_blurry: 'blur',
 }
 
 /**

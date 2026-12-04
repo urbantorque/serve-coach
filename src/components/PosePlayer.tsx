@@ -18,7 +18,7 @@ import { LOOK_FOR, momentMark } from '../lib/lookFor'
 import { STUDIO_KEYS, STUDIO_SHORTCUTS, useStudio } from './useStudio'
 import { StudioMarks, StudioRow } from './Studio'
 import type { StudioMark } from '../lib/storage/db'
-import { canRecordClip, exportStill, recordStudioClip } from '../lib/studioStill'
+import { exportStill, recordStudioClip } from '../lib/studioStill'
 
 interface Props {
   /** A moment chosen on this player's own chips, for the page to follow (Teach T2.6). */
@@ -73,22 +73,20 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
   const [skeletonOn, setSkeletonOn] = useState(true)
   const [cursor, setCursor] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
-  const [recording, setRecording] = useState(false)
-  /** The serve's window, played from its start and recorded with the lines and marks (W6.5). */
+  /** The serve's window, played from its start and recorded with the lines and marks (W6.5): false when nothing was saved. */
   const saveClip = async () => {
     const v = videoRef.current
-    if (!v || recording) return
-    setRecording(true)
+    if (!v) return false
     v.pause()
     v.currentTime = win.start
     await new Promise((r) => v.addEventListener('seeked', r, { once: true }))
     const maxMs = ((win.end - win.start) / speed) * 1000 + 3000
-    await recordStudioClip(v, canvasRef.current, marks, aspect, win.end, analysis.createdAt, () => {
+    const saved = await recordStudioClip(v, canvasRef.current, marks, aspect, win.end, analysis.createdAt, () => {
       void v.play()
       setPlaying(true)
     }, maxMs).catch(() => false)
     setPlaying(false)
-    setRecording(false)
+    return saved
   }
   // The best serve's body over this one (W6.3): full, half, faint or off.
   const [ghostAt, setGhostAt] = useState(0)
@@ -856,30 +854,18 @@ export default function PosePlayer({ videoUrl, analysis, seek, paired, tools = f
         }
         tools={
           studio.on && (
-          <StudioRow
-          studio={studio}
-          before={paired && (
-            <button className="watch-lines" onClick={nextGhost} aria-label={`Your best serve drawn ${GHOST_STEPS[ghostAt].label}. Change it.`} title="Change how strongly your best serve is drawn under this one">
-              Best: {GHOST_STEPS[ghostAt].label}
-            </button>
-          )}
-          after={
-            <>
-              <button
-                className="watch-lines"
-                onClick={() => videoRef.current && void exportStill(videoRef.current, canvasRef.current, marks, aspect, analysis.createdAt)}
-                title="Save this frame as a picture, with your lines on it"
-              >
-                Save still
-              </button>
-              {canRecordClip() && (
-                <button className="watch-lines" onClick={() => void saveClip()} disabled={recording} aria-busy={recording} title="Save the clip as a video, with your lines on it">
-                  {recording ? 'Saving the clip' : 'Save clip'}
-                </button>
-              )}
-            </>
-          }
-          />
+            <StudioRow
+              studio={studio}
+              before={
+                paired && (
+                  <button className="watch-lines" onClick={nextGhost} aria-label={`Your best serve drawn ${GHOST_STEPS[ghostAt].label}. Change it.`} title="Change how strongly your best serve is drawn under this one">
+                    Best: {GHOST_STEPS[ghostAt].label}
+                  </button>
+                )
+              }
+              still={async () => Boolean(videoRef.current && (await exportStill(videoRef.current, canvasRef.current, marks, aspect, analysis.createdAt)))}
+              clip={saveClip}
+            />
           )
         }
       />

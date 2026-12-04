@@ -441,3 +441,56 @@
   overflow-wrap: anywhere;
   color: var(--fg-faint);
 }
+
+/* ------------------------------------------------------- a refused clip (S1.7)
+   Its own screen: the fix drawn first, then why, then the one action. In the
+   entry sheet because the report's split sheets are at their budget. */
+
+.refusal {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* Clear of the report's floating top bar, which the picture used to run under. */
+  margin-top: 48px;
+}
+
+.refusal-picture {
+  margin: 0;
+}
+
+.refusal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.refusal-label {
+  color: var(--fair);
+}
+
+.refusal-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--fg);
+}
+
+.refusal-note {
+  font-size: 15px;
+  line-height: 1.42;
+  color: var(--fg-muted);
+}
+
+/* An example chart on an empty Progress (S1.7): drawn as a ghost in grey,
+   so at a glance it reads as a shape to come, not a player's own scores. */
+.ribbon--example svg {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/* An info page's contents (S1.7): only on a laptop, held beside a long page. */
+.info-toc {
+  display: none;
+}

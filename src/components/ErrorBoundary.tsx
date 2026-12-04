@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { clearSessions, safely } from '../lib/storage/db'
 import { deviceNoun } from '../lib/device'
+import { isChunkFailure } from '../lib/chunkFailure'
 
 interface Props {
   children: ReactNode
@@ -38,12 +39,27 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    // A screen that couldn't be fetched is the network's, not a fault in the app (S1.7).
+    if (isChunkFailure(error)) return console.warn('Serve Coach could not fetch a screen:', error.message)
     // No telemetry to send it to — the app has no server — so leave it in the
     // console where it is at least findable.
     console.error('Serve Coach hit an unrecoverable render error:', error, info.componentStack)
   }
 
   private reset = () => window.location.reload()
+
+  /** A screen that couldn't be fetched with no signal is fetched again once the signal is back (S1.7). */
+  private back = () => {
+    if (this.state.error && isChunkFailure(this.state.error)) this.reset()
+  }
+
+  componentDidMount() {
+    window.addEventListener('online', this.back)
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('online', this.back)
+  }
 
   private saveBackup = async () => {
     this.setState({ backup: 'saving' })
@@ -65,6 +81,8 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (!this.state.error) return this.props.children
+    if (isChunkFailure(this.state.error))
+      return <OfflineScreen online={navigator.onLine !== false} onRetry={this.reset} onToday={() => window.location.assign('/')} />
     return (
       <CrashScreen
         message={this.state.error.message}
@@ -138,6 +156,41 @@ export function CrashScreen(p: {
             )}
             <p className="problem-detail">{p.message}</p>
           </details>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * A part of the app that couldn't be fetched (Summit S1.7), its own screen
+ * rather than the crash screen: with no signal, a screen loaded on first use
+ * that hasn't been yet; online, one a newer version replaced. Either way the
+ * serves are safe, and it says so. With no signal it carries on by itself
+ * when the signal is back (`ErrorBoundary` listens for it).
+ */
+export function OfflineScreen({ online, onRetry, onToday }: { online: boolean; onRetry: () => void; onToday: () => void }) {
+  return (
+    <div className="shell">
+      <div className="screen problem" data-screen="offline">
+        <div className="problem-text">
+          <span className="next-label problem-kicker">{online ? 'It didn’t load' : 'No signal'}</span>
+          <h1 className="t-display">{online ? 'This part of the app didn’t load' : 'This part needs a signal the first time'}</h1>
+          <p>
+            {online
+              ? `A newer version may have replaced it. Your serves are safe on this ${deviceNoun()}, and reloading fetches it.`
+              : `It isn’t saved on this ${deviceNoun()} yet. Your serves are safe, and I’ll carry on when the signal is back.`}
+          </p>
+        </div>
+        <div className="problem-actions">
+          <button className="btn btn--primary btn--big btn--full" onClick={onRetry}>
+            Try again
+          </button>
+          <p className="problem-also">
+            <button type="button" className="link-btn" onClick={onToday}>
+              Back to Today
+            </button>
+          </p>
         </div>
       </div>
     </div>

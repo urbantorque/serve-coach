@@ -136,7 +136,7 @@ check('the home screen says each one, with the action that answers it', () => {
         onShowProgress: noop,
         onShowExample: noop,
         nudge,
-        onExportBackup: noop,
+        onExportBackup: async () => true,
         onQuietMove: noop,
       }),
     )

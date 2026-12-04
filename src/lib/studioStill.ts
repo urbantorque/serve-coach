@@ -16,18 +16,20 @@ export async function exportStill(
   marks: readonly StudioMark[],
   aspect: number,
   filedAt: number,
-): Promise<void> {
+): Promise<boolean> {
   const h = video.videoHeight
   const w = Math.round(h * aspect)
-  if (!w || !h) return
+  if (!w || !h) return false
   const out = document.createElement('canvas')
   out.width = w
   out.height = h
   const ctx = out.getContext('2d')
-  if (!ctx) return
+  if (!ctx) return false
   paintFrame(ctx, video, lines, marks, aspect, w, h)
   const blob = await new Promise<Blob | null>((done) => out.toBlob(done, 'image/png'))
-  if (blob) save(blob, `serve-${new Date(filedAt).toISOString().slice(0, 10)}.png`)
+  if (!blob) return false
+  save(blob, `serve-${new Date(filedAt).toISOString().slice(0, 10)}.png`)
+  return true
 }
 
 /** One frame as the studio shows it: the video, the body lines over it, and every mark with its read-out. */

@@ -83,7 +83,8 @@ export default function StoragePanel({ count, onImported }: Props) {
       )
       onImported()
     } catch (err) {
-      setOutcome((err as Error).message)
+      // The file's own refusal says what to do; anything else is the store's, in words that aren't (S1.7).
+      setOutcome((err as Error)?.name === 'BackupRefused' ? (err as Error).message : 'The import didn’t work. Try the file again.')
     }
     setBusy(null)
   }
@@ -167,7 +168,11 @@ export default function StoragePanel({ count, onImported }: Props) {
         />
       </div>
 
-      {outcome && <p className="storage-outcome">{outcome}</p>}
+      {outcome && (
+        <p className="storage-outcome" role="status">
+          {outcome}
+        </p>
+      )}
 
       <p className="sheet-note">
         To move it to a new phone, send the file to yourself by email or AirDrop. Then tap Import from a file there.

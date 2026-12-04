@@ -440,9 +440,6 @@
 }
 
 /* Only on a laptop (wide.css): the model serve as one picture beside the words. */
-.progress-empty-stage {
-  display: none;
-}
 
 /* ============================================================================
    Progress at a glance (L4.9)
