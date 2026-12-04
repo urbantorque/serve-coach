@@ -492,7 +492,83 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     `states.test.ts` holds it in 7 checks, `pictures.test.ts` the refused
     screen for every reason. Entry 126.51 kB gzip, entry sheet 9.89, split
     sheets 19.90. App.tsx 1198 lines.
-- [ ] **S1.8 Readable by everyone.**
+- [x] **S1.8 Readable by everyone.**
+
+  - **Type in rem.** All 382 font sizes in the stylesheets, the three type
+    tokens and the inline ones in the tab bar and first-run top bar now use
+    rem, 16 px to the rem. At the default nothing moves; at 200% every line
+    is twice its size. Wave 0 measured the heading at 33 px with the root at
+    200%; it is now 66. Labels drawn in pictures are the one exception. That
+    is the 7 rules that set a `fill`, and `svg` itself, which pictures without
+    a rule of their own inherit from. They stay in the picture's units and
+    scale with the picture: grown with the text, the toss map's and the
+    diagrams' labels ran out of their frames. DESIGN.md says so under "Type".
+    `wordsInChrome.test.ts` fails on any other px size. It reads rem back as
+    px for the 14 and 15 px floors. The coach's page is in rem too.
+  - **Room to grow.** What the 200% pass cut or pushed sideways, and the fix:
+    - The landing's read sat on the picture's open side at a fixed height.
+      From 125% text it runs down the picture instead, and the stage grows
+      to hold it. This uses a container query in rem, since rem follows the
+      text size there and a media query's does not.
+    - Today's header wraps.
+    - The tab bar's side padding shrinks as the text grows.
+    - The film button grows with its word, on the phone and on the rail.
+    - The laptop rail widens in rem.
+    - Serve cards are sized in rem.
+    - Segmented choices wrap, with a rem radius that keeps one row a pill.
+    - Milestones, the court's speed and score, the serves strip, the serve
+      tags and the player's controls all wrap.
+    - Today's numbers and Progress's record tiles fit as many across as the
+      text allows.
+    - The coach's table lost its Area column: each area now heads its own
+      rows, and the table stacks into labelled lines when it can't fit.
+  - **The tour was blind to sideways scroll on a phone.** It compared the
+    page with the window. On a phone, a page wider than the screen widens the
+    window and zooms out, so the two always agreed. Wave 0's "no sideways
+    scroll at 320 px" never held, and at 200% the zoom-out pushed the tab bar
+    below the fold, failing four shots. It now compares the page with its
+    own width. A saved picture opened in the browser's own viewer is not
+    counted.
+  - **Focus moves to each screen's heading** (`lib/screenFocus.ts`). One
+    watcher, installed in `main.tsx`, waits for a new `.screen`, including
+    one that loads lazily after the tap. It focuses that screen's h1 without
+    scrolling, and the h1 is a script-only stop with no ring. Nothing moves
+    until the player has touched or typed. A sheet, a field, or a control on
+    the same screen keeps its focus. Checked by hand:
+    - the Progress tab put focus on "Progress";
+    - Enter on "Show me the numbers anyway" put it on the report's headline;
+    - Tab from a heading went to the screen's first control;
+    - a first load and an open sheet kept theirs.
+  - **`a11y.test.ts` covers every screen**: 17 renders, against 6 before.
+    - New: a serve being read, the refused report, the refused and on-court
+      glance, an empty Progress, a practice set at each of four stages, the
+      crash screen and the no-signal screen.
+    - Each has one heading, and every file that draws a `.screen` (16 roots,
+      the info pages and the app's own error included) draws an h1 with it.
+    - The focus rule is tested on its own: from the page, from a tab, and
+      kept by a sheet, a field and a control already on the screen.
+  - **The passes, all at phone size.**
+
+    | Pass | Shots | Sideways | Clipped |
+    |---|---|---|---|
+    | `s1-large`, 200% | 42 | 0 | 0 |
+    | `s1-narrow`, 320 px | 42 | 0 | 0 |
+    | `s1-reduced`, reduced motion | 42 | 0 | 0 |
+
+    The only console errors are the crash screen's own and the offline
+    shot's deliberate failed fetch. On a laptop at 200%, Today was checked by
+    hand: the rail fits its words and nothing scrolls sideways.
+  - **Budgets.**
+    - Lazy sheets: rem costs bytes, and they went to 20.06 kB gzip against
+      20. They are back at 19.98 without moving a screen's styles:
+      - the report's headline rule, a copy of `.t-display`, became the class;
+      - its keyframes, a copy of `rise`, became `rise`;
+      - three rules it repeated from the entry sheets were merged into them;
+      - one dead rule went.
+    - Entry chunk 126.91 kB gzip (126.51). The 0.4 is the focus watcher.
+    - Entry sheet 10.07 (9.89). App.tsx 1198 lines.
+    - The lint warning S1.7 left in `ProgressCharts.tsx` went with
+      `exampleSeason`, which moved to `lib/exampleSeason.ts`.
 - [ ] **S1.9 On court at 27 px.**
 
 ## Wave 2: coaching a player can see

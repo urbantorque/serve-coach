@@ -23,7 +23,7 @@
 }
 
 .speed strong {
-  font-size: 34px;
+  font-size: 2.125rem;
   font-weight: var(--wt-title);
   color: var(--fg);
 }
@@ -40,7 +40,7 @@
 }
 
 .speed-range {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* ============================================================================
@@ -118,12 +118,12 @@
 }
 
 .speed-tag strong {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: var(--wt-title);
   line-height: 1.1;
 }
 
 .speed-tag span {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--fg);
 }

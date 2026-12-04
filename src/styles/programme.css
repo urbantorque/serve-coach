@@ -35,7 +35,7 @@
   align-items: baseline;
   gap: 10px;
   padding: 11px 0;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.34;
   color: var(--fg-muted);
 }
@@ -71,7 +71,7 @@
 }
 
 .session-block-min {
-  font-size: 28px;
+  font-size: 1.75rem;
   font-stretch: var(--wd-number);
   font-weight: 700;
   line-height: 1;
@@ -84,7 +84,7 @@
 
 /* Minutes, said as minutes: a bare "13" read as a score (E1.2). */
 .session-block-unit {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-stretch: normal;
   font-weight: 600;
   color: var(--fg-muted);
@@ -116,13 +116,13 @@
 .programme-why,
 .programme-pace,
 .programme-note {
-  font-size: 15.5px;
+  font-size: 0.96875rem;
   line-height: 1.4;
   color: var(--fg-muted);
 }
 
 .programme-why {
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: var(--fg);
 }
 
@@ -178,13 +178,13 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.38;
   color: var(--fg-muted);
 }
 
 .programme-week-text strong {
-  font-size: 16.5px;
+  font-size: 1.03125rem;
   font-weight: 620;
   color: var(--fg);
 }
@@ -194,7 +194,7 @@
 }
 
 .programme-week-label {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -220,12 +220,12 @@
 
 .programme-goal strong {
   display: block;
-  font-size: 15.5px;
+  font-size: 0.96875rem;
   font-weight: 620;
   color: var(--fg);
 }
 
 .programme-goal span span {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--fg-muted);
 }

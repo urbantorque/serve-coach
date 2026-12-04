@@ -27,19 +27,19 @@
   border-radius: 50%;
   background: var(--lime-glow);
   color: var(--lime);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   flex: none;
 }
 
 .guide-list h3 {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 620;
   margin-bottom: 5px;
 }
 
 .guide-list p {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.62;
   color: var(--fg-muted);
 }
@@ -52,7 +52,7 @@
 }
 
 .guide-avoid h3 {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--fg-faint);
   margin-bottom: 10px;
@@ -61,7 +61,7 @@
 .guide-avoid li {
   position: relative;
   padding-left: 16px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.7;
   color: var(--fg-muted);
 }
@@ -78,7 +78,7 @@
 }
 
 .guide-note {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.62;
   color: var(--fg-faint);
 }
@@ -117,7 +117,7 @@
   min-height: 48px;
   list-style: none;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: var(--wt-key);
   color: var(--fg);
 }

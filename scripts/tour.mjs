@@ -488,7 +488,10 @@ function measure() {
     underFloor: [...small].slice(0, 12),
     underCourt: [...court].slice(0, 16),
     bareSpeeds: bareSpeeds.slice(0, 8),
-    sideways: doc.scrollWidth > innerWidth + 1,
+    // Against the page's own width, not the window's: on a phone, a page wider than
+    // the screen widens the window to fit and zooms out, so the two agree (S1.8).
+    // A saved picture opened on its own is the browser's viewer, not a screen.
+    sideways: !document.contentType.startsWith('image/') && doc.scrollWidth > doc.clientWidth + 1,
     widthUse: +span.toFixed(2),
     // Every word the screen shows, top to bottom (Voice V0.3), so a set can be read and scored line by line.
     text: layer.innerText.replace(/\n{3,}/g, '\n\n').trim().slice(0, 12000),

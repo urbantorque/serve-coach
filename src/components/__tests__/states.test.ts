@@ -120,10 +120,12 @@ check('the landing’s download says there’s no signal, and offers no download
 
 heading('Wave 0’s findings for this item (S1.7)')
 
-check('the coach’s page sets nothing under 14 px', () => {
-  const sizes = [...src('lib/share/coachReport.ts').matchAll(/font(?:-size)?:\s*(\d+)px/g)].map((m) => Number(m[1]))
+check('the coach’s page sets nothing under 14 px, in rem so the coach’s own text size reaches it (S1.8)', () => {
+  const page = src('lib/share/coachReport.ts')
+  const sizes = [...page.matchAll(/font(?:-size)?:\s*([\d.]+)rem/g)].map((m) => Number(m[1]) * 16)
   note(`sizes ${[...new Set(sizes)].sort((a, b) => a - b).join(', ')} px`)
   assert(sizes.length > 3 && sizes.every((s) => s >= 14), `under 14 px: ${sizes.filter((s) => s < 14).join(', ')}`)
+  assert(!/font(?:-size)?:\s*[\d.]+px/.test(page), 'a size on the coach’s page is still in px')
 })
 
 check('the privacy page asks for questions only where there is an address to send them', () => {

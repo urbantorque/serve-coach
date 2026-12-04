@@ -48,15 +48,9 @@
   /* Film first, at the top of the rail, where a pointer starts. */
   .tab-film {
     order: -1;
-    width: 56px;
-    height: 56px;
+    width: calc(40px + 1rem);
+    height: calc(40px + 1rem);
     margin: 0 0 18px;
-  }
-
-  .tab-film-ring {
-    inset: -3px;
-    width: 62px;
-    height: 62px;
   }
 
   .tab {
@@ -309,7 +303,7 @@
      width; and two warnings sit side by side, so the fix and the action reach
      the first screen of a laptop under them (N7.6). */
   .report .hero-stage--panel .t-score {
-    font-size: 96px;
+    font-size: 6rem;
   }
 
   .report > .injuries {
@@ -548,7 +542,7 @@
 
   .glance-figure figcaption {
     padding-top: 10px;
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 600;
     color: var(--fg-muted);
   }
@@ -581,13 +575,13 @@
 
   .info-toc-label {
     margin-bottom: 4px;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: var(--fg-faint);
   }
 
   .info-toc a {
     padding: 6px 0;
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1.35;
     color: var(--fg-muted);
     text-decoration: none;

@@ -42,11 +42,17 @@ export function coachReportHtml(
   const own = context && context.usual.length > 0
   const when = new Date(analysis.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
   const safeStills = stills.filter((s) => /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.src))
+  // Each area heads its own rows (Summit S1.8): as a column of its own it
+  // repeated on every row and pushed the verdicts off a narrow phone.
   const rows = analysis.fundamentals
-    .flatMap((f) => f.metrics.map((m) => ({ area: f.label, m })))
+    .filter((f) => f.metrics.length > 0)
     .map(
-      ({ area, m }) =>
-        `<tr><td>${esc(area)}</td><td>${esc(m.label)}</td><td>${esc(m.display)}</td><td>${esc(m.target)}</td><td>${esc(m.status)}</td></tr>`,
+      (f) =>
+        `<tbody><tr><th colspan="4" scope="rowgroup">${esc(f.label)}</th></tr>` +
+        f.metrics
+          .map((m) => `<tr><td>${esc(m.label)}</td><td data-label="Reading">${esc(m.display)}</td><td data-label="Band">${esc(m.target)}</td><td data-label="Verdict">${esc(m.status)}</td></tr>`)
+          .join('') +
+        '</tbody>',
     )
     .join('')
   const faults = plan
@@ -64,12 +70,13 @@ export function coachReportHtml(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serve report, ${esc(when)}</title>
 <style>
-body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0 auto;max-width:760px;padding:24px 16px;color:#111;background:#fff}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}h3{font-size:15px;margin:0 0 4px}
+body{font:0.9375rem/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0 auto;max-width:760px;padding:24px 16px;color:#111;background:#fff}
+h1{font-size:1.375rem;margin:0 0 4px}h2{font-size:1rem;margin:28px 0 8px}h3{font-size:0.9375rem;margin:0 0 4px}
 .meta{color:#555;margin:0 0 16px}ol{padding-left:0;list-style:none}li{margin:0 0 14px}.drill{color:#333}
 .stills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}figure{margin:0}img{width:100%;background:#0f1218;border-radius:6px}
-figcaption{font-size:14px;color:#555}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #ddd}
-.foot{color:#666;font-size:14px;margin-top:24px}.notes{list-style:disc;padding-left:18px}.notes li{margin:0 0 6px}
+figcaption{font-size:0.875rem;color:#555}table{width:100%;border-collapse:collapse;font-size:0.875rem}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #ddd}tbody th{padding-top:16px;font-size:0.9375rem}
+.foot{color:#666;font-size:0.875rem;margin-top:24px}
+body{container-type:inline-size}@container (width < 18rem){thead{display:none}tbody tr,td{display:block}tbody tr{padding:8px 0;border-bottom:1px solid #ddd}td{border:0;padding:2px 4px}td:first-child{font-weight:600}td[data-label]::before{content:attr(data-label) ": ";color:#555}}.notes{list-style:disc;padding-left:18px}.notes li{margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -82,7 +89,7 @@ ${context?.marks?.length ? `<h2>What the player drew on it</h2><ul class="notes"
 <ol>${faults || '<li>Nothing stood out on this serve.</li>'}</ol>
 ${pics ? `<h2>Six moments, as the tracked body</h2><div class="stills">${pics}</div>` : ''}
 <h2>Every measurement, against its band</h2>
-<table><thead><tr><th>Area</th><th>Measurement</th><th>Reading</th><th>Band</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table>
+<table><thead><tr><th>Measurement</th><th>Reading</th><th>Band</th><th>Verdict</th></tr></thead>${rows}</table>
 <h2>What this can’t see</h2>
 <ul class="notes">${lines(CANNOT_SEE)}</ul>
 <p class="foot">Measured on the player’s phone by Serve Coach from one filmed serve. The video wasn’t sent; this page holds no script and loads nothing.</p>

@@ -1056,7 +1056,7 @@ export default function Report({
             </p>
           )}
           <span className="t-overline hero-kicker">Work on this next</span>
-          <h1 data-first="fix">{first.title}</h1>
+          <h1 className="t-display" data-first="fix">{first.title}</h1>
           {/*
            * The fix, laid out as see it, feel it, drill it, check it (Summit S1.2): what your
            * video shows, here and on the picture; the one feel; the step, on its ladder; and how

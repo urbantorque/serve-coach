@@ -75,7 +75,7 @@
   min-width: 76px;
   min-height: 56px;
   justify-content: center;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--fg);
 }
@@ -254,7 +254,7 @@
 
 /* Read from the baseline (Q7): 18px, up from 16. */
 .framer-cue {
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: var(--lh-snug);
   color: var(--fg);
 }
@@ -273,7 +273,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: var(--lh-snug);
   color: var(--fg);
 }
@@ -290,7 +290,7 @@
    things the camera could not read. */
 
 .framer-foot {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.62;
   color: var(--fg-muted);
 }
@@ -299,7 +299,7 @@
    text and a taller press than the 12px pills the rest of the app uses. */
 .film .seg-item,
 .film .chip--toggle {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .film .seg-item {
@@ -325,6 +325,8 @@
 .court-numbers {
   min-width: 0;
   display: flex;
+  /* With large text the score goes under the speed (S1.8). */
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
@@ -332,7 +334,7 @@
 }
 
 .court-readout-figure {
-  font-size: clamp(84px, 34cqw, 240px);
+  font-size: clamp(5.25rem, 34cqw, 15rem);
   font-stretch: var(--wd-number);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -362,14 +364,14 @@
 }
 
 .court-readout-note {
-  font-size: 15.5px;
+  font-size: 0.96875rem;
   line-height: 1.32;
   color: var(--fg-muted);
 }
 
 .court-readout-line {
   margin-top: 8px;
-  font-size: clamp(27px, 7.8cqw, 44px);
+  font-size: clamp(1.6875rem, 7.8cqw, 2.75rem);
   font-stretch: var(--wd-head);
   font-weight: 720;
   letter-spacing: -0.012em;
@@ -385,7 +387,7 @@
    still readable from the fence. */
 .court-readout-move {
   margin-top: 6px;
-  font-size: clamp(19px, 5.2cqw, 27px);
+  font-size: clamp(1.1875rem, 5.2cqw, 1.6875rem);
   font-weight: 560;
   line-height: 1.22;
   color: var(--fg);
@@ -404,7 +406,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: var(--wt-key);
   color: var(--fg);
 }
@@ -435,6 +437,6 @@
   flex-direction: column;
   gap: 8px;
   list-style: decimal inside;
-  font-size: 16.5px;
+  font-size: 1.03125rem;
   line-height: 1.34;
 }

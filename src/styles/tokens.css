@@ -182,20 +182,23 @@
   --measure: 46ch;
 
   /*
-   * The type floor (DESIGN.md, "Type"). Stylesheets write these sizes in px so
-   * `wordsInChrome.test.ts` can read them; these name the three steps for
-   * anything set from script or a new rule.
+   * The type floor (DESIGN.md, "Type"). Every font size is set in rem, 16 px
+   * to the rem, so a player's own text size in the browser reaches every line
+   * (Summit S1.8): at the default it is the px DESIGN.md names, at 200% twice
+   * that. `wordsInChrome.test.ts` reads them back in px. These name the three
+   * steps for anything set from script or a new rule.
    */
-  --fs-meta: 14px;
-  --fs-label: 15px;
-  --fs-body: 16px;
+  --fs-meta: 0.875rem;
+  --fs-label: 0.9375rem;
+  --fs-body: 1rem;
 
   /* --- layout ------------------------------------------------------------- */
   /* The phone column. On a laptop the screens lay out inside --wide instead. */
   --shell: 560px;
   --wide: 1280px;
   /* The laptop's side rail, and the right-hand pane of a two-pane screen. */
-  --rail: 84px;
+  /* Wider as the text grows, so the rail's words still fit it (S1.8). */
+  --rail: max(84px, 5.25rem);
   --aside: 420px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -226,7 +229,7 @@ body,
 
 body {
   font-family: var(--font);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
   color: var(--fg);
   background: var(--ink);
@@ -324,6 +327,19 @@ ol {
   border-radius: var(--r-xs);
 }
 
+/* Words drawn in a picture are in the picture's own units, and scale with it,
+   not with the reader's text size (S1.8): grown with the text alone, a label
+   ran out of its frame. A label's own rule (one that sets its fill) sizes it. */
+svg {
+  font-size: 16px;
+}
+
+/* A screen's heading takes focus as the screen arrives (S1.8), so a screen
+   reader starts there. It is not a control, so it draws no ring. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
 ::selection {
   background: var(--lime);
   color: var(--lime-ink);
@@ -354,7 +370,7 @@ ol {
 
 /* The one big number on a screen: tall, condensed, a scoreboard's. */
 .t-score {
-  font-size: clamp(104px, 33vw, 136px);
+  font-size: clamp(6.5rem, 33vw, 8.5rem);
   font-stretch: var(--wd-number);
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -364,7 +380,7 @@ ol {
 
 /* A number beside it, or leading a row. */
 .t-figure {
-  font-size: 40px;
+  font-size: 2.5rem;
   font-stretch: var(--wd-number);
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -374,7 +390,7 @@ ol {
 
 /* A screen's headline: wide, and in sentence case. */
 .t-display {
-  font-size: clamp(27px, 8vw, 33px);
+  font-size: clamp(1.6875rem, 8vw, 2.0625rem);
   font-stretch: var(--wd-head);
   font-weight: 700;
   letter-spacing: -0.012em;
@@ -383,7 +399,7 @@ ol {
 }
 
 .t-headline {
-  font-size: clamp(21px, 5.8vw, 24px);
+  font-size: clamp(1.3125rem, 5.8vw, 1.5rem);
   font-stretch: 106%;
   font-weight: 680;
   letter-spacing: -0.008em;
@@ -392,7 +408,7 @@ ol {
 }
 
 .t-subhead {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: var(--wt-key);
   letter-spacing: -0.004em;
   line-height: var(--lh-tight);
@@ -404,7 +420,7 @@ ol {
  * to read. A label is sentence case at a size a player can read.
  */
 .t-overline {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.25;

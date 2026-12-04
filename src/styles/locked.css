@@ -17,20 +17,20 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
   color: var(--lime);
 }
 
 .locked-title {
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 680;
   letter-spacing: -0.015em;
   color: var(--fg);
 }
 
 .locked-line {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: var(--lh-copy);
   color: var(--fg-muted);
 }
@@ -43,7 +43,7 @@
   padding: 14px 16px;
   border-radius: var(--r-md);
   background: var(--ink-2);
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--fg-muted);
 }
 

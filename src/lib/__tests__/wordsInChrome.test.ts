@@ -101,13 +101,41 @@ check('no string in a component says we, our or us', () => {
 
 heading('Nothing a player reads under 14px (DESIGN.md, the floor)')
 
+/**
+ * A font size as px at the browser's default text size. Sizes are set in rem
+ * (S1.8), 16 px to the rem; in a clamp, its first, smallest value.
+ */
+const px = (value: string | undefined): number => {
+  const m = /([\d.]+)(rem|px)/.exec(value ?? '')
+  return m ? Number(m[1]) * (m[2] === 'rem' ? 16 : 1) : NaN
+}
+
+check('every font size in every stylesheet is in rem, so the browser’s text size reaches it (S1.8)', () => {
+  // A label drawn in a picture (a rule that sets its `fill`) is sized in the
+  // picture's own units and scales with the picture: grown with the text
+  // alone, it ran out of the picture's frame.
+  const fixed: string[] = []
+  let pictured = 0
+  for (const file of filesUnder(path.join(process.cwd(), 'src'), '.css')) {
+    const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const px = /(?:font-size|--fs-[a-z]+):[^;}]*\dpx/.exec(body)
+      if (!px) continue
+      if (/\bfill:/.test(body) || sel.trim() === 'svg') pictured++
+      else fixed.push(`${file.split(/[\\/]/).pop()}: ${sel.trim()} ${px[0]}`)
+    }
+  }
+  note(`${pictured} picture labels in px, scaled with their pictures`)
+  assert(fixed.length === 0, `set in px, which a player’s text size can’t move:\n    ${fixed.join('\n    ')}`)
+})
+
 check('every font size in every stylesheet is at least 14px', () => {
   const small: string[] = []
   const files = filesUnder(path.join(process.cwd(), 'src'), '.css')
   for (const file of files) {
     const css = fs.readFileSync(file, 'utf8')
-    for (const m of css.matchAll(/font-size:\s*([\d.]+)px/g)) {
-      if (Number(m[1]) < 14) small.push(`${file.split(/[\\/]/).pop()}: ${m[0]}`)
+    for (const m of css.matchAll(/font-size:\s*([^;}\n]+)/g)) {
+      if (px(m[1]) < 14) small.push(`${file.split(/[\\/]/).pop()}: ${m[0]}`)
     }
   }
   note(`${files.length} stylesheets read`)
@@ -129,7 +157,7 @@ check('no stylesheet sets words in capitals, and a chip or a tag reads at 15px (
   const controls = fs.readFileSync(path.join(process.cwd(), 'src', 'styles', 'controls.css'), 'utf8')
   for (const name of ['chip', 'tag']) {
     const rule = new RegExp(`(^|\\n)\\.${name} \\{([^}]*)\\}`).exec(controls)?.[2] ?? ''
-    const size = Number(/font-size:\s*([\d.]+)px/.exec(rule)?.[1])
+    const size = px(/font-size:\s*([^;}\n]+)/.exec(rule)?.[1])
     assert(size >= 15, `.${name} reads at ${size}px`)
   }
 })
@@ -141,7 +169,7 @@ check('the labels that carry meaning are 15px and in the readable grey, not the 
     '.t-overline': 'tokens.css',
     '.block-title': 'blocks.css',
     '.judged-lead': 'depth.css',
-    '.now-label': 'report.css',
+    '.now-label': 'today.css',
     '.serve-tags-lead': 'report.css',
     '.drill-kicker': 'fundamentals.css',
     // The court's own (Q7): what a player reads and touches from the baseline.
@@ -154,7 +182,7 @@ check('the labels that carry meaning are 15px and in the readable grey, not the 
     const i = css.indexOf(sel + ' {')
     assert(i >= 0, `${sel} not found in ${file}`)
     const body = css.slice(i, css.indexOf('}', i))
-    const size = Number(/font-size:\s*([\d.]+)px/.exec(body)?.[1])
+    const size = px(/font-size:\s*([^;}\n]+)/.exec(body)?.[1])
     assert(size >= 15, `${sel} is ${size}px`)
     assert(!/--fg-faint/.test(body), `${sel} is still in the faint grey`)
   }

@@ -19,7 +19,8 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  width: 148px;
+  /* In rem, so the card widens with the text and its lines still fit (S1.8). */
+  width: 9.25rem;
   overflow: hidden;
   border-radius: var(--r-lg);
   background: var(--panel);
@@ -60,7 +61,7 @@
 }
 
 .serve-card-title {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 620;
   line-height: 1.22;
   color: var(--fg);
@@ -78,12 +79,12 @@
   display: flex;
   align-items: baseline;
   gap: 7px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--fg-muted);
 }
 
 .serve-card-meta strong {
-  font-size: 22px;
+  font-size: 1.375rem;
   font-stretch: var(--wd-number);
   font-weight: 700;
   color: var(--fg);
@@ -93,8 +94,8 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  width: 112px;
-  font-size: 15px;
+  width: 7rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--fg-muted);
   text-align: center;

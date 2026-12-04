@@ -78,8 +78,10 @@
   width: fit-content;
 }
 
-/* A video the page needs playing but nobody needs to see. */
-.offscreen-probe {
+/* A video the page needs playing but nobody needs to see; the report's clip
+   is read from the same way, its canvas being what is on screen. */
+.offscreen-probe,
+.stage-video {
   position: absolute;
   width: 2px;
   height: 2px;

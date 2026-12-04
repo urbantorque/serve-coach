@@ -23,7 +23,7 @@
 }
 
 .info-lede {
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: var(--lh-copy);
   color: var(--fg-muted);
   max-width: var(--measure);
@@ -39,7 +39,7 @@
 .info-nav a {
   padding: 8px 14px;
   border-radius: var(--r-pill);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--fg-muted);
   text-decoration: none;
@@ -79,7 +79,7 @@
 
 .info-section p,
 .info-list li {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: var(--lh-copy);
   color: var(--fg-muted);
   max-width: var(--measure);
@@ -100,12 +100,12 @@
 }
 
 .info-date {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--fg-faint);
 }
 
 .info-cite {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 /* --------------------------------------------------------------- accuracy */
@@ -127,7 +127,7 @@
 }
 
 .acc-row h3 {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 650;
   color: var(--fg);
 }
@@ -139,20 +139,20 @@
 }
 
 .acc-figures dt {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.35;
   color: var(--fg-faint);
 }
 
 .acc-figures dd {
   margin-top: 4px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 650;
   color: var(--fg);
 }
 
 .info-section .acc-against {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
   color: var(--fg-faint);
 }
@@ -175,12 +175,12 @@
   gap: 2px;
   padding: 14px 0;
   border-bottom: 1px solid var(--hairline-soft);
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--fg-muted);
 }
 
 .credit-list strong {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 620;
   color: var(--fg);
 }
@@ -207,13 +207,13 @@
 }
 
 .tier-price {
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
   color: var(--fg);
 }
 
 .tier-lede {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--fg-muted);
 }
 
@@ -232,7 +232,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.45;
   color: var(--fg-muted);
 }
@@ -257,7 +257,7 @@
 }
 
 .plus-note {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
   color: var(--fg-faint);
 }
@@ -266,7 +266,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: var(--lh-copy);
   color: var(--fg);
 }
@@ -279,6 +279,6 @@
 
 .info-section .plus-problem,
 .plus-problem {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--fair);
 }

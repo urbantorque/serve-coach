@@ -80,7 +80,7 @@
 }
 
 .sheet-head h2 {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 640;
   letter-spacing: -0.022em;
 }
@@ -95,7 +95,7 @@
 
 .sheet-note {
   margin-top: 18px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--fg-faint);
 }
@@ -154,7 +154,7 @@
 .glance-why {
   margin: 0;
   max-width: 30ch;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: var(--lh-snug);
   color: var(--fg-muted);
   text-wrap: pretty;
@@ -174,7 +174,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: var(--lh-snug);
   color: var(--fg-muted);
   text-wrap: pretty;
@@ -194,7 +194,7 @@
   max-width: 30ch;
   border-radius: var(--r-sm);
   background: var(--ink-3);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: var(--lh-snug);
   color: var(--fg-muted);
   text-align: left;
@@ -254,7 +254,7 @@
 
 .glance-serves {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--fg-faint);
 }
 
@@ -275,10 +275,6 @@
 /* ============================================================================
    Settings sheet and the history sheet's undo — existing tokens only
    ========================================================================= */
-
-.history-backup {
-  margin-top: 14px;
-}
 
 /* The deleted row's place, for five seconds. Same surface as the storage
    notes; the lime word is the one affordance on it. */
@@ -353,7 +349,7 @@
 }
 
 .glance--court .court-next {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--fg-muted);
 }
 
@@ -386,7 +382,7 @@
 
 .problem-text li,
 .problem-text p {
-  font-size: 17.5px;
+  font-size: 1.09375rem;
   line-height: 1.38;
   color: var(--fg-muted);
 }
@@ -401,7 +397,7 @@
 .problem-also {
   margin: 10px 0 0;
   text-align: center;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--fg-muted);
 }
@@ -409,7 +405,7 @@
 /* Quiet: lime is the one button above them. */
 .problem-also .link-btn {
   min-height: 44px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--fg);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -420,7 +416,7 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--fg-faint);
   cursor: pointer;
   list-style: none;
@@ -431,7 +427,7 @@
 }
 
 .problem-more p {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--fg-muted);
 }
@@ -472,13 +468,16 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.4;
   color: var(--fg);
 }
 
-.refusal-note {
-  font-size: 15px;
+/* The report's held plan and its line against the best serve read the same. */
+.refusal-note,
+.plan-held,
+.against-best {
+  font-size: 0.9375rem;
   line-height: 1.42;
   color: var(--fg-muted);
 }

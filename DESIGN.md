@@ -66,6 +66,13 @@ metadata only (a date under a tile, an axis tick). Labels, chips and controls ar
 15 px or more. Body copy is 16 to 18 px. Anything a player reads on court is 27 px
 or more. `wordsInChrome.test.ts` holds the floor on every stylesheet.
 
+**Sizes are set in rem**, 16 px to the rem, so a player's own text size in the
+browser reaches every line: the px above are what they read at the default, and
+at 200% every line is twice that. The one exception is a label drawn in a
+picture (a rule that sets its `fill`), which stays in the picture's own units and
+scales with the picture. Text that grows must have room to: a box holding words
+is sized in rem or by its content, not in px.
+
 Sentence case everywhere. No capitals for emphasis. Tabular numerals wherever a
 number can change (`.tnum`).
 

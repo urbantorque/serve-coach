@@ -8,9 +8,9 @@ import { INFO_TITLES, TOP_PAGES, pathFor, type InfoPageId } from '../lib/routes'
  */
 
 const TOP = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 12, alignSelf: 'start' } as const
-const MARK = { fontSize: 16, fontWeight: 720, color: 'var(--fg)', letterSpacing: '-0.01em' } as const
+const MARK = { fontSize: '1rem', fontWeight: 720, color: 'var(--fg)', letterSpacing: '-0.01em' } as const
 const LINKS = { display: 'flex', columnGap: 14 } as const
-const LINK = { display: 'inline-flex', alignItems: 'center', minHeight: 44, fontSize: 14, fontWeight: 600, color: 'var(--fg-muted)', textDecoration: 'none' } as const
+const LINK = { display: 'inline-flex', alignItems: 'center', minHeight: 44, fontSize: '0.875rem', fontWeight: 600, color: 'var(--fg-muted)', textDecoration: 'none' } as const
 
 /**
  * The name and three ways in, at the top of the landing: how it works (the

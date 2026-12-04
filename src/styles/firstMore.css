@@ -17,7 +17,7 @@
 }
 
 .first-more-lede {
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: var(--lh-copy);
   color: var(--fg-muted);
   max-width: var(--measure);
@@ -47,7 +47,7 @@
   display: grid;
   gap: 10px;
   counter-reset: how;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: var(--lh-snug);
 }
 
@@ -83,12 +83,12 @@
   border-radius: var(--r-md);
   background: var(--panel);
   box-shadow: var(--panel-edge);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .first-honest em {
   font-style: normal;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--fg-muted);
 }
 
@@ -148,7 +148,7 @@
 
 .first-more-pages a {
   padding: 10px 2px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--fg-muted);
   text-decoration: none;
 }
@@ -171,7 +171,7 @@
   gap: 6px;
   align-self: flex-start;
   min-height: 44px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--lime);
   text-decoration: none;
@@ -201,7 +201,7 @@
 
 .first-tiers h4 {
   margin-bottom: 10px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 650;
   color: var(--fg);
 }
@@ -216,7 +216,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.4;
   color: var(--fg-muted);
 }

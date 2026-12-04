@@ -4,6 +4,7 @@ import { watchForUpdates } from './lib/updates'
 import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import { loadMoreGlyphs } from './components/glyphs'
+import { watchScreens } from './lib/screenFocus'
 /*
  * What every screen needs. A screen's own styles load with the screen, so the
  * first open of the app pays for the first screen and nothing else.
@@ -23,7 +24,11 @@ import './styles/wide.css'
 // schedule.
 watchForUpdates()
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+// Each new screen's heading takes focus, once the player has done anything (S1.8).
+watchScreens(root)
+
+createRoot(root).render(
   <StrictMode>
     <ErrorBoundary>
       <App />

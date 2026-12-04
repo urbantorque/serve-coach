@@ -17,7 +17,7 @@ interface Props {
 
 /** The camera and the word under it, inside the lime circle: the one action is labelled like the two places. */
 const FILM_STACK = { flexDirection: 'column', gap: 1 } as const
-const FILM_WORD = { fontSize: 14, fontWeight: 700, lineHeight: 1 } as const
+const FILM_WORD = { fontSize: '0.875rem', fontWeight: 700, lineHeight: 1 } as const
 
 /**
  * The app's structure: two places, and one action between them.
