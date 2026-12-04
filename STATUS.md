@@ -2,14 +2,36 @@
 
 Serve Coach coaches a tennis serve from one phone clip, read entirely on the
 device. This page says what works, what is open, and what is the owner's call.
-The latest programme is Mirror: its brief is `docs/mirror/PROMPT.md` and its
-ledger `docs/mirror/LEDGER.md` (Waves 0 to 5, closed on 2026-11-29, every
-screen scored before and after). Before it, Elevate (`docs/elevate/PROMPT.md`,
-`docs/elevate/LEDGER.md`) and Apex (`docs/apex/HANDOVER.md` with
-`docs/apex/LEDGER.md`). The visual rules are `DESIGN.md`, and `README.md`
-says how to run it.
+The programmes run newest first below: Summit, then Voice and Teach. Before
+those came Mirror (`docs/mirror/PROMPT.md`, `docs/mirror/LEDGER.md`, closed
+on 2026-11-29), Elevate (`docs/elevate/PROMPT.md`, `docs/elevate/LEDGER.md`)
+and Apex (`docs/apex/HANDOVER.md` with `docs/apex/LEDGER.md`). The visual
+rules are `DESIGN.md`, and `README.md` says how to run it.
 
-The latest programme is **Voice** (`docs/voice/PROMPT.md`, ledger
+The current programme is **Summit** (`docs/summit/PROMPT.md`, ledger
+`docs/summit/LEDGER.md`): an end-to-end review, then a holistic uplift in
+six waves. **Wave 0 is done and live (2026-12-04).** It measured where the
+app starts.
+- **The tour sees what a player sees** (S0.1). It covers 41 screens at
+  phone and laptop size, plus 320 px, reduced motion and 200% text. It
+  also counts words above the fold, court lines under 27 px and speeds
+  without "about". At 200% text nothing scales. Court screens carry 4 to 13
+  lines under 27 px each, and Today shows 5 bare speeds.
+- **Every screen scored on ten questions** (S0.2, set `s0`). The tenth is
+  "Looks finished", which averaged 6.3. The lowest screens were the coach's
+  page (3), then 08 (4), then 28, 32b and 20 (5). The coach's page was
+  printing "Nothing stood out" over a real plan; that is fixed.
+- **The read's honest baseline** (S0.3). The score moves up to 7 points
+  between copies of a real serve, not "1 to 9", and `RETEST_SD` is
+  re-measured. Read-repeat gives the same read 5 times in 5 on all three
+  readable clips. The Rola serve is refused for a still wrist, and the blur
+  gate flips on re-encoded copies; both go to S3.5.
+- **Room to build** (S0.4). The coaching words moved off the first screen
+  (`coachingCore.ts`). The entry chunk is 365.72 of 385 kB, 19.28 kB of room,
+  and `bundle.test.ts` caps every module of 5 kB or more
+  (`scripts/entry-map.mjs` says what each one costs).
+
+Before it, **Voice** (`docs/voice/PROMPT.md`, ledger
 `docs/voice/LEDGER.md`, tour sets `t4` before and `v3` after), closed and
 live on 2026-12-03. It worked on the words a player reads, how practical the
 coaching is, and what the score means.
@@ -43,7 +65,7 @@ coaching is, and what the score means.
 - **Open:**
   - the owner's coach read of the new coaching;
   - where the score's bands start (`docs/next/OWNER-STEPS.md`);
-  - the entry chunk at 379.97 of 385 kB.
+  - the entry chunk at 379.97 of 385 kB, made room for at Summit S0.4.
 
 Before it, **Teach** (`docs/teach/PROMPT.md`, ledger
 `docs/teach/LEDGER.md`, tour sets `t0` before and `t4` after). It started
