@@ -42,7 +42,7 @@
 .hero {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 /* The rest of the fix, after its step (Voice V4.1): laid out as the fix is. */
@@ -268,7 +268,7 @@
   justify-content: space-between;
   gap: 14px;
   width: 100%;
-  padding: 15px 16px 15px 18px;
+  padding: 12px 14px 13px 18px;
   border-radius: var(--r-lg);
   background: var(--panel-raised);
   box-shadow: var(--panel-edge), var(--shadow-md);
@@ -295,7 +295,7 @@
 }
 
 .now strong {
-  font-size: 20px;
+  font-size: 19px;
   font-stretch: 106%;
   font-weight: 680;
   line-height: 1.15;
@@ -305,6 +305,153 @@
 .now-meta {
   font-size: 15px;
   color: var(--fg-muted);
+}
+
+/* The reps and the ladder on one row (Summit S1.1). */
+.now-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.now-row .rungs {
+  margin: 0;
+}
+
+/* ------------------------------------------------- the fix, laid out (S1.2)
+
+   See it, feel it, drill it, check it: a short label over each part, not a
+   bold word run into a paragraph. The feel is the line to carry on court, so
+   it reads at body size in the main ink, set off by a rule at its side. */
+
+.fix-label {
+  font-size: 15px;
+  font-weight: var(--wt-label);
+  line-height: 1.3;
+  color: var(--fg-muted);
+}
+
+.fix-feel {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 5px;
+  padding: 1px 0 2px 14px;
+  border-left: 2px solid var(--ink-4);
+}
+
+.fix-feel p {
+  font-size: 17px;
+  line-height: 1.38;
+  color: var(--fg);
+}
+
+.fix-check {
+  gap: 6px;
+}
+
+.fix-check-know {
+  font-size: 17px;
+  line-height: 1.38;
+  color: var(--fg);
+}
+
+/* The ladder as rungs (S1.2, where S2.2 starts): the ones done filled, the one
+   the player is on lit, the ones to come outlined, joined by a short line. */
+.rungs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0 4px;
+}
+
+.rung {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1.5px var(--ink-4);
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--fg-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.rung + .rung::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  width: 8px;
+  height: 1.5px;
+  background: var(--ink-4);
+}
+
+.rung.is-done {
+  background: var(--ink-4);
+  box-shadow: none;
+  color: var(--fg-muted);
+}
+
+.rung.is-now {
+  background: var(--lime);
+  box-shadow: none;
+  color: var(--lime-ink);
+}
+
+/* ------------------------------------------- more on this serve (S1.2) */
+
+.more-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.more-block-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.more-whole {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+/* The steps after this one, numbered from where the player is. */
+.fix-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 22px;
+  list-style: decimal;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--fg-muted);
+}
+
+.fix-steps li::marker {
+  color: var(--fg-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* This step, how to do it: in the fold on a phone, on the card on a laptop. */
+.fix-step-how {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fix-step-how p {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--fg);
 }
 
 /* The reveal: the picture first, then the number, then the words. */
@@ -692,6 +839,11 @@
   pointer-events: auto;
 }
 
+/* A part reached by the keyboard scrolls clear of the bar at the foot (Summit S1.2). */
+:root:has(.report > .report-bar) {
+  scroll-padding-bottom: calc(100px + var(--safe-bottom));
+}
+
 .report-bar-main {
   flex: 1;
 }
@@ -948,8 +1100,16 @@
    it gives back the height the number took, and the drill still clears the
    action bar at 375 by 812 (N7.8). */
 .hero-stage--held {
-  height: min(38dvh, 340px);
-  min-height: 260px;
+  height: min(32dvh, 290px);
+  min-height: 236px;
+}
+
+/* With more than one line leading the fix (the drill just done, the move, a
+   best), the picture gives up a little more, so the first screen still holds
+   the feel and the step (Summit S1.1). */
+.hero-stage--busy {
+  height: min(20dvh, 180px);
+  min-height: 160px;
 }
 
 /* The tally: the score with its verdict, and the speed with the range it

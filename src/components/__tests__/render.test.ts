@@ -284,7 +284,7 @@ check('a season card that names a different fault stays off the report: one firs
 check('the fix is the report\'s headline, and the band is its caption', () => {
   const a = sampleAnalysis()
   const out = html(createElement(Report, { analysis: a, onBack: noop, onAnalyzeAnother: noop }))
-  const h1 = /<h1>([^<]*)<\/h1>/.exec(out)?.[1]
+  const h1 = /<h1[^>]*>([^<]*)<\/h1>/.exec(out)?.[1]
   const escaped = a.focus.title.replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;')
   assert(h1 === escaped, `the headline is "${h1}", not the fix "${a.focus.title}"`)
   // On the picture beside the studio, or in the tally under the fix (B2.1).
@@ -463,7 +463,7 @@ check('a steady fault in a basket is called off target, not praised (L1.8)', () 
   assert(out.includes('steady, but outside the target'), 'a steady fault was shown without saying it is off target')
 })
 
-check('the report answers on its first screen, then the plan, the serve, and one fold for the rest (lift)', () => {
+check('the report answers on its first screen, then how you’ll know, the serve, and one fold for the rest (lift, Summit S1.2)', () => {
   const out = html(
     createElement(Report, {
       analysis: { ...sampleAnalysis(DEMO_DIALS.example), consistency: buildConsistency(sampleBasket(), 5) },
@@ -480,13 +480,17 @@ check('the report answers on its first screen, then the plan, the serve, and one
   }
   const order = [
     ['the score', 'class="hero"'],
-    ['the fix', '<h1>'],
+    ['the fix', '<h1'],
+    ['the feel', 'The feel'],
     ['what to do now', 'What to do now'],
-    // The plan's second, under the first on its own screen (Teach T1.6).
-    ['the second fix', 'Then work on'],
+    ['how you’ll know', 'How you’ll know'],
     ['the serve', 'next to a good serve'],
+    ['the fold', 'More on this serve'],
+    ['why it matters', 'Why it matters'],
+    // The plan's second, never a third in full (Teach T1.6), now in the fold (Summit S1.2).
+    ['the second fix', 'Then work on'],
     ['the tags', 'What you said about this serve'],
-    ['the fold', 'Everything I measured'],
+    ['everything measured', 'Everything I measured'],
     ['the basket', 'best serve compared with your worst'],
     ['how it was read', 'What I saw in this video'],
     ['the areas', 'Every area I scored'],
@@ -494,12 +498,29 @@ check('the report answers on its first screen, then the plan, the serve, and one
   for (let i = 1; i < order.length; i++) {
     assert(at(order[i - 1][1]) < at(order[i][1]), `${order[i - 1][0]} comes after ${order[i][0]}`)
   }
-  // The breakdown's own fold, found by its name: on a phone the whole-serve player folds above it (2026-11-25).
-  const start = out.lastIndexOf('<details class="report-more"', at('Everything I measured'))
-  const fold = out.slice(start, out.indexOf('</details>', start))
+  // One fold, found by its name, to its own closing tag past any fold inside it.
+  assert((out.match(/<details class="report-more"/g) ?? []).length === 1, 'the report has more than one fold of its own')
+  const start = out.indexOf('<details class="report-more"')
+  let end = start
+  for (let depth = 0, i = start; ; ) {
+    const open = out.indexOf('<details', i + 1)
+    const close = out.indexOf('</details>', i + 1)
+    if (open >= 0 && open < close) {
+      depth++
+      i = open
+    } else if (depth > 0) {
+      depth--
+      i = close
+    } else {
+      end = close
+      break
+    }
+  }
+  const fold = out.slice(start, end)
   for (const [what, marker] of order.slice(7)) assert(fold.includes(marker), `${what} is outside the fold`)
   assert(!/<details class="report-more"[^>]*open/.test(out), 'the fold starts open')
-  // One way forward at the end, and sharing is one button at the top.
+  // One "what next" on the screen: the step, then one way forward at the end; sharing is one button at the top.
+  assert((out.match(/What to do now/g) ?? []).length === 1, 'the report says what to do now more than once')
   assert((out.match(/class="report-bar"/g) ?? []).length === 1, 'the report doesn’t end on one action')
   assert(!out.includes('Send to my coach') && !out.includes('Save or share this report'), 'the three stacked exits came back')
 })

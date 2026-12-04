@@ -424,8 +424,41 @@ function measure() {
     }
     if (ends[0] && ends[1]) paneRun = Math.max(paneRun, Math.abs(ends[0] - ends[1]) / innerHeight)
   }
+  // What a report's first screen holds (Summit S1.1): each part the page marks
+  // data-first (the picture, the fix, the feel, the step, the score and the
+  // action), wholly on the first screen and clear of a bar fixed at its foot,
+  // which counts as held where its own controls show. A picture counts when
+  // its top shows and most of it is above the foot: the studio's player runs
+  // on into its own controls.
+  let foot = innerHeight
+  for (const el of layer.querySelectorAll('*')) {
+    if (getComputedStyle(el).position !== 'fixed' || !visible(el)) continue
+    const r = el.getBoundingClientRect()
+    if (r.bottom < innerHeight - 1 || r.top < innerHeight / 2) continue
+    for (const kid of el.children) if (visible(kid)) foot = Math.min(foot, kid.getBoundingClientRect().top)
+  }
+  const inFixed = (el) => {
+    for (let a = el; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).position === 'fixed') return true
+    return false
+  }
+  const marked = [...layer.querySelectorAll('[data-first]')].filter(visible)
+  const firstHeld = []
+  const firstMissing = []
+  for (const kind of [...new Set(marked.map((el) => el.dataset.first))]) {
+    const held = marked
+      .filter((el) => el.dataset.first === kind)
+      .some((el) => {
+        const r = el.getBoundingClientRect()
+        const end = inFixed(el) ? innerHeight : foot
+        if (kind === 'picture') return r.top >= -1 && Math.min(r.bottom, end) - r.top >= 0.75 * r.height
+        return r.top >= -1 && r.bottom <= end + 1
+      })
+    ;(held ? firstHeld : firstMissing).push(kind)
+  }
   return {
     screens: +(height / innerHeight).toFixed(1),
+    firstHeld,
+    firstMissing,
     clipped,
     clippedText: [...clippedText.values()].slice(0, 8),
     controls: controls.length,
@@ -580,6 +613,7 @@ async function shoot(browser, set, sizeName, screen) {
         `${entry.limeActions} lime, ${entry.underFloor.length} under 14px${entry.sideways ? ', SIDEWAYS' : ''}${entry.clipped ? `, ${entry.clipped} CLIPPED` : ''}` +
         `${entry.meaningsCut.length ? `, ${entry.meaningsCut.length} MEANING CUT` : ''}${entry.rowsCut.length ? `, ${entry.rowsCut.length} ROW CUT` : ''}` +
         `, width ${entry.widthUse}${entry.paneRun ? `, panes off by ${entry.paneRun}` : ''}` +
+        `${entry.firstMissing.length ? `, FIRST SCREEN LACKS ${entry.firstMissing.join(' ')}` : entry.firstHeld.length ? `, first screen holds ${entry.firstHeld.length}` : ''}` +
         `${screen.group === 'On court' ? `, ${entry.underCourt.length} under 27px` : ''}${entry.bareSpeeds.length ? `, ${entry.bareSpeeds.length} BARE SPEED` : ''}` +
         `${console_.some((c) => c.type === 'error' || c.type === 'pageerror') ? ', CONSOLE ERRORS' : ''}`,
     )

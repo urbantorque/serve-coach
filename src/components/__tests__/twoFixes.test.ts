@@ -4,7 +4,9 @@
  * The owner asked for one fix when there is one and two when there are
  * several, each explained, and never more on the first screens. This holds
  * the rule that picks the second: another body area, standing on its own, and
- * a line instead when the first fix is what causes it.
+ * a line instead when the first fix is what causes it. Since Summit S1.2 the
+ * second sits first in the report's one fold, "More on this serve", so the
+ * first screen has one "what next".
  */
 // @ts-expect-error - node's fs, and this project carries no @types/node
 import fsUntyped from 'fs'
@@ -57,8 +59,11 @@ const out = (id: string, side: 'low' | 'high', score: number): Row => {
 }
 
 const page = (serve: Session) => renderToStaticMarkup(createElement(Report, { analysis: serve, onBack: noop, onAnalyzeAnother: noop }))
-// The fix and what follows its step (Voice V4.1 split them into two sections).
-const face = (html: string) => html.slice(html.indexOf('hero-kicker'), html.indexOf('</section>', html.indexOf('class="hero-after"')))
+// The fix, how you'll know, and the fold's "After this fix" (Summit S1.2).
+const face = (html: string) => {
+  const plan = html.indexOf('id="plan-title"')
+  return html.slice(html.indexOf('hero-kicker'), html.indexOf('</section>', plan >= 0 ? plan : html.indexOf('class="hero-after"')))
+}
 
 heading('Which second')
 

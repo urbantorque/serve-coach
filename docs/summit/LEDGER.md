@@ -275,8 +275,52 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
 
 ## Wave 1: a cleaner, clearer journey
 
-- [ ] **S1.1 The report's first phone screen does its job.**
-- [ ] **S1.2 One fix, laid out.**
+- [x] **S1.1 The report's first phone screen does its job.**
+
+  Every report the tour opens now holds the six parts on its first phone
+  screen, above the action bar: the picture, the fix by its miss, the feel,
+  the step, the score with its band, and the one lime action. The tour checks
+  it: each part is marked `data-first`, and `scripts/tour.mjs` prints "first
+  screen holds 6" or names what is missing. A picture counts when its top
+  shows and three quarters of it is above the bar, because the studio's
+  player runs on into its own controls.
+  - **Phone, 390 by 844:** the sample, a fresh report, a reopened one, the
+    real serve and a report after a drill all hold 6. Wave 0 had no such
+    measure; on the first cut of S1.1 the step was under the bar on all five.
+    The laptop holds 6 on all five as well.
+  - **What moved.** The score and its band sit first under the picture. The
+    picture's caption says whose serve it is ("Your serve, paused at the
+    racket drop"), so the phone's three-line key is gone; the laptop keeps its
+    key, which names the two panes. The picture is shorter on a phone
+    (min(32dvh, 290px)), and shorter again when two or more lines lead the
+    fix (the drill just done, the move, a best). The step card puts the reps
+    and the ladder on one row, reads the step number out ("step 2 of 5"),
+    and its how-to moved to the fold on a phone. A cause the serve shows
+    ("fix the toss height first") stays with the fix, because it can change
+    what to work on. The sample's credit line moved under the step.
+- [x] **S1.2 One fix, laid out.**
+
+  The fix reads as see it, feel it, drill it, check it: the picture and what
+  your video shows; "The feel" over the one cue; "What to do now" with the
+  ladder strip (`LadderStrip.tsx`, the current rung lit); and "How you'll
+  know" with what the next video checks. Everything else is in one fold,
+  "More on this serve", each part under its own heading: why it matters with
+  its source, the drill step by step, what the number means (the score's
+  five), the second fix ("Then work on", up to two in full as the owner
+  set), the moment card, your whole serve to play, how this serve went, and
+  everything I measured.
+  - **Done when, measured.** Phone reports are 2.1 to 2.3 screens (Wave 0:
+    2.7 to 3.3), with 216 to 275 words (was 314 to 385). The rendering tests
+    still find all six answers in order (`sixAnswers.test.ts`, now see, feel,
+    drill, know, confirm, then why in the fold) and the score's five
+    (`scoreWorth.test.ts`). `render.test.ts` checks one fold of the report's
+    own, "What to do now" once, and one action bar.
+  - **Gone:** the bold-label paragraphs ("Why it matters:", "The feel:"), the
+    comma list of next steps (now a numbered list from the next rung), the
+    plan block between the fix and the serve, the tags' own fold and the
+    measurements' own fold.
+  - **Guidelines.** On a phone a part reached by the keyboard now scrolls
+    clear of the fixed bar (`scroll-padding-bottom`).
 - [ ] **S1.3 Progress starts with the ribbon.**
 - [ ] **S1.4 Today says what moved.**
 - [ ] **S1.5 The landing demonstrates.**

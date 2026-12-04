@@ -44,23 +44,29 @@ const keyOf = (text: string) => {
 
 heading('A key to the first report (T3.5)')
 
-check('a first report says how to read it, in two sentences within the copy rules, with a way to put it away', () => {
+check('on a phone the picture says whose serve it is and each part is labelled, so the first screen needs no key (Summit S1.1)', () => {
   const text = page({ firstServe: true })
-  const at = text.indexOf('How to read this:')
-  assert(at >= 0, 'a first report has no key')
-  const key = text.slice(at + 'How to read this:'.length, text.indexOf('Got it', at)).trim()
-  note(key)
-  const sentences = key.split(/(?<=\.)\s+/).filter(Boolean)
-  assert(sentences.length <= 3, `${sentences.length} sentences`)
-  for (const s of sentences) assert(cueIssues(s).length === 0, `“${s}”: ${cueIssues(s).join(', ')}`)
-  assert(text.includes('Got it'), 'the key can’t be put away')
-  assert(at < text.indexOf('Work on this next'), 'the key isn’t above the fix it explains')
+  assert(!text.includes('How to read this:'), 'a phone’s first report still has a key above the fix')
+  assert(text.includes('Your serve, paused at the'), 'the picture doesn’t say it is the player’s own serve')
+  let at = 0
+  for (const label of ['Work on this next', 'The feel', 'What to do now', 'How you’ll know']) {
+    const next = text.indexOf(label, at)
+    assert(next >= 0, `no “${label}” over its part, in order`)
+    at = next
+  }
 })
 
-check('gone from the second report, once put away, and from the sample', () => {
-  assert(!page({ firstServe: false }).includes('How to read this:'), 'a second report has the key')
-  assert(!page({ firstServe: true }, { reportKeySeenAt: 1 }).includes('How to read this:'), 'the key came back after “Got it”')
-  assert(!page({ firstServe: true, example: true }).includes('How to read this:'), 'the sample has the key')
+check('the laptop’s key says how to read it in two sentences, and is gone from the second report, once put away, and from the sample', () => {
+  const laptop = (props: { firstServe?: boolean; example?: boolean }, prefs: Record<string, unknown> = {}) => words(markup(props, prefs, true))
+  const key = keyOf(laptop({ firstServe: true }))
+  assert(key !== undefined, 'a laptop’s first report has no key')
+  const sentences = key!.split(/(?<=\.)\s+/).filter(Boolean)
+  assert(sentences.length <= 3, `${sentences.length} sentences`)
+  for (const s of sentences) assert(cueIssues(s).length === 0, `“${s}”: ${cueIssues(s).join(', ')}`)
+  assert(laptop({ firstServe: true }).includes('Got it'), 'the key can’t be put away')
+  assert(!laptop({ firstServe: false }).includes('How to read this:'), 'a second report has the key')
+  assert(!laptop({ firstServe: true }, { reportKeySeenAt: 1 }).includes('How to read this:'), 'the key came back after “Got it”')
+  assert(!laptop({ firstServe: true, example: true }).includes('How to read this:'), 'the sample has the key')
 })
 
 check('on a laptop the key names the two panes and leads the left one, so the fix’s action stays up (T3.5, T3.7)', () => {

@@ -45,7 +45,7 @@ import TrackPlayer from '../components/TrackPlayer'
 import { replayFrom } from '../lib/storage/poseTrack'
 import { pairTracks } from '../lib/trackPair'
 import { focusAgainstBest } from '../lib/bestServe'
-import { OUTCOME_LABEL, SERVE_NUMBER_LABEL, serveTagSummary } from '../lib/serveTagCopy'
+import { OUTCOME_LABEL, SERVE_NUMBER_LABEL } from '../lib/serveTagCopy'
 import { SERVE_OUTCOMES, type ServeOutcome } from '../lib/storage/db'
 import { FIXTURE_PLAN } from '../lib/fixturePlan'
 import { useShareState } from '../components/useShareState'
@@ -79,6 +79,7 @@ import SideBySide from './report/SideBySide'
 import { deviceNoun } from '../lib/device'
 import { DrilledLine } from './report/DrilledLine'
 import { heldCaption } from './report/heldMoment'
+import LadderStrip from '../components/LadderStrip'
 
 /*
  * The band in words, as a caption to the score. Said once, and short: the fix
@@ -273,8 +274,6 @@ export default function Report({
 }: Props) {
   const playerRef = useRef<HTMLDivElement>(null)
   const [seek, setSeek] = useState<{ phase: PhaseId; n: number }>()
-  // The phone's whole-serve player sits in a fold (2026-11-25); a phase tapped below opens it.
-  const [watchOpen, setWatchOpen] = useState(false)
   /** The last fixture saved from this report, and what it is still missing. */
   const [saved, setSaved] = useState<{ file: string; gaps: string[] }>()
   const [pickingLevel, setPickingLevel] = useState(false)
@@ -382,7 +381,8 @@ export default function Report({
 
   const goToPhase = (phase: PhaseId) => {
     setSeek((prev) => ({ phase, n: (prev?.n ?? 0) + 1 }))
-    setWatchOpen(true)
+    // On a phone the player is in "More on this serve": a phase tapped below opens it.
+    setMoreOpen(true)
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     // A frame later, so a fold that just opened has a height to scroll to.
     requestAnimationFrame(() => playerRef.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }))
@@ -391,36 +391,26 @@ export default function Report({
   /*
    * The whole serve, to play and scrub. On a laptop it's the studio's main
    * picture. On a phone it was the report's third moving figure, after the
-   * replay at the top and the side-by-side, and most of a screen tall: it's
-   * one line now, opened on a tap (2026-11-25).
+   * replay at the top and the side-by-side, and most of a screen tall: it
+   * folded to one line (2026-11-25), and sits in "More on this serve" now
+   * (Summit S1.2), so the report has no stacked exits.
    */
-  const watchBlock = (body: ReactNode) =>
-    studio ? (
-      // The laptop's left pane holds the pictures, the right the words (Teach T3.7): the clip,
-      // then its moment beside a good serve, following the clip's own row of moments.
-      <div className="report-pictures">
-        {keyNote}
-        <section className="watch" aria-labelledby="watch-title">
-          <h2 className="t-headline" id="watch-title">
-            Watch your serve
-          </h2>
-          <div className="watch" ref={playerRef}>
-            {body}
-          </div>
-        </section>
-        {comparison}
-      </div>
-    ) : (
-      <details className="report-more" open={watchOpen} onToggle={(e) => setWatchOpen((e.currentTarget as HTMLDetailsElement).open)}>
-        <summary className="report-more-head">
-          <span>Watch your whole serve</span>
-          <Icon name="chevron" size={18} />
-        </summary>
-        <div className="watch report-more-body" ref={playerRef}>
+  // The laptop's left pane holds the pictures, the right the words (Teach T3.7): the clip,
+  // then its moment beside a good serve, following the clip's own row of moments.
+  const watchBlock = (body: ReactNode) => (
+    <div className="report-pictures">
+      {keyNote}
+      <section className="watch" aria-labelledby="watch-title" data-first="picture">
+        <h2 className="t-headline" id="watch-title">
+          Watch your serve
+        </h2>
+        <div className="watch" ref={playerRef}>
           {body}
         </div>
-      </details>
-    )
+      </section>
+      {comparison}
+    </div>
+  )
 
   // The words a club player is least likely to know, defined on a tap.
   const refusal = refusalFor(analysis.triage)
@@ -581,19 +571,16 @@ export default function Report({
     </>
   )
   // A key to the page, on a player's first report only, until they say they have it (Teach
-  // T3.5). It names the layout it is on: the picture over the words on a phone, the two panes
-  // on a laptop, where it leads the left pane so the fix's one action stays on the first screen.
+  // T3.5). On a laptop it names the two panes and leads the left one, so the fix's one action
+  // stays on the first screen. A phone has none since Summit S1.1: its picture says it is your
+  // serve and where it is paused, and the fix under it is laid out as see, feel, drill, check.
   const besideShown = besideModel && showCompare
-  const keyNote = showKey && (
+  const keyNote = showKey && studio && (
     <p className="hero-note report-key">
       <strong>How to read this:</strong>{' '}
-      {studio
-        ? besideShown
-          ? 'On the left, your serve to play, then it next to a good serve, paused where the problem shows. On the right, what to work on and how.'
-          : 'On the left, your serve to play. On the right, what to work on and how.'
-        : besideShown
-          ? 'The picture is your serve, paused where the problem shows, with the problem area marked. Below it is what to work on and how, then your serve next to a good one.'
-          : 'The picture is your serve, paused where the problem shows, with the problem area marked. Below it is what to work on and how.'}{' '}
+      {besideShown
+        ? 'On the left, your serve to play, then it next to a good serve, paused where the problem shows. On the right, what to work on and how.'
+        : 'On the left, your serve to play. On the right, what to work on and how.'}{' '}
       <button
         type="button"
         className="link-btn"
@@ -626,8 +613,11 @@ export default function Report({
   // phone under the fix, so the held frame carries the correction (B2.1). Under
   // a warning the picture is short and keeps the number, as N7.8 fitted it.
   const below = !studio && !injuries.length
+  // Lines that lead the fix on a phone (the drill just done, the move since last time, a best).
+  // With more than one, the picture gives up a little more height, so the step still clears the bar.
+  const leadLines = [loop, previous, bestScore, self?.reward].filter(Boolean).length
   const numbers = (
-    <div className="hero-numbers">
+    <div className="hero-numbers" data-first="score">
       <div className="hero-score">
         <span className="hero-scoreline">
           <span className="t-score" aria-label={`${analysis.overall} out of 100`}>
@@ -662,7 +652,7 @@ export default function Report({
   )
   // The same two figures, small, under the fix on the held frame's report.
   const tally = (
-    <div className="hero-tally">
+    <div className="hero-tally" data-first="score">
       <p className="hero-tally-score">
         <span className="sr-only">{`${analysis.overall} out of 100.`}</span>
         <span className="hero-tally-num" aria-hidden="true">
@@ -703,12 +693,11 @@ export default function Report({
   const short = LAB_SERVES.median - analysis.overall
   const crosses = Boolean(worth && next && worth.then >= next.from)
   const scoreWhy = !refusal && analysis.overall > 0 && (
-    <details className="report-more score-why">
-      <summary className="report-more-head">
-        <span>What does {analysis.overall} mean?</span>
-        <Icon name="chevron" size={18} />
-      </summary>
-      <div className="report-more-body">
+    <section className="more-block score-why" aria-labelledby="score-why-title">
+      <h2 className="block-title" id="score-why-title">
+        What does {analysis.overall} mean?
+      </h2>
+      <div className="more-block-body">
         <p className="hero-note">
           A good serve scores about {LAB_SERVES.median} here, so {analysis.overall} is{' '}
           {short > 1 ? `${short} points short of it` : short === 1 ? '1 point short of it' : short === 0 ? 'right on it' : 'past it'}.
@@ -731,7 +720,7 @@ export default function Report({
           </p>
         )}
       </div>
-    </details>
+    </section>
   )
   const settledView = (settled || !fresh) && !replaying
 
@@ -816,6 +805,172 @@ export default function Report({
 
   const moved = previous && comparable ? analysis.overall - previous.overall : undefined
 
+  /*
+   * Why the fix matters, cited or marked, and what causes it on this serve (T1.7), and the
+   * steps after this one (Summit S1.2): bold-label paragraphs and a comma list on the first
+   * screen until then, laid out in the fold now.
+   */
+  const linkedWhy = first.flaw ? linked.why[first.flaw] : undefined
+  const whyBlock = (firstCost || linkedWhy) && (
+    <section className="more-block" aria-labelledby="why-title">
+      <h2 className="block-title" id="why-title">
+        Why it matters
+      </h2>
+      {firstCost && (
+        <p className="hero-note">
+          {firstCost.text} {fromLine(firstCost.from)}
+        </p>
+      )}
+      {linkedWhy && <p className="hero-note">{linkedWhy}</p>}
+    </section>
+  )
+  /* The drill, step by step: how to do this step (on a laptop it's on the card), then the rungs above it. */
+  const stepsBlock = (thenSteps.length > 0 || !studio) && (
+    <section className="more-block" aria-labelledby="steps-title">
+      <h2 className="block-title" id="steps-title">
+        The drill, step by step
+      </h2>
+      {!studio && (
+        <div className="fix-step-how">
+          <h3 className="fix-label">
+            {firstDrill.name}, {firstDrill.reps}
+          </h3>
+          <p>{firstDrill.how}</p>
+        </div>
+      )}
+      {thenSteps.length > 0 && (
+        <ol className="fix-steps" start={firstRung + 2}>
+          {thenSteps.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ol>
+      )}
+    </section>
+  )
+  /* The second fix (T1.6), never a third in full, then the rest in order (N6.4), compact. */
+  const secondBlock = ((two.item && secondDrill) || two.follows || (fullRead && rest.length > 0) || suppressed) && (
+    <section className="more-block plan" aria-labelledby="plan-title">
+      <h2 className="block-title" id="plan-title">
+        After this fix
+      </h2>
+      {two.item && secondDrill && (
+        <button className="plan-item" onClick={() => setLesson(secondAt)}>
+          <span className="plan-rank">2</span>
+          <span className="plan-text">
+            <span>Then work on</span>
+            <strong>{two.item.title}</strong>
+            <span>
+              {secondDrill.name}, {secondDrill.reps}
+            </span>
+          </span>
+          <Icon name="chevron" size={18} />
+        </button>
+      )}
+      {two.follows && <p className="hero-note">{two.follows}</p>}
+      {fullRead && rest.length > 0 && (
+        <ol className="plan-list">
+          {rest.map(({ item, at }, i) => (
+            <li key={item.drill.name}>
+              <button className="plan-item" onClick={() => setLesson(at)}>
+                <span className="plan-rank">{i + (two.item ? 3 : 2)}</span>
+                <span className="plan-text">
+                  <strong>{item.title}</strong>
+                  <span>
+                    {item.drill.name}, {item.drill.reps}
+                  </span>
+                </span>
+                <Icon name="chevron" size={18} />
+              </button>
+              {item.flaw && linked.why[item.flaw] && <p className="plan-why">{linked.why[item.flaw]}</p>}
+            </li>
+          ))}
+        </ol>
+      )}
+      {suppressed && (
+        <p className="plan-held">
+          <Cue text={suppressed} />
+        </p>
+      )}
+    </section>
+  )
+
+  // The whole serve to play: the studio's left pane on a laptop, inside the fold on a phone.
+  const watchBody: ReactNode =
+    live ? (
+      <>
+      <PosePlayer
+        onMoment={setWatchAt}
+        videoUrl={videoUrl!}
+        analysis={analysis as Analysis}
+        seek={seek}
+        paired={ghost?.pair}
+        tools={studio && Boolean(onMarks)}
+        marks={marks}
+        onMarks={onMarks}
+      />
+      {ghost && !analysis.tilt && (
+        <p className="player-note">
+          {ghost.who === 'best'
+            ? 'Your best serve so far is drawn in dashes, lined up at the moment you hit the ball.'
+            : 'Your last serve is drawn in dashes, lined up at the moment you hit the ball.'}
+        </p>
+      )}
+      </>
+    ) :
+    !live && keptClip ? (
+      <>
+      <KeptVideo
+        onMoment={setWatchAt}
+        url={keptClip.url}
+        phases={analysis.phases}
+        aspect={analysis.video.width / Math.max(1, analysis.video.height)}
+        marks={marks}
+        others={(keptClip.others ?? []).map((o) => ({
+          label: KEPT_LABEL[o.who](o.session.createdAt),
+          url: o.url,
+          phases: o.session.phases,
+          aspect: o.session.video.width / Math.max(1, o.session.video.height),
+        }))}
+        four={showCompare}
+        racket={analysis.handedness}
+      />
+      <p className="player-note">
+        {sample
+          ? `This video came with the app. It isn’t from your ${deviceNoun()}.`
+          : `This video is saved on this ${deviceNoun()}. It’s deleted with this report, or sooner if space runs short.`}
+      </p>
+      </>
+    ) :
+    !live && !keptClip && replay && analysis.track ? (
+      <>
+      <TrackPlayer
+        onMoment={setWatchAt}
+        track={analysis.track}
+        replay={replay}
+        phases={analysis.phases}
+        racket={analysis.handedness}
+        paired={ghost?.pair}
+        bodyHeight={analysis.scale?.bodyHeight}
+        fundamentals={analysis.fundamentals}
+      />
+      <p className="player-note">
+        {example
+          ? sample
+            ? 'An outline of the serve, moving as it was filmed.'
+            : 'An outline of a simulated serve. Nobody filmed it.'
+          : keepsClips
+          ? `This video wasn’t saved on your ${deviceNoun()}, so this is an outline of your body, moving as you filmed it.`
+          : `Your video never left your ${deviceNoun()} and wasn’t saved, so this is an outline of your body, moving as you filmed it.`}
+        {ghost
+          ? ghost.who === 'best'
+            ? ' Your best serve so far is drawn in dashes, lined up at the moment you hit the ball.'
+            : ' Your last serve is drawn in dashes, lined up at the moment you hit the ball.'
+          : ''}
+      </p>
+      </>
+    ) :
+    null
+
   return (
     <div className="screen report" data-screen="report">
       {topbar}
@@ -840,8 +995,9 @@ export default function Report({
 
       <section className="hero" data-settled={settled || !fresh ? 'true' : 'false'}>
         <div
-          className={`hero-stage${injuries.length ? ' hero-stage--short' : ''}${injuries.length > 1 ? ' hero-stage--shorter' : ''}${studio ? ' hero-stage--panel' : ''}${below ? ' hero-stage--held' : ''}`}
+          className={`hero-stage${injuries.length ? ' hero-stage--short' : ''}${injuries.length > 1 ? ' hero-stage--shorter' : ''}${studio ? ' hero-stage--panel' : ''}${below ? ' hero-stage--held' : ''}${below && leadLines > 1 ? ' hero-stage--busy' : ''}`}
           onClick={() => setSettled(true)}
+          data-first={studio ? undefined : 'picture'}
         >
           {fresh && !settled && !studio && (
             <button type="button" className="sr-only" onClick={() => setSettled(true)}>
@@ -885,21 +1041,23 @@ export default function Report({
               <TargetShape metric={heldTarget} />
             </div>
           ) : (
-            <p className="hero-moment">{heldCaption(focusPhase?.id ?? 'contact')}</p>
+            <p className="hero-moment">{heldCaption(focusPhase?.id ?? 'contact', true)}</p>
           ))}
         </div>
 
         <div className="hero-fix">
+          {/* How did I do, first on a phone (Summit S1.1): the number and its band led the fix's
+              words down past the fold, under the feel. On a laptop it sits on its own panel. */}
+          {below && tally}
           {/*
-           * The drill just done leads, before anything else (E4.2): did it
-           * work, past the player's own spread, and what to do now. It was the
-           * third of three grey lines above the fix.
+           * The drill just done leads the words (E4.2): did it work, past the
+           * player's own spread. What to do about it is said once, with how
+           * you'll know (Summit S1.2), so the screen has one "what next".
            */}
           {loop && (
             <section className="glance-move hero-loop" aria-label={`After ${loop.drill}`}>
               <span>
-                <strong>{LOOP_VERDICT[loop.outcome]}</strong> · <Cue text={loop.line} />{' '}
-                <Cue text={loopNext(loop, loopStuck)} />
+                <strong>{LOOP_VERDICT[loop.outcome]}</strong> · <Cue text={loop.line} />
               </span>
             </section>
           )}
@@ -924,12 +1082,16 @@ export default function Report({
               <Cue text={self.reward.line} />
             </p>
           )}
-          {!studio && keyNote}
           <span className="t-overline hero-kicker">Work on this next</span>
-          <h1>{first.title}</h1>
-          {/* 1. What your body does, as your own video shows it (V2.4); the fix's line where it has no ladder. */}
+          <h1 data-first="fix">{first.title}</h1>
+          {/*
+           * The fix, laid out as see it, feel it, drill it, check it (Summit S1.2): what your
+           * video shows, here and on the picture; the one feel; the step, on its ladder; and how
+           * you'll know, under it. Why it matters and what causes it are in "More on this serve".
+           */}
           <p className="hero-why">{six ? six.now : <Cue text={first.why} />}</p>
-          {/* The lesson on the page (T1.7): what I saw, what causes it, why it matters. */}
+          {/* What causes it stays with the fix: it can change what to work on first. */}
+          {cause && <p className="hero-note">{cause.line}</p>}
           {measured ? (
             <p className="hero-note">{measured}</p>
           ) : (
@@ -940,22 +1102,14 @@ export default function Report({
               </p>
             )
           )}
-          {cause && <p className="hero-note">{cause.line}</p>}
-          {/* 2. Why it costs you. */}
-          {firstCost && (
-            <p className="hero-note">
-              <strong>Why it matters:</strong> {firstCost.text} {fromLine(firstCost.from)}
-            </p>
-          )}
-          {/* 3. The one feel to go for. */}
           {six && (
-            <p className="hero-note">
-              <strong>The feel:</strong> <Cue text={six.cue} />
-            </p>
+            <div className="fix-feel" data-first="feel">
+              <span className="fix-label">The feel</span>
+              <p>
+                <Cue text={six.cue} />
+              </p>
+            </div>
           )}
-          {below && tally}
-          {/* On a phone under the number; on a laptop after the one action, so it stays on the first screen. */}
-          {!studio && scoreWhy}
           {/* The shape to aim for, under the fix it belongs to (B1.1), where the
               studio's clip has the picture. */}
           {studio && heldTarget && (
@@ -963,7 +1117,6 @@ export default function Report({
               <TargetShape metric={heldTarget} />
             </div>
           )}
-          {first.flaw && linked.why[first.flaw] && <p className="hero-note">{linked.why[first.flaw]}</p>}
           {!refusal && analysis.quality.confidence < SOFT_READ && (
             <p className="hero-rough">
               <Icon name="warn" size={15} />
@@ -994,111 +1147,66 @@ export default function Report({
               <span>{saveWarning}</span>
             </p>
           )}
-          {example && (
-            <p className="hero-note">
-              {sample ? (
-                <>
-                  <strong>This is a sample.</strong> I read a real serve filmed by {sample.author} (
-                  <a href={sample.url} target="_blank" rel="noopener noreferrer">
-                    {sample.licence}
-                  </a>
-                  ), to show what you get back.
-                </>
-              ) : (
-                <>
-                  <strong>This is an example.</strong> It comes from a simulated serve, so you can see what you get back.
-                </>
-              )}
-            </p>
-          )}
         </div>
 
-        <button className="now" onClick={() => setLesson(0)}>
+        <button className="now" data-first="step" onClick={() => setLesson(0)}>
           <span className="now-text">
             <span className="now-label">What to do now</span>
             <strong>{firstDrill.name}</strong>
-            <span className="now-meta">
-              {firstDrill.reps}
-              {firstLadder && firstRung >= 0 ? `, step ${firstRung + 1} of ${firstLadder.steps.length}` : ''}
+            {/* The reps and the ladder on one row (Summit S1.1), so the step clears the bar on a
+                phone; the step's number is read out, and drawn as the lit rung. How to do it is a
+                tap away in the lesson, and in "More on this serve". */}
+            <span className="now-meta now-row">
+              <span>
+                {firstDrill.reps}
+                {firstLadder && firstRung >= 0 && (
+                  <span className="sr-only">{`, step ${firstRung + 1} of ${firstLadder.steps.length}`}</span>
+                )}
+              </span>
+              {firstLadder && firstRung >= 0 && <LadderStrip count={firstLadder.steps.length} at={firstRung} />}
             </span>
-            <span className="now-meta">{firstDrill.how}</span>
+            {studio && <span className="now-meta">{firstDrill.how}</span>}
           </span>
           <Icon name="chevron" size={20} />
         </button>
+        {/* Whose serve this is, under the step (Summit S1.1): the top of the screen says it is a sample. */}
+        {example && (
+          <p className="hero-note">
+            {sample ? (
+              <>
+                <strong>This is a sample.</strong> I read a real serve filmed by {sample.author} (
+                <a href={sample.url} target="_blank" rel="noopener noreferrer">
+                  {sample.licence}
+                </a>
+                ), to show what you get back.
+              </>
+            ) : (
+              <>
+                <strong>This is an example.</strong> It comes from a simulated serve, so you can see what you get back.
+              </>
+            )}
+          </p>
+        )}
       </section>
       {/*
-       * After the step (Voice V4.1): how you'll know, what the next video checks, the steps
-       * after, and the second fix. Its own section, so on a laptop the fix's one action sits
-       * between the step and these, on the first screen; on a phone the action is the bar.
+       * Check it (Summit S1.2): how you'll know on court, what the next video checks, and,
+       * after a drill, what to do about how it went. Its own section, so on a laptop the fix's
+       * one action sits between the step and this, on the first screen; on a phone the action
+       * is the bar.
        */}
-      <section className="hero-after" aria-label="After this step">
-        {studio && scoreWhy}
-        {/* 5. How you'll know on court, and 6. what the next video checks (V2.4). */}
-        {six && (
-          <p className="hero-note">
-            <strong>You’ll know it’s working:</strong> {six.know}
-          </p>
-        )}
-        {six && <p className="hero-note">{six.confirm}</p>}
-        {thenSteps.length > 0 && (
-          <p className="hero-note">
-            <strong>Next steps:</strong> {thenSteps.join(', ')}.
-          </p>
-        )}
-        {/* The second thing to work on, on the report's own screen (T1.6): never a third. */}
-        {two.item && secondDrill && (
-          <button className="plan-item" onClick={() => setLesson(secondAt)}>
-            <span className="plan-rank">2</span>
-            <span className="plan-text">
-              <span>Then work on</span>
-              <strong>{two.item.title}</strong>
-              <span>
-                {secondDrill.name}, {secondDrill.reps}
-              </span>
-            </span>
-            <Icon name="chevron" size={18} />
-          </button>
-        )}
-        {two.follows && <p className="hero-note">{two.follows}</p>}
-        {!studio && momentCard}
-      </section>
-      {/* On a laptop, in the right pane under the fix's one action, which it no longer pushes down (Teach T1.7, T3.7). */}
-      {studio && momentCard}
-
-      {/* The drills after the two on screen are part of the full breakdown (N6.4). */}
-      {fullRead && rest.length > 0 && (
-        <section className="plan" aria-labelledby="plan-title">
-          <h2 className="t-headline" id="plan-title">
-            After those, in order
+      {(six || loop) && (
+        <section className="hero-after fix-check" aria-labelledby="check-title">
+          <h2 className="fix-label" id="check-title">
+            How you’ll know
           </h2>
-          <ol className="plan-list">
-            {rest.map(({ item, at }, i) => (
-              <li key={item.drill.name}>
-                <button className="plan-item" onClick={() => setLesson(at)}>
-                  <span className="plan-rank">{i + (two.item ? 3 : 2)}</span>
-                  <span className="plan-text">
-                    <strong>{item.title}</strong>
-                    <span>
-                      {item.drill.name}, {item.drill.reps}
-                    </span>
-                  </span>
-                  <Icon name="chevron" size={18} />
-                </button>
-                {item.flaw && linked.why[item.flaw] && <p className="plan-why">{linked.why[item.flaw]}</p>}
-              </li>
-            ))}
-          </ol>
-          {suppressed && (
-            <p className="plan-held">
-              <Cue text={suppressed} />
+          {six && <p className="fix-check-know">{six.know}</p>}
+          {six && <p className="hero-note">{six.confirm}</p>}
+          {loop && (
+            <p className="hero-note">
+              <Cue text={loopNext(loop, loopStuck)} />
             </p>
           )}
         </section>
-      )}
-      {(rest.length === 0 || !fullRead) && suppressed && (
-        <p className="plan-held">
-          <Cue text={suppressed} />
-        </p>
       )}
 
       {/* The level, asked once on the first serve (N2.12): it orders the faults
@@ -1126,117 +1234,9 @@ export default function Report({
         </section>
       )}
 
-      {againstBest && (
-        <p className="against-best">
-          <Cue text={againstBest} />
-        </p>
-      )}
-
-      {self && self.usual.length + self.best.length > 0 && (
-        <section className="own-read" aria-labelledby="own-title">
-          <h2 className="t-headline" id="own-title">
-            Compared with your usual serve
-          </h2>
-          <ul>
-            {[...self.usual, ...self.best].map((f) => (
-              <li key={f.metricId} className={`own-row own-row--${f.band}`}>
-                <Icon name={f.band === 'towards' ? 'up' : f.band === 'away' ? 'warn' : 'progress'} size={18} />
-                <span>
-                  <Cue text={f.line} />
-                  <small className="tnum">
-                    {f.readout}. Usually: {f.referenceReadout.charAt(0).toLowerCase() + f.referenceReadout.slice(1)}.
-                  </small>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {!studio && comparison}
 
-      {live &&
-        watchBlock(
-          <>
-          <PosePlayer
-            onMoment={setWatchAt}
-            videoUrl={videoUrl!}
-            analysis={analysis as Analysis}
-            seek={seek}
-            paired={ghost?.pair}
-            tools={studio && Boolean(onMarks)}
-            marks={marks}
-            onMarks={onMarks}
-          />
-          {ghost && !analysis.tilt && (
-            <p className="player-note">
-              {ghost.who === 'best'
-                ? 'Your best serve so far is drawn in dashes, lined up at the moment you hit the ball.'
-                : 'Your last serve is drawn in dashes, lined up at the moment you hit the ball.'}
-            </p>
-          )}
-          </>,
-        )}
-
-      {!live &&
-        keptClip &&
-        watchBlock(
-          <>
-          <KeptVideo
-            onMoment={setWatchAt}
-            url={keptClip.url}
-            phases={analysis.phases}
-            aspect={analysis.video.width / Math.max(1, analysis.video.height)}
-            marks={marks}
-            others={(keptClip.others ?? []).map((o) => ({
-              label: KEPT_LABEL[o.who](o.session.createdAt),
-              url: o.url,
-              phases: o.session.phases,
-              aspect: o.session.video.width / Math.max(1, o.session.video.height),
-            }))}
-            four={showCompare}
-            racket={analysis.handedness}
-          />
-          <p className="player-note">
-            {sample
-              ? `This video came with the app. It isn’t from your ${deviceNoun()}.`
-              : `This video is saved on this ${deviceNoun()}. It’s deleted with this report, or sooner if space runs short.`}
-          </p>
-          </>,
-        )}
-
-      {!live &&
-        !keptClip &&
-        replay &&
-        analysis.track &&
-        watchBlock(
-          <>
-          <TrackPlayer
-            onMoment={setWatchAt}
-            track={analysis.track}
-            replay={replay}
-            phases={analysis.phases}
-            racket={analysis.handedness}
-            paired={ghost?.pair}
-            bodyHeight={analysis.scale?.bodyHeight}
-            fundamentals={analysis.fundamentals}
-          />
-          <p className="player-note">
-            {example
-              ? sample
-                ? 'An outline of the serve, moving as it was filmed.'
-                : 'An outline of a simulated serve. Nobody filmed it.'
-              : keepsClips
-              ? `This video wasn’t saved on your ${deviceNoun()}, so this is an outline of your body, moving as you filmed it.`
-              : `Your video never left your ${deviceNoun()} and wasn’t saved, so this is an outline of your body, moving as you filmed it.`}
-            {ghost
-              ? ghost.who === 'best'
-                ? ' Your best serve so far is drawn in dashes, lined up at the moment you hit the ball.'
-                : ' Your last serve is drawn in dashes, lined up at the moment you hit the ball.'
-              : ''}
-          </p>
-          </>,
-        )}
+      {studio && watchBody && watchBlock(watchBody)}
 
       {example && !besideModel && (
         <section className="watch" aria-labelledby="model-title">
@@ -1288,246 +1288,295 @@ export default function Report({
         </section>
       )}
 
-      {/* A guess and one tap, not a form. The app never sees the court, so where
-          it landed stays the player's to say, and saying it is optional: folded
-          to one line that says what is known, opened on a tap (2026-11-25). */}
-      {(onTagServe || onTagOutcome) && (
-        <details className="serve-tags" aria-label="What you said about this serve">
-          <summary className="link-btn link-btn--quiet tag-summary">
-            {serveTagSummary(serveNumber, outcome, serveGuess?.serveNumber)}
-            <Icon name="chevron" size={16} />
-          </summary>
-          {onTagServe && (
-            <div className="serve-tags-row">
-              <span className="serve-tags-lead">Which serve</span>
-              <div className="serve-tags-options">
-                {([1, 2] as const).map((n) => (
-                  <button
-                    key={n}
-                    className={`serve-tag${serveNumber === n ? ' is-on' : ''}${serveNumber === undefined && serveGuess?.serveNumber === n ? ' is-guess' : ''}`}
-                    aria-pressed={serveNumber === n}
-                    onClick={() => onTagServe(serveNumber === n ? undefined : n)}
-                  >
-                    {SERVE_NUMBER_LABEL[n]}
-                  </button>
-                ))}
-              </div>
-            </div>
+      {/*
+       * More on this serve (Summit S1.2): one fold for everything after the fix, so the report
+       * keeps one "what next" and no stacked exits. Why the fix matters and the steps after it,
+       * what the number means, the second fix and the rest, how this serve compares with your
+       * usual, your whole serve to play, how it went, and everything I measured.
+       */}
+      <details className="report-more" open={moreOpen} onToggle={(e) => setMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>
+        <summary className="report-more-head">
+          <span>More on this serve</span>
+          <Icon name="chevron" size={18} />
+        </summary>
+        <div className="report-more-body">
+          {whyBlock}
+          {stepsBlock}
+          {scoreWhy}
+          {secondBlock}
+          {momentCard}
+          {againstBest && (
+            <p className="against-best">
+              <Cue text={againstBest} />
+            </p>
           )}
-          {serveNumber === undefined && serveGuess && <p className="serve-tags-guess">{guessLine(serveGuess)}</p>}
-          {onTagOutcome && (
-            <div className="serve-tags-row">
-              <span className="serve-tags-lead">Where it landed</span>
-              <div className="serve-tags-options">
-                {SERVE_OUTCOMES.map((o) => (
-                  <button
-                    key={o}
-                    className={`serve-tag${outcome === o ? ' is-on' : ''}`}
-                    aria-pressed={outcome === o}
-                    onClick={() => onTagOutcome(outcome === o ? undefined : o)}
-                  >
-                    {OUTCOME_LABEL[o]}
-                  </button>
+
+          {self && self.usual.length + self.best.length > 0 && (
+            <section className="own-read" aria-labelledby="own-title">
+              <h2 className="t-headline" id="own-title">
+                Compared with your usual serve
+              </h2>
+              <ul>
+                {[...self.usual, ...self.best].map((f) => (
+                  <li key={f.metricId} className={`own-row own-row--${f.band}`}>
+                    <Icon name={f.band === 'towards' ? 'up' : f.band === 'away' ? 'warn' : 'progress'} size={18} />
+                    <span>
+                      <Cue text={f.line} />
+                      <small className="tnum">
+                        {f.readout}. Usually: {f.referenceReadout.charAt(0).toLowerCase() + f.referenceReadout.slice(1)}.
+                      </small>
+                    </span>
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ul>
+            </section>
           )}
-        </details>
-      )}
 
-      {fullRead ? (
-        <details className="report-more" open={moreOpen} onToggle={(e) => setMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>
-          <summary className="report-more-head">
-            <span>Everything I measured</span>
-            <Icon name="chevron" size={18} />
-          </summary>
-          <div className="report-more-body">
-            {analysis.speed && 'miss' in analysis.speed && (
-              <section className="speed-why" aria-label="Serve speed">
-                <h2 className="block-title">Serve speed</h2>
-                <p className="speed-range">{SPEED_MISS_LINE[analysis.speed.miss]}</p>
-              </section>
-            )}
-
-            {analysis.serves && analysis.serves.count > 1 && onCheckConsistency && !consistency && !scoring && (
-              <section className="serves-compare">
-                <button className="btn btn--ghost btn--full" onClick={onCheckConsistency}>
-                  <Icon name="target" size={16} />
-                  {analysis.serves.count > MAX_CONSISTENCY_SERVES
-                    ? `Score your last ${MAX_CONSISTENCY_SERVES} serves`
-                    : `Score all ${analysis.serves.count} serves in this clip`}
-                </button>
-              </section>
-            )}
-
-            {consistency && (
-              <ConsistencyPanel
-                consistency={consistency}
-                onDismiss={() => setHidSpreads(true)}
-                pair={servePair}
-                createdAt={analysis.createdAt}
-                bestGap={bestGap}
-                gapDelta={basketGapDelta}
-                clipServes={analysis.serves?.count}
-              />
-            )}
-
-            {tossMap && (
-              <section className="block">
-                <h2 className="block-title">{tossMap.axis === 'ahead' ? 'Your tosses, front to back' : 'Your tosses, side to side'}</h2>
-                <TossMap map={tossMap} />
-              </section>
-            )}
-
-            {!example && analysis.quality.warnings.length > 0 && (
-              <section className="notes">
-                {analysis.quality.warnings.map((w) => (
-                  <p key={w} className="note">
-                    {w}
-                  </p>
-                ))}
-              </section>
-            )}
-
-            <section className="reading" aria-label="What I saw in this video">
-              <h2 className="block-title">What I saw in this video</h2>
-              <div className="reading-chips">
-                {onFlipHandedness ? (
-                  <button className="chip chip--button" onClick={onFlipHandedness} aria-label={`${analysis.handedness === 'right' ? 'Right-handed' : 'Left-handed'}. Tap if I got your hand wrong`}>
-                    {analysis.handedness === 'right' ? 'Right-handed' : 'Left-handed'}
-                    <Icon name="chevron" size={13} />
-                  </button>
-                ) : (
-                  <span className="chip">{analysis.handedness === 'right' ? 'Right-handed' : 'Left-handed'}</span>
-                )}
-                <span className="chip">
-                  {analysis.quality.view === 'side' ? 'Side view' : analysis.quality.view === 'front-back' ? 'Front / back view' : 'Angled view'}
-                </span>
-                <span className={`chip${analysis.quality.confidence < SOFT_READ ? ' chip--warn' : ''}`}>
-                  {readQuality(analysis.quality.confidence)}
-                </span>
-                {analysis.diagnosis?.stance && (
-                  <span className="chip">
-                    <Term id="stance">{analysis.diagnosis.stance.kind === 'pinpoint' ? 'Pinpoint stance' : 'Platform stance'}</Term>
-                  </span>
-                )}
+          {!studio && watchBody && (
+            <section className="watch more-block" aria-labelledby="watch-title">
+              <h2 className="block-title" id="watch-title">
+                Watch your whole serve
+              </h2>
+              <div className="watch" ref={playerRef}>
+                {watchBody}
               </div>
+            </section>
+          )}
 
-              {unseenLines(analysis.diagnosis).map((line) => (
-                <p key={line} className="reading-unseen">
-                  {line}
-                </p>
-              ))}
-
-              <div className="judged">
-                <span className="t-overline judged-lead">Judged as</span>
-                <div className="judged-options">
-                  {onPickServeType ? (
-                    (Object.keys(SERVE_TYPES) as ServeType[]).map((t) => (
+                {(onTagServe || onTagOutcome) && (
+            <section className="serve-tags more-block" aria-label="What you said about this serve">
+              <h2 className="block-title">How this serve went</h2>
+              {onTagServe && (
+                <div className="serve-tags-row">
+                  <span className="serve-tags-lead">Which serve</span>
+                  <div className="serve-tags-options">
+                    {([1, 2] as const).map((n) => (
                       <button
-                        key={t}
-                        className={`serve-chip${analysis.serveType === t ? ' is-on' : ''}`}
-                        aria-pressed={analysis.serveType === t}
-                        disabled={analysis.serveType === t}
-                        onClick={() => onPickServeType(t)}
+                        key={n}
+                        className={`serve-tag${serveNumber === n ? ' is-on' : ''}${serveNumber === undefined && serveGuess?.serveNumber === n ? ' is-guess' : ''}`}
+                        aria-pressed={serveNumber === n}
+                        onClick={() => onTagServe(serveNumber === n ? undefined : n)}
                       >
-                        {SERVE_TYPES[t].label}
+                        {SERVE_NUMBER_LABEL[n]}
                       </button>
-                    ))
-                  ) : (
-                    <span className="chip">{SERVE_TYPES[analysis.serveType].label}</span>
-                  )}
+                    ))}
+                  </div>
                 </div>
-                <p className="judged-note">{SERVE_TYPES[analysis.serveType].blurb}</p>
-              </div>
+              )}
+              {serveNumber === undefined && serveGuess && <p className="serve-tags-guess">{guessLine(serveGuess)}</p>}
+              {onTagOutcome && (
+                <div className="serve-tags-row">
+                  <span className="serve-tags-lead">Where it landed</span>
+                  <div className="serve-tags-options">
+                    {SERVE_OUTCOMES.map((o) => (
+                      <button
+                        key={o}
+                        className={`serve-tag${outcome === o ? ' is-on' : ''}`}
+                        aria-pressed={outcome === o}
+                        onClick={() => onTagOutcome(outcome === o ? undefined : o)}
+                      >
+                        {OUTCOME_LABEL[o]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
 
-              {levelled && (
-                <div className="levelled">
-                  <span className="levelled-text">{levelled}</span>
-                  {onPickTier && (
-                    <button className="levelled-btn" onClick={() => setPickingLevel((v) => !v)} aria-expanded={pickingLevel}>
-                      {pickingLevel ? 'Close' : 'Change'}
+          {fullRead ? (
+            <section className="more-whole" aria-labelledby="whole-title">
+              <h2 className="t-headline" id="whole-title">
+                Everything I measured
+              </h2>
+                {analysis.speed && 'miss' in analysis.speed && (
+                  <section className="speed-why" aria-label="Serve speed">
+                    <h2 className="block-title">Serve speed</h2>
+                    <p className="speed-range">{SPEED_MISS_LINE[analysis.speed.miss]}</p>
+                  </section>
+                )}
+
+                {analysis.serves && analysis.serves.count > 1 && onCheckConsistency && !consistency && !scoring && (
+                  <section className="serves-compare">
+                    <button className="btn btn--ghost btn--full" onClick={onCheckConsistency}>
+                      <Icon name="target" size={16} />
+                      {analysis.serves.count > MAX_CONSISTENCY_SERVES
+                        ? `Score your last ${MAX_CONSISTENCY_SERVES} serves`
+                        : `Score all ${analysis.serves.count} serves in this clip`}
+                    </button>
+                  </section>
+                )}
+
+                {consistency && (
+                  <ConsistencyPanel
+                    consistency={consistency}
+                    onDismiss={() => setHidSpreads(true)}
+                    pair={servePair}
+                    createdAt={analysis.createdAt}
+                    bestGap={bestGap}
+                    gapDelta={basketGapDelta}
+                    clipServes={analysis.serves?.count}
+                  />
+                )}
+
+                {tossMap && (
+                  <section className="block">
+                    <h2 className="block-title">{tossMap.axis === 'ahead' ? 'Your tosses, front to back' : 'Your tosses, side to side'}</h2>
+                    <TossMap map={tossMap} />
+                  </section>
+                )}
+
+                {!example && analysis.quality.warnings.length > 0 && (
+                  <section className="notes">
+                    {analysis.quality.warnings.map((w) => (
+                      <p key={w} className="note">
+                        {w}
+                      </p>
+                    ))}
+                  </section>
+                )}
+
+                <section className="reading" aria-label="What I saw in this video">
+                  <h2 className="block-title">What I saw in this video</h2>
+                  <div className="reading-chips">
+                    {onFlipHandedness ? (
+                      <button className="chip chip--button" onClick={onFlipHandedness} aria-label={`${analysis.handedness === 'right' ? 'Right-handed' : 'Left-handed'}. Tap if I got your hand wrong`}>
+                        {analysis.handedness === 'right' ? 'Right-handed' : 'Left-handed'}
+                        <Icon name="chevron" size={13} />
+                      </button>
+                    ) : (
+                      <span className="chip">{analysis.handedness === 'right' ? 'Right-handed' : 'Left-handed'}</span>
+                    )}
+                    <span className="chip">
+                      {analysis.quality.view === 'side' ? 'Side view' : analysis.quality.view === 'front-back' ? 'Front / back view' : 'Angled view'}
+                    </span>
+                    <span className={`chip${analysis.quality.confidence < SOFT_READ ? ' chip--warn' : ''}`}>
+                      {readQuality(analysis.quality.confidence)}
+                    </span>
+                    {analysis.diagnosis?.stance && (
+                      <span className="chip">
+                        <Term id="stance">{analysis.diagnosis.stance.kind === 'pinpoint' ? 'Pinpoint stance' : 'Platform stance'}</Term>
+                      </span>
+                    )}
+                  </div>
+
+                  {unseenLines(analysis.diagnosis).map((line) => (
+                    <p key={line} className="reading-unseen">
+                      {line}
+                    </p>
+                  ))}
+
+                  <div className="judged">
+                    <span className="t-overline judged-lead">Judged as</span>
+                    <div className="judged-options">
+                      {onPickServeType ? (
+                        (Object.keys(SERVE_TYPES) as ServeType[]).map((t) => (
+                          <button
+                            key={t}
+                            className={`serve-chip${analysis.serveType === t ? ' is-on' : ''}`}
+                            aria-pressed={analysis.serveType === t}
+                            disabled={analysis.serveType === t}
+                            onClick={() => onPickServeType(t)}
+                          >
+                            {SERVE_TYPES[t].label}
+                          </button>
+                        ))
+                      ) : (
+                        <span className="chip">{SERVE_TYPES[analysis.serveType].label}</span>
+                      )}
+                    </div>
+                    <p className="judged-note">{SERVE_TYPES[analysis.serveType].blurb}</p>
+                  </div>
+
+                  {levelled && (
+                    <div className="levelled">
+                      <span className="levelled-text">{levelled}</span>
+                      {onPickTier && (
+                        <button className="levelled-btn" onClick={() => setPickingLevel((v) => !v)} aria-expanded={pickingLevel}>
+                          {pickingLevel ? 'Close' : 'Change'}
+                          <Icon name="chevron" size={13} />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {levelled && onPickTier && pickingLevel && (
+                    <>
+                      <LevelPicker
+                        value={statedTier}
+                        estimated={analysis.triage?.tier?.current}
+                        onChange={(tier) => {
+                          setPickingLevel(false)
+                          onPickTier(tier)
+                        }}
+                      />
+                      {!isLive(analysis) && (
+                        <p className="levelled-note">
+                          The video for this report wasn’t saved, so I can’t score it again. Your new level applies from your next video.
+                        </p>
+                      )}
+                    </>
+                  )}
+                  {onGlance && (
+                    <button className="link-btn" onClick={onGlance}>
+                      At a glance
                       <Icon name="chevron" size={13} />
                     </button>
                   )}
-                </div>
-              )}
-              {levelled && onPickTier && pickingLevel && (
-                <>
-                  <LevelPicker
-                    value={statedTier}
-                    estimated={analysis.triage?.tier?.current}
-                    onChange={(tier) => {
-                      setPickingLevel(false)
-                      onPickTier(tier)
-                    }}
-                  />
-                  {!isLive(analysis) && (
-                    <p className="levelled-note">
-                      The video for this report wasn’t saved, so I can’t score it again. Your new level applies from your next video.
-                    </p>
-                  )}
-                </>
-              )}
-              {onGlance && (
-                <button className="link-btn" onClick={onGlance}>
-                  At a glance
-                  <Icon name="chevron" size={13} />
-                </button>
-              )}
-            </section>
+                </section>
 
-            <section className="block">
-              <h2 className="block-title">Every area I scored</h2>
-              <div className="fcards">
+                <section className="block">
+                  <h2 className="block-title">Every area I scored</h2>
+                  <div className="fcards">
+                    {analysis.fundamentals.map((f) => (
+                      <FundamentalCard
+                        key={f.id}
+                        fundamental={f}
+                        change={deltas[f.id]}
+                        breakdown={breakdowns.get(f.id)}
+                        onSeek={live ? goToPhase : undefined}
+                      />
+                    ))}
+                  </div>
+                </section>
+
+                {!analysis.diagnosis?.firingOrder && analysis.diagnosis?.legLead && (
+                  <section className="block">
+                    <h2 className="block-title">
+                      <Term id="firingOrder">Your legs and your arm</Term>
+                    </h2>
+                    <p className="reading-unseen">{legLeadLine(analysis.diagnosis.legLead)}</p>
+                  </section>
+                )}
+
+                {analysis.diagnosis?.firingOrder && (
+                  <section className="block">
+                    <h2 className="block-title">
+                      <Term id="firingOrder">The order your body moved in</Term>
+                    </h2>
+                    <FiringTimeline chain={analysis.diagnosis.chain} order={analysis.diagnosis.firingOrder} />
+                  </section>
+                )}
+            </section>
+          ) : (
+            <Locked feature="breakdown">
+              {plan.length > 1 && (
+                <p>
+                  <strong className="tnum">{plan.length - 1}</strong> more {plan.length === 2 ? 'fix' : 'fixes'} after this one, worst first.
+                </p>
+              )}
+              <div className="locked-rows">
                 {analysis.fundamentals.map((f) => (
-                  <FundamentalCard
-                    key={f.id}
-                    fundamental={f}
-                    change={deltas[f.id]}
-                    breakdown={breakdowns.get(f.id)}
-                    onSeek={live ? goToPhase : undefined}
-                  />
+                  <Fragment key={f.id}>
+                    <span>{f.label}</span>
+                    <span className="tnum">{f.score}</span>
+                  </Fragment>
                 ))}
               </div>
-            </section>
-
-            {!analysis.diagnosis?.firingOrder && analysis.diagnosis?.legLead && (
-              <section className="block">
-                <h2 className="block-title">
-                  <Term id="firingOrder">Your legs and your arm</Term>
-                </h2>
-                <p className="reading-unseen">{legLeadLine(analysis.diagnosis.legLead)}</p>
-              </section>
-            )}
-
-            {analysis.diagnosis?.firingOrder && (
-              <section className="block">
-                <h2 className="block-title">
-                  <Term id="firingOrder">The order your body moved in</Term>
-                </h2>
-                <FiringTimeline chain={analysis.diagnosis.chain} order={analysis.diagnosis.firingOrder} />
-              </section>
-            )}
-          </div>
-        </details>
-      ) : (
-        <Locked feature="breakdown">
-          {plan.length > 1 && (
-            <p>
-              <strong className="tnum">{plan.length - 1}</strong> more {plan.length === 2 ? 'fix' : 'fixes'} after this one, worst first.
-            </p>
+            </Locked>
           )}
-          <div className="locked-rows">
-            {analysis.fundamentals.map((f) => (
-              <Fragment key={f.id}>
-                <span>{f.label}</span>
-                <span className="tnum">{f.score}</span>
-              </Fragment>
-            ))}
-          </div>
-        </Locked>
-      )}
+
+        </div>
+      </details>
 
       {/* Ground-truth fixtures, behind `?fixture`: no ordinary player meets this. */}
       {fixtureExport && isLive(analysis) && (
@@ -1582,13 +1631,13 @@ export default function Report({
 
       <div className="report-bar">
         {example ? (
-          <button className="btn btn--primary btn--big report-bar-main" onClick={onAnalyzeAnother}>
+          <button className="btn btn--primary btn--big report-bar-main" data-first="action" onClick={onAnalyzeAnother}>
             <Icon name="camera" size={20} />
             Film your serve
           </button>
         ) : (
           <>
-            <button className="btn btn--primary btn--big report-bar-main" onClick={() => setLesson(0)}>
+            <button className="btn btn--primary btn--big report-bar-main" data-first="action" onClick={() => setLesson(0)}>
               Start the drill
             </button>
             <button className="round-btn" onClick={onAnalyzeAnother} aria-label="Film another serve">

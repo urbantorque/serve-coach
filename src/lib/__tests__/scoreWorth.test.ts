@@ -85,10 +85,11 @@ check('the report says what its number means, why not 100, where the points go, 
   for (const [name, a] of serves()) {
     const html = renderToStaticMarkup(createElement(Report, { analysis: a as never, onBack: () => {}, onAnalyzeAnother: () => {} }))
     const at = html.indexOf('score-why')
-    assert(at >= 0, `${name}: no fold under the number`)
-    const text = html.slice(at, html.indexOf('</details>', at)).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, '’').replace(/\s+/g, ' ')
+    assert(at >= 0, `${name}: nothing says what the number means`)
+    // Its own section in the report's one fold, "More on this serve" (Summit S1.2).
+    const text = html.slice(at, html.indexOf('</section>', at)).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, '’').replace(/\s+/g, ' ')
     note(`${name}: ${text.trim()}`)
-    assert(text.includes(`What does ${a.overall} mean?`), `${name}: the fold isn’t the number’s`)
+    assert(text.includes(`What does ${a.overall} mean?`), `${name}: the section isn’t the number’s`)
     assert(text.includes(`A good serve scores about ${LAB_SERVES.median} here`), `${name}: no good serve to set it against`)
     assert(text.includes('Why not 100?'), `${name}: why not 100 isn’t answered`)
     const [top, second] = pointsLost(a.fundamentals)

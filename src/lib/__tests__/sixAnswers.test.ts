@@ -110,7 +110,7 @@ check('the pause at the top is named, felt, drilled with a ball and timed on the
   note(`${ladder.now} · ${ladder.say} · ${ladder.steps.map((s) => s.name).join(', ')}`)
 })
 
-heading('The report shows the six answers, in order (V2.4)')
+heading('The report shows the six answers, in order (V2.4, laid out at Summit S1.2)')
 
 check('on the real serve and the rig, the report’s fix answers the six questions in the order a player asks them', () => {
   const landing = (): Session => normalise(JSON.parse(fs.readFileSync('public/landing/report.json', 'utf8')))!
@@ -123,7 +123,8 @@ check('on the real serve and the rig, the report’s fix answers the six questio
       .replace(/&#x27;/g, '’')
       .replace(/\s+/g, ' ')
     const plan = (analysis.focus.flaw ? progressionFor(analysis.focus.flaw) : MISS_COACHING[analysis.focus.miss!]?.ladder)!
-    const order = [plan.now, 'Why it matters:', 'The feel:', 'What to do now', 'You’ll know it’s working:', plan.confirm]
+    // See it, feel it, drill it, check it; then why it matters, first in the report's one fold.
+    const order = [plan.now, 'The feel', 'What to do now', 'How you’ll know', plan.know, plan.confirm, 'More on this serve', 'Why it matters']
     let last = -1
     for (const want of order) {
       const at = text.indexOf(want)

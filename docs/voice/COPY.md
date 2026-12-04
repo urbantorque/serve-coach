@@ -28,15 +28,12 @@ each. `{…}` is a value filled in when the line is shown.
 - A month before, {…}
 - A good score. Fix the warnings first.
 - Watch your serve
-- Watch your whole serve
 - Your
 - , set beside a model serve’s at the same moment.
 - Your best so far scored
 - How to read this:
 - On the left, your serve to play, then it next to a good serve, paused where the problem shows. On the right, what to work on and how.
 - On the left, your serve to play. On the right, what to work on and how.
-- The picture is your serve, paused where the problem shows, with the problem area marked. Below it is what to work on and how, then your serve next to a good one.
-- The picture is your serve, paused where the problem shows, with the problem area marked. Below it is what to work on and how.
 - Got it
 - Your serve at {…}{…}.
 - , with the problem area marked
@@ -69,38 +66,10 @@ each. `{…}` is a value filled in when the line is shown.
 - I measured this video, but the footage was too hard to see for me to trust the numbers.
 - Show me the numbers anyway
 - Film it again
-- Injury risk
-- If it hurts, stop and see someone qualified.
-- Skip the replay
-- Play it again
-- After {…}
-- About the same as your last serve
-- I changed how I score serves since your last one, so I can’t compare the two.
-- Work on this next
-- Why it matters:
-- The feel:
-- Rough result: I only saw part of this serve. Film it again from the side to be sure.
-- Everything here comes from that video, so treat it as a rough guess.
-- A quick check.
-- I checked your swing before the more accurate tracker finished downloading.
-- Check it again in full
-- This is a sample.
-- I read a real serve filmed by
-- ), to show what you get back.
-- This is an example.
-- It comes from a simulated serve, so you can see what you get back.
-- What to do now
-- , step {…} of {…}
-- After this step
-- You’ll know it’s working:
-- Next steps:
+- Why it matters
+- The drill, step by step
+- After this fix
 - Then work on
-- After those, in order
-- Your level
-- I’ve put the fixes in order for a club player
-- . Not you?
-- Compared with your usual serve
-- . Usually:
 - Your best serve so far is drawn in dashes, lined up at the moment you hit the ball.
 - Your last serve is drawn in dashes, lined up at the moment you hit the ball.
 - This video came with the app. It isn’t from your {…}.
@@ -109,6 +78,31 @@ each. `{…}` is a value filled in when the line is shown.
 - An outline of a simulated serve. Nobody filmed it.
 - This video wasn’t saved on your {…}, so this is an outline of your body, moving as you filmed it.
 - Your video never left your {…} and wasn’t saved, so this is an outline of your body, moving as you filmed it.
+- Injury risk
+- If it hurts, stop and see someone qualified.
+- Skip the replay
+- Play it again
+- After {…}
+- About the same as your last serve
+- I changed how I score serves since your last one, so I can’t compare the two.
+- Work on this next
+- The feel
+- Rough result: I only saw part of this serve. Film it again from the side to be sure.
+- Everything here comes from that video, so treat it as a rough guess.
+- A quick check.
+- I checked your swing before the more accurate tracker finished downloading.
+- Check it again in full
+- What to do now
+- , step {…} of {…}
+- This is a sample.
+- I read a real serve filmed by
+- ), to show what you get back.
+- This is an example.
+- It comes from a simulated serve, so you can see what you get back.
+- How you’ll know
+- Your level
+- I’ve put the fixes in order for a club player
+- . Not you?
 - A model serve to watch
 - Showing serve
 - of
@@ -117,7 +111,12 @@ each. `{…}` is a value filled in when the line is shown.
 - I’m scoring each serve in this clip to compare them, {…} of {…} done.
 - Stop scoring the serves
 - Stop
+- More on this serve
+- Compared with your usual serve
+- . Usually:
+- Watch your whole serve
 - What you said about this serve
+- How this serve went
 - Which serve
 - Where it landed
 - Everything I measured
@@ -237,7 +236,8 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/screens/report/heldMoment.tsx
 
-- Paused at the
+- Your serve, paused
+- at the
 - trophy
 - racket drop
 - Paused at contact

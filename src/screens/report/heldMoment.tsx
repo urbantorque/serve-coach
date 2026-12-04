@@ -11,10 +11,13 @@ import type { PhaseId } from '../../lib/analysis/types'
  * meaning to give (E3.4): the word explained where it is used, not in a row
  * of words of its own.
  */
-export function heldCaption(phase: PhaseId): ReactNode {
-  if (phase === 'trophy') return <>Paused at the <Term id="trophy">trophy</Term></>
-  if (phase === 'drop') return <>Paused at the <Term id="racketDrop">racket drop</Term></>
-  return heldAt(phase)
+export function heldCaption(phase: PhaseId, yours = false): ReactNode {
+  // On the report the caption names the picture as the player's own (Summit S1.1), so a first
+  // report needs no paragraph saying how to read it.
+  const lead = yours ? 'Your serve, paused' : 'Paused'
+  if (phase === 'trophy') return <>{lead} at the <Term id="trophy">trophy</Term></>
+  if (phase === 'drop') return <>{lead} at the <Term id="racketDrop">racket drop</Term></>
+  return yours ? heldAt(phase).replace(/^Paused/, lead) : heldAt(phase)
 }
 
 /** What the held frame is stopped on, in words under it. */
