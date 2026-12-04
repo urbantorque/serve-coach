@@ -40,7 +40,7 @@ function fixWords(analysis: Session): string {
 
 heading('Under the first fix, on the page')
 
-check('a timing fix: the player’s own time, why it matters with its source, the step’s how, then the steps after', () => {
+check('a timing fix: the player’s own time, why it matters with its source, the step’s how, then every rung to the goal', () => {
   const kept = landing()
   const fundamentals: Fundamental[] = kept.fundamentals.map((f) => ({
     ...f,
@@ -58,7 +58,9 @@ check('a timing fix: the player’s own time, why it matters with its source, th
     'Tubez and others, 2021.',
     'Start behind your back',
     'start with the racket already hanging behind your back',
-    'Toss and swing as one Two words, no gap Play ten points',
+    // Every rung, each marked how it is checked, then the goal (Summit S2.2).
+    '1 Sock then racket check it yourself 2 Start behind your back',
+    '3 Toss and swing as one film it 4 Two words with no gap film it 5 Play ten points film it The goal: No stop at the top',
   ]) {
     assert(text.includes(want), `the report’s fix doesn’t show “${want}”`)
   }
@@ -70,15 +72,16 @@ check('a fix with no time: the row’s own line of what I saw, and why, marked a
   assert(text.includes('Your arm stays straight in the racket drop'), 'not the landing’s fix')
   assert(text.includes('In your video the racket swings round your side as it falls'), 'what your arm does isn’t under the fix')
   assert(text.includes('Why it matters') && text.includes('Coaches teach this; no study has measured it.'), 'why it matters, or its mark, is missing')
-  assert(text.includes('Throw it from the service line Half-pace serves Play ten points'), 'the steps after aren’t named')
+  assert(text.includes('3 Throw it from the service line film it 4 Half-pace serves film it 5 Play ten points film it The goal: Bend, then throw'), 'the rungs after, or the goal, aren’t named')
 })
 
-check('a named fault: its lesson’s why, cited, and its ladder’s next steps', () => {
+check('a named fault: its lesson’s why, cited, and its ladder’s rungs to the goal', () => {
   const rig = sampleAnalysis(DEMO_DIALS.example) as unknown as Session
   const text = fixWords(rig)
   assert(text.includes('Why it matters'), 'a fault’s fix has no why on the page')
   const html = renderToStaticMarkup(createElement(Report, { analysis: rig, onBack: noop, onAnalyzeAnother: noop }))
-  assert(/<ol class="fix-steps"[^>]*><li>[A-Z]/.test(html), 'a fault’s fix names no steps after')
+  assert(/<ol class="ladder"><li class="ladder-rung[^"]*"/.test(html), 'a fault’s fix draws no ladder')
+  assert(/<li class="ladder-rung ladder-goal">.*?The goal: <\/span>[A-Z]/.test(html), 'a fault’s ladder doesn’t end at its goal')
   note(text.slice(text.indexOf('Why it matters'), text.indexOf('Why it matters') + 200))
 })
 

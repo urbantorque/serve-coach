@@ -324,7 +324,7 @@ export const METRIC_SPECS: Record<string, MetricSpec> = {
     range: [0, 0.36],
     decimals: 3,
     drill: {
-      name: 'Push up, land inside',
+      name: 'Push up and land inside',
       how: 'Serve and push up off the ground into the ball, so you land inside the baseline every time.',
       reps: '15 serves',
     },

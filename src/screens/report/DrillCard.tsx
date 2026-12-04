@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import FaultDemoPanel from '../../components/FaultDemoPanel'
+import { LadderRungs } from '../../components/LadderStrip'
 import SetupCourt from '../../components/SetupCourt'
 import { Cue, Icon } from '../../components/primitives'
 import type { DrillCheck } from '../../lib/analysis/progressions'
@@ -11,6 +12,7 @@ import { COST_NAME, fromLine } from '../../lib/analysis/lessons'
 import { ladderOfFix, lessonOfFix } from '../../lib/analysis/fixPlan'
 import type { MissKey } from '../../lib/analysis/missCoaching'
 import { MOVE_UP } from '../../lib/phrases'
+import { GOAL_TITLE } from '../../lib/programme'
 
 type PlanItem = Analysis['focus']
 
@@ -176,23 +178,11 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
       {ladder && onLadder && (
         <details className="drill-ladder" open>
           <summary>
-            All {ladder.steps.length} steps
+            Every step to the goal
             <Icon name="chevron" size={14} />
           </summary>
-          <ol className="drill-steps">
-            {ladder.steps.map((step, i) => (
-              <li key={step.name} className={i === rung ? 'is-now' : undefined} aria-current={i === rung ? 'step' : undefined}>
-                <span className="drill-step-name">
-                  {step.name}
-                  {i === rung && <span className="drill-step-now">Now</span>}
-                </span>
-                <span className="drill-step-how">{step.how}</span>
-                <span className="drill-step-reps">
-                  {step.reps}, {step.check.by === 'engine' ? (flaw ? 'film it to check' : 'film it and check its reports') : 'check it yourself'}
-                </span>
-              </li>
-            ))}
-          </ol>
+          {/* Numbered rungs, the player's lit, each marked film it or check it yourself, and the goal (Summit S2.2). */}
+          <LadderRungs steps={ladder.steps} at={rung} goal={flaw ? GOAL_TITLE[flaw] : ladder.say} />
           <p className="drill-note">
             <strong>Too hard?</strong> <Cue text={ladder.easier} />
           </p>

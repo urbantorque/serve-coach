@@ -3,7 +3,8 @@
  * and what a good one looks like (Summit S2.1), and its setup agrees with the
  * step's own words.
  */
-import { everyProgression, progressionFor, type Step } from '../progressions'
+import { RENAMED_DRILLS, currentDrillName, everyProgression, progressionFor, type Step } from '../progressions'
+import { DRILLS, METRICS } from '../coaching'
 import { MISS_COACHING } from '../missCoaching'
 import { STAND_WORDS, WHOLE_COURT_TARGETS, onWholeCourt, setupNames, setupOf, setupWhere } from '../stepSetup'
 import { cueIssues } from '../voice'
@@ -80,6 +81,20 @@ check('what a good one looks like is one short sentence, in the copy’s voice',
     assert(issues.length === 0, `${name}: “${s.good}”: ${issues.join(', ')}`)
     assert(setupWhere(s).startsWith(STAND_WORDS[s.stand]), `${name}: the caption doesn’t start where you stand`)
   }
+})
+
+heading('A step’s name has no comma (Summit S2.2)')
+
+check('no drill a player is handed has a comma in its name, and every old name is read as one that is handed out', () => {
+  // A comma in a name read as two steps in a list of them: “Half pace, arm up, Toss and catch” is three.
+  const handed = new Set([...everyStep().keys(), ...Object.values(DRILLS).map((d) => d.name), ...Object.values(METRICS).map((m) => m.drill.name)])
+  const commas = [...handed].filter((name) => name.includes(','))
+  assert(commas.length === 0, `a comma in: ${commas.join('; ')}`)
+  for (const [old, now] of Object.entries(RENAMED_DRILLS)) {
+    assert(handed.has(now), `“${old}” is read as “${now}”, which no ladder or card hands out`)
+    assert(currentDrillName(old) === now && !RENAMED_DRILLS[now], `“${old}” goes through two names to reach its own`)
+  }
+  note(`${handed.size} drill names, none with a comma; ${Object.keys(RENAMED_DRILLS).length} old names each read as a current one`)
 })
 
 report()

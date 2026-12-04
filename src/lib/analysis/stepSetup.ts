@@ -133,7 +133,7 @@ const SETUPS: Readonly<Record<string, StepSetup>> = {
   // The tossing arm.
   'Toss and point': TOSSED('catch', 'Your finger points at the ball until you catch it.'),
   'Point and hold': SERVED('box', 'Your finger still points up as the racket starts.'),
-  'Half pace, arm up': SERVED('box', 'Your tossing arm is still up as the racket swings up.', 'service-line'),
+  'Half pace with the arm up': SERVED('box', 'Your tossing arm is still up as the racket swings up.', 'service-line'),
 
   // Where the ball is met.
   'Toss in front': TOSSED('front', 'The ball lands a racket length in front of your foot.'),
@@ -152,11 +152,11 @@ const SETUPS: Readonly<Record<string, StepSetup>> = {
   'Lift and let go': TOSSED('catch', 'The ball leaves your fingers above your head.'),
   'Toss to a fence rail': TOSSED('rail', 'The ball peaks level with the rail.', 'fence'),
   'Swing at every toss': SERVED('box', 'You swing at every toss, the bad ones too.', 'service-line'),
-  'Same height, full serve': SERVED('box', 'Every toss peaks at the same height.'),
+  'Same height at full pace': SERVED('box', 'Every toss peaks at the same height.'),
   'One-serve points': SERVED('points', 'One serve a point, the same toss height each time.'),
   'Toss and catch': TOSSED('catch', 'You catch it without moving your feet.'),
   'Toss onto a racket': TOSSED('racket', 'The ball lands on the strings.'),
-  'One toss, two targets': SERVED('two', 'The same toss for the middle and out wide.'),
+  'One toss for two targets': SERVED('two', 'The same toss for the middle and out wide.'),
   'Baseline toss': TOSSED('line', 'The ball lands on the baseline.'),
   'Fence line toss': TOSSED('brush', 'The ball brushes the fence on its way up.', 'fence'),
   'Fingertip release': TOSSED('catch', 'The ball rolls off your fingertips with your arm straight.'),
@@ -173,9 +173,9 @@ const SETUPS: Readonly<Record<string, StepSetup>> = {
   'Swing from behind your back': NO_BALL('One swing from your back to full reach.'),
   'Throw from behind your back': THROWN('far', 'The ball flies high and far from that start.'),
   'Let the racket fall': SERVED('box', 'The racket tip points at the court behind you.'),
-  'Swing, then serve': SERVED('box', 'The racket falls as far on the serve as on the swing.'),
+  'Swing then serve': SERVED('box', 'The racket falls as far on the serve as on the swing.'),
   'Overhead throws': THROWN('far', 'Each throw peaks well above the net.'),
-  'Toss one, throw one': THROWN('box', 'The thrown ball lands in the box.'),
+  'Toss one and throw one': THROWN('box', 'The thrown ball lands in the box.'),
   'Racket-up serves': SERVED('box', 'In the box, with your elbow at shoulder height.', 'service-line'),
   'Half-pace serves': SERVED('box', 'The racket swings up and forward at the ball.'),
   'Loose overarm throws': THROWN('far', 'Your hand turns over after the throw by itself.'),
@@ -184,7 +184,7 @@ const SETUPS: Readonly<Record<string, StepSetup>> = {
   'Throw it from the service line': SERVED('box', 'The racket head is thrown up at the ball.', 'service-line'),
   'Ball in a sock': { stand: 'open', ball: 'sock', target: 'none', good: 'The sock never stops on its way round.' },
   'Tuck as you swing': NO_BALL('Your tossing hand reaches your chest as the racket passes your head.'),
-  'Half pace, tuck the arm': SERVED('box', 'Your tossing hand tucks in as you swing up.', 'service-line'),
+  'Half pace with a tuck': SERVED('box', 'Your tossing hand tucks in as you swing up.', 'service-line'),
 
   // The turn.
   'Seated serves': { stand: 'bench', ball: 'serve', target: 'fence', good: 'The ball reaches the fence from the bench.' },
@@ -197,13 +197,13 @@ const SETUPS: Readonly<Record<string, StepSetup>> = {
   'Back-leg serves': SERVED('box', 'You push up off your back leg into the ball.'),
   'Long serves': SERVED('run', 'The ball runs on far past its bounce.', 'service-line'),
   'Bend as you toss': NO_BALL('The push and the swing start together.'),
-  'Service line, one, two, three': SERVED('box', 'Even gaps between one, two and three.', 'service-line'),
+  'Serve to a count of three': SERVED('box', 'Even gaps between one, two and three.', 'service-line'),
   'Hop the line': NO_BALL('You land over the line in one bounce.', 'line'),
   'Quick bend and throw': THROWN('far', 'No wait between the dip and the throw.'),
-  'Sock, then racket': { stand: 'open', ball: 'sock', target: 'none', good: 'Neither the sock nor the racket stops at the top.' },
+  'Sock then racket': { stand: 'open', ball: 'sock', target: 'none', good: 'Neither the sock nor the racket stops at the top.' },
   'Start behind your back': SERVED('box', 'You swing up as the ball leaves your hand.', 'service-line'),
   'Toss and swing as one': SERVED('box', 'The toss and the swing are one movement.'),
-  'Two words, no gap': SERVED('box', 'No gap between “up” and “hit”.'),
+  'Two words with no gap': SERVED('box', 'No gap between “up” and “hit”.'),
 
   // Reach and contact.
   'Find your highest point': { stand: 'open', ball: 'racket', target: 'none', good: 'The ball rolls off at the same top point.' },

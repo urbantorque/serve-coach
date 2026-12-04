@@ -113,7 +113,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
       },
       served(DRILLS.point_and_hold),
       {
-        name: 'Half pace, arm up',
+        name: 'Half pace with the arm up',
         how: 'From the service line at half pace, keep your tossing arm pointing up until the racket swings up to the ball.',
         reps: '20 serves',
         check: ENGINE,
@@ -222,7 +222,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
         check: ENGINE,
       },
       {
-        name: 'Same height, full serve',
+        name: 'Same height at full pace',
         how: 'From the baseline at your normal pace, toss to the same height every time.',
         reps: '20 serves',
         check: ENGINE,
@@ -263,7 +263,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
         check: ENGINE,
       },
       {
-        name: 'One toss, two targets',
+        name: 'One toss for two targets',
         how: 'From the baseline, alternate serves down the middle and out wide with the same toss for both.',
         reps: '20 serves',
         check: ENGINE,
@@ -344,7 +344,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
       ),
       served(DRILLS.back_scratch_drop),
       {
-        name: 'Swing, then serve',
+        name: 'Swing then serve',
         how: 'From the baseline, alternate one swing with no ball and one serve. Let the racket fall as far behind you on the serve.',
         reps: '10 pairs',
         check: ENGINE,
@@ -366,7 +366,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     steps: [
       selfChecked(DRILLS.overhead_throw, 'Move up when twelve of fifteen throws peak well above the net.'),
       {
-        name: 'Toss one, throw one',
+        name: 'Toss one and throw one',
         how: 'Hold a ball in each hand. Lift one with the tossing hand while the other hand throws its ball into the box.',
         reps: '20 throws',
         check: { by: 'self', bar: 'Move up when sixteen of twenty throws land in the box.' },
@@ -730,7 +730,7 @@ export const RENAMED_DRILLS: Readonly<Record<string, string>> = {
   'Racket on the court': 'Toss onto a racket',
   'Eyes up on big points': 'Eyes up on first serves',
   'Start it hanging': 'Swing from behind your back',
-  'Double throw': 'Toss one, throw one',
+  'Double throw': 'Toss one and throw one',
   'Sideways longer': 'Stay sideways longer',
   'Turn late': 'Turn your chest late',
   'Find your top': 'Find your highest point',
@@ -741,11 +741,22 @@ export const RENAMED_DRILLS: Readonly<Record<string, string>> = {
   'Rail height toss': 'Toss to a fence rail',
   'Swing as it turns': 'Start the swing at the peak',
   'Shoulder over shoulder': 'Point high and swing',
-  'Land inside': 'Push up, land inside',
+  'Land inside': 'Push up and land inside',
   'Step-in toss': 'Toss into the court',
   'One-beat finish': 'Speed up after the trophy',
   'Edge-first serve': 'Lead with the racket edge',
   'Head up hold': 'Chin up after contact',
+  // No comma in a step's name (Summit S2.2): a list of steps read as more steps than it had.
+  'Half pace, arm up': 'Half pace with the arm up',
+  'One toss, two targets': 'One toss for two targets',
+  'Swing, then serve': 'Swing then serve',
+  'Sock, then racket': 'Sock then racket',
+  'Service line, one, two, three': 'Serve to a count of three',
+  'Two words, no gap': 'Two words with no gap',
+  'Half pace, tuck the arm': 'Half pace with a tuck',
+  'Same height, full serve': 'Same height at full pace',
+  'Toss one, throw one': 'Toss one and throw one',
+  'Push up, land inside': 'Push up and land inside',
 }
 
 /** A drill's name as it is called now. */

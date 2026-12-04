@@ -39,6 +39,7 @@ import { focusRowOf, ladderOfFix, lessonOfFix, measuredLine, measuredSpan, missO
 import { fromLine } from '../lib/analysis/lessons'
 import { causeOn } from '../lib/analysis/causes'
 import { secondFix } from '../lib/analysis/twoFixes'
+import { GOAL_TITLE } from '../lib/programme'
 import { ownGoodLine, ownGoodServe } from '../lib/ownGood'
 import { LOOP_VERDICT, drillLoop, loopNext } from '../lib/drillLoop'
 import TrackPlayer from '../components/TrackPlayer'
@@ -80,7 +81,7 @@ import SideBySide from './report/SideBySide'
 import { deviceNoun } from '../lib/device'
 import { DrilledLine } from './report/DrilledLine'
 import { heldCaption } from './report/heldMoment'
-import LadderStrip from '../components/LadderStrip'
+import LadderStrip, { LadderRungs } from '../components/LadderStrip'
 
 /*
  * The band in words, as a caption to the score. Said once, and short: the fix
@@ -485,7 +486,8 @@ export default function Report({
   // The six answers a fix gives (Voice V2.4), where its ladder has them: what your body does,
   // why it matters, the feel, the drill, how you'll know, and what the next video checks.
   const six = firstLadder?.now ? firstLadder : undefined
-  const thenSteps = firstLadder && firstRung >= 0 ? firstLadder.steps.slice(firstRung + 1).map((s) => s.name) : []
+  // The goal the first fix's ladder ends at, its last rung (Summit S2.2).
+  const firstGoal = firstLadder && firstRung >= 0 ? (first.flaw ? GOAL_TITLE[first.flaw] : firstLadder.say) : undefined
 
   // A basket judged against the fix on screen, or against the fault the player
   // was drilling when that is no longer this report's first fix.
@@ -792,8 +794,8 @@ export default function Report({
       {linkedWhy && <p className="hero-note">{linkedWhy}</p>}
     </section>
   )
-  /* The drill, step by step: how to do this step (on a laptop it's on the card), then the rungs above it. */
-  const stepsBlock = (thenSteps.length > 0 || !studio) && (
+  /* The drill, step by step: how to do this step (on a laptop it's on the card), then every rung to the goal. */
+  const stepsBlock = (firstGoal || !studio) && (
     <section className="more-block" aria-labelledby="steps-title">
       <h2 className="block-title" id="steps-title">
         The drill, step by step
@@ -806,13 +808,7 @@ export default function Report({
           <p>{firstDrill.how}</p>
         </div>
       )}
-      {thenSteps.length > 0 && (
-        <ol className="fix-steps" start={firstRung + 2}>
-          {thenSteps.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ol>
-      )}
+      {firstLadder && firstGoal && <LadderRungs steps={firstLadder.steps} at={firstRung} goal={firstGoal} />}
     </section>
   )
   /* The second fix (T1.6), never a third in full, then the rest in order (N6.4), compact. */

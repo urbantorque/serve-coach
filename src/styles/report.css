@@ -333,8 +333,8 @@
   color: var(--fg);
 }
 
-/* The ladder as rungs (S1.2, where S2.2 starts): the ones done filled, the one
-   the player is on lit, the ones to come outlined, joined by a short line. */
+/* The ladder as rungs (S1.2, S2.2): the ones done filled, the one the player
+   is on lit, the ones to come outlined, joined by a short line, and the goal. */
 .rungs {
   display: flex;
   align-items: center;
@@ -398,23 +398,6 @@
   gap: 30px;
   padding-top: 8px;
   border-top: 1px solid var(--hairline-soft);
-}
-
-/* The steps after this one, numbered from where the player is. */
-.fix-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-left: 22px;
-  list-style: decimal;
-  font-size: 1rem;
-  line-height: 1.35;
-  color: var(--fg-muted);
-}
-
-.fix-steps li::marker {
-  color: var(--fg-faint);
-  font-variant-numeric: tabular-nums;
 }
 
 /* This step, how to do it: in the fold on a phone, on the card on a laptop. */

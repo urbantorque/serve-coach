@@ -726,7 +726,69 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **Budgets:** the entry chunk is 373.77 kB (373.71), and the entry
     stylesheet is 10.64 kB gzip (10.45), which holds the setup's rules. The
     split sheets are near their 20 kB, so they took none.
-- [ ] **S2.2 The ladder strip.**
+- [x] **S2.2 The ladder strip.**
+
+  - **Numbered rungs replace both step lists** (`LadderRungs` in
+    `LadderStrip.tsx`):
+    - the report's "The drill, step by step", which listed only the step
+      names after this one;
+    - the lesson's "All N steps", which was every step in a box with its how
+      and reps.
+  - **What the rungs show:**
+    - every step of the ladder, numbered, down one line;
+    - the steps done, filled;
+    - the one you're on, lit, and said to a screen reader as "the step
+      you're on";
+    - each step marked "film it" (a camera) when the app reads it on a served
+      ball, or "check it yourself" (a tick) when there's no ball for it to
+      read;
+    - the goal at the end, behind a flag. A fault's goal is its `GOAL_TITLE`,
+      and a miss's is its ladder's `say`.
+  - **How to do a step is said once,** for the step you're on, above the
+    rungs. The rest is a name you can read ahead. The report's first-screen
+    strip (S1.1) now ends at the flag too.
+  - **Ten step names lost their comma.** A comma inside a name read as one
+    more step in a list of them: "Half pace, arm up, Toss and catch" is
+    three. All ten were renamed, and the old names are read as the new ones
+    through `RENAMED_DRILLS`, so a stored report still finds its step:
+    - Half pace, arm up → Half pace with the arm up
+    - One toss, two targets → One toss for two targets
+    - Swing, then serve → Swing then serve
+    - Sock, then racket → Sock then racket
+    - Service line, one, two, three → Serve to a count of three
+    - Two words, no gap → Two words with no gap
+    - Half pace, tuck the arm → Half pace with a tuck
+    - Same height, full serve → Same height at full pace
+    - Toss one, throw one → Toss one and throw one
+    - Push up, land inside → Push up and land inside (a card's drill)
+  - **Looked at,** at phone and laptop sizes, in the lesson and in the
+    report's fold, with no console errors. Two fixes came from the pictures:
+    - the goal's dashed ring read as a cog at 28 px, so it's a plain ring
+      with the flag;
+    - the lesson's "Too hard?" sat right under the goal, so it starts 12 px
+      clear.
+  - **Proof:**
+    - `stepSetup.test.ts`, the lint: none of the 68 drill names a player is
+      handed has a comma. Each of the 33 old names is read as a current one
+      in one step, never through a second old name.
+    - `ladderRungs.test.ts`:
+      - all 25 ladders, drawn on each of their rungs: the steps in order and
+        numbered, one lit and marked as the one you're on, the ones before
+        it done, and the goal last;
+      - each rung's mark matches how it is checked: 80 to film and 42 to
+        check yourself;
+      - the first-screen strip ends at the goal, and stays hidden from a
+        screen reader beside the words that say the step.
+    - `lessonOnPage.test.ts` and `missCoaching.test.ts` read the rungs and
+      the goal on the report and in the lesson.
+  - **The tour,** set `s2-ladder`: `08` at both sizes, with no console
+    errors.
+  - **Budgets:**
+    - The entry chunk is 374.28 kB (373.77), for the rename table.
+    - The entry stylesheet is 10.78 kB gzip (10.64), which holds the
+      ladder's rules.
+    - The split sheets are 19.53 kB gzip together, down from 19.69, because
+      the old lists' rules were removed.
 - [ ] **S2.3 Drills shown moving.**
 - [ ] **S2.4 Demos for the miss ladders.**
 - [ ] **S2.5 The court check counts only what it can see.**

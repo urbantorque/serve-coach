@@ -729,3 +729,79 @@
 .session-block .setup {
   grid-column: 2 / -1;
 }
+
+/* The ladder in full (Summit S2.2), where "Next steps" and "All N steps" were:
+   numbered rungs down one line, the player's lit, each marked film it or check
+   it yourself, and the goal it ends at. The rung itself is the strip's. */
+.ladder {
+  display: grid;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ladder-rung {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 1px;
+  padding-bottom: 14px;
+}
+
+.ladder-rung:last-child {
+  padding-bottom: 0;
+}
+
+/* The line from one rung down to the next. */
+.ladder-rung:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 13.25px;
+  top: 32px;
+  bottom: 4px;
+  width: 1.5px;
+  background: var(--ink-4);
+}
+
+.ladder-rung > .rung {
+  grid-row: 1 / span 2;
+}
+
+.ladder-name {
+  padding-top: 3px;
+  font-size: 1rem;
+  line-height: var(--lh-snug);
+  font-weight: var(--wt-label);
+  color: var(--fg-muted);
+}
+
+.ladder-rung.is-done .ladder-name {
+  color: var(--fg-faint);
+}
+
+.ladder-rung.is-now .ladder-name,
+.ladder-goal .ladder-name {
+  color: var(--fg);
+  font-weight: var(--wt-key);
+}
+
+.ladder-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  grid-column: 2;
+  font-size: 0.875rem;
+  line-height: var(--lh-snug);
+  color: var(--fg-faint);
+}
+
+/* The goal: the ladder's end, a rung still to reach, marked with a flag. */
+.rung--goal {
+  color: var(--fg-muted);
+}
+
+/* In the lesson, the notes under the ladder start clear of the goal. */
+.drill-ladder .ladder {
+  margin-bottom: 12px;
+}

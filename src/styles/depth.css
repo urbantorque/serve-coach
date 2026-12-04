@@ -792,6 +792,7 @@
   font-weight: var(--wt-key);
 }
 
+/* A lesson's rows (C1.3): what the fault costs, and good. The ladder is its own (S2.2). */
 .drill-steps {
   display: flex;
   flex-direction: column;
@@ -799,43 +800,15 @@
   margin: 2px 0;
   padding: 0;
   list-style: none;
-  counter-reset: rung;
 }
 
 .drill-steps li {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 9px 11px 10px 36px;
+  padding: 9px 11px 10px 12px;
   border-radius: var(--r-sm);
   border: 1px solid var(--hairline-soft);
-  counter-increment: rung;
-}
-
-/* Numbered on the ladder's ordered steps only; a lesson's rows (C1.3) are a list, not an order. */
-ol.drill-steps li::before {
-  content: counter(rung);
-  position: absolute;
-  left: 12px;
-  top: 9px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--fg-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-ul.drill-steps li {
-  padding-left: 12px;
-}
-
-.drill-steps li.is-now {
-  border-color: var(--lime-deep);
-  background: var(--lime-glow);
-}
-
-.drill-steps li.is-now::before {
-  color: var(--lime);
 }
 
 .drill-step-name {
@@ -845,15 +818,6 @@ ul.drill-steps li {
   font-size: 0.9375rem;
   font-weight: var(--wt-key);
   color: var(--fg);
-}
-
-.drill-step-now {
-  padding: 1px 7px;
-  border-radius: var(--r-pill);
-  background: var(--lime-glow);
-  color: var(--lime);
-  font-size: 0.9375rem;
-  font-weight: 700;
 }
 
 .drill-step-how {

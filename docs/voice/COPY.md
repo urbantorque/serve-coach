@@ -4,19 +4,19 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2790 lines in 172 files.
+2803 lines in 173 files.
 
 | Where | Files | Lines |
 |---|---|---|
-| The report | 7 | 205 |
+| The report | 7 | 200 |
 | Today | 1 | 38 |
 | Progress | 1 | 63 |
 | The court screen | 1 | 27 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 124 |
-| Shared components and sheets | 64 | 537 |
-| Coaching and grading tables | 26 | 1108 |
+| Shared components and sheets | 65 | 541 |
+| Coaching and grading tables | 26 | 1122 |
 | Other words from src/lib | 69 | 619 |
 
 ## The report
@@ -165,12 +165,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Film serves to check it
 - Why it matters
 - When it’s right
-- All
-- steps
-- Now
-- film it to check
-- film it and check its reports
-- check it yourself
+- Every step to the goal
 - Too hard?
 - Watch for:
 - For a step you film, you move up when {…} of {…} serves show none of this fault.
@@ -943,6 +938,13 @@ each. `{…}` is a value filled in when the line is shown.
 - Model serve, at
 - Position in the serve
 
+### src/components/LadderStrip.tsx
+
+- , the step you’re on
+- film it
+- check it yourself
+- The goal:
+
 ### src/components/LevelPicker.tsx
 
 - What level do you play at?
@@ -1648,7 +1650,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Point high and swing
 - Without a ball, point your tossing arm high so your hitting shoulder sinks below it. Then swing through without stopping.
 - Your leg push
-- Push up, land inside
+- Push up and land inside
 - Serve and push up off the ground into the ball, so you land inside the baseline every time.
 - Your racket drop
 - Let the racket fall
@@ -1827,7 +1829,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Hop the line
 - Stand behind a line and swing without a ball, hopping over it: a quick bend, then a quick push up and over.
 - Move up when you land over the line on every swing in one bounce.
-- Service line, one, two, three
+- Serve to a count of three
 - From the service line, count one as you toss, two as you bend, three as you push and hit. Keep the gaps even.
 - Swing at every toss
 - From the service line at half pace, swing at every toss, even the bad ones. Hit the ball as it starts to come down.
@@ -1838,7 +1840,7 @@ each. `{…}` is a value filled in when the line is shown.
 - After your toss, your racket stops behind your head before you swing up. Good servers don’t stop there.
 - Keep the racket moving from the toss to the hit, with no stop at the top.
 - No stop at the top
-- Sock, then racket
+- Sock then racket
 - Swing a ball in a sock overhead in one loop, then make the same loop with your racket.
 - 10 of each
 - Move up when neither the sock nor the racket stops at the top on ten swings.
@@ -1846,7 +1848,7 @@ each. `{…}` is a value filled in when the line is shown.
 - From the service line, start with the racket already hanging behind your back, toss, and swing up as the ball leaves your hand.
 - Toss and swing as one
 - From the baseline at half pace, start the racket up as you toss, so the toss and the swing make one movement.
-- Two words, no gap
+- Two words with no gap
 - At full pace, say “up” as you toss and “hit” as you swing, with no gap between the two words.
 - Start with the racket already behind your back and toss lower, so there is nothing to wait for at the top.
 - Holding the trophy pose to get it right. The trophy is a moment you swing through, never a place to wait.
@@ -1960,7 +1962,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Tuck as you swing
 - Swing without a ball. As the racket starts up, pull your tossing hand down into your chest.
 - Move up when your tossing hand reaches your chest as the racket passes your head, every swing.
-- Half pace, tuck the arm
+- Half pace with a tuck
 - From the service line at half pace, pull your tossing hand into your chest as the racket swings up.
 - Swing without a racket, throwing an imaginary ball, and let your other hand fold in as the throwing hand goes up.
 - Letting the tossing arm fall before the racket starts up. Keep it pointing at the ball until then, then tuck it.
@@ -2011,7 +2013,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Toss and point
 - Toss, keep a finger pointing at the ball as it rises and falls, and catch it without swinging.
 - Move up when you point all the way to the catch on twelve of fifteen.
-- Half pace, arm up
+- Half pace with the arm up
 - From the service line at half pace, keep your tossing arm pointing up until the racket swings up to the ball.
 - Hold two balls in your tossing hand. Toss one and keep the hand up, holding the other, until the racket starts up.
 - Pulling the tossing arm down to start the swing. Start the swing with the racket, and let the tossing arm come down after.
@@ -2058,7 +2060,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Move up when sixteen of twenty tosses peak level with the rail.
 - Swing at every toss
 - From the service line at half pace, swing at every toss, even the bad ones. Hit the ball as it starts to come down.
-- Same height, full serve
+- Same height at full pace
 - From the baseline at your normal pace, toss to the same height every time.
 - One-serve points
 - Play ten points with only one serve each, tossing to the same height every time.
@@ -2074,7 +2076,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Lay your racket on the court in front of your front foot. Toss without swinging and let the ball land on the strings.
 - Move up when sixteen of twenty tosses land on the strings.
 - From the service line at half pace, swing at every toss, even the bad ones.
-- One toss, two targets
+- One toss for two targets
 - From the baseline, alternate serves down the middle and out wide with the same toss for both.
 - Start with your tossing arm already raised to shoulder height, then lift it straight up from there and let go.
 - Swinging the tossing arm across your body, which sends the ball behind your head. Keep it pointing up at the ball.
@@ -2103,7 +2105,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Throw from behind your back
 - Start with your throwing hand down behind your back, where the racket hangs, then throw an old ball high and far.
 - Move up when twelve of fifteen throws fly high and far from that start.
-- Swing, then serve
+- Swing then serve
 - From the baseline, alternate one swing with no ball and one serve. Let the racket fall as far behind you on the serve.
 - Throw an old ball overhead, high and far. A good throw lets the racket arm fall behind you on its own.
 - Bending the wrist or lowering the elbow to get the racket lower. Keep the grip loose and let the racket fall by itself.
@@ -2113,7 +2115,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Throw the racket head up at the ball, as if lobbing it over a high fence.
 - Throw the racket head up
 - Move up when twelve of fifteen throws peak well above the net.
-- Toss one, throw one
+- Toss one and throw one
 - Hold a ball in each hand. Lift one with the tossing hand while the other hand throws its ball into the box.
 - Move up when sixteen of twenty throws land in the box.
 - Racket-up serves
@@ -2194,7 +2196,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Start the swing at the peak
 - Shoulder over shoulder
 - Land inside
-- Push up, land inside
+- Push up and land inside
 - Step-in toss
 - Toss into the court
 - One-beat finish
@@ -2203,6 +2205,20 @@ each. `{…}` is a value filled in when the line is shown.
 - Lead with the racket edge
 - Head up hold
 - Chin up after contact
+- Half pace, arm up
+- One toss, two targets
+- Swing, then serve
+- Sock, then racket
+- Sock then racket
+- Service line, one, two, three
+- Serve to a count of three
+- Two words, no gap
+- Two words with no gap
+- Half pace, tuck the arm
+- Half pace with a tuck
+- Same height, full serve
+- Toss one, throw one
+- Push up, land inside
 
 ### src/lib/analysis/slowMotion.ts
 
@@ -2241,7 +2257,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Your finger points at the ball until you catch it.
 - Point and hold
 - Your finger still points up as the racket starts.
-- Half pace, arm up
+- Half pace with the arm up
 - Your tossing arm is still up as the racket swings up.
 - Toss in front
 - The ball lands a racket length in front of your foot.
@@ -2267,14 +2283,14 @@ each. `{…}` is a value filled in when the line is shown.
 - The ball peaks level with the rail.
 - Swing at every toss
 - You swing at every toss, the bad ones too.
-- Same height, full serve
+- Same height at full pace
 - Every toss peaks at the same height.
 - One-serve points
 - One serve a point, the same toss height each time.
 - Toss and catch
 - You catch it without moving your feet.
 - Toss onto a racket
-- One toss, two targets
+- One toss for two targets
 - The same toss for the middle and out wide.
 - Baseline toss
 - The ball lands on the baseline.
@@ -2300,11 +2316,11 @@ each. `{…}` is a value filled in when the line is shown.
 - The ball flies high and far from that start.
 - Let the racket fall
 - The racket tip points at the court behind you.
-- Swing, then serve
+- Swing then serve
 - The racket falls as far on the serve as on the swing.
 - Overhead throws
 - Each throw peaks well above the net.
-- Toss one, throw one
+- Toss one and throw one
 - The thrown ball lands in the box.
 - Racket-up serves
 - In the box, with your elbow at shoulder height.
@@ -2322,7 +2338,7 @@ each. `{…}` is a value filled in when the line is shown.
 - The sock never stops on its way round.
 - Tuck as you swing
 - Your tossing hand reaches your chest as the racket passes your head.
-- Half pace, tuck the arm
+- Half pace with a tuck
 - Your tossing hand tucks in as you swing up.
 - Seated serves
 - The ball reaches the fence from the bench.
@@ -2340,19 +2356,19 @@ each. `{…}` is a value filled in when the line is shown.
 - The ball runs on far past its bounce.
 - Bend as you toss
 - The push and the swing start together.
-- Service line, one, two, three
+- Serve to a count of three
 - Even gaps between one, two and three.
 - Hop the line
 - You land over the line in one bounce.
 - Quick bend and throw
 - No wait between the dip and the throw.
-- Sock, then racket
+- Sock then racket
 - Neither the sock nor the racket stops at the top.
 - Start behind your back
 - You swing up as the ball leaves your hand.
 - Toss and swing as one
 - The toss and the swing are one movement.
-- Two words, no gap
+- Two words with no gap
 - No gap between “up” and “hit”.
 - Find your highest point
 - The ball rolls off at the same top point.

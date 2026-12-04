@@ -86,7 +86,7 @@ const HOP_THE_LINE = selfChecked(
   'Move up when you land over the line on every swing in one bounce.',
 )
 const COUNTED_SERVES = served({
-  name: 'Service line, one, two, three',
+  name: 'Serve to a count of three',
   how: 'From the service line, count one as you toss, two as you bend, three as you push and hit. Keep the gaps even.',
   reps: '20 serves',
 })
@@ -161,7 +161,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       steps: [
         selfChecked(
           {
-            name: 'Sock, then racket',
+            name: 'Sock then racket',
             how: 'Swing a ball in a sock overhead in one loop, then make the same loop with your racket.',
             reps: '10 of each',
           },
@@ -178,7 +178,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
           reps: '20 serves',
         }),
         served({
-          name: 'Two words, no gap',
+          name: 'Two words with no gap',
           how: 'At full pace, say “up” as you toss and “hit” as you swing, with no gap between the two words.',
           reps: '20 serves',
         }),
@@ -578,7 +578,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
           'Move up when your tossing hand reaches your chest as the racket passes your head, every swing.',
         ),
         served({
-          name: 'Half pace, tuck the arm',
+          name: 'Half pace with a tuck',
           how: 'From the service line at half pace, pull your tossing hand into your chest as the racket swings up.',
           reps: '20 serves',
         }),
