@@ -10,8 +10,46 @@ rules are `DESIGN.md`, and `README.md` says how to run it.
 
 The current programme is **Summit** (`docs/summit/PROMPT.md`, ledger
 `docs/summit/LEDGER.md`): an end-to-end review, then a holistic uplift in
-six waves. **Waves 0 and 1 are done and live (2026-12-04).** Wave 2, coaching
-a player can see, is next.
+six waves. **Waves 0, 1 and 2 are done and live (2026-12-04).** Wave 3, a more
+accurate, robust and reliable read, is next.
+
+**Wave 2, coaching a player can see** (tour set `s2`, every screen at phone
+and laptop size):
+- **Every drill step is drawn** (S2.1). Each of the 62 steps on the 25
+  ladders has a setup seen from above: where you stand, the ball, the target
+  and what a good one looks like.
+- **The ladder as numbered rungs** (S2.2), each marked "film it" or "check it
+  yourself", with the goal at the end. No step name has a comma.
+- **Drills shown moving** (S2.3). The model plays the part of the serve a
+  step works on, under the step: 31 of the 62 steps, from the toss, the
+  racket drop up, half pace and the swing with no stop.
+- **Misses shown moving** (S2.4), beside their fix, for the 8 the rig can
+  pose. The rest are listed with why.
+- **The court check counts only what serves can show** (S2.5). A step with
+  no served ball says "Check it yourself" and its bar, and six dots replace
+  "Film 5 more serves".
+- **Your serve in six moments** (S2.6), on the model, with the fix marked on
+  its moment and the order fixes go in, with why.
+- **A road for every fix** (S2.7). A miss gets a goal with weeks up its own
+  ladder, a guided set counted on its row and a place on the serve path:
+  25 of 25 fixes, "No stop at the top" first.
+- **One voice, fewer words** (S2.8):
+  - one how a step, and one name a fault, the racket drop's included;
+  - posture's ladder coaches the trunk;
+  - easing off fits the drill;
+  - five more court words a tap away;
+  - the lesson leaves out what the report said, so its first phone screen
+    went from 142 words to 48;
+  - 210 words a fix at most, held by a test, with a mean of 195.
+- **Against `s1`:** every phone report still holds the picture, the score,
+  the fix, the feel, the step and the one action on its first screen, in
+  2.1 to 2.4 screens.
+- **Open:**
+  - the other 31 steps aren't part of the serve (points, throws, catches),
+    so nothing plays for them;
+  - 13 of the 21 misses with a ladder can't be posed by the rig, so they
+    have no demo;
+  - the entry chunk is 379.22 of 385 kB.
 
 **Wave 1, the journey** (tour set `s1`, every screen at phone and laptop size):
 - **The report's first phone screen does its job** (S1.1, S1.2). Every
