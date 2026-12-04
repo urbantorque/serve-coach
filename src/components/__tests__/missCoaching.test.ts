@@ -96,7 +96,7 @@ check('the lesson shows the steps, the easier way in, the mistake and the why wi
   const miss = missOfFocus(serve.focus, serve.fundamentals)!
   const ladder = ladderOfFix(serve.focus, miss)!
   const out = renderToStaticMarkup(
-    createElement(DrillCard, { item: serve.focus, miss, measured: measuredLine(miss, serve), racket: 'right', rung: startingRung(ladder), onLadderStep: noop }),
+    createElement(DrillCard, { item: serve.focus, miss, racket: 'right', rung: startingRung(ladder), onLadderStep: noop }),
   )
   const text = out.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
   for (const want of [
@@ -111,7 +111,6 @@ check('the lesson shows the steps, the easier way in, the mistake and the why wi
     'The goal: No stop at the top',
     'Too hard?',
     'Watch for:',
-    'you took about four tenths of a second',
   ]) {
     assert(text.includes(want), `the lesson doesn’t show “${want}”`)
   }

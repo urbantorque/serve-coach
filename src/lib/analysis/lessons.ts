@@ -138,7 +138,7 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
     costs: [
       {
         kind: 'net',
-        text: 'When you hit the ball behind your head, it flies upward off the strings, so it goes long or you pull it into the net.',
+        text: 'A ball hit behind your head flies upward off the strings, so it goes long or you pull it into the net.',
         from: COACHING,
       },
     ],
@@ -155,7 +155,7 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
         from: 'touzard2019',
       },
     ],
-    good: { text: 'The racket edge leads up to the ball, with the palm facing the side fence at the top.', from: COACHING },
+    good: { text: 'The forearm turns over as you hit, which swings the strings to the ball.', from: COACHING },
   },
   toss_height: {
     costs: [
@@ -166,12 +166,12 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
       },
       {
         kind: 'pace',
-        text: 'A toss too low makes you bend the arm or hurry the swing to catch it.',
+        text: 'A low toss makes you bend the arm or rush the swing.',
         from: COACHING,
       },
     ],
     good: {
-      text: 'Skilled servers let the ball fall from its peak before they hit it, about half a metre to a metre.',
+      text: 'Skilled servers hit the ball half a metre to a metre below its peak.',
       from: ['newton2025', 'gao2026'],
     },
   },
@@ -179,7 +179,7 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
     costs: [
       {
         kind: 'timing',
-        text: 'When the toss goes to a different spot, skilled servers bend the elbow differently to reach it, so the swing changes every serve.',
+        text: 'Even skilled servers change how they bend the elbow when the toss moves, so the serve you practised can’t repeat.',
         from: 'whiteside2015',
       },
     ],
@@ -209,7 +209,7 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
         from: COACHING,
       },
     ],
-    good: { text: 'The elbow stays at shoulder height or above while the racket falls behind you.', from: COACHING },
+    good: { text: 'The whole arm throws the racket up at the ball, with the forearm moving last.', from: COACHING },
   },
   shallow_drop: {
     costs: [
@@ -230,7 +230,7 @@ export const LESSONS: Partial<Record<FlawId, Lesson>> = {
       },
     ],
     good: {
-      text: 'The chest stays turned to the side fence until the racket has fallen, then turns to the court.',
+      text: 'The chest turns late and fast, and faces the net as the racket meets the ball.',
       from: COACHING,
     },
   },

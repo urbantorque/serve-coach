@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import FaultDemoPanel from '../../components/FaultDemoPanel'
 import { LadderRungs } from '../../components/LadderStrip'
 import SetupCourt from '../../components/SetupCourt'
+import TermCue from '../../components/TermCue'
 import StepMotion from '../../components/StepMotion'
 import { Cue, Icon } from '../../components/primitives'
 import type { DrillCheck } from '../../lib/analysis/progressions'
@@ -37,10 +38,12 @@ interface Props {
   own?: Analysis | Session
   /** The card row and side a fix with no fault came from: its own ladder and lesson (Teach T1.2). */
   miss?: MissKey
-  /** What I saw, in the player's own seconds, for a fix about timing. */
-  measured?: string
-  /** What this serve shows as the fix's cause (Teach T1.5). */
-  cause?: string
+  /**
+   * The lines the report under this sheet has already printed (Summit S2.8), left out here.
+   * The first fix's lesson read its title, what your body does, what I measured, the cause
+   * and the feel again before its drill: the report says those, and this says the rest.
+   */
+  printed?: ReadonlySet<string>
 }
 
 /**
@@ -50,7 +53,7 @@ interface Props {
  * Moving a step is always the player's tap. A ladder that moved itself would be
  * a ladder nobody trusted.
  */
-export default function DrillCard({ item, racket, check, rung, onLadderStep, drilled, onFilmCheck, season, ownGood, own, miss, measured, cause }: Props) {
+export default function DrillCard({ item, racket, check, rung, onLadderStep, drilled, onFilmCheck, season, ownGood, own, miss, printed }: Props) {
   const ladder = ladderOfFix(item, miss)
   const onLadder = Boolean(ladder) && rung >= 0
   const drill = ladder && onLadder ? ladder.steps[rung] : item.drill
@@ -59,6 +62,10 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
   // The rung is kept by the fault, or by the miss whose own ladder this is.
   const key = flaw ?? miss
   const lesson = lessonOfFix(item, miss)
+  /** A line, where the report under the sheet hasn't printed it already. */
+  const fresh = (line: string | undefined) => (line && !printed?.has(line) ? line : undefined)
+  const costs = lesson?.costs.filter((cost) => fresh(cost.text)) ?? []
+  const said = { now: fresh(ladder?.now), cue: fresh(ladder?.cue), know: fresh(ladder?.know), confirm: fresh(ladder?.confirm) }
   /*
    * Only a step the player checks themselves moves on their word. A miss's
    * served steps were too, until its row could judge a serve (Summit S2.7):
@@ -75,11 +82,9 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
 
   return (
     <div className="drill-card focus-drill">
-      <p className="drill-for">{item.title}</p>
-      {/* What your body does now (Voice V2.4), before what was measured and what causes it. */}
-      {ladder?.now && <p className="drill-note">{ladder.now}</p>}
-      {measured && <p className="drill-note">{measured}</p>}
-      {cause && <p className="drill-note">{cause}</p>}
+      {fresh(item.title) && <p className="drill-for">{item.title}</p>}
+      {/* What your body does now (Voice V2.4), where the report hasn't said it. */}
+      {said.now && <p className="drill-note">{said.now}</p>}
       {onLadder && ladder && (
         <p className="drill-step-of">
           Step {rung + 1} of {ladder.steps.length}
@@ -108,23 +113,25 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
         </div>
       )}
 
-      <p className="drill-how">{drill.how}</p>
+      <p className="drill-how">
+        <TermCue text={drill.how} />
+      </p>
       {/* Where you stand, the ball, the target and a good one, drawn (Summit S2.1). */}
       <SetupCourt name={drill.name} />
       {/* The part of the serve this step works on, played by the model (Summit S2.3). */}
       <StepMotion name={drill.name} racket={racket} />
-      {ladder && (
+      {said.cue && (
         <p className="drill-feel">
-          <strong>Feel:</strong> {ladder.cue}
+          <strong>Feel:</strong> {said.cue}
         </p>
       )}
       {/* How you'll know on court, and what the next video checks (V2.4). */}
-      {ladder?.know && (
+      {said.know && (
         <p className="drill-note">
-          <strong>You’ll know it’s working:</strong> {ladder.know}
+          <strong>You’ll know it’s working:</strong> {said.know}
         </p>
       )}
-      {ladder?.confirm && <p className="drill-note">{ladder.confirm}</p>}
+      {said.confirm && <p className="drill-note">{said.confirm}</p>}
 
       {hasDemo(flaw) && <FaultDemoPanel flaw={flaw} racket={racket} own={own} />}
       {/* A miss's own demo, where its ladder has no fault's (Summit S2.4). */}
@@ -159,7 +166,7 @@ export default function DrillCard({ item, racket, check, rung, onLadderStep, dri
             <Icon name="chevron" size={14} />
           </summary>
           <ul className="drill-steps">
-            {lesson.costs.map((cost) => (
+            {costs.map((cost) => (
               <li key={cost.text}>
                 <span className="drill-step-name">{COST_NAME[cost.kind]}</span>
                 <span className="drill-step-how">{cost.text}</span>

@@ -47,6 +47,27 @@ export const GLOSSARY = {
     meaning: 'Six moments: ready, toss, trophy, racket drop, contact and finish. Each sets up the next, so fixes start at the first that goes wrong.',
     auto: false,
   },
+  // The words the drills use (Summit S2.8): every one a drill says, a tap away wherever its how is drawn.
+  halfPace: {
+    word: 'Half pace',
+    meaning: 'Half your full swing speed. Slow enough to feel each part of the serve, with the same shape as your full one.',
+  },
+  serviceLine: {
+    word: 'Service line',
+    meaning: 'The line across the court halfway between the net and the baseline. It’s the back edge of the boxes you serve into.',
+  },
+  baseline: {
+    word: 'Baseline',
+    meaning: 'The line at the back of the court. Every serve in a match starts from behind it.',
+  },
+  sideOn: {
+    word: 'Side-on',
+    meaning: 'Standing with your side to the net and your front shoulder towards it, the way every serve starts.',
+  },
+  hammerGrip: {
+    word: 'Hammer grip',
+    meaning: 'Holding the racket the way you’d hold a hammer, edge first. Coaches call it the continental grip, and the serve needs it.',
+  },
   goodServeSide: {
     word: 'A good serve',
     meaning: `A real serve recorded in a sports lab and shown from the side. That player’s serves score about ${LAB_SERVES.median} here.`,

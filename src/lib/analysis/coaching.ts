@@ -123,7 +123,7 @@ export const METRICS: Record<string, MetricCopy> = {
    */
   tossPeakHeight: {
     ...METRIC_SPECS.tossPeakHeight,
-    title: { low: 'Your toss is too low', high: 'Your toss is too high' },
+    title: { low: 'Your toss height is too low', high: 'Your toss height is too high' },
     source: {
       study:
         'Newton 2025, Vacek 2025, Gao 2026: skilled toss peaks of 1.82–2.08 statures from the ankle line.',

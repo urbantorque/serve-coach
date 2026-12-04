@@ -164,6 +164,19 @@ export const ladderOfFix = (item: Analysis['focus'], miss?: MissKey): Progressio
 export const lessonOfFix = (item: Analysis['focus'], miss?: MissKey): Lesson | undefined =>
   item.flaw ? LESSONS[item.flaw] : miss ? lessonForMissKey(miss) : undefined
 
+/**
+ * The lines the report prints about its first fix (Summit S2.8), for the lesson that
+ * opens over it to leave out: its title, what your body does, the feel, how you'll know,
+ * what the next video checks, and the first reason it matters. The six answers are on the
+ * page only where the ladder has them (Voice V2.4), so only then are they left out.
+ */
+export function printedOnPage(item: Analysis['focus'], miss?: MissKey): Set<string> {
+  const ladder = ladderOfFix(item, miss)
+  const six = ladder?.now ? ladder : undefined
+  const lines = [item.title, six?.now, six?.cue, six?.know, six?.confirm, lessonOfFix(item, miss)?.costs[0]?.text]
+  return new Set(lines.filter((l): l is string => Boolean(l)))
+}
+
 /** The timings a miss is about, from one moment to another, and how a player says the span. */
 const SPANS: Partial<Record<string, { from: PhaseId; to: PhaseId; said: string }>> = {
   loadRatio: { from: 'trophy', to: 'contact', said: 'From the trophy to the hit' },

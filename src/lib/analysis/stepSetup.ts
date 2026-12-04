@@ -164,9 +164,6 @@ const SETUPS: Readonly<Record<string, StepSetup>> = {
 
   // The upper body.
   'Point high and swing': NO_BALL('Your hitting shoulder dips under the tossing arm.'),
-  'Chin up after contact': SERVED('box', 'Your chin is still up when the ball lands.'),
-  'Listen for the bounce': SERVED('box', 'You look up until you hear the bounce.'),
-  'Eyes up on first serves': SERVED('points', 'Eyes up until the bounce on every first serve.'),
   'Tall serves from the service line': SERVED('box', 'Your hips stay under your shoulders as you hit.', 'service-line'),
 
   // The racket drop and the arm.

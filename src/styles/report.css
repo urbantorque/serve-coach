@@ -293,6 +293,22 @@
 
 .now-row .rungs {
   margin: 0;
+  gap: 6px;
+}
+
+/*
+ * Smaller here, so five steps and the goal sit beside the longest reps on a
+ * phone (Summit S2.8). The goal's flag (S2.2) made the strip six rungs, and it
+ * wrapped under the reps, which put the card's foot under the action bar.
+ */
+.now-row .rung {
+  width: 24px;
+  height: 24px;
+  font-size: 0.875rem;
+}
+
+.now-row .rung + .rung::before {
+  width: 6px;
 }
 
 /* ------------------------------------------------- the fix, laid out (S1.2)
@@ -398,19 +414,6 @@
   gap: 30px;
   padding-top: 8px;
   border-top: 1px solid var(--hairline-soft);
-}
-
-/* This step, how to do it: in the fold on a phone, on the card on a laptop. */
-.fix-step-how {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.fix-step-how p {
-  font-size: 1rem;
-  line-height: 1.4;
-  color: var(--fg);
 }
 
 /* The reveal: the picture first, then the number, then the words. */

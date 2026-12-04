@@ -95,12 +95,12 @@ heading('A set, serve by serve')
 const DROP: FlawId = 'shallow_drop'
 check('the intro names the step, the count and the cue', () => {
   const line = setIntro(DROP, 'Racket falls')!
-  assert(line === 'Racket falls, 6 serves. Let the tip fall behind you.', line)
+  assert(line === 'Racket falls, 6 serves. Let the racket drop behind you.', line)
 })
 check('a clean serve is counted; a named one is counted and gets the cue again', () => {
   const said = play(DROP, 'cn')
   assert(said[0].line === 'Clean, 1 of 1 without the fault so far.', said[0].line)
-  assert(said[1].line === 'Not yet, 1 of 2 without the fault so far. Let the tip fall behind you.', said[1].line)
+  assert(said[1].line === 'Not yet, 1 of 2 without the fault so far. Let the racket drop behind you.', said[1].line)
   assert(!said[0].done && !said[1].done, 'two serves aren’t a set')
 })
 check('a serve the engine couldn’t judge is said to be that, and counts neither way', () => {

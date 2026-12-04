@@ -437,6 +437,19 @@ const times = (n: number): string =>
 const rounds = (n: number): string =>
   n === 1 ? 'one round' : n === 2 ? 'two rounds' : n === 3 ? 'three rounds' : `${n} rounds`
 
+/**
+ * How to ease a drill off when it isn't working, by what the drill counts
+ * (Summit S2.8). "At half pace" was said of every drill, and a toss caught
+ * with no swing, or a throw, has no pace to halve.
+ */
+export function easeOff(drill: Pick<Drill, 'reps'> | undefined): string {
+  const unit = drill?.reps.match(/^\d+\s+(\w+)/)?.[1]
+  if (unit === 'tosses' || unit === 'bounces') return 'with slower tosses, catching each one'
+  if (unit === 'swings' || unit === 'reps') return 'in slow motion'
+  if (unit === 'throws') return 'at half effort'
+  return 'at half pace'
+}
+
 /** The line at the top of the practice card. */
 export function practiceHeadline(f: PracticeFocus): string {
   const across = `across your last ${f.sessionsConsidered} ${SERVE_WORD(f.serveType)} serves`
@@ -458,7 +471,7 @@ export function practiceHeadline(f: PracticeFocus): string {
     return cue(`${it} is still your lowest score ${across}, but it is getting better. Keep going.`)
   }
   if (f.verdict === 'slipping') {
-    return cue(`${it} has got worse ${across}. Do its drill at half pace, then film again.`)
+    return cue(`${it} has got worse ${across}. Do its drill ${easeOff(f.drill)}, then film again.`)
   }
 
   /*
@@ -491,7 +504,7 @@ export function practiceHeadline(f: PracticeFocus): string {
     return cue(`${it} hasn’t improved after ${rounds(f.drilled)} of its drill. Work through the rest of its ladder before you take it to a coach.`)
   }
   if (f.drilled) {
-    return cue(`${it} hasn’t improved after ${rounds(f.drilled)} of its drill. Do it at half pace, then film again.`)
+    return cue(`${it} hasn’t improved after ${rounds(f.drilled)} of its drill. Do it ${easeOff(f.drill)}, then film again.`)
   }
   if (f.drilled === 0 && f.timesWeakest >= 2) {
     return cue(`${it} was your lowest score on ${f.timesWeakest} serves, and you haven’t logged its drill. Start there.`)

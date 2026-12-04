@@ -25,7 +25,7 @@
  */
 import { DRILLS, METRICS } from './coaching'
 import type { FlawId } from './flaws'
-import { POINTS, THREE_DEPTHS, selfChecked, served } from './ladderSteps'
+import { EVERY_TOSS, POINTS, SEATED, TALL_SERVES, THREE_DEPTHS, selfChecked, served } from './ladderSteps'
 import { COACHING, type Lesson } from './lessons'
 import type { MissSide, Progression } from './progressions'
 
@@ -65,10 +65,6 @@ const HALF_PACE = served({
   how: 'From the baseline at half pace, use your full serve and swing the racket up and forward at the ball.',
   reps: '20 serves',
 })
-const SEATED = selfChecked(
-  { name: 'Seated serves', how: 'Sit side-on on a bench and serve into the fence with the racket already up.', reps: '15 serves' },
-  'Move up when twelve of fifteen reach the fence from the bench.',
-)
 const BEND_AS_YOU_TOSS = selfChecked(
   {
     name: 'Bend as you toss',
@@ -88,12 +84,6 @@ const HOP_THE_LINE = selfChecked(
 const COUNTED_SERVES = served({
   name: 'Serve to a count of three',
   how: 'From the service line, count one as you toss, two as you bend, three as you push and hit. Keep the gaps even.',
-  reps: '20 serves',
-})
-/** The toss height ladder's third step, in its words (`progressions.ts`). */
-const EVERY_TOSS = served({
-  name: 'Swing at every toss',
-  how: 'From the service line at half pace, swing at every toss, even the bad ones. Hit the ball as it starts to come down.',
   reps: '20 serves',
 })
 const RAIL_TOSS = selfChecked(DRILLS.rail_height_toss, 'Move up when sixteen of twenty tosses peak level with the rail.')
@@ -187,7 +177,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       easier: 'Start with the racket already behind your back and toss lower, so there is nothing to wait for at the top.',
       mistake: 'Holding the trophy pose to get it right. The trophy is a moment you swing through, never a place to wait.',
       pass: 4,
-      know: 'The swing feels like one movement, and you hit the ball near the top of the toss instead of waiting for it to fall.',
+      know: 'The swing feels like one movement, and you hit the ball near the top of the toss.',
       confirm: 'Film again and I’ll time it: from the trophy to the hit should take about a third of a second.',
     },
     lesson: {
@@ -199,11 +189,11 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
         },
         {
           kind: 'pace',
-          text: 'A swing that stops at the top starts again from still, and loses the speed your legs gave it.',
+          text: 'A stopped swing starts again from still and loses the speed your legs gave it.',
           from: COACHING,
         },
       ],
-      good: { text: 'The racket keeps moving from the toss to the hit, slowest at the top and fastest at the ball.', from: COACHING },
+      good: { text: 'The racket is slowest at the top and fastest at the ball.', from: COACHING },
     },
   },
 
@@ -235,7 +225,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
           from: COACHING,
         },
       ],
-      good: { text: 'Your knees bend as the ball goes up, and the push and the swing start together.', from: COACHING },
+      good: { text: 'The legs bend and spring back in one move, so their push carries into the swing.', from: COACHING },
     },
   },
 
@@ -302,11 +292,11 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       costs: [
         {
           kind: 'pace',
-          text: 'A straight arm swings the racket round your side, so it has less room to speed up behind you.',
+          text: 'The racket has a shorter run at the ball, so it meets it slower and the serve loses pace.',
           from: COACHING,
         },
       ],
-      good: { text: 'The elbow bends as the racket falls, so the racket head hangs down your back before it swings up.', from: COACHING },
+      good: { text: 'The elbow bends and points up as the racket falls, the way you’d throw a ball.', from: COACHING },
     },
   },
 
@@ -332,11 +322,11 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       costs: [
         {
           kind: 'pace',
-          text: 'A racket jammed against your back has no room to speed up before it swings at the ball.',
+          text: 'The swing up has to start slowly, so the racket meets the ball with less speed.',
           from: COACHING,
         },
       ],
-      good: { text: 'The arm stays loose, and the racket falls freely behind your back with room to swing.', from: COACHING },
+      good: { text: 'The elbow points up, so the racket has room to hang behind you.', from: COACHING },
     },
   },
 
@@ -391,11 +381,11 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       costs: [
         {
           kind: 'pace',
-          text: 'A locked arm can’t give at the ball, so the racket head slows as it arrives.',
+          text: 'The speed your legs and body built stops at your elbow, so less of it reaches the ball.',
           from: COACHING,
         },
       ],
-      good: { text: 'At the hit your arm is long but loose, with a slight bend left at the elbow.', from: COACHING },
+      good: { text: 'A slight bend stays in the elbow at the hit, so the forearm can turn through the ball.', from: COACHING },
     },
   },
 
@@ -432,7 +422,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
           from: COACHING,
         },
       ],
-      good: { text: 'Your tossing shoulder points up and your hitting shoulder sits under it, one over the other.', from: COACHING },
+      good: { text: 'The line through your shoulders tilts up towards the ball, so the racket swings up at it.', from: COACHING },
     },
   },
 
@@ -449,11 +439,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       say: 'Tall middle, toss in front',
       steps: [
         TOSS_IN_FRONT,
-        served({
-          name: 'Tall serves from the service line',
-          how: 'From the service line at half pace, toss in front and swing up with your hips under your shoulders.',
-          reps: '20 serves',
-        }),
+        TALL_SERVES,
         HALF_PACE,
         THREE_DEPTHS,
         POINTS,
@@ -507,11 +493,11 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       costs: [
         {
           kind: 'timing',
-          text: 'A ball let go low has further to climb, so a small error in your arm grows into a wandering toss.',
+          text: 'A small error in your arm grows on the way up, so the toss peaks somewhere new each serve.',
           from: COACHING,
         },
       ],
-      good: { text: 'The ball leaves your fingers between eye level and the top of your head, your arm straight.', from: COACHING },
+      good: { text: 'Your tossing arm is straight and reaching up as you let go, so the ball starts high.', from: COACHING },
     },
   },
 
@@ -550,11 +536,11 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       costs: [
         {
           kind: 'timing',
-          text: 'Rising before the ball leaves your hand spends the push of your legs before the swing can use it.',
+          text: 'Your legs finish pushing before the swing starts, so their push never reaches the racket.',
           from: COACHING,
         },
       ],
-      good: { text: 'The ball leaves your fingers while your knees bend and your heels stay down.', from: COACHING },
+      good: { text: 'The toss finishes before the legs push, so their spring goes into the swing.', from: COACHING },
     },
   },
 
@@ -596,7 +582,7 @@ export const MISS_COACHING: Partial<Record<MissKey, MissCoaching>> = {
       costs: [
         {
           kind: 'pace',
-          text: 'A tossing arm left up holds your shoulders back, so they turn less into the hit.',
+          text: 'Less of your body’s turn reaches the racket, so your serve comes off slower.',
           from: COACHING,
         },
       ],

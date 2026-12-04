@@ -621,11 +621,6 @@ export const DRILLS: Record<string, Drill> = {
     how: 'Serve at half pace leading with the racket edge, so the strings never face the sky.',
     reps: '20 serves',
   },
-  head_up_hold: {
-    name: 'Chin up after contact',
-    how: 'Serve and hold your chin up at the contact point until the ball lands.',
-    reps: '15 serves',
-  },
   pronation_snap: {
     name: 'Turn the hand over',
     how: 'Serve at half pace and let the palm turn out through the ball, thumb finishing down.',
@@ -648,6 +643,8 @@ export const DRILLS: Record<string, Drill> = {
   up_and_out: UP_AND_OUT,
   step_in_toss: METRIC_SPECS.contactAhead.drill,
   point_and_hold: METRIC_SPECS.tossArmHold.drill,
+  // Posture's first step and shoulder tilt's, one drill (Summit S2.8).
+  point_high: METRIC_SPECS.shoulderTilt.drill,
 }
 
 /* ------------------------------------------------------------- serve types */

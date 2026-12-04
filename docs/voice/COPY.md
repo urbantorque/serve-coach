@@ -4,11 +4,11 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2911 lines in 178 files.
+2906 lines in 178 files.
 
 | Where | Files | Lines |
 |---|---|---|
-| The report | 7 | 200 |
+| The report | 7 | 199 |
 | Today | 1 | 38 |
 | Progress | 1 | 63 |
 | The court screen | 1 | 29 |
@@ -16,8 +16,8 @@ each. `{…}` is a value filled in when the line is shown.
 | A practice video | 1 | 44 |
 | Information pages | 1 | 124 |
 | Shared components and sheets | 68 | 552 |
-| Coaching and grading tables | 27 | 1129 |
-| Other words from src/lib | 70 | 707 |
+| Coaching and grading tables | 27 | 1116 |
+| Other words from src/lib | 70 | 716 |
 
 ## The report
 
@@ -63,7 +63,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Example report
 - Share this serve
 - Why it matters
-- The drill, step by step
 - After this fix
 - Then work on
 - Your best serve so far is drawn in dashes, lined up at the moment you hit the ball.
@@ -1528,8 +1527,8 @@ each. `{…}` is a value filled in when the line is shown.
 - Your tossing hand goes **straight** up and stays on one line.
 - Your tossing hand **moves off a straight line** as it lifts, so the ball goes up somewhere new each serve.
 - **Keep your wrist still** and lift with your whole arm. Toss straight up so the ball comes back down into your hand.
-- Your toss is too low
-- Your toss is too high
+- Your toss height is too low
+- Your toss height is too high
 - Your toss **peaks below** where your racket reaches, so you cut the swing short to meet it.
 - The ball **peaks above** where you hit it, so it is moving slowly as you meet it.
 - Your toss goes **far above** where you hit it, so the ball falls fast and is hard to time.
@@ -1697,8 +1696,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Stand side-on beside a fence and toss so the ball brushes the fence going up.
 - Lead with the racket edge
 - Serve at half pace leading with the racket edge, so the strings never face the sky.
-- Chin up after contact
-- Serve and hold your chin up at the contact point until the ball lands.
 - Turn the hand over
 - Serve at half pace and let the palm turn out through the ball, thumb finishing down.
 - Back-leg serves
@@ -1766,6 +1763,13 @@ each. `{…}` is a value filled in when the line is shown.
 
 - Play ten points
 - Play ten points, two serves each, and keep the change you have been working on in every serve.
+- Swing at every toss
+- From the service line at half pace, swing at every toss, even the bad ones. Hit the ball as it starts to come down.
+- Seated serves
+- Sit side-on on a bench and serve into the fence with the racket already up.
+- Move up when twelve of fifteen reach the fence from the bench.
+- Tall serves from the service line
+- From the service line at half pace, toss in front and swing up with your hips under your shoulders.
 - Serve to three lengths
 - Serve two into the box, two past the service line and two to the back fence. Repeat three times.
 
@@ -1807,23 +1811,23 @@ each. `{…}` is a value filled in when the line is shown.
 - Your body
 - When skilled servers changed when their tossing arm came down, they met the ball with a more bent hitting arm.
 - The tossing arm stays up, pointing at the ball, until the racket starts up to meet it.
-- When you hit the ball behind your head, it flies upward off the strings, so it goes long or you pull it into the net.
+- A ball hit behind your head flies upward off the strings, so it goes long or you pull it into the net.
 - On a flat serve, skilled servers meet the ball about a third of their height in front of the front foot.
 - Junior players who served palm up put more twist through the shoulder and more strain on the elbow, for no extra speed.
-- The racket edge leads up to the ball, with the palm facing the side fence at the top.
+- The forearm turns over as you hit, which swings the strings to the ball.
 - Waiting at the top for the toss to come down takes some power out of the arm.
-- A toss too low makes you bend the arm or hurry the swing to catch it.
-- Skilled servers let the ball fall from its peak before they hit it, about half a metre to a metre.
-- When the toss goes to a different spot, skilled servers bend the elbow differently to reach it, so the swing changes every serve.
+- A low toss makes you bend the arm or rush the swing.
+- Skilled servers hit the ball half a metre to a metre below its peak.
+- Even skilled servers change how they bend the elbow when the toss moves, so the serve you practised can’t repeat.
 - Experienced servers keep the top of the toss within about a hand’s width from one serve to the next.
 - Elite young players with low back pain had more sideways force through the lower back while serving.
 - Your body stays straight and tilts as one piece, one shoulder above the other, rather than bending at the waist.
 - A low elbow swings the forearm on its own, which coaches find slower and harder on the elbow.
-- The elbow stays at shoulder height or above while the racket falls behind you.
+- The whole arm throws the racket up at the ball, with the forearm moving last.
 - Most of the racket’s speed comes from the upper arm rolling over, as in a throw, and that starts with the racket low behind you.
 - The racket head falls behind your back, tip to the ground, before it starts up.
 - In a widely used model, the legs, hips and trunk give about half the serve’s energy, more than the arm can easily replace.
-- The chest stays turned to the side fence until the racket has fallen, then turns to the court.
+- The chest turns late and fast, and faces the net as the racket meets the ball.
 - Skilled servers who served with no leg drive swung the racket about a tenth slower.
 - Professional servers’ bodies rise about a sixth of their height from the knee bend to the hit.
 - Meeting the ball a hand’s width higher lets a serve land about a foot shorter in the box and still clear the net.
@@ -1852,9 +1856,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Move up when the swish is loudest out in front of you, where the ball would be.
 - Half-pace serves
 - From the baseline at half pace, use your full serve and swing the racket up and forward at the ball.
-- Seated serves
-- Sit side-on on a bench and serve into the fence with the racket already up.
-- Move up when twelve of fifteen reach the fence from the bench.
 - Bend as you toss
 - Swing without a ball, slowly. Bend your knees as the tossing arm goes up, then push up and swing in one move.
 - Move up when the push and the swing start together, with no wait between them.
@@ -1863,8 +1864,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Move up when you land over the line on every swing in one bounce.
 - Serve to a count of three
 - From the service line, count one as you toss, two as you bend, three as you push and hit. Keep the gaps even.
-- Swing at every toss
-- From the service line at half pace, swing at every toss, even the bad ones. Hit the ball as it starts to come down.
 - Move up when sixteen of twenty tosses peak level with the rail.
 - Toss in front
 - Toss without swinging and let the ball land about a racket length in front of your front foot.
@@ -1884,11 +1883,11 @@ each. `{…}` is a value filled in when the line is shown.
 - At full pace, say “up” as you toss and “hit” as you swing, with no gap between the two words.
 - Start with the racket already behind your back and toss lower, so there is nothing to wait for at the top.
 - Holding the trophy pose to get it right. The trophy is a moment you swing through, never a place to wait.
-- The swing feels like one movement, and you hit the ball near the top of the toss instead of waiting for it to fall.
+- The swing feels like one movement, and you hit the ball near the top of the toss.
 - Film again and I’ll time it: from the trophy to the hit should take about a third of a second.
 - Skilled servers take about a third of a second from the trophy to the hit.
-- A swing that stops at the top starts again from still, and loses the speed your legs gave it.
-- The racket keeps moving from the toss to the hit, slowest at the top and fastest at the ball.
+- A stopped swing starts again from still and loses the speed your legs gave it.
+- The racket is slowest at the top and fastest at the ball.
 - You take a long time getting to the top, then rush the swing from there to the ball.
 - Let the ball leave your fingers as your knees bend, then push up and swing in one go.
 - Bend, then push and swing
@@ -1897,7 +1896,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Your knees bend as the ball goes up, and the swing starts the moment you push up, with no wait at the bottom.
 - Film again and I’ll time your swing from the trophy to the hit: about a third of a second is the aim.
 - A long wait at the bottom lets the spring in your legs fade before the swing can use it.
-- Your knees bend as the ball goes up, and the push and the swing start together.
+- The legs bend and spring back in one move, so their push carries into the swing.
 - You steer the racket up from the drop instead of throwing it, so it reaches the ball slowly.
 - Hold the racket lightly and let its head whip up to the ball, faster than your hand.
 - Loose grip, let it whip
@@ -1917,16 +1916,16 @@ each. `{…}` is a value filled in when the line is shown.
 - Hoisting the elbow high and early to look right. Let it bend as the racket falls, and throw from there.
 - You feel the racket head hang down your back for a moment before it swings up.
 - Film again and I’ll check your elbow in the racket drop: bent into an L, with the racket hanging behind you.
-- A straight arm swings the racket round your side, so it has less room to speed up behind you.
-- The elbow bends as the racket falls, so the racket head hangs down your back before it swings up.
+- The racket has a shorter run at the ball, so it meets it slower and the serve loses pace.
+- The elbow bends and points up as the racket falls, the way you’d throw a ball.
 - In your video the racket ends up jammed against your back as it falls, with no room to swing.
 - Keep the arm loose and let the racket fall away from your back, not pulled in against it.
 - Loose arm, let it fall
 - Pulling the racket down your back to feel a deep drop. A loose arm lets the racket fall by itself.
 - The racket falls freely behind you without touching your back, and the swing up feels loose.
 - Film again and I’ll check your elbow in the racket drop: bent, with room between the racket and your back.
-- A racket jammed against your back has no room to speed up before it swings at the ball.
-- The arm stays loose, and the racket falls freely behind your back with room to swing.
+- The swing up has to start slowly, so the racket meets the ball with less speed.
+- The elbow points up, so the racket has room to hang behind you.
 - Your hand stays above your elbow as your arm goes up, so you push the racket up rather than throw it.
 - Let the racket hang behind you, your hand below your elbow, then throw it up at the ball.
 - Hang it, then throw
@@ -1943,8 +1942,8 @@ each. `{…}` is a value filled in when the line is shown.
 - Locking the elbow to reach the ball. Reach with your legs and body, and keep the arm long but loose.
 - Your arm feels long but loose at the hit, and the racket head snaps through the ball.
 - Film again and I’ll check your arm at the hit: long, with a slight bend left at the elbow.
-- A locked arm can’t give at the ball, so the racket head slows as it arrives.
-- At the hit your arm is long but loose, with a slight bend left at the elbow.
+- The speed your legs and body built stops at your elbow, so less of it reaches the ball.
+- A slight bend stays in the elbow at the hit, so the forearm can turn through the ball.
 - In your video your hitting shoulder stays as high as the other, so the racket comes down across the ball.
 - Point your tossing arm up at the ball, so your hitting shoulder sinks below it.
 - Point up, shoulder down
@@ -1954,12 +1953,10 @@ each. `{…}` is a value filled in when the line is shown.
 - Your hitting shoulder dips under the tossing one before the swing, and fewer serves find the net.
 - Film again from behind and I’ll check your shoulders: the hitting one under the tossing one.
 - With level shoulders the racket swings across the ball instead of up at it, so more serves find the net.
-- Your tossing shoulder points up and your hitting shoulder sits under it, one over the other.
+- The line through your shoulders tilts up towards the ball, so the racket swings up at it.
 - In your video you lean back from the waist, usually to reach a toss that went behind you.
 - Stand tall through your middle, and toss in front so you never lean back to reach.
 - Tall middle, toss in front
-- Tall serves from the service line
-- From the service line at half pace, toss in front and swing up with your hips under your shoulders.
 - Toss lower and further in front, so the ball comes to you and you never reach back for it.
 - Arching your lower back to reach a toss that drifted behind you. Move the toss in front, and stay tall.
 - You stay tall through your middle, and the toss comes down in front of you instead of over your head.
@@ -1974,8 +1971,8 @@ each. `{…}` is a value filled in when the line is shown.
 - Flicking the ball from a bent elbow or wrist. Lift with a straight arm and let the ball leave your fingers.
 - The ball leaves your fingers above your head and goes straight up without spinning.
 - Film again and I’ll check where you let go: between eye level and the top of your head.
-- A ball let go low has further to climb, so a small error in your arm grows into a wandering toss.
-- The ball leaves your fingers between eye level and the top of your head, your arm straight.
+- A small error in your arm grows on the way up, so the toss peaks somewhere new each serve.
+- Your tossing arm is straight and reaching up as you let go, so the ball starts high.
 - You rise onto your toes before the ball leaves your hand, so you let go at the top of your reach.
 - Let the ball go as your knees bend, heels down, then push up after it.
 - Let go, then push up
@@ -1986,8 +1983,8 @@ each. `{…}` is a value filled in when the line is shown.
 - Rising onto your toes to make the toss go higher. Lift higher with your arm, and let your legs wait their turn.
 - Your heels are still down when the ball leaves your fingers, and the push up comes after.
 - Film again and I’ll check where you let go: before your knees straighten, heels still down.
-- Rising before the ball leaves your hand spends the push of your legs before the swing can use it.
-- The ball leaves your fingers while your knees bend and your heels stay down.
+- Your legs finish pushing before the swing starts, so their push never reaches the racket.
+- The toss finishes before the legs push, so their spring goes into the swing.
 - Your tossing arm stays up through the swing, which holds your shoulders back from turning.
 - As the racket starts up, pull your tossing hand down into your chest, as if tucking it away.
 - Tuck the tossing arm
@@ -2000,7 +1997,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Letting the tossing arm fall before the racket starts up. Keep it pointing at the ball until then, then tuck it.
 - Your tossing hand reaches your chest as the racket passes your head.
 - Film again and I’ll check your tossing arm: up until the racket starts, then tucked in.
-- A tossing arm left up holds your shoulders back, so they turn less into the hit.
+- Less of your body’s turn reaches the racket, so your serve comes off slower.
 - The tossing arm points at the ball until the racket starts up, then folds into your chest.
 - In your video you wait for the ball at the top, so you meet it lower than you could.
 - Toss to about a racket length above your reach, and start the swing as the ball peaks.
@@ -2067,7 +2064,7 @@ each. `{…}` is a value filled in when the line is shown.
 - You land inside the baseline after the hit, and a toss you let fall lands in front of your front foot.
 - Film again from the side and I’ll check where you hit the ball: in front of your front foot.
 - You hold the racket like a frying pan, so the strings face the ball all the way up.
-- Hold the racket like a hammer and swing up to the ball with the edge of the frame, not the strings, facing forward.
+- Lead with the edge of the frame all the way up to the ball.
 - Edge first, up to the ball
 - Edge bounces
 - With a hammer grip, bounce a ball on the racket edge, then alternate edge and strings.
@@ -2081,7 +2078,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Play ten points and check your hammer grip before every serve, first and second.
 - Stand side-on with the racket up behind your head. Bounce a ball up high and tap it over the net, edge of the frame first.
 - Going back to holding the racket like a frying pan between serves. Check your grip before every ball and ignore where early serves land.
-- At the top of the swing your palm faces the side fence, and the strings turn to the ball only at the last moment.
+- At the top your palm faces the side fence, and the strings turn to the ball at the last moment.
 - Film again and I’ll check your grip on the way up: the edge of the frame first, the strings last.
 - Your toss peaks at a different height each time, so you rush some swings and wait on others.
 - Lift the ball straight up and let go with open fingers, so it peaks about a racket length above your reach.
@@ -2090,8 +2087,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Lift with a straight arm and open fingers, let the ball go between eye level and the top of your head, and catch it.
 - Move up when the ball leaves your fingers above your head on twelve of fifteen.
 - Move up when sixteen of twenty tosses peak level with the rail.
-- Swing at every toss
-- From the service line at half pace, swing at every toss, even the bad ones. Hit the ball as it starts to come down.
 - Same height at full pace
 - From the baseline at your normal pace, toss to the same height every time.
 - One-serve points
@@ -2107,7 +2102,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Toss onto a racket
 - Lay your racket on the court in front of your front foot. Toss without swinging and let the ball land on the strings.
 - Move up when sixteen of twenty tosses land on the strings.
-- From the service line at half pace, swing at every toss, even the bad ones.
 - One toss for two targets
 - From the baseline, alternate serves down the middle and out wide with the same toss for both.
 - Start with your tossing arm already raised to shoulder height, then lift it straight up from there and let go.
@@ -2117,20 +2111,14 @@ each. `{…}` is a value filled in when the line is shown.
 - You bend sideways at the waist as you hit, instead of tilting your shoulders.
 - Reach up to the ball as tall as you can, as if it sits higher than it does.
 - Reach tall to the ball
-- Point high and swing
-- No ball. Swing through your serve with the tossing arm pointing high, so your hitting shoulder dips under it.
 - Move up when the hitting shoulder dips under the tossing arm on every swing, with no bend at the waist.
-- Listen for the bounce
-- From the baseline at half pace, keep looking up at the contact spot until you hear the ball bounce.
-- Eyes up on first serves
-- Play ten points and keep your eyes up until the bounce on every first serve.
 - Fix the toss first. A toss that wanders makes you lean to reach it, and that bends you at the waist.
 - Bending at the waist to get the shoulder down. The tilt comes from the shoulders, with the trunk straight, never from folding over the hips.
 - You feel tall at the hit, with your hitting shoulder under the tossing arm and your middle straight.
 - Film again from behind and I’ll check your upper body: tilted at the shoulders, straight at the waist.
 - Your racket stays up by your head, so it never falls behind your back before you swing up.
 - Let the racket tip fall towards the court behind you, then throw it up at the ball.
-- Let the tip fall behind you
+- Let the racket drop behind you
 - Swing from behind your back
 - Start with the racket hanging down your back, tip to the ground, on a loose grip, then swing up.
 - Move up when every swing goes from behind your back to full reach without stopping.
@@ -2227,6 +2215,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Swing as it turns
 - Start the swing at the peak
 - Shoulder over shoulder
+- Point high and swing
 - Land inside
 - Push up and land inside
 - Step-in toss
@@ -2236,7 +2225,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Edge-first serve
 - Lead with the racket edge
 - Head up hold
-- Chin up after contact
 - Half pace, arm up
 - One toss, two targets
 - Swing, then serve
@@ -2251,6 +2239,10 @@ each. `{…}` is a value filled in when the line is shown.
 - Same height, full serve
 - Toss one, throw one
 - Push up, land inside
+- Chin up after contact
+- Listen for the bounce
+- Tall serves from the service line
+- Eyes up on first serves
 
 ### src/lib/analysis/slowMotion.ts
 
@@ -2334,12 +2326,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Your heels stay down until the ball has gone.
 - Point high and swing
 - Your hitting shoulder dips under the tossing arm.
-- Chin up after contact
-- Your chin is still up when the ball lands.
-- Listen for the bounce
-- You look up until you hear the bounce.
-- Eyes up on first serves
-- Eyes up until the bounce on every first serve.
 - Tall serves from the service line
 - Your hips stay under your shoulders as you hit.
 - Swing from behind your back
@@ -2501,37 +2487,37 @@ each. `{…}` is a value filled in when the line is shown.
 - Your legs pushed up first and your arm followed, so your legs added speed to the racket.
 - Your legs and arm moved at almost the same moment, too close for me to say which went first.
 - Your arm swung before your legs finished pushing up. Let the legs start the swing.
-- Palm turned up under the racket
+- Your grip turns the palm up under the racket
 - The strings face the sky, so your arm can’t turn through the ball. Turn your hand so the racket’s edge leads up.
-- Your toss is too low
+- Your toss height is too low
 - You bend your arm or rush the swing to meet it. Toss so the ball peaks above your racket at full reach.
-- Your toss goes too high
+- Your toss height is too high
 - You wait for the ball to come down, and your swing slows. Toss so it peaks near the top of your reach.
-- Your toss wanders off line
+- Your toss line wanders
 - You move to the ball instead of standing under it. Let go of it at the same point every serve.
-- Your toss drifts forwards and back
+- Your toss line drifts forwards and back
 - You reach for some serves and crowd others. Send the ball up the same distance in front every time.
-- Your toss drifts sideways
+- Your toss line drifts sideways
 - You chase the ball across your body. Send it straight up from your hand, over the same spot every time.
 - Your upper body bends sideways
 - You hit lower, and your lower back takes the strain. Stay tall through the hit, chest up.
 - Your hitting elbow sits too low
 - Your forearm does the swinging instead of your whole arm. Lift the elbow to shoulder height as the racket drops.
-- The racket doesn’t fall behind your back
+- Your racket drop stops too high
 - The swing starts halfway up and meets the ball slower. Let the racket head fall behind your back first.
-- Your chest turns to the net too early
+- Your chest turn comes too early
 - Your legs and body add nothing to the swing. Keep your side to the net until the racket drops.
-- Your legs don’t push you up
+- Your serve has no leg push
 - Your arm does the work your legs should. Bend your knees, then push up into the ball.
 - The arm goes first
 - The serve relies on arm strength alone. Let your hips turn first, then your shoulders.
 - The strings meet the ball flat
 - You push the ball forward instead of driving across it. Turn your hand over through the hit.
-- You strike the ball low
+- Your contact height is too low
 - The serve has to climb before it can come down. Reach up and meet the ball at full stretch.
 - Your tossing arm comes down early
 - Your front shoulder follows it down, so you meet the ball lower. Keep the arm pointing at the ball until the racket starts up.
-- You hit the ball over your head
+- Your contact point is over your head
 - The toss goes up over your head instead of in front. Toss further forward, so you reach out to hit.
 - One other thing shows up in this serve. It often clears once you fix these, so start here.
 - {…} other things show up in this serve. They often clear once you fix these, so start here.
@@ -2783,21 +2769,30 @@ each. `{…}` is a value filled in when the line is shown.
 - A good serve
 - A real serve recorded in a sports lab, turned to face the way you did in your video. That player’s serves score about {…} here.
 - Six moments: ready, toss, trophy, racket drop, contact and finish. Each sets up the next, so fixes start at the first that goes wrong.
+- Half pace
+- Half your full swing speed. Slow enough to feel each part of the serve, with the same shape as your full one.
+- Service line
+- The line across the court halfway between the net and the baseline. It’s the back edge of the boxes you serve into.
+- The line at the back of the court. Every serve in a match starts from behind it.
+- Standing with your side to the net and your front shoulder towards it, the way every serve starts.
+- Hammer grip
+- Holding the racket the way you’d hold a hammer, edge first. Coaches call it the continental grip, and the serve needs it.
 - A real serve recorded in a sports lab and shown from the side. That player’s serves score about {…} here.
 
 ### src/lib/graduation.ts
 
 - Your grip
 - Toss height
-- Toss placement
-- Leg drive
+- Toss line
+- Leg push
+- Upper body
 - Racket drop
-- Elbow at the racket drop
-- Shoulder timing
+- Hitting elbow
+- Chest turn
 - Arm timing
 - The racket face
 - Contact height
-- Contact in front
+- Contact point
 - Tossing arm
 - the grip
 - the toss
@@ -2952,32 +2947,35 @@ each. `{…}` is a value filled in when the line is shown.
 - {…} scores fine but changes the most, across {…}. Make it steady after you fix the one above.
 - one round
 - two rounds
+- with slower tosses, catching each one
+- in slow motion
+- at half effort
+- at half pace
 - across your last {…} {…} serves
 - {…} is improving, and you have drilled it {…}. The drill is working.
 - {…} is still your lowest score {…}, but it is getting better. Keep going.
-- {…} has got worse {…}. Do its drill at half pace, then film again.
 - {…} hasn’t improved after {…} of its drill. Take this one to a coach.
 - {…} hasn’t improved after {…} of its drill. Work through the rest of its ladder before you take it to a coach.
-- {…} hasn’t improved after {…} of its drill. Do it at half pace, then film again.
+- {…} hasn’t improved after {…} of its drill. Do it {…}, then film again.
 - {…} was your lowest score on {…} serves, and you haven’t logged its drill. Start there.
 - {…} was your lowest score on {…} of your last {…} {…} serves. Start here.
 - {…} scores lowest {…} and hasn’t improved. Start here.
 
 ### src/lib/programme.ts
 
-- Hold the racket like a hammer
-- Toss to the right height
-- Toss up one straight line
+- Hold the racket in a hammer grip
+- Get your toss height right
+- Keep your toss line straight
 - Keep your tossing arm up
-- Meet the ball in front of you
-- Push up with your legs
-- Stay tall as you hit
-- Let the racket fall behind you
-- Throw the racket head up at the ball
-- Stay sideways for longer
+- Move your contact point in front
+- Add a leg push to your serve
+- Keep your upper body tall as you hit
+- Get a full racket drop
+- Lift your hitting elbow to shoulder height
+- Delay your chest turn
 - Let your body lead your arm
 - Turn the strings through the ball
-- Meet the ball at full stretch
+- Raise your contact height to full reach
 - Serve faster than your usual range
 - My reading from your video, not checked against a radar.
 - First serves for speed
@@ -3379,7 +3377,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Half pace with the arm up
 - Lead with the racket edge
 - Swing at every toss
-- Listen for the bounce
 - Let the racket fall
 - Half-pace serves
 - Turn your chest late
@@ -3399,7 +3396,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Play ten points
 - Grip check points
 - One-serve points
-- Eyes up on first serves
 - One toss for two targets
 - Serve to three lengths
 - Long serves
@@ -3410,7 +3406,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Service line edge serves
 - Same height at full pace
 - Point high and swing
-- Chin up after contact
 - Hips turn first
 - Stay sideways longer
 - Back-leg serves

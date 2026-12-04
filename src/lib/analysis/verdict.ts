@@ -352,22 +352,22 @@ interface FlawCopy {
 
 const FLAW_COPY: Record<FlawId, FlawCopy> = {
   waiters_tray: {
-    title: 'Palm turned up under the racket',
+    title: 'Your grip turns the palm up under the racket',
     low: 'The strings face the sky, so your arm can’t turn through the ball. Turn your hand so the racket’s edge leads up.',
   },
   toss_height: {
     // "Short" means depth in tennis, and every good serve is struck on the way
     // down, so neither said what is wrong (L1.5).
-    title: 'Your toss is too low',
+    title: 'Your toss height is too low',
     low: 'You bend your arm or rush the swing to meet it. Toss so the ball peaks above your racket at full reach.',
-    highTitle: 'Your toss goes too high',
+    highTitle: 'Your toss height is too high',
     high: 'You wait for the ball to come down, and your swing slows. Toss so it peaks near the top of your reach.',
   },
   toss_drift: {
     // Axis-neutral, because this is what the report says when it does not know
     // which way the toss wandered. True of both axes and of the tie between
     // them; `byAxis` sharpens it wherever the camera angle can be read.
-    title: 'Your toss wanders off line',
+    title: 'Your toss line wanders',
     low: 'You move to the ball instead of standing under it. Let go of it at the same point every serve.',
     byAxis: {
       // The usual case on the framing this app recommends. No direction is
@@ -376,14 +376,14 @@ const FLAW_COPY: Record<FlawId, FlawCopy> = {
       // the axis and stops. "Your toss drifts forwards" would be a coin toss
       // printed as an observation.
       depth: {
-        title: 'Your toss drifts forwards and back',
+        title: 'Your toss line drifts forwards and back',
         low: 'You reach for some serves and crowd others. Send the ball up the same distance in front every time.',
       },
       // The original line, unchanged, now printed only where it is true: a
       // camera round towards face-on, where image x really does carry the
       // shoulder-line axis.
       lateral: {
-        title: 'Your toss drifts sideways',
+        title: 'Your toss line drifts sideways',
         low: 'You chase the ball across your body. Send it straight up from your hand, over the same spot every time.',
       },
     },
@@ -397,20 +397,20 @@ const FLAW_COPY: Record<FlawId, FlawCopy> = {
     low: 'Your forearm does the swinging instead of your whole arm. Lift the elbow to shoulder height as the racket drops.',
   },
   shallow_drop: {
-    title: 'The racket doesn’t fall behind your back',
+    title: 'Your racket drop stops too high',
     // The racket head falls; the hand stays near the shoulder (D7.1). The old
     // line asked for the hand down the back, the picture the band dropped.
     low: 'The swing starts halfway up and meets the ball slower. Let the racket head fall behind your back first.',
   },
   early_shoulder_rotation: {
-    title: 'Your chest turns to the net too early',
+    title: 'Your chest turn comes too early',
     // True of both readings (D3.6): a chest open past the hips at the trophy,
     // from a corner, and a chest half turned before the racket's low point,
     // from the side. "Before your hips do" was true of the first only.
     low: 'Your legs and body add nothing to the swing. Keep your side to the net until the racket drops.',
   },
   no_leg_drive: {
-    title: 'Your legs don’t push you up',
+    title: 'Your serve has no leg push',
     low: 'Your arm does the work your legs should. Bend your knees, then push up into the ball.',
   },
   // Not named any more — see `arming_the_ball` in flaws.ts. Kept for the reports
@@ -430,7 +430,7 @@ const FLAW_COPY: Record<FlawId, FlawCopy> = {
     low: 'You push the ball forward instead of driving across it. Turn your hand over through the hit.',
   },
   low_contact: {
-    title: 'You strike the ball low',
+    title: 'Your contact height is too low',
     low: 'The serve has to climb before it can come down. Reach up and meet the ball at full stretch.',
   },
   toss_arm_drops: {
@@ -438,7 +438,7 @@ const FLAW_COPY: Record<FlawId, FlawCopy> = {
     low: 'Your front shoulder follows it down, so you meet the ball lower. Keep the arm pointing at the ball until the racket starts up.',
   },
   contact_behind: {
-    title: 'You hit the ball over your head',
+    title: 'Your contact point is over your head',
     low: 'The toss goes up over your head instead of in front. Toss further forward, so you reach out to hit.',
   },
 }

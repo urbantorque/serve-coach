@@ -171,7 +171,9 @@ check("each fix names the drill at the player's own step, with how to do it, and
   const moved = renderToStaticMarkup(createElement(SessionDashboard, { session, ladder: { [flaw]: on } }))
   assert(moved.includes(esc(ladder.steps[on].name)), "the fix didn’t name the player's own step")
   assert(moved.includes(`step ${on + 1} of ${ladder.steps.length}`), 'the step wasn’t placed on its ladder')
-  assert(moved.includes(esc(ladder.steps[on].how)), 'the drill came without how to do it')
+  // Its words, with any glossary term a tap away (Summit S2.8): read as text.
+  const movedText = moved.replace(/<[^>]+>/g, '')
+  assert(movedText.includes(esc(ladder.steps[on].how)), 'the drill came without how to do it')
   assert((moved.match(/Show the drill full screen/g) ?? []).length === 1, 'the court card is offered on more than the first fix, or not at all')
   const fresh = renderToStaticMarkup(createElement(SessionDashboard, { session }))
   const start = startingRung(ladder)

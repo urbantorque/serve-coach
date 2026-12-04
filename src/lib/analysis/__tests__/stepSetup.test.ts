@@ -33,8 +33,9 @@ check('every step of all 25 ladders has a setup, and no setup is for a step no l
   assert(missing.length === 0, `no setup for: ${missing.join(', ')}`)
   const stale = setupNames().filter((name) => !steps.has(name))
   assert(stale.length === 0, `a setup for a step no ladder has: ${stale.join(', ')}`)
-  // 63 steps on the ladders as they start, and the toss's two first steps for the way it wandered.
-  assert(steps.size === 65, `${steps.size} steps, not 63 and the toss's 2`)
+  // 60 steps on the ladders as they start, and the toss's two first steps for the way it wandered.
+  // 63 until posture's three eyes steps gave way to shoulder tilt's own for the trunk (Summit S2.8).
+  assert(steps.size === 62, `${steps.size} steps, not 60 and the toss's 2`)
   note(`${steps.size} steps across ${ladders} ladders, each with a setup`)
 })
 

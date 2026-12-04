@@ -178,19 +178,19 @@ const DEFAULT_MINUTES: CourtMinutes = 45
 
 /** Each fault's goal, in what the player would say they want. */
 export const GOAL_TITLE: Record<FlawId, string> = {
-  waiters_tray: 'Hold the racket like a hammer',
-  toss_height: 'Toss to the right height',
-  toss_drift: 'Toss up one straight line',
+  waiters_tray: 'Hold the racket in a hammer grip',
+  toss_height: 'Get your toss height right',
+  toss_drift: 'Keep your toss line straight',
   toss_arm_drops: 'Keep your tossing arm up',
-  contact_behind: 'Meet the ball in front of you',
-  no_leg_drive: 'Push up with your legs',
-  posture_collapse: 'Stay tall as you hit',
-  shallow_drop: 'Let the racket fall behind you',
-  collapsed_elbow: 'Throw the racket head up at the ball',
-  early_shoulder_rotation: 'Stay sideways for longer',
+  contact_behind: 'Move your contact point in front',
+  no_leg_drive: 'Add a leg push to your serve',
+  posture_collapse: 'Keep your upper body tall as you hit',
+  shallow_drop: 'Get a full racket drop',
+  collapsed_elbow: 'Lift your hitting elbow to shoulder height',
+  early_shoulder_rotation: 'Delay your chest turn',
   arming_the_ball: 'Let your body lead your arm',
   pancake_contact: 'Turn the strings through the ball',
-  low_contact: 'Meet the ball at full stretch',
+  low_contact: 'Raise your contact height to full reach',
 }
 
 export const SPEED_TITLE = 'Serve faster than your usual range'

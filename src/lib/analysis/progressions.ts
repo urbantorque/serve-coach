@@ -42,11 +42,11 @@
  * in `tiers.ts` already decide when a reading is a fault and when it is the
  * tracker, and a second opinion here would drift from the first.
  */
-import { DRILLS, FUNDAMENTALS } from './coachingCore'
+import { DRILLS, FUNDAMENTALS, METRIC_SPECS } from './coachingCore'
 import type { BodyAxis } from './axes'
 import type { Diagnosis } from './diagnose'
 import { FLAWS, MIN_EVIDENCE, type FlawId } from './flaws'
-import { ENGINE, POINTS, THREE_DEPTHS, selfChecked, served } from './ladderSteps'
+import { ENGINE, EVERY_TOSS, POINTS, SEATED, TALL_SERVES, THREE_DEPTHS, selfChecked, served } from './ladderSteps'
 import { CARD_SIGNAL, SIGNALS, type Severity } from './tiers'
 import type { Triage } from './triage'
 import type { Drill, Fundamental, FundamentalId } from './types'
@@ -165,7 +165,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
 
   waiters_tray: {
     now: 'You hold the racket like a frying pan, so the strings face the ball all the way up.',
-    cue: 'Hold the racket like a hammer and swing up to the ball with the edge of the frame, not the strings, facing forward.',
+    cue: 'Lead with the edge of the frame all the way up to the ball.',
     say: 'Edge first, up to the ball',
     steps: [
       {
@@ -199,7 +199,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     mistake:
       'Going back to holding the racket like a frying pan between serves. Check your grip before every ball and ignore where early serves land.',
     pass: 4,
-    know: 'At the top of the swing your palm faces the side fence, and the strings turn to the ball only at the last moment.',
+    know: 'At the top your palm faces the side fence, and the strings turn to the ball at the last moment.',
     confirm: 'Film again and I’ll check your grip on the way up: the edge of the frame first, the strings last.',
   },
 
@@ -217,12 +217,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
         check: { by: 'self', bar: 'Move up when the ball leaves your fingers above your head on twelve of fifteen.' },
       },
       selfChecked(DRILLS.rail_height_toss, 'Move up when sixteen of twenty tosses peak level with the rail.'),
-      {
-        name: 'Swing at every toss',
-        how: 'From the service line at half pace, swing at every toss, even the bad ones. Hit the ball as it starts to come down.',
-        reps: '20 serves',
-        check: ENGINE,
-      },
+      EVERY_TOSS,
       {
         name: 'Same height at full pace',
         how: 'From the baseline at your normal pace, toss to the same height every time.',
@@ -258,12 +253,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
         reps: '20 tosses',
         check: { by: 'self', bar: 'Move up when sixteen of twenty tosses land on the strings.' },
       },
-      {
-        name: 'Swing at every toss',
-        how: 'From the service line at half pace, swing at every toss, even the bad ones.',
-        reps: '20 serves',
-        check: ENGINE,
-      },
+      EVERY_TOSS,
       {
         name: 'One toss for two targets',
         how: 'From the baseline, alternate serves down the middle and out wide with the same toss for both.',
@@ -293,26 +283,18 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
     now: 'You bend sideways at the waist as you hit, instead of tilting your shoulders.',
     cue: 'Reach up to the ball as tall as you can, as if it sits higher than it does.',
     say: 'Reach tall to the ball',
+    /*
+     * The trunk, every step (Summit S2.8). Steps 2 to 4 coached the eyes, a chin
+     * held up and a look kept on the contact spot, for a fault that is a
+     * sideways bend at the waist. Now: the tilt with no ball, the tilt with the
+     * legs out of play, a tall middle served, then points. Each is shoulder
+     * tilt's own step, the same words wherever a player meets it.
+     */
     steps: [
-      {
-        name: 'Point high and swing',
-        how: 'No ball. Swing through your serve with the tossing arm pointing high, so your hitting shoulder dips under it.',
-        reps: '15 swings',
-        check: { by: 'self', bar: 'Move up when the hitting shoulder dips under the tossing arm on every swing, with no bend at the waist.' },
-      },
-      served(DRILLS.head_up_hold),
-      {
-        name: 'Listen for the bounce',
-        how: 'From the baseline at half pace, keep looking up at the contact spot until you hear the ball bounce.',
-        reps: '20 serves',
-        check: ENGINE,
-      },
-      {
-        name: 'Eyes up on first serves',
-        how: 'Play ten points and keep your eyes up until the bounce on every first serve.',
-        reps: '10 points',
-        check: ENGINE,
-      },
+      selfChecked(METRIC_SPECS.shoulderTilt.drill!, 'Move up when the hitting shoulder dips under the tossing arm on every swing, with no bend at the waist.'),
+      SEATED,
+      TALL_SERVES,
+      POINTS,
     ],
     easier:
       'Fix the toss first. A toss that wanders makes you lean to reach it, and that bends you at the waist.',
@@ -326,7 +308,7 @@ const PROGRESSIONS: Partial<Record<FlawId, Progression>> = {
   shallow_drop: {
     now: 'Your racket stays up by your head, so it never falls behind your back before you swing up.',
     cue: 'Let the racket tip fall towards the court behind you, then throw it up at the ball.',
-    say: 'Let the tip fall behind you',
+    say: 'Let the racket drop behind you',
     steps: [
       {
         name: 'Swing from behind your back',
@@ -783,7 +765,7 @@ export const RENAMED_DRILLS: Readonly<Record<string, string>> = {
   'Racket ahead on the court': 'Toss onto a racket in front',
   'Into the court': 'Serve and step into the court',
   'Racket on the court': 'Toss onto a racket',
-  'Eyes up on big points': 'Eyes up on first serves',
+  'Eyes up on big points': 'Play ten points',
   'Start it hanging': 'Swing from behind your back',
   'Double throw': 'Toss one and throw one',
   'Sideways longer': 'Stay sideways longer',
@@ -800,7 +782,7 @@ export const RENAMED_DRILLS: Readonly<Record<string, string>> = {
   'Step-in toss': 'Toss into the court',
   'One-beat finish': 'Speed up after the trophy',
   'Edge-first serve': 'Lead with the racket edge',
-  'Head up hold': 'Chin up after contact',
+  'Head up hold': 'Seated serves',
   // No comma in a step's name (Summit S2.2): a list of steps read as more steps than it had.
   'Half pace, arm up': 'Half pace with the arm up',
   'One toss, two targets': 'One toss for two targets',
@@ -812,6 +794,10 @@ export const RENAMED_DRILLS: Readonly<Record<string, string>> = {
   'Same height, full serve': 'Same height at full pace',
   'Toss one, throw one': 'Toss one and throw one',
   'Push up, land inside': 'Push up and land inside',
+  // Posture's eyes steps, replaced by the trunk's at the same rungs (Summit S2.8).
+  'Chin up after contact': 'Seated serves',
+  'Listen for the bounce': 'Tall serves from the service line',
+  'Eyes up on first serves': 'Play ten points',
 }
 
 /** A drill's name as it is called now. */

@@ -36,11 +36,10 @@ import { faultMetric, faultMoment, momentChecks } from '../lib/lookFor'
 import { targetDrawn } from '../lib/analysis/targetShape'
 import TargetShape from '../components/TargetShape'
 import { ladderOf, missSide, rungFor, startingRung } from '../lib/analysis/progressions'
-import { focusRowOf, ladderOfFix, lessonOfFix, measuredLine, measuredSpan, missOfFocus } from '../lib/analysis/fixPlan'
+import { focusRowOf, ladderOfFix, lessonOfFix, measuredLine, measuredSpan, missOfFocus, printedOnPage } from '../lib/analysis/fixPlan'
 import { fromLine } from '../lib/analysis/lessons'
 import { causeOn } from '../lib/analysis/causes'
 import { secondFix } from '../lib/analysis/twoFixes'
-import { GOAL_TITLE } from '../lib/programme'
 import { ownGoodLine, ownGoodServe } from '../lib/ownGood'
 import { LOOP_VERDICT, drillLoop, loopNext } from '../lib/drillLoop'
 import TrackPlayer from '../components/TrackPlayer'
@@ -82,7 +81,7 @@ import SideBySide from './report/SideBySide'
 import { deviceNoun } from '../lib/device'
 import { DrilledLine } from './report/DrilledLine'
 import { heldCaption } from './report/heldMoment'
-import LadderStrip, { LadderRungs } from '../components/LadderStrip'
+import LadderStrip from '../components/LadderStrip'
 
 /*
  * The band in words, as a caption to the score. Said once, and short: the fix
@@ -482,13 +481,13 @@ export default function Report({
   }
   const firstDrill = drillOf(first)
   const secondDrill = two.item ? drillOf(two.item) : undefined
-  // Why the first fix matters, cited or marked, and the steps after this one (T1.7).
+  // Why the first fix matters, cited or marked (T1.7).
   const firstCost = lessonOfFix(first, firstMiss)?.costs[0]
   // The six answers a fix gives (Voice V2.4), where its ladder has them: what your body does,
   // why it matters, the feel, the drill, how you'll know, and what the next video checks.
   const six = firstLadder?.now ? firstLadder : undefined
-  // The goal the first fix's ladder ends at, its last rung (Summit S2.2).
-  const firstGoal = firstLadder && firstRung >= 0 ? (first.flaw ? GOAL_TITLE[first.flaw] : firstLadder.say) : undefined
+  // What the page says about the first fix, for its lesson to leave out (Summit S2.8).
+  const printed = printedOnPage(first, firstMiss)
 
   // A basket judged against the fix on screen, or against the fault the player
   // was drilling when that is no longer this report's first fix.
@@ -778,9 +777,9 @@ export default function Report({
   const moved = previous && comparable ? analysis.overall - previous.overall : undefined
 
   /*
-   * Why the fix matters, cited or marked, and what causes it on this serve (T1.7), and the
-   * steps after this one (Summit S1.2): bold-label paragraphs and a comma list on the first
-   * screen until then, laid out in the fold now.
+   * Why the fix matters, cited or marked (T1.7): a bold-label paragraph on the first screen
+   * until Summit S1.2, laid out in the fold now. The step's how and its rungs were here too,
+   * and are the lesson's alone since S2.8: the lesson printed them again over this page.
    */
   const linkedWhy = first.flaw ? linked.why[first.flaw] : undefined
   const whyBlock = (firstCost || linkedWhy) && (
@@ -794,23 +793,6 @@ export default function Report({
         </p>
       )}
       {linkedWhy && <p className="hero-note">{linkedWhy}</p>}
-    </section>
-  )
-  /* The drill, step by step: how to do this step (on a laptop it's on the card), then every rung to the goal. */
-  const stepsBlock = (firstGoal || !studio) && (
-    <section className="more-block" aria-labelledby="steps-title">
-      <h2 className="block-title" id="steps-title">
-        The drill, step by step
-      </h2>
-      {!studio && (
-        <div className="fix-step-how">
-          <h3 className="fix-label">
-            {firstDrill.name}, {firstDrill.reps}
-          </h3>
-          <p>{firstDrill.how}</p>
-        </div>
-      )}
-      {firstLadder && firstGoal && <LadderRungs steps={firstLadder.steps} at={firstRung} goal={firstGoal} />}
     </section>
   )
   /* The second fix (T1.6), never a third in full, then the rest in order (N6.4), compact. */
@@ -1125,8 +1107,8 @@ export default function Report({
             <span className="now-label">What to do now</span>
             <strong>{firstDrill.name}</strong>
             {/* The reps and the ladder on one row (Summit S1.1), so the step clears the bar on a
-                phone; the step's number is read out, and drawn as the lit rung. How to do it is a
-                tap away in the lesson, and in "More on this serve". */}
+                phone; the step's number is read out, and drawn as the lit rung. How to do it, and
+                every rung to the goal, are a tap away in the lesson (Summit S2.8). */}
             <span className="now-meta now-row">
               <span>
                 {firstDrill.reps}
@@ -1136,7 +1118,6 @@ export default function Report({
               </span>
               {firstLadder && firstRung >= 0 && <LadderStrip count={firstLadder.steps.length} at={firstRung} />}
             </span>
-            {studio && <span className="now-meta">{firstDrill.how}</span>}
           </span>
           <Icon name="chevron" size={20} />
         </button>
@@ -1261,7 +1242,7 @@ export default function Report({
 
       {/*
        * More on this serve (Summit S1.2): one fold for everything after the fix, so the report
-       * keeps one "what next" and no stacked exits. Why the fix matters and the steps after it,
+       * keeps one "what next" and no stacked exits. Why the fix matters,
        * what the number means, the second fix and the rest, how this serve compares with your
        * usual, your whole serve to play, how it went, and everything I measured.
        */}
@@ -1272,7 +1253,6 @@ export default function Report({
         </summary>
         <div className="report-more-body">
           {whyBlock}
-          {stepsBlock}
           {scoreWhy}
           {secondBlock}
           {momentCard}
@@ -1630,8 +1610,7 @@ export default function Report({
           <DrillCard
             item={{ ...plan[lesson], drill: drillOf(plan[lesson]) }}
             miss={missOf(plan[lesson])}
-            measured={lesson === 0 ? measured : undefined}
-            cause={lesson === 0 ? cause?.line : undefined}
+            printed={lesson === 0 ? printed : undefined}
             racket={analysis.handedness}
             own={example ? undefined : analysis}
             ownGood={plan[lesson].flaw ? ownGoodLine(sessions, analysis, plan[lesson].flaw!) : undefined}

@@ -1,4 +1,5 @@
 import type { IconName } from './icons'
+import TermCue from './TermCue'
 import { practiceHeadline, repeatabilityNote, type PracticeFocus } from '../lib/practice'
 import { Cue, Icon } from './primitives'
 
@@ -120,7 +121,9 @@ export default function PracticeCard({ focus, onLogDrill, onUndoDrill, sameAsFoc
           <>
             <span className="drill-kicker">Drill · {focus.fundamentalLabel}</span>
             <h4>{focus.drill.name}</h4>
-            <p>{focus.drill.how}</p>
+            <p>
+              <TermCue text={focus.drill.how} />
+            </p>
             <span className="drill-reps">{focus.drill.reps}</span>
           </>
         )}

@@ -32,16 +32,16 @@ export const RECHECK_EVERY = 4
 export const FAULT_NAME: Record<FlawId, string> = {
   waiters_tray: 'Your grip',
   toss_height: 'Toss height',
-  toss_drift: 'Toss placement',
-  no_leg_drive: 'Leg drive',
-  posture_collapse: 'Posture',
+  toss_drift: 'Toss line',
+  no_leg_drive: 'Leg push',
+  posture_collapse: 'Upper body',
   shallow_drop: 'Racket drop',
-  collapsed_elbow: 'Elbow at the racket drop',
-  early_shoulder_rotation: 'Shoulder timing',
+  collapsed_elbow: 'Hitting elbow',
+  early_shoulder_rotation: 'Chest turn',
   arming_the_ball: 'Arm timing',
   pancake_contact: 'The racket face',
   low_contact: 'Contact height',
-  contact_behind: 'Contact in front',
+  contact_behind: 'Contact point',
   toss_arm_drops: 'Tossing arm',
 }
 

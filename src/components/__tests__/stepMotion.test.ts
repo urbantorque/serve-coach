@@ -116,7 +116,7 @@ heading('In the lesson')
 check('a step the model plays shows it under how to do it, labelled the model; a step drawn only shows none', () => {
   const played = progressionFor('shallow_drop')!
   const rung = played.steps.findIndex((s) => s.name === 'Swing from behind your back')
-  const lesson = html(createElement(DrillCard, { item: { drill: played.steps[rung], flaw: 'shallow_drop', title: 'Let the racket fall behind you', why: '' }, racket: 'right', rung, onLadderStep: noop }))
+  const lesson = html(createElement(DrillCard, { item: { drill: played.steps[rung], flaw: 'shallow_drop', title: 'Get a full racket drop', why: '' }, racket: 'right', rung, onLadderStep: noop }))
   const at = lesson.indexOf('<figure class="step-motion" data-segment="drop">')
   assert(at > lesson.indexOf('class="drill-how"'), 'the lesson doesn’t play the step under how to do it')
   assert(lesson.includes(`<figcaption>${SEGMENT_LINE.drop}</figcaption>`), 'the part played isn’t labelled the model')

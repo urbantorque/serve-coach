@@ -1105,7 +1105,85 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     screen taking a fault or a miss, and the misses' groups; their ladders stay
     in the report's chunk. The stylesheets are unchanged: 11.20 kB gzip for
     the entry's, and 19.53 kB for the split sheets.
-- [ ] **S2.8 Fewer words, one voice.**
+- [x] **S2.8 Fewer words, one voice.**
+  - **One how a step.** "Swing at every toss" and "Point high and swing" each
+    had two hows. The toss's ladders now share one `EVERY_TOSS`, and the
+    trunk's steps (`SEATED`, `TALL_SERVES`) sit in `ladderSteps.ts` with the
+    other shared steps. Each of the 65 step names has one how wherever it is
+    given.
+  - **Posture coaches the trunk.** Its steps were "Chin up after contact",
+    "Listen for the bounce" and "Eyes up on first serves", for a fault that is
+    a bend at the waist. It now climbs Point high and swing, Seated serves,
+    Tall serves from the service line and Play ten points: shoulder tilt's
+    trunk steps, each with its setup and motion. A stored report's old step
+    reads as the new one (`RENAMED_DRILLS`).
+  - **Easing off fits the drill.** "At half pace" was said of every drill that
+    stuck or slipped. Now a toss or a bounce is eased "with slower tosses,
+    catching each one", a swing "in slow motion", a throw "at half effort",
+    and a serve still "at half pace" (`easeOff`).
+  - **Five words a tap away:** half pace, service line, baseline, side-on and
+    hammer grip. A drill's how is linked wherever it is drawn: the lesson, the
+    court card, the practice card and Today's session sheet. The drills use
+    those words 101 times, and each is linked.
+  - **One name a fault.** Each fault's short name is said word for word in its
+    verdict and its goal. The racket drop's five names are one: "Your racket
+    drop stops too high", "Get a full racket drop", "Racket drop", and the
+    swing thought "Let the racket drop behind you". The rest are your grip,
+    toss height, toss line, tossing arm, contact point, contact height, leg
+    push, upper body, hitting elbow and chest turn. Step names stay what to do
+    ("Let the racket fall").
+  - **The lesson says nothing the report said.** The first fix's lesson opened
+    on the report's title, what your body does, what I measured, the cause and
+    the feel, and repeated how you'll know and the first reason it matters.
+    It now leaves out whatever the page printed (`printedOnPage`), and opens
+    on the step. The step's how and its rungs went the other way: they are the
+    lesson's alone, so the fold lost "The drill, step by step" and the laptop
+    card its how.
+  - **"Why it matters" says the cost.** Seven reasons said the line above
+    again, "A racket jammed against your back has no room to speed up" under
+    "the racket ends up jammed against your back". Now each says what it costs.
+    Ten "When it's right" lines said how you'll know again, and one said the
+    feel; each now draws the target.
+  - **A word budget:** 210 words a fix, as the report and its lesson print it:
+    the title, the six answers, the easier way in, the mistake, the longest
+    step's how, the step names and why it matters, which has 45 of them. Three
+    fixes were over: the pause at the top (225), the grip (222) and toss
+    height (215). The grip's feel also lost an "X, not Y" turn. The mean was
+    197 and is now 195; the most is 208.
+  - **The step card fits its row again.** The goal's flag (S2.2) made the
+    report's ladder strip six rungs, and on a phone it wrapped under the reps,
+    so the card's foot sat under the action bar: the tour's first screen lacked
+    the step. Its rungs are smaller on that row now, and the first screen
+    holds all six again. At 320 px the feel and the step still fall below it,
+    as they did at S1.
+  - **Looked at** on the real serve, at both sizes: the report, its lesson,
+    the court card, Today's session sheet, Progress and a practice video. No
+    console errors. The changed markup only drops lines or adds a linked word
+    in a paragraph, and the web-design-guidelines pass found nothing new.
+  - **Proof:** `oneVoice.test.ts`:
+    - each of the 65 step names has one how;
+    - each named fault's short name is in its verdict and its goal, and the
+      racket drop's swing thought says it too;
+    - posture's steps coach the trunk, never the eyes;
+    - easing off fits what a drill counts;
+    - every court word a drill uses is linked, where each how is drawn;
+    - every fix reads in 210 words, its why in 45;
+    - no reason says the line above again, and no "when it's right" says how
+      you'll know again;
+    - on four serves, the report and its lesson share no line, and the lesson
+      as it was is caught sharing at least three.
+
+    `lessonOnPage.test.ts` now finds the step's how and rungs in the lesson,
+    and not on the page. `firstLesson.ts` renders both for the two tests.
+  - **The tour,** set `s2-voice`: `02-sample-report`, `07b-report-real`,
+    `08-lesson-sheet`, `11-session-sheet`, `12-progress` and `20-practice`, at
+    both sizes, with no console errors. The lesson's first screen is 48 words
+    on a phone, from 137 at S2.2.
+  - **The gate** passed whole.
+  - **Budgets:** the entry chunk is 379.22 kB (379.17), 129.00 kB gzip
+    (128.84), for `easeOff`, the glossary's five words and the shared steps.
+    The entry stylesheet is unchanged at 11.20 kB gzip; the split sheets are
+    19.54 kB (19.53), the strip's smaller rungs less the steps block's styles.
 
 ## Wave 3: a more accurate, robust and reliable read
 

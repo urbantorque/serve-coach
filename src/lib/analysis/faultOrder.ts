@@ -135,7 +135,7 @@ export const FLAW_DRILL: Record<FlawId, string> = {
   // framing this app recommends, is almost always front-to-back rather than the
   // sideways this drill constrains.
   toss_drift: 'one_line_toss',
-  posture_collapse: 'head_up_hold',
+  posture_collapse: 'point_high',
   shallow_drop: 'back_scratch_drop',
   collapsed_elbow: 'overhead_throw',
   early_shoulder_rotation: 'hip_lead_turn',

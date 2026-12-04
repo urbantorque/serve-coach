@@ -31,8 +31,8 @@ check('"since you started" only when the earlier serve is the first', () => {
 })
 
 check('what moved is listed under the bodies, and nothing when nothing did', () => {
-  const out = draw({ first: true, gone: ['Leg drive', 'Tossing arm'], speed: 'Your serve speed went up: about 78 to about 85 mph.' })
-  assert(out.includes('then-now-since') && out.includes('Gone since then: leg drive, tossing arm.') && out.includes('about 85 mph'), 'the faults gone or the speed went missing')
+  const out = draw({ first: true, gone: ['Leg push', 'Tossing arm'], speed: 'Your serve speed went up: about 78 to about 85 mph.' })
+  assert(out.includes('then-now-since') && out.includes('Gone since then: leg push, tossing arm.') && out.includes('about 85 mph'), 'the faults gone or the speed went missing')
   assert(!draw({ first: true, gone: [] }).includes('then-now-since'), 'an empty list was drawn')
 })
 

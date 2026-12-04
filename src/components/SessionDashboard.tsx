@@ -10,6 +10,7 @@ import { progressionFor, startingRung, stepCheckLine } from '../lib/analysis/pro
 import type { FlawId } from '../lib/analysis/flaws'
 import type { Drill } from '../lib/analysis/types'
 import { CourtCard } from './CourtCard'
+import TermCue from './TermCue'
 import { drillFor } from '../lib/analysis/verdict'
 import { cue } from '../lib/analysis/voice'
 import { clockOf, toRead, type PracticeSession, type ServeLine } from '../lib/session/session'
@@ -140,7 +141,11 @@ export default function SessionDashboard({ session, previous, videoUrl, onPickAg
                             {step && `, step ${step.at} of ${step.of}`} · {drill.reps}
                           </span>
                         </p>
-                        {i === 0 && <p className="focus-next-why">{drill.how}</p>}
+                        {i === 0 && (
+                          <p className="focus-next-why">
+                            <TermCue text={drill.how} />
+                          </p>
+                        )}
                         {/* The screen's one main action (E1.6), unless a passed step takes it below. */}
                         {i === 0 && bar && (
                           <button
