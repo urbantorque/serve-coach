@@ -11,14 +11,14 @@ import { runEngine } from '../../../dev/mocap/engine'
 import { LM } from '../geometry'
 import { bridgeDetectionGaps } from '../kalman'
 import { SOFT_MEASUREMENT } from '../softness'
-import { unswapFrames } from '../swapGuard'
+import { guardPose } from '../wristGuard'
 import { tossLiftStart, tossPathSpread } from '../tossPath'
 import type { Frame } from '../types'
 import { REAL_SERVES, realOnFile, rigOnFile, seeds } from './repeatability'
 import { assert, check, heading, near, note, report } from './harness'
 
 const read = (frames: Frame[]) => {
-  const r = runEngine(unswapFrames(frames).frames, 32)
+  const r = runEngine(guardPose(frames), 32)
   if (!r.ok) return undefined
   const row = r.run.fundamentals.flatMap((f) => f.metrics).find((m) => m.id === 'tossPathWobble')
   return { row, signal: r.run.diagnosis.signals.toss_drift_ratio, named: r.run.diagnosis.flaws.some((f) => f.flaw === 'toss_drift' && f.detected), run: r.run }

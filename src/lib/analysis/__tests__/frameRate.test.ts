@@ -23,7 +23,7 @@ import { runEngine } from '../../../dev/mocap/engine'
 import { appRead, filmMocap } from '../mocapServe'
 import { detectServe } from '../phases'
 import { assessSpatial, viewFromCourtYaw } from '../spatial'
-import { unswapFrames } from '../swapGuard'
+import { guardPose } from '../wristGuard'
 import { buildServe } from '../syntheticServe'
 import type { Frame, Landmark } from '../types'
 import { DEPTH_AWARE, DEPTH_BIAS, DEPTH_MULTIPLIER, IN_PLANE, REAL_SERVES, SEEDS, realOnFile, seeds } from './repeatability'
@@ -220,7 +220,7 @@ heading('The read of a file')
 
 /** The card's readings of one take, through the app's own path. */
 function engineValues(frames: Frame[]): Record<string, number> {
-  const read = runEngine(unswapFrames(frames).frames, 32)
+  const read = runEngine(guardPose(frames), 32)
   if (!read.ok) return {}
   return Object.fromEntries(read.run.fundamentals.flatMap((f) => f.metrics).map((m) => [m.id, m.value]))
 }

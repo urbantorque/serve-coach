@@ -26,7 +26,7 @@ import { overallOf } from '../coaching'
 import { LM } from '../geometry'
 import { filmMocap } from '../mocapServe'
 import { detectServe } from '../phases'
-import { unswapFrames } from '../swapGuard'
+import { guardPose } from '../wristGuard'
 import { type ServeDials } from '../syntheticServe'
 import type { Analysis, Frame } from '../types'
 import { REAL_CHANGE, bestWorstGap } from '../realChange'
@@ -40,7 +40,7 @@ const TAKES = seeds(240)
 
 /** One take through the app's own path, as the slice of an analysis a basket needs. */
 function take(frames: Frame[], index: number): Analysis | undefined {
-  const read = runEngine(unswapFrames(frames).frames, 32)
+  const read = runEngine(guardPose(frames), 32)
   if (!read.ok) return undefined
   const { fundamentals, skel, diagnosis, quality } = read.run
   return {

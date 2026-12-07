@@ -1,7 +1,7 @@
 /** How RTMPose's second read is folded into a MediaPipe frame. */
 import { LM } from '../../analysis/geometry'
 import type { Frame, Landmark } from '../../analysis/types'
-import { RTM_MIN_SCORE, boxFromFrame, refineFrame, type Pt } from '../rtmpose'
+import { RTM_MIN_SCORE, armReach, boxFromFrame, refineFrame, swingBox, type Pt } from '../rtmpose'
 import { assert, check, heading, near, report } from '../../analysis/__tests__/harness'
 
 const H = 720
@@ -70,6 +70,32 @@ check('the box RTMPose reads is the body, in pixels', () => {
   near(x, f.image[0].x * H, 1e-6, 'left edge at the nose')
   near(y + h, f.image[28].y * H, 1e-6, 'bottom edge at the lower ankle')
   assert(w > 0 && h > 0, 'empty box')
+})
+
+check('through the swing the box reaches an arm above the shoulders, so a lost hand is still in it (S3.2)', () => {
+  // Standing: shoulders at 0.3, elbows at 0.42, wrists at 0.54, an arm of 0.24.
+  const stand = (): Frame => {
+    const f = frame()
+    for (const [s, e, w] of [[LM.leftShoulder, LM.leftElbow, LM.leftWrist], [LM.rightShoulder, LM.rightElbow, LM.rightWrist]]) {
+      f.image[s] = { ...f.image[s], x: 0.6, y: 0.3 }
+      f.image[e] = { ...f.image[e], x: 0.6, y: 0.42 }
+      f.image[w] = { ...f.image[w], x: 0.6, y: 0.54 }
+    }
+    f.image[LM.nose] = { ...f.image[LM.nose], x: 0.6, y: 0.2 }
+    return f
+  }
+  const frames = Array.from({ length: 9 }, stand)
+  near(armReach(frames), 0.24, 1e-9, 'arm length')
+  // MediaPipe lost the racket hand at contact and put it by the hip.
+  const lost = stand()
+  const [, top, , h] = swingBox(lost, H, armReach(frames))
+  near(top, (0.3 - 0.24) * H, 1e-6, 'top an arm above the shoulders')
+  const [, y0, , h0] = boxFromFrame(lost, H)
+  near(top + h, y0 + h0, 1e-6, 'bottom still at the ankles')
+  // A hand MediaPipe placed higher still keeps the box where the hand is.
+  const up = stand()
+  up.image[LM.rightWrist] = { ...up.image[LM.rightWrist], y: 0.01 }
+  near(swingBox(up, H, 0.24)[1], 0.01 * H, 1e-6, 'top at the hand')
 })
 
 report()

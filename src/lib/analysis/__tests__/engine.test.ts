@@ -325,6 +325,7 @@ check('a clip that stops before contact is told so, not that it is left-handed',
   for (const u of [0.5, 0.55]) {
     const frames = stoppedBefore(u)
     let message = ''
+    let lostSwing = false
     try {
       try {
         detectServe(frames, FPS)
@@ -333,12 +334,17 @@ check('a clip that stops before contact is told so, not that it is left-handed',
         else throw err
       }
     } catch (err) {
-      if (err instanceof NotAServeError) message = err.message
+      if (err instanceof NotAServeError) {
+        message = err.message
+        lostSwing = err.lostSwing === true
+      }
     }
     assert(
       message === 'The clip ends before the racket reaches the ball.',
       `cut at ${u}: ${message || 'read as a serve'}`,
     )
+    // Marked, so `runAnalysis` reads it again with RTMPose before passing it on (S3.2).
+    assert(lostSwing, `cut at ${u}: the refusal is not marked as a lost swing`)
   }
 })
 

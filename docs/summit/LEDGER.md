@@ -1188,7 +1188,144 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
 ## Wave 3: a more accurate, robust and reliable read
 
 - [ ] **S3.1 The knee and the trophy off the picture, side-on.**
-- [ ] **S3.2 The hand stays in the crop at contact.**
+- [x] **S3.2 The hand stays in the crop at contact.** Done before S3.1,
+  because S3.1's knee reads the swing RTMPose sharpens, and that read lost
+  the hand.
+  - **What was wrong.** On the pipeline bench's drawn serves MediaPipe put
+    the racket hand by the hip within a tenth of a second of contact (0.63 of
+    a body height at worst, median over serves). RTMPose did not find it
+    again, because its box was MediaPipe's body on that frame
+    (`boxFromFrame`): where the hand was lost, the box stopped at the head.
+    The true hand was inside RTMPose's crop on 49% of the samples within a
+    twentieth of a second of contact. With no hand overhead the detector read
+    the other arm, and the serve was refused as "The clip ends before the
+    racket reaches the ball".
+  - **A new bench step.** `node scripts/pipeline.mjs --dump` keeps each drawn
+    serve's MediaPipe samples and filmed truth, and
+    `node scripts/pipeline-replay.mjs` reads them again with today's engine in
+    Node, in seconds where the browser takes half an hour
+    (`pipelineEngine.ts`, `pipelineReplay.ts`). `--with try.ts` runs a change
+    first. On the browser bench, `--fast` skips the reads the app does not
+    make, `--whatif swing` runs only those whose name holds the word, and
+    `--unfinished` has the app read the two serves whose capture stops.
+  - **The wrist guard** (`wristGuard.ts`). A wrist that jumps more than 0.3
+    of a body height between two samples, into a stretch of no more than
+    0.15 s and straight back, is a model losing a hand. The stretch is filled
+    from the path either side, at zero visibility, as a missed detection is.
+    The elbow is filled with it: filling the wrist alone left the elbow by the
+    hip, and seven serves read the arm at contact bent to 25–78° where it was
+    straight to about 150. A hand lost and never found again is left alone.
+    - Measured first: the fastest real wrist on the Bath capture moves 0.27
+      of a body height a frame at 30 fps from the baseline and 0.16 from the
+      back fence. The jump grows with the time between samples, so a slow
+      clip's swing is not cut.
+    - `wristGuard.test.ts`: no real swing is cut, on 504 takes (six serves,
+      three placements, 24 to 120 fps, clean and under both models' fitted
+      noise); one or two samples lost at contact are filled to within 0.037
+      of a body height; a hand lost to the end is untouched.
+    - It runs after the swap guard wherever the app's frames come off a
+      model, as `guardPose`, and so does every bench and test that stands in
+      for the app's read.
+  - **The swing box** (`swingBox`). RTMPose is pointed at the body raised to
+    an arm's length above the higher shoulder (`armReach`, the longer arm's
+    median over the clip). The true hand is then inside the crop on all of
+    the samples near contact, for a crop a fifth taller:
+
+    | Box | Hand in crop, ±0.05 s of contact | ±0.35 s | Crop height |
+    |---|---|---|---|
+    | The frame's body, as shipped | 49.2% | 74.5% | 0.308 |
+    | The frame's body, after the guard | 58.3% | 79.3% | 0.317 |
+    | The body over ±0.15 s (the brief's) | 79.2% | 95.2% | 0.390 |
+    | An arm's reach above the shoulders | 100% | 99.5% | 0.378 |
+
+    The brief's ±0.15 s window was measured and not adopted: the hand is
+    highest at contact, so the frames around it do not reach it. The
+    racket's box was not used either: the racket detector runs after the
+    refine, on the refined keyframes.
+  - **The rescue read.** With the guard and the box, 14 serves were still
+    refused, all at the first keyframe search, before RTMPose ran: "The clip
+    ends before the racket reaches the ball", contact found on the toss.
+    Every one swings through to the finish. So that refusal now carries
+    `lostSwing`, and the read answers it with RTMPose over the whole window
+    in the swing box, the guards again and one more search. A clip that
+    really stops is refused by that search. A first read, with RTMPose not
+    yet on the phone, is refused as before.
+    - Measured first, as a read the app does not make ("RTMPose on every
+      frame, the swing box", `--whatif swing`): 13 of the 14 measured, with
+      contact within 31 ms of the truth on every one.
+    - In the app's own read it measures 12 of them; 53 and 56 are still
+      refused.
+    - Their contact height reads low, 0.01 to 0.62 of a body height: the hand
+      is still lost at contact on most, and the guard fills it from either
+      side, which runs under the peak. The card hedges it on 11 of the 12,
+      from the wrist's zero visibility, so it is never scored, banded or made
+      the fix. On the twelfth, bath-4, it is graded 0.077 low. The bench now
+      shows which readings the card hedged (`soft`), and a "graded" count
+      and RMS for each row.
+  - **Results** on the pipeline bench's 42 drawn serves from the guide's
+    spot, `--fast`:
+
+    | | Start of the wave | Guard and box | With the rescue |
+    |---|---|---|---|
+    | Measured | 3 | 25 | 37 |
+    | Refused, contact found on the toss | 34 | 14 | 2 (53, 56) |
+    | Refused, too few frames | 3 | 0 | 0 |
+    | Refused, too blurry | 0 | 1 | 1 (94) |
+    | Contact's moment, error median and p90 | 50 and 77 ms | 7 and 26 ms | 9 and 26 ms |
+    | Racket wrist near contact, the app's frames | 0.634 | | 0.125 |
+
+    The framing check reads before all of this, and refused 6 and then 5:
+    it moves by a serve between runs. The racket wrist at the start is
+    MediaPipe's, which was the app's frame there. The two capture-stops
+    serves (86 and 95) are still refused for contact on the toss, rescue and
+    all.
+  - **What it costs and what it doesn't fix.**
+    - The joints after the refine: elbow 0.029 to 0.022 of a body height,
+      knee 0.035 to 0.018, ankle 0.035 to 0.022, wrist 0.038 to 0.031.
+    - Arm extension over the measured serves: rms 20.2 on 3, 18.5 on 25,
+      16.8 on 37, bias +9.5. It is graded on 7 of the 37, at rms 20.4: the
+      card hedges the rest. On the three serves measured at both ends it read
+      worse on all three (bath-2 28.5 to 29.2, bath-45 -8.8 to +16.4, bath-57
+      18.1 to 21.8). Contact in front read much better on two of them (-28.0
+      to -10.6, -22.1 to -0.9). Arm extension fails the band rule on the
+      app's read either way. It is S3.3's, first.
+    - The score is 10.6 under the truth's on average (11.3 rms), from 8 on
+      the three at the start. Knee bend reads 44 degrees straighter and the
+      trophy lands 166 ms late on every measured serve, start and end. Both
+      are the 3D knee, which is S3.1's.
+    - A rescued read costs RTMPose over the whole window: about 90 frames for
+      a three-second clip, where the refine reads about 30. It runs only
+      where a serve would otherwise be refused.
+  - **The mocap bench** at the guide's spot (`--chain --place 0`) prints the
+    same 247 lines before and after. On the takes under both models' fitted
+    noise the guard cuts nothing.
+  - **The real clips**, five reads each in one browser, as at S0.3:
+    Saque_con_pelota 84 and 0SAQUE 83, each with "Your arm stays straight in
+    the racket drop" on every run, 25 and 24 frames refined (25 and 23 at
+    S0.3), the same frame times, and the moments within 4 ms. Blaz_Rola is
+    refused as too blurry on all five, as before: that is S3.5's. No real
+    clip reads worse. `real-probe` reads MediaPipe's samples before any
+    guard or refine, so it cannot see this change.
+  - **SCORING_VERSION 8, a measurement.** Contact and every reading taken at
+    it move on a clip where a model lost the hand, and serves that were
+    refused are measured. It needs the video. The rest of Wave 3's
+    measurement changes land at the same break, since none of it ships
+    before the wave closes.
+  - **The landing's serve, read again on rubric 8:** 84 and the same fix, at
+    the racket drop. `landing-serve.mjs` found the fix's card row by its
+    label, which stopped matching when Wave 2 gave fixes their own titles,
+    so the replay fell back to contact. It now asks `focusRowOf`, as the
+    report does. The "How it works" figures (`landingPose.ts`) are copied
+    from the new read: the hitting elbow at the drop moved most, 0.027 of a
+    clip height. Looked at, the landing and its picture, with no console
+    errors.
+  - **Kept for S3.1 in this commit:** the bench's `--place back`, its
+    near-leg knee lines (`kneeNearPictureVsLeg`, `kneeNearPictureVsMean`)
+    and `kneeAnglesAt` in `mocapServe.ts`. They only measure.
+  - **The gate** passed whole. `guideFraming.test.ts`, S3.6's, waits
+    outside the tree until its item.
+  - **Budgets:** the entry chunk is 379.24 kB (379.22), 129.15 kB gzip
+    (129.00), for the refusal's mark and the rescue. No stylesheet changed.
 - [ ] **S3.3 The noise table on the read the app makes.**
 - [ ] **S3.4 The ball rows' noise.**
 - [ ] **S3.5 Three known faults closed.** S0.3 found two more:

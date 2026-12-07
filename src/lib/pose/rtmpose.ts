@@ -144,6 +144,46 @@ export function boxFromFrame(frame: Frame, frameHeight: number): [number, number
 }
 
 /**
+ * The longer arm's length in the picture, shoulder to elbow to wrist, the
+ * median over the frames, in frame heights: how far above a shoulder a hand
+ * can be. The median, because the frames where a model lost the hand are few.
+ */
+export function armReach(frames: Frame[]): number {
+  const arm = (f: Frame, s: number, e: number, w: number) =>
+    Math.hypot(f.image[s].x - f.image[e].x, f.image[s].y - f.image[e].y) + Math.hypot(f.image[e].x - f.image[w].x, f.image[e].y - f.image[w].y)
+  const median = (xs: number[]) => {
+    const s = xs.filter((x) => Number.isFinite(x)).sort((a, b) => a - b)
+    return s.length ? s[s.length >> 1] : 0
+  }
+  return Math.max(
+    median(frames.map((f) => arm(f, LM.leftShoulder, LM.leftElbow, LM.leftWrist))),
+    median(frames.map((f) => arm(f, LM.rightShoulder, LM.rightElbow, LM.rightWrist))),
+  )
+}
+
+/**
+ * The person box RTMPose is pointed at through the swing (Summit S3.2): the
+ * body as MediaPipe placed it on this frame, raised to `reach` above the
+ * higher shoulder, so a hand at full stretch is inside it.
+ *
+ * The frame's own body (`boxFromFrame`) stops where MediaPipe put the hands,
+ * so where it had lost the racket hand at contact, the box stopped at the head
+ * and RTMPose could not see the hand either: on the pipeline bench's drawn
+ * serves the true hand was inside RTMPose's crop on 49% of the samples within
+ * a twentieth of a second of contact (58% once the wrist guard had filled the
+ * short losses). Raised to an arm's reach it was inside on all of them, for a
+ * crop a fifth taller. Built over the frames 0.15 s either side instead, it
+ * was inside on 79%, for a crop a quarter taller: a hand is highest at contact,
+ * so the frames around it do not reach it.
+ */
+export function swingBox(frame: Frame, frameHeight: number, reach: number): [number, number, number, number] {
+  const [x, y, w, h] = boxFromFrame(frame, frameHeight)
+  const shoulder = Math.min(frame.image[LM.leftShoulder].y, frame.image[LM.rightShoulder].y) * frameHeight
+  const top = Math.min(y, shoulder - reach * frameHeight)
+  return [x, top, w, y + h - top]
+}
+
+/**
  * The frame, with RTMPose's placement of each refined joint wherever it
  * scored well enough — and the frame untouched wherever it did not.
  *

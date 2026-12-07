@@ -914,11 +914,15 @@ function assertPlausible(
   // mid-swing ends that way too: one stopped just as the ball left ends there
   // as well, and that one is measured and only its landing refused (`landing`
   // in diagnose.ts). The two cannot be told apart from the height alone.
+  // A lost racket hand ends the same way, and `runAnalysis` reads the clip
+  // again for it (S3.2): fourteen of the forty-two drawn serves stopped here.
   if (keys.contact <= keys.toss) {
-    throw new NotAServeError('The clip ends before the racket reaches the ball.', [
+    const err = new NotAServeError('The clip ends before the racket reaches the ball.', [
       'Keep filming for a second after you hit the ball.',
       ...filming,
     ])
+    err.lostSwing = true
+    throw err
   }
 
   // Tracking that comes and goes across the swing used to be refused outright

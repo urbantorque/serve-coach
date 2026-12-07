@@ -111,7 +111,13 @@ export interface Frame {
 // keep, so it is a measurement. N2.12's flat lower-back and drop bands land at
 // the same break (they move the diagnosis, never the card), and so does N7.3's
 // contact far in front, scored as the band's edge since it has no fix.
-export const SCORING_VERSION = 7
+// 8: the racket hand kept at contact (Summit S3.2): a wrist a model loses for a
+// sample or two is put back on its path (`guardWrists`), RTMPose looks an
+// arm's reach above the shoulders (`swingBox`), and a serve refused for a lost
+// swing is read again by it over the whole window. That moves contact and every
+// reading taken at it on a clip where a model lost the hand, and measures
+// serves that were refused. It needs the video, so it is a measurement.
+export const SCORING_VERSION = 8
 
 /**
  * Which rule bounded a basket's register lines: the arm, the landing and the
@@ -153,6 +159,8 @@ export const SCORING_KINDS: Record<number, 'card-bands' | 'measurement'> = {
   6: 'measurement',
   // A drop the picture could not show is withheld (N2.5, N2.6): see above.
   7: 'measurement',
+  // The racket hand kept at contact (S3.2): see above.
+  8: 'measurement',
 }
 
 /**
@@ -567,6 +575,13 @@ export class NotAServeError extends Error {
    * again against this hand rather than show it to anybody.
    */
   suggestedHand?: 'right' | 'left'
+  /**
+   * The racket arm was lost through the swing: contact was found on the toss.
+   * On the drawn serves of the pipeline bench that is the pose model losing a
+   * blurred hand far more often than a clip cut short, so `runAnalysis` reads
+   * the clip again with RTMPose before passing it on (S3.2).
+   */
+  lostSwing?: boolean
   constructor(message: string, hints: string[]) {
     super(message)
     this.name = 'NotAServeError'

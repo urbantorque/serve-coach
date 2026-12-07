@@ -21,7 +21,7 @@
 import { runEngine } from '../../../dev/mocap/engine'
 import { tilt } from '../invariants'
 import { filmMocap } from '../mocapServe'
-import { unswapFrames } from '../swapGuard'
+import { guardPose } from '../wristGuard'
 import type { Frame } from '../types'
 import { buildServe } from '../syntheticServe'
 import { DEPTH_AWARE, DEPTH_BIAS, DEPTH_MULTIPLIER, IN_PLANE, REAL_SERVES, flattenChain, realOnFile, rigOnFile, seeds } from './repeatability'
@@ -29,7 +29,7 @@ import { assert, check, heading, note, report } from './harness'
 
 /** Everything a take read as: the keyframes, every card row, every signal, every fault named, the chain and the leg lead. */
 function readingOf(frames: Frame[]): Record<string, string | number> {
-  const r = runEngine(unswapFrames(frames).frames, 32)
+  const r = runEngine(guardPose(frames), 32)
   if (!r.ok) return { refused: r.refusal }
   const out: Record<string, string | number> = {
     keys: JSON.stringify(r.run.skel.keys),
@@ -113,7 +113,7 @@ check('KNOWN: from the side, a phone tilted six degrees is levelled by the stanc
     for (const degrees of [-6, 6]) {
       const level = filmMocap(serve, { fps: 30, seed: 7000, noise: IN_PLANE * 0.6, depthNoise: DEPTH_MULTIPLIER, depthBias: DEPTH_BIAS * 0.6 })
       const read = (frames: Frame[]) => {
-        const r = runEngine(unswapFrames(frames).frames, 32)
+        const r = runEngine(guardPose(frames), 32)
         return r.ok ? r.run.fundamentals.flatMap((f) => f.metrics).find((m) => m.id === 'contactHeight')?.value : undefined
       }
       const a = read(level)

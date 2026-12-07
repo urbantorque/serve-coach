@@ -84,7 +84,7 @@ import { causalFocus } from './verdict'
 import { cue } from './voice'
 import { blockingFramingIssue } from './framingIssues'
 import { buildPhases, detectServe, looksSlowedDown, type Skeleton } from './phases'
-import { unswapFrames } from './swapGuard'
+import { guardPose } from './wristGuard'
 import { EngineLoadError } from '../engineDownload'
 import { cameraOf, storeLastCamera } from '../framing/camera'
 import { engineMegabytes } from '../engineManifest'
@@ -1621,7 +1621,8 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
           detail: p.phase === 'scanning' ? 'Finding the serve' : 'Tracking your body',
         }),
     })
-    return { ...read, frames: unswapFrames(read.frames).frames }
+    // A wrist lost for a sample or two and found again is put back on its path (S3.2).
+    return { ...read, frames: guardPose(read.frames) }
   }
   let extracted = await extract(opts.knownServeTimes)
 
@@ -1661,7 +1662,8 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
    */
   const engine = () => retimeFrames(frames, stretch.factor)
 
-  const detect = (): Skeleton => {
+  // The search itself, its refusals as the detector gave them.
+  const search = (): Skeleton => {
     let hand = opts.handedness
     for (let attempt = 0; ; attempt++) {
       try {
@@ -1671,29 +1673,40 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
           hand = err.suggestedHand
           continue
         }
-        // Both hands have now been tried (L1.7). The detector's own message
-        // says to tap the hand badge on the report, and there is no report
-        // here to tap: the retry above already did what the badge would do.
-        if (err instanceof NotAServeError && err.suggestedHand) {
-          const neither = new NotAServeError('I couldn’t follow your racket arm in that clip.', [
-            `Film side-on from ${PLACEMENT.distance} away, with your whole body and the racket in frame.`,
-            'Front cameras often mirror the picture, so use the back camera if you can.',
-          ])
-          if (opts.captureOnFailure) neither.capture = { frames, fps }
-          throw neither
-        }
-        // The window was chosen blind, so a serve failing to turn up in it says
-        // far more about the scan than about the player. Told "that does not
-        // look like a serve" about a clip that is nothing but serves, the one
-        // thing they will not think to do is the thing that works — trim it.
-        if (err instanceof NotAServeError && !located) {
-          const missed = scanMissed()
-          if (opts.captureOnFailure) missed.capture = { frames, fps }
-          throw missed
-        }
-        if (opts.captureOnFailure && err instanceof NotAServeError) err.capture = { frames, fps }
         throw err
       }
+    }
+  }
+  // A refusal from it, worded for the player.
+  const worded = (err: unknown): unknown => {
+    // Both hands have now been tried (L1.7). The detector's own message
+    // says to tap the hand badge on the report, and there is no report
+    // here to tap: the retry above already did what the badge would do.
+    if (err instanceof NotAServeError && err.suggestedHand) {
+      const neither = new NotAServeError('I couldn’t follow your racket arm in that clip.', [
+        `Film side-on from ${PLACEMENT.distance} away, with your whole body and the racket in frame.`,
+        'Front cameras often mirror the picture, so use the back camera if you can.',
+      ])
+      if (opts.captureOnFailure) neither.capture = { frames, fps }
+      return neither
+    }
+    // The window was chosen blind, so a serve failing to turn up in it says
+    // far more about the scan than about the player. Told "that does not
+    // look like a serve" about a clip that is nothing but serves, the one
+    // thing they will not think to do is the thing that works — trim it.
+    if (err instanceof NotAServeError && !located) {
+      const missed = scanMissed()
+      if (opts.captureOnFailure) missed.capture = { frames, fps }
+      return missed
+    }
+    if (opts.captureOnFailure && err instanceof NotAServeError) err.capture = { frames, fps }
+    return err
+  }
+  const detect = (): Skeleton => {
+    try {
+      return search()
+    } catch (err) {
+      throw worded(err)
     }
   }
 
@@ -1705,7 +1718,36 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
     throw turned
   }
 
-  let skel = detect()
+  /*
+   * A racket arm lost through the swing, read again before it is refused (S3.2).
+   *
+   * Contact found on the toss is mostly a pose model that lost a blurred hand,
+   * not a clip that stopped: on the pipeline bench fourteen of forty-two drawn
+   * serves were refused that way, every one with the racket arm swinging
+   * through to the finish. RTMPose over the whole window, in a box an arm's
+   * reach above the shoulders (`swingBox`), found the swing on thirteen, with
+   * contact within 31 ms of the truth. A clip that really stops before contact
+   * is refused again by the same search. Only where RTMPose is on the phone: a
+   * first read does not wait 33 MB to rescue one serve.
+   */
+  let skel: Skeleton
+  let rescued = 0
+  try {
+    skel = search()
+  } catch (err) {
+    const lost = err instanceof NotAServeError && err.lostSwing === true && !opts.skipPoseRefine
+    const cold = lost && !refineEngineResident() && !(await isRefineModelCached())
+    const read = lost && (!cold || opts.waitForRefine) ? await poseReader() : undefined
+    if (!read) throw worded(err)
+    coldEngine = coldEngine || cold
+    onProgress({ step: 'measuring', ratio: 0.3, detail: 'Sharpening the swing' })
+    const pass = await refineSwing(video, frames, 0, frames.length - 1, read, { signal })
+    if (!pass.refined) throw worded(err)
+    frames = guardPose(pass.frames)
+    for (const f of frames) f.visibility = keyVisibility(f)
+    skel = detect()
+    rescued = pass.refined
+  }
 
   /*
    * Slow motion the file did not admit to, read off the ball's fall.
@@ -1732,6 +1774,7 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
         extracted = await extract(extracted.times.length ? extracted.times : opts.knownServeTimes)
         ;({ fps, window, serves, located } = extracted)
         frames = extracted.frames
+        rescued = 0
         if (frames.length < 8) {
           throw new NotAServeError('I found no player in that video.', [
             'Put the player fully in frame, well lit.',
@@ -1756,13 +1799,14 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
    * Here rather than later because the frames are still in the video's own
    * pixels: levelling rotates them, and the model reads pixels.
    */
-  let refined = 0
+  let refined = rescued
   // A first read (M1.3): the refinement model is not on the phone yet, so this
   // pass reads without it and the model comes down behind the report.
   const refineMissing = !opts.skipPoseRefine && !refineEngineResident() && !(await isRefineModelCached())
   const firstRead = refineMissing && !opts.waitForRefine
   if (firstRead) void loadRefineEngine().catch(() => undefined)
-  if (!opts.skipPoseRefine && !firstRead) {
+  // A rescued read already has the whole window from RTMPose.
+  if (!opts.skipPoseRefine && !firstRead && !rescued) {
     // Same reasoning as the racket pass's check below: asked only when this
     // pass runs, so a sweep that skips it never reports a download it did not make.
     coldEngine = coldEngine || refineMissing
@@ -1772,7 +1816,7 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
       const pass = await refineSwing(video, frames, skel.keys.toss - 2, skel.keys.contact + 3, read, { signal })
       if (pass.refined) {
         // The second model can trade a pair too.
-        frames = unswapFrames(pass.frames).frames
+        frames = guardPose(pass.frames)
         for (const f of frames) f.visibility = keyVisibility(f)
         skel = detect()
         refined = pass.refined

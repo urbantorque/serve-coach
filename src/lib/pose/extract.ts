@@ -17,7 +17,7 @@ import { Cancelled } from './errors'
 // In their own module so the app can name them without the extractor (L2.10).
 export { Cancelled, looksLikeNonVideo } from './errors'
 import { choosePlayerCrop, uncrop, type Crop, type PersonBox } from './playerCrop'
-import { boxFromFrame, refineFrame, type Pt } from './rtmpose'
+import { armReach, refineFrame, swingBox, type Pt } from './rtmpose'
 import { FINE_FPS, MAX_FINE_FRAMES, phaseOf, readingPlan, samplingRateFor } from './rate'
 
 // Re-exported so every existing importer keeps reading them from here. They
@@ -788,11 +788,13 @@ export async function refineSwing(
   const total = hi - lo + 1
   if (total < 1) return { frames, refined: 0 }
   const out = frames.slice()
+  // Pointed at the body and an arm's reach above it, so a hand MediaPipe lost at contact is still in view (S3.2).
+  const reach = armReach(frames)
   for (let i = lo; i <= hi; i++) {
     if (opts.signal?.aborted) throw new Cancelled()
     const at = await seekTo(video, frames[i].t)
     if (at === false) return { frames, refined: 0 }
-    const { points, scores } = await read(video, boxFromFrame(frames[i], video.videoHeight))
+    const { points, scores } = await read(video, swingBox(frames[i], video.videoHeight, reach))
     out[i] = refineFrame(frames[i], points, scores, video.videoHeight)
   }
   return { frames: out, refined: total }

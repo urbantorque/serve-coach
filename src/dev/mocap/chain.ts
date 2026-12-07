@@ -38,7 +38,7 @@ import {
   type Vec3,
 } from '../../lib/analysis/mocapServe'
 import { detectServe, type Skeleton } from '../../lib/analysis/phases'
-import { unswapFrames } from '../../lib/analysis/swapGuard'
+import { guardPose } from '../../lib/analysis/wristGuard'
 import { buildServe } from '../../lib/analysis/syntheticServe'
 import { MEDIAPIPE_FIT, RTMPOSE_FIT, withTrackerNoise, type TrackerFit } from '../../lib/analysis/trackerNoise'
 import type { Frame } from '../../lib/analysis/types'
@@ -537,7 +537,7 @@ export function riseSweep(takes = 32): RiseRow[] {
     const rises: number[] = []
     for (const seed of seeds) {
       const clean = buildServe({ trophyKneeAngle, contactHipHeight, seed }, 30)
-      const frames = unswapFrames(
+      const frames = guardPose(
         withTrackerNoise(clean, {
           fit: MEDIAPIPE_FIT,
           fps: 30,
@@ -547,7 +547,7 @@ export function riseSweep(takes = 32): RiseRow[] {
           depthMultiplier: 4,
           depthBias: 0.006,
         }),
-      ).frames
+      )
       try {
         const d = diagnose(frames, detectServe(frames, 30))
         if (d.legDrive.rise !== null) rises.push(d.legDrive.rise)

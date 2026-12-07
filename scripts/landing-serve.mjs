@@ -70,8 +70,11 @@ const out = await page.evaluate(
     const from = Math.max(a.frames[0].t, ph('ready').t - lead)
     const to = Math.min(a.frames[a.frames.length - 1].t, ph('finish').t + tail)
 
-    // The card row that leads the fix, and its moment, as the report finds them (W5.3).
-    const row = a.fundamentals.flatMap((f) => f.metrics).find((m) => m.label === a.focus.title)
+    // The card row that leads the fix, and its moment, as the report finds them
+    // (W5.3, `focusRowOf`): the row the fix names, else the row its title is the
+    // label of. Wave 2 gave fixes their own titles, so the label alone found none.
+    const { focusRowOf } = await import('/src/lib/analysis/fixPlan.ts')
+    const row = focusRowOf(a.focus, a.fundamentals)
 
     // Trim: play the window once and record it as it plays.
     const v = document.createElement('video')

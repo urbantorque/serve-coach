@@ -40,31 +40,24 @@
  * person detector leans on the face). So this measures the pipeline on one
  * kind of picture with known truth, not its accuracy on players.
  */
-import { analyzeServe, assessQuality, pickFocus } from '../../lib/analysis/analyze'
-import { overallOf } from '../../lib/analysis/coaching'
-import { detectWithContact } from '../../lib/analysis/contact'
+import { analyzeServe } from '../../lib/analysis/analyze'
 import { VISIBLE_FLOOR } from '../../lib/analysis/framingIssues'
-import { diagnose } from '../../lib/analysis/diagnose'
-import { jointAngle, keyVisibility, LM, signedElevationFromHorizontal, type Side } from '../../lib/analysis/geometry'
+import { jointAngle, LM, signedElevationFromHorizontal, type Side } from '../../lib/analysis/geometry'
 import { bridgeDetectionGaps, type PoseSample } from '../../lib/analysis/kalman'
-import { measure } from '../../lib/analysis/metrics'
 import { filmMocap, swingCompleted, type MocapServe } from '../../lib/analysis/mocapServe'
-import { buildPhases, detectServe, type Skeleton } from '../../lib/analysis/phases'
-import { assessSpatial, levelFrames, levelPivot, levelled, turnedPicture } from '../../lib/analysis/spatial'
-import { unswapFrames } from '../../lib/analysis/swapGuard'
-import { assessResilience, triage } from '../../lib/analysis/triage'
-import { NotAServeError, type Analysis, type Frame, type Fundamental, type Landmark } from '../../lib/analysis/types'
-import { causalFocus } from '../../lib/analysis/verdict'
+import { NotAServeError, type Analysis, type Frame, type Landmark } from '../../lib/analysis/types'
 import type { Material } from '../../lib/figure/athlete'
 import { paintPose, type Placement } from '../../lib/figure/stage'
 import { statureOf } from '../../lib/figure/shape'
 import { loadEngine, nextVideoTimestamp } from '../../lib/pose/poseEngine'
 import { poseDetector } from '../../lib/pose/poseDetect'
 import { loadRefineEngine, readPose } from '../../lib/pose/refineEngine'
-import { boxFromFrame, refineFrame } from '../../lib/pose/rtmpose'
+import { armReach, boxFromFrame, refineFrame, swingBox } from '../../lib/pose/rtmpose'
 import { bathServe } from '../mocap/bath'
 import { readMat } from '../mocap/mat'
-import { compareReadings, formatSummary, summarise, type PipelineReading, type ServeRow, type WhatIf } from './pipelineScore'
+import { copyFrame, pipelineReading, readEngine } from './pipelineEngine'
+import type { PipelineDump } from './pipelineReplay'
+import { compareReadings, formatSummary, summarise, type ServeRow, type WhatIf } from './pipelineScore'
 import { muxWebm, type WebmFrame } from './webm'
 
 const params = new URLSearchParams(location.search)
@@ -72,6 +65,8 @@ const params = new URLSearchParams(location.search)
 const SERVES = (params.get('serves') ?? '1,6,39,57,63,112').split(',').filter(Boolean)
 const LOOK = params.get('look') ?? 'court'
 const FPS = Number(params.get('fps') ?? 30)
+// `?place=back`: filmed from the back fence, six metres behind the server, where a knee bends across the picture (S3.1).
+const PHONE = params.get('place') === 'back' ? { bearing: 180, distance: 6 } : {}
 /** Seconds of the first captured pose before the motion: a clip filmed as the guide asks starts a second before the toss. */
 const LEAD = 1.0
 /** Seconds of the last pose held after the capture ends, so the clip does not stop on the follow-through. */
@@ -182,7 +177,7 @@ const LOOKS: Record<string, Look> = {
 
 /** The filmed serve with its lead and a held tail, one frame per file frame. */
 function filmed(serve: MocapServe): Frame[] {
-  const frames = filmMocap(serve, { fps: FPS, lead: LEAD })
+  const frames = filmMocap(serve, { ...PHONE, fps: FPS, lead: LEAD })
   const last = frames[frames.length - 1]
   for (let i = 1; i <= Math.round(TAIL * FPS); i++) {
     frames.push({ ...last, index: last.index + i, t: last.t + i / FPS })
@@ -259,111 +254,6 @@ async function lengthOf(url: string): Promise<number> {
 
 /* ----------------------------------------------------------------- reads */
 
-function readingOf(o: {
-  outcome: string
-  fundamentals: Fundamental[]
-  overall?: number
-  focus?: string
-  flaws: string[]
-  hand?: string
-  view?: string
-  swingSamples?: number
-  phases?: Record<string, number>
-}): PipelineReading {
-  const metrics: Record<string, number> = {}
-  const units: Record<string, string> = {}
-  for (const f of o.fundamentals)
-    for (const m of f.metrics) {
-      metrics[m.id] = m.value
-      units[m.id] = m.unit
-    }
-  return { outcome: o.outcome, overall: o.overall, focus: o.focus, flaws: o.flaws, metrics, units, hand: o.hand, view: o.view, swingSamples: o.swingSamples, phases: o.phases }
-}
-
-const phasesOf = (phases: { id: string; t: number }[]) => Object.fromEntries(phases.map((p) => [p.id, Math.round(p.t * 1000) / 1000]))
-
-function pipelineReading(a: Analysis): PipelineReading {
-  return readingOf({
-    outcome: a.triage?.status === 'rejected' ? `refused: ${a.triage.reason}` : 'measured',
-    fundamentals: a.fundamentals,
-    overall: a.overall,
-    focus: a.focus?.title,
-    flaws: (a.diagnosis?.flaws ?? []).filter((f) => f.detected).map((f) => f.flaw).sort(),
-    hand: a.handedness,
-    view: a.quality.view,
-    swingSamples: a.quality.swingSamples,
-    phases: phasesOf(a.phases),
-  })
-}
-
-/**
- * `runAnalysis`'s steps after the pose models, on frames that need no model:
- * the swap guard, the keyframes (the other hand once, if the detector names
- * it), levelling, contact without a ball, the camera, the quality, measure,
- * diagnose and triage, with the same arguments. Kept in step by hand, like
- * `src/dev/mocap/engine.ts`.
- */
-function readEngine(input: Frame[], fps: number, aspect: number): { reading?: PipelineReading; refusal?: string } {
-  let frames = unswapFrames(input).frames
-  for (const f of frames) f.visibility = keyVisibility(f)
-  const turned = turnedPicture(frames)
-  if (turned) return { refusal: turned.message }
-  const detect = (): Skeleton => {
-    try {
-      return detectServe(frames, fps)
-    } catch (err) {
-      if (err instanceof NotAServeError && err.suggestedHand) return detectServe(frames, fps, err.suggestedHand)
-      throw err
-    }
-  }
-  try {
-    let skel = detect()
-    const tilt = assessSpatial(frames, skel.keys.ready, skel.bodyHeight)
-    if (levelled(tilt.roll_deg) !== 0) {
-      frames = levelFrames(frames, tilt.roll_deg, levelPivot(frames))
-      for (const f of frames) f.visibility = keyVisibility(f)
-      skel = detect()
-    }
-    const fused = detectWithContact(frames, fps, skel.racket !== skel.detectedRacket ? skel.racket : undefined, undefined, skel)
-    skel = fused.skel
-    const contact = fused.contact
-    const resilience = assessResilience(frames, skel)
-    const quality = assessQuality(frames, skel, fps, resilience.blur)
-    const fundamentals = measure(frames, skel, quality.view === 'side', {
-      serveType: 'flat',
-      contact,
-      confidence: {
-        frames,
-        skel,
-        swingSamples: quality.swingSamples,
-        view: quality.view,
-        contactAgreement: contact.agreement,
-        depthUnreliable: resilience.spatial.depth_unreliable,
-        blur: resilience.blur,
-      },
-    })
-    const diagnosis = diagnose(frames, skel, { serveType: 'flat', aspect, blur: resilience.blur, contactAgreement: contact.agreement })
-    const verdict = triage(diagnosis, resilience)
-    return {
-      reading: readingOf({
-        outcome: verdict.status === 'rejected' ? `refused: ${verdict.reason}` : 'measured',
-        fundamentals,
-        overall: overallOf(fundamentals),
-        focus: (causalFocus(verdict) ?? pickFocus(fundamentals))?.title,
-        flaws: diagnosis.flaws.filter((f) => f.detected).map((f) => f.flaw).sort(),
-        hand: skel.racket,
-        view: quality.view,
-        swingSamples: quality.swingSamples,
-        phases: phasesOf(buildPhases(frames, skel.keys, skel.times)),
-      }),
-    }
-  } catch (err) {
-    if (err instanceof NotAServeError) return { refusal: err.message }
-    throw err
-  }
-}
-
-const copyFrame = (f: Frame): Frame => ({ ...f, image: f.image.map((p) => ({ ...p })), world: f.world.map((p) => ({ ...p })) })
 
 type Box = [number, number, number, number]
 
@@ -371,7 +261,8 @@ type Box = [number, number, number, number]
  * Where RTMPose is pointed, for the two reads the app does not make. Both from
  * MediaPipe's landmarks only, never the truth.
  * - `own box`: each frame's own body box (`boxFromFrame`), as the app's refine
- *   points it, but on every frame and before the keyframes are looked for.
+ *   pointed it before Summit S3.2 raised it to an arm's reach (`swingBox`), but
+ *   on every frame and before the keyframes are looked for.
  * - `whole-read box`: one box round everything MediaPipe placed across the
  *   read, so a hand MediaPipe lost on one frame is still inside the crop.
  */
@@ -384,6 +275,12 @@ const WHAT_IFS: Record<string, (frames: Frame[], height: number) => (f: Frame) =
     const x1 = Math.max(...boxes.map((b) => b[0] + b[2]))
     const y1 = Math.max(...boxes.map((b) => b[1] + b[3]))
     return () => [x0, y0, x1 - x0, y1 - y0]
+  },
+  // S3.2: the box the app's refine now uses, over every frame: what a read that
+  // rescued a serve the first keyframe search refused could find.
+  'RTMPose on every frame, the swing box': (frames, height) => {
+    const reach = armReach(frames)
+    return (f) => swingBox(f, height, reach)
   },
 }
 
@@ -543,6 +440,13 @@ function angleCheck(pairs: { seen: { image: Landmark[]; world: Landmark[] }; tru
   out.kneeTrueAtLoad = r1(kneeOf(load.truth.world))
   out.kneeWorldAtLoad = r1(at.kneeWorld)
   out.kneeImageAtLoad = r1(at.kneeImage)
+  // S3.1: the near leg off the model's picture against the capture's same leg in 3D, and against both legs' mean.
+  const near = load.seen.world[LM.rightKnee].z + load.seen.world[LM.rightAnkle].z < load.seen.world[LM.leftKnee].z + load.seen.world[LM.leftAnkle].z ? 'right' : 'left'
+  const leg = near === 'right' ? [LM.rightHip, LM.rightKnee, LM.rightAnkle] : [LM.leftHip, LM.leftKnee, LM.leftAnkle]
+  const k = sided(load.seen.image, load.truth.image)
+  const nearPicture = jointAngle(flat(load.seen.image[k(leg[0])]), flat(load.seen.image[k(leg[1])]), flat(load.seen.image[k(leg[2])]))
+  out.kneeNearPictureVsLeg = r1(nearPicture - jointAngle(load.truth.world[leg[0]], load.truth.world[leg[1]], load.truth.world[leg[2]]))
+  out.kneeNearPictureVsMean = r1(nearPicture - kneeOf(load.truth.world))
   return out
 }
 
@@ -555,7 +459,7 @@ const wristSeen = (seen: Landmark[]) => Math.max(seen[LM.leftWrist].visibility, 
 /* ------------------------------------------------------------------- run */
 
 const rows: ServeRow[] = []
-const win = window as unknown as { __pipeline: ServeRow[]; __pipelineDone?: boolean; __pipelineStill?: string }
+const win = window as unknown as { __pipeline: ServeRow[]; __pipelineDone?: boolean; __pipelineStill?: string; __pipelineDump?: PipelineDump[] }
 win.__pipeline = rows
 
 /** One picture of the serve as the models saw it: four moments side by side, for the ledger. */
@@ -633,7 +537,19 @@ async function benchServe(n: string, look: Look): Promise<ServeRow> {
   const started = performance.now()
   const serve = await loadServe(n)
   const row: ServeRow = { serve: serve.id, look: LOOK, gate: 'on', outcome: 'failed', frames: 0, found: 0, onFigure: 0, wristSeen: 0, refined: 0 }
-  if (!swingCompleted(serve)) return { ...row, outcome: 'not a swing', detail: 'the capture stops before the racket comes over' }
+  if (!swingCompleted(serve)) {
+    const stops = 'the capture stops before the racket comes over'
+    if (params.get('unfinished') !== 'read') return { ...row, outcome: 'not a swing', detail: stops }
+    // `?unfinished=read`: filmed and read past the framing check all the same, to
+    // show the read refuses a swing that was never made (S3.2's rescue read).
+    const url = URL.createObjectURL(await renderClip(filmed(serve), look, serve.hand))
+    try {
+      const read = await readClip(url, serve.id, true)
+      return { ...row, outcome: 'not a swing', detail: `${stops}; the app: ${read.outcome}${read.detail ? ` (${read.detail})` : ''}` }
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
   const film = filmed(serve)
   const blob = await renderClip(film, look, serve.hand)
   const url = URL.createObjectURL(blob)
@@ -730,6 +646,9 @@ async function benchServe(n: string, look: Look): Promise<ServeRow> {
       return Math.round(Math.max(...errs) * 10000) / 10000
     }
     row.contactWrist = contactWrist(seen.map((s) => ({ t: s.t, image: s.pose!.image })))
+    if (analysis && !analysis.tilt) row.contactWristFinal = contactWrist(analysis.frames)
+    // `?dump=1`: MediaPipe's samples and the filmed truth, for `pipeline-replay.mjs`.
+    if (params.get('dump')) (win.__pipelineDump ??= []).push({ serve: serve.id, hand: serve.hand, fps, aspect: W / H, filmFps: FPS, samples, film })
 
     // MediaPipe's own frames as the pipeline's first keyframe search had them:
     // the dense read with its short gaps bridged. Two more reads of them.
@@ -744,7 +663,10 @@ async function benchServe(n: string, look: Look): Promise<ServeRow> {
       // keyframes are looked for (`WHAT_IFS`). The app refines only once
       // MediaPipe's keyframes are found, from the toss to just past contact.
       row.whatIf = {}
-      for (const [name, boxOf] of Object.entries(WHAT_IFS)) {
+      // `?whatif=off`: the app's own read only, for a quick run (`--fast`).
+      // `?whatif=off` none; `?whatif=swing` only those whose name holds that word.
+      const only = params.get('whatif')
+      for (const [name, boxOf] of only === 'off' ? [] : Object.entries(WHAT_IFS).filter(([n]) => !only || n.includes(only))) {
         const all = await refineEveryFrame(url, mp, boxOf)
         if (!all) continue
         const r = readEngine(all.map(copyFrame), fps, W / H)

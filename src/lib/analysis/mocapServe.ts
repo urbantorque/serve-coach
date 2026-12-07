@@ -22,7 +22,7 @@
  */
 import { readingPlan } from '../pose/rate'
 import { LM } from './geometry'
-import { unswapFrames } from './swapGuard'
+import { guardPose } from './wristGuard'
 import { withTrackerNoise, type TrackerFit } from './trackerNoise'
 import type { Frame, Landmark } from './types'
 
@@ -411,8 +411,9 @@ export function trackedTake(
 ): Frame[] {
   const lead = (o.phone?.lead ?? GUIDE_PHONE.lead) + readPhase(o.seed) * stepOf(o.fps, o.read)
   const clean = filmMocap(serve, { ...o.phone, fps: o.fps, lead })
+  // Through the app's guards after a pose model: the swap guard, then the wrist guard (S3.2).
   const frames = o.fit
-    ? unswapFrames(
+    ? guardPose(
         withTrackerNoise(clean, {
           fit: o.fit,
           fps: o.fps,
@@ -423,7 +424,7 @@ export function trackedTake(
           depthMultiplier: 4,
           depthBias: 0.006 * (statureOf(clean[0], 'image') / 0.54),
         }),
-      ).frames
+      )
     : clean
   return o.read ? appRead(frames, o.fps, o.read === 'frames', gridTrim(o.seed, o.fps, o.read)) : frames
 }
@@ -587,6 +588,15 @@ export function angle3(a: Vec3, b: Vec3, c: Vec3): number {
 
 export function kneeAngles(serve: MocapServe, frame: number): { left: number; right: number } {
   const at = (p: MocapPoint) => pointAt(serve, p, frame)
+  return {
+    left: angle3(at('leftHip'), at('leftKnee'), at('leftAnkle')),
+    right: angle3(at('rightHip'), at('rightKnee'), at('rightAnkle')),
+  }
+}
+
+/** Both knees' angles at `t` seconds into the capture, between its frames. */
+export function kneeAnglesAt(serve: MocapServe, t: number): { left: number; right: number } {
+  const at = (p: MocapPoint) => pointAtTime(serve, p, t)
   return {
     left: angle3(at('leftHip'), at('leftKnee'), at('leftAnkle')),
     right: angle3(at('rightHip'), at('rightKnee'), at('rightAnkle')),

@@ -16,6 +16,8 @@ export interface PipelineReading {
   flaws: string[]
   metrics: Record<string, number>
   units: Record<string, string>
+  /** The readings the card hedged, under `SOFT_MEASUREMENT`: shown without a band, never scored or made the fix. */
+  soft?: string[]
   hand?: string
   view?: string
   swingSamples?: number
@@ -67,6 +69,8 @@ export interface ServeRow {
   jointsFinal?: Record<string, number>
   /** The worst image error of the racket wrist within 0.1 s of the true contact, share of body height: MediaPipe as read. */
   contactWrist?: number
+  /** The same on the app's own frames, after its guards and its refine (S3.2); unset where it levelled the picture. */
+  contactWristFinal?: number
   /**
    * MediaPipe's joint angles minus the truth's, degrees, off its world
    * landmarks (knee bend, shoulder tilt and the elbow readings use these) and
@@ -116,6 +120,9 @@ export interface MetricSummary {
   noise: number
   /** RMS error in units of that noise. */
   rmsOverNoise: number
+  /** Of `n`, the serves where the card graded it (not hedged), and their RMS error. */
+  graded?: number
+  gradedRms?: number
   /** Share of serves whose error is past twice the stated noise. */
   pastTwoNoise: number
 }
@@ -165,6 +172,9 @@ export interface PipelineSummary {
   jointsFinal: Record<string, number>
   /** Median over serves of the racket wrist's worst error around contact. */
   contactWrist?: number
+  /** The same on the app's own frames, after its guards and refine (S3.2), and over how many serves. */
+  contactWristFinal?: number
+  contactWristFinalOf?: number
   /** Median over serves of each joint angle's median error, degrees. */
   angles: Record<string, number>
 }
@@ -188,12 +198,15 @@ function medianJoints(sets: (Record<string, number> | undefined)[]): Record<stri
 }
 
 /** Error statistics per card reading, from each serve's read minus truth. */
-export function metricSummaries(pairs: { errors: Record<string, number>; units: Record<string, string> }[]): MetricSummary[] {
+export function metricSummaries(pairs: { errors: Record<string, number>; units: Record<string, string>; soft?: string[] }[]): MetricSummary[] {
   return Object.entries(CARD_NOISE_SD).map(([id, noise]) => {
     const errs = pairs.map((p) => p.errors[id]).filter((v): v is number => Number.isFinite(v))
     const abs = errs.map(Math.abs)
     const rms = rmsOf(errs)
+    const graded = pairs.filter((p) => !p.soft?.includes(id)).map((p) => p.errors[id]).filter((v): v is number => Number.isFinite(v))
     return {
+      graded: graded.length,
+      gradedRms: round(rmsOf(graded)),
       id,
       unit: pairs.find((p) => p.units[id])?.units[id] ?? '',
       n: errs.length,
@@ -228,7 +241,7 @@ function armSummary(rows: ServeRow[], pick: (r: ServeRow) => ArmRead | undefined
     sameFaults: same((x) => x.flaws.join()),
     sameFocus: same((x) => x.focus),
     ...(overall.length ? { overall: { bias: round(mean(overall), 1), rms: round(rmsOf(overall), 1) } } : {}),
-    metrics: metricSummaries(both.map((b) => ({ errors: b.errors, units: b.truth.units }))),
+    metrics: metricSummaries(both.map((b) => ({ errors: b.errors, units: b.truth.units, soft: b.read.soft }))),
   }
 }
 
@@ -257,6 +270,7 @@ export function summarise(rows: ServeRow[]): PipelineSummary {
     angleNames.map((a) => [a, round(quantile(rows.map((r) => r.angles?.[a]).filter((v): v is number => Number.isFinite(v)), 0.5), 1)]),
   )
   const contact = rows.map((r) => r.contactWrist).filter((v): v is number => Number.isFinite(v))
+  const contactFinal = rows.map((r) => r.contactWristFinal).filter((v): v is number => Number.isFinite(v))
   const names = [...new Set(rows.flatMap((r) => Object.keys(r.whatIf ?? {})))]
   const whatIf = Object.fromEntries(
     names.map((name) => {
@@ -290,6 +304,7 @@ export function summarise(rows: ServeRow[]): PipelineSummary {
     joints: medianJoints(rows.map((r) => r.joints)),
     jointsFinal: medianJoints(rows.map((r) => r.jointsFinal)),
     ...(contact.length ? { contactWrist: round(quantile(contact, 0.5)) } : {}),
+    ...(contactFinal.length ? { contactWristFinal: round(quantile(contactFinal, 0.5)), contactWristFinalOf: contactFinal.length } : {}),
   }
 }
 
@@ -300,12 +315,12 @@ function formatArm(name: string, a: ArmSummary): string[] {
     `  of ${a.measured} measured with the truth: same hand ${a.sameHand}, same view ${a.sameView}, same faults ${a.sameFaults}, same fix ${a.sameFocus}` +
       (a.overall ? `, score ${a.overall.bias >= 0 ? '+' : ''}${a.overall.bias} mean, ${a.overall.rms} rms` : ''),
   )
-  lines.push('  reading            n     bias      rms   median      p90    noise  rms/noise  >2 noise')
+  lines.push('  reading            n     bias      rms   median      p90    noise  rms/noise  >2 noise  graded  its rms')
   const f = (v: number) => (Math.abs(v) < 0.1 && v !== 0 ? v.toFixed(4) : v.toFixed(2)).padStart(8)
   for (const m of a.metrics) {
     if (!m.n) continue
     lines.push(
-      `  ${m.id.padEnd(16)} ${String(m.n).padStart(3)} ${f(m.bias)} ${f(m.rms)} ${f(m.medianAbs)} ${f(m.p90Abs)} ${f(m.noise)} ${m.rmsOverNoise.toFixed(2).padStart(9)} ${m.pastTwoNoise.toFixed(2).padStart(9)}`,
+      `  ${m.id.padEnd(16)} ${String(m.n).padStart(3)} ${f(m.bias)} ${f(m.rms)} ${f(m.medianAbs)} ${f(m.p90Abs)} ${f(m.noise)} ${m.rmsOverNoise.toFixed(2).padStart(9)} ${m.pastTwoNoise.toFixed(2).padStart(9)} ${String(m.graded ?? m.n).padStart(7)} ${f(m.gradedRms ?? m.rms)}`,
     )
   }
   return lines
@@ -330,6 +345,7 @@ export function formatSummary(s: PipelineSummary): string {
   if (Object.keys(s.joints).length) lines.push(`median joint error, share of height, MediaPipe: ${joints(s.joints)}`)
   if (Object.keys(s.jointsFinal).length) lines.push(`after the app's refine: ${joints(s.jointsFinal)}`)
   if (s.contactWrist !== undefined) lines.push(`racket wrist's worst error near contact, median over serves, MediaPipe: ${s.contactWrist.toFixed(3)}`)
+  if (s.contactWristFinal !== undefined) lines.push(`the same on the app's own frames, over the ${s.contactWristFinalOf} serves it read: ${s.contactWristFinal.toFixed(3)}`)
   const angles = Object.entries(s.angles)
   if (angles.length) lines.push(`MediaPipe's joint angles minus the truth's, degrees, median: ${angles.map(([a, v]) => `${a} ${v >= 0 ? '+' : ''}${v.toFixed(1)}`).join(', ')}`)
   return lines.join('\n')

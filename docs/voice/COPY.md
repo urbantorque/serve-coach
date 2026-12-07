@@ -1381,8 +1381,8 @@ each. `{…}` is a value filled in when the line is shown.
 - Finding the serve
 - Tracking your body
 - Finding the key positions
-- Checking for slow motion
 - Sharpening the swing
+- Checking for slow motion
 - Looking for the ball
 - This clip looks like slow motion, so I show the timings but don’t score them.
 - Long clip, so most of the wait went on finding the serves. Trim the clip to the serves before you pick it.

@@ -17,7 +17,7 @@ import { againstUsual, baselineFor, FALSE_READINGS_PER_SERVE } from '../baseline
 import { serveLinks } from '../serveLinks'
 import { runEngine, type EngineRun } from '../../dev/mocap/engine'
 import { overallOf } from '../analysis/coaching'
-import { unswapFrames } from '../analysis/swapGuard'
+import { guardPose } from '../analysis/wristGuard'
 import { SCORING_VERSION } from '../analysis/types'
 import { REAL_SERVES, realOnFile, seeds } from '../analysis/__tests__/repeatability'
 import { assert, check, heading, note, report } from '../analysis/__tests__/harness'
@@ -34,7 +34,7 @@ const PLACES = [
 function pool(phone: { bearing?: number; distance?: number }): EngineRun[][] {
   return REAL_SERVES.map((serve) =>
     seeds(120).flatMap((seed) => {
-      const read = runEngine(unswapFrames(realOnFile(serve, phone, seed, 30)).frames, 32)
+      const read = runEngine(guardPose(realOnFile(serve, phone, seed, 30)), 32)
       return read.ok ? [read.run] : []
     }),
   )

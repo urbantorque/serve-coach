@@ -26,7 +26,7 @@ import {
   rowChange,
   type ChangeScope,
 } from '../realChange'
-import { unswapFrames } from '../swapGuard'
+import { guardPose } from '../wristGuard'
 import { type ServeDials } from '../syntheticServe'
 import type { Frame, Fundamental, FundamentalId } from '../types'
 import { FILE_RATES, REAL_SERVES, realOnFile, rigOnFile, seeds } from './repeatability'
@@ -70,7 +70,7 @@ const BEHIND = { bearing: 180, distance: 6 }
 
 /** One take, through the app's own path, swap guard and levelling and confidence included. */
 function take(frames: Frame[]): Take | undefined {
-  const read = runEngine(unswapFrames(frames).frames, 32)
+  const read = runEngine(guardPose(frames), 32)
   if (!read.ok) return undefined
   return { fundamentals: read.run.fundamentals, overall: overallOf(read.run.fundamentals) }
 }

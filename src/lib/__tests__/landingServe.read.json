@@ -1,6 +1,6 @@
 {
  "clip": "Saque_con_pelota.webm",
- "scoringVersion": 7,
+ "scoringVersion": 8,
  "serveType": "flat",
  "overall": 84,
  "handedness": "right",
@@ -28,12 +28,12 @@
    "phase": "toss",
    "score": 86,
    "status": "great",
-   "headline": "Solid toss. Next to work on: release height.",
+   "headline": "Solid toss. Next to work on: your release point.",
    "metrics": [
     {
      "id": "releaseHeight",
      "label": "Your release point",
-     "value": 1.280896877614598,
+     "value": 1.2811370185529112,
      "unit": "×",
      "display": "1.28×",
      "readout": "Let go above the head",
@@ -106,7 +106,7 @@
    "phase": "trophy",
    "score": 91,
    "status": "great",
-   "headline": "Solid legs. Next to work on: leg push.",
+   "headline": "Solid legs. Next to work on: your leg push.",
    "metrics": [
     {
      "id": "kneeBend",
@@ -185,7 +185,7 @@
    "readings": [
     {
      "id": "hipShoulderSeparation",
-     "label": "Shoulders turned past the hips",
+     "label": "Your hip and shoulder turn",
      "value": 0,
      "unit": "°",
      "display": "0°",
@@ -213,9 +213,9 @@
     {
      "id": "dropDepth",
      "label": "Your racket drop",
-     "value": -0.06863523398299672,
+     "value": -0.0769214242820136,
      "unit": "×",
-     "display": "-0.069×",
+     "display": "-0.077×",
      "readout": "Hand level with the shoulder",
      "target": "Hand level with the shoulder",
      "decimals": 3,
@@ -227,12 +227,12 @@
       -0.25,
       0.5
      ],
-     "score": 75,
+     "score": 73,
      "status": "good",
      "weight": 1.2,
      "insight": "The racket head **falls behind your back** before you swing up, and that is where racket speed comes from.",
      "phase": "drop",
-     "confidence": 0.3099272480115747,
+     "confidence": 0.33925285684672446,
      "softness": "Your camera moved during the serve, so heights here are a guess. Stand the phone on something solid."
     },
     {
@@ -263,14 +263,14 @@
       "reps": "15 throws"
      },
      "phase": "drop",
-     "confidence": 0.7748181200289367
+     "confidence": 0.8481321421168111
     },
     {
      "id": "dropToContact",
      "label": "Your swing up from the drop",
-     "value": 214.38711981330096,
+     "value": 206.1903659118407,
      "unit": "ms",
-     "display": "214 ms",
+     "display": "206 ms",
      "readout": "Quick swing to the ball",
      "target": "Quick swing to the ball",
      "decimals": 0,
@@ -282,12 +282,12 @@
       50,
       450
      ],
-     "score": 78,
+     "score": 82,
      "status": "good",
      "weight": 1,
      "insight": "Your racket **swings up fast** from the drop to the ball, with no pause.",
      "phase": "contact",
-     "confidence": 0.7748181200289367
+     "confidence": 0.8481321421168111
     },
     {
      "id": "handUnderElbow",
@@ -317,7 +317,7 @@
       "reps": "15 swings"
      },
      "phase": "drop",
-     "confidence": 0.7748181200289367
+     "confidence": 0.8481321421168111
     }
    ],
    "drill": {
@@ -357,13 +357,13 @@
      "weight": 1.3,
      "insight": "You strike at **full stretch**, which gives the ball the most room over the net.",
      "phase": "contact",
-     "confidence": 0.3099272480115747,
+     "confidence": 0.33925285684672446,
      "softness": "Your camera moved during the serve, so heights here are a guess. Stand the phone on something solid."
     },
     {
      "id": "armExtension",
      "label": "Your arm at the hit",
-     "value": 175.40223432224042,
+     "value": 175.1257538214257,
      "unit": "°",
      "display": "175°",
      "readout": "Arm fully straight",
@@ -382,14 +382,14 @@
      "weight": 1.2,
      "insight": "Your hitting arm is **straight** when you hit the ball.",
      "phase": "contact",
-     "confidence": 0.7748181200289367
+     "confidence": 0.8481321421168111
     }
    ],
    "readings": [
     {
      "id": "bodyExtension",
      "label": "Rise off the court",
-     "value": 0.1447947928919448,
+     "value": 0.14488094407575494,
      "unit": "×",
      "display": "0.145×",
      "readout": "Up off the court",
@@ -410,14 +410,14 @@
    "label": "Timing",
    "blurb": "How your serve splits its time between the slow start and the fast swing.",
    "phase": "ready",
-   "score": 97,
+   "score": 98,
    "status": "great",
    "headline": "Your timing is good. Leave it alone.",
    "metrics": [
     {
      "id": "loadRatio",
      "label": "Your swing after the trophy",
-     "value": 32.92217866312251,
+     "value": 32.78164945032648,
      "unit": "%",
      "display": "33%",
      "readout": "Slow start, fast swing",
@@ -431,7 +431,7 @@
       8,
       65
      ],
-     "score": 97,
+     "score": 98,
      "status": "great",
      "weight": 0.8,
      "insight": "Your timing is **right**: a slow start up to the trophy, then a fast swing to the ball.",
@@ -443,9 +443,9 @@
     {
      "id": "totalTime",
      "label": "Time for the whole serve",
-     "value": 1018.8112879091929,
+     "value": 1016.6813226972114,
      "unit": "ms",
-     "display": "1019 ms",
+     "display": "1017 ms",
      "readout": "Normal pace",
      "decimals": 0,
      "phase": "contact",
@@ -454,13 +454,13 @@
     {
      "id": "syncAtRelease",
      "label": "Arms in sync",
-     "value": 0.012505130622606947,
+     "value": 0.01567248726061539,
      "unit": "×",
-     "display": "0.01×",
+     "display": "0.02×",
      "readout": "Arms rise together",
      "decimals": 2,
      "phase": "toss",
-     "confidence": 0.3099272480115747,
+     "confidence": 0.33925285684672446,
      "softness": "Your camera moved during the serve, so heights here are a guess. Stand the phone on something solid."
     }
    ],
