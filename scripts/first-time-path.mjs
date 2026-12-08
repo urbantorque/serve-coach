@@ -110,7 +110,14 @@ export async function walkFirstTime(browser, base, say = console.log) {
 
     await page.getByRole('button', { name: 'Back' }).first().click()
     await page.waitForTimeout(1500)
-    await check('Today', { top: true, next: /Next on court[^.]{0,80}|See how to do it/ })
+    // A report with a fix puts its step on Today. One with nothing to fix sets
+    // no goal there (Teach T1.8, `firstFixToday.test.ts`), and its next step is
+    // the next serve filmed. The landing serve's read here is that report since
+    // Summit S3.3: it is a first read, made before the sharper tracker is on the
+    // phone, where the elbow at the drop sits inside the camera's own noise and
+    // is hedged. Its full read names the drop.
+    const nothingToFix = screens.at(-1)?.heading === 'Keep serving like this'
+    await check('Today', { top: true, next: nothingToFix ? /Film again[^.]{0,80}/ : /Next on court[^.]{0,80}|See how to do it/ })
   } catch (e) {
     failures.push(`the walk stopped: ${String(e).split('\n')[0].slice(0, 200)}`)
     say(`✗ the walk stopped: ${String(e).split('\n')[0].slice(0, 200)}`)

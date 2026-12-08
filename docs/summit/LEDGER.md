@@ -1916,6 +1916,91 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **Budgets:** the entry chunk is 380.94 kB (380.22), 129.84 kB gzip
     (129.54), for the gap in words and the timeline’s labels. The split
     stylesheets are 19.58 kB gzip together (19.54), the figure’s own rules.
+- **Wave 3 closed (2026-12-08).** The benches re-run on the wave's last
+  commit, the tour re-shot for the screens it touched, and the release.
+  - **The mocap bench, whole** (`npm run bench:mocap`): every moment and
+    every reading prints as it did after S3.1. Only the score moves, up 1 to
+    2 points at every placement and rate, from S3.3's rows that lose half
+    their vote inside their targets:
+
+    | Placement, 30 fps | After S3.1 | Close |
+    |---|---|---|
+    | The guide | 85, great on 24 of 40 | 86, great on 35 |
+    | The far side | 85, great on 27 | 87, great on 40 |
+    | Back fence | 83, great on 2 | 84, great on 10 |
+    | Rear oblique left | 83, great on 0 | 84, great on 8 |
+    | Rear oblique right | 83, great on 1 | 85, great on 22 |
+
+    60 and 120 fps move the same way.
+  - **The pipeline bench** from the guide's spot (`--fast`, the 42 drawn
+    serves, `docs/summit/bench/pipeline-w3.json`):
+
+    | | Start of the wave | After S3.2 | Close |
+    |---|---|---|---|
+    | Measured | 3 | 37 | 37 |
+    | Contact's moment, error median and p90 | 50 and 77 ms | 9 and 26 ms | 11 and 26 ms |
+    | Score under the truth's, mean | 8 | 10.6 | 12.3 (12.9 rms) |
+
+    - The same five miss: 53 and 56 are refused as ending before the racket
+      reaches the ball, 94 as too blurry, and 86 and 95, whose capture stops,
+      aren't read as a swing.
+    - The score's wider gap is S3.3's, which recorded it on the replay (13.0
+      from 10.9): the 3D knee keeps its whole vote, 44 degrees straighter
+      than the capture's (45.3 rms), and lands past its line.
+    - The trophy still lands 166 ms late at the median, on the same 3D knee
+      from the guide's spot, which S3.1 measured and left.
+    - The racket wrist near contact is 0.125 of a body height on the app's
+      frames (MediaPipe's 0.636), and the joints after the refine are as at
+      S3.2.
+  - **The real clips** (the tuning set), two reads each in one browser:
+    Saque_con_pelota 83 and 0SAQUE 82, each with "Your arm stays
+    straight in the racket drop" on both reads, 25 and 24 frames refined, and
+    the same frame times every read. Blaz_Rola is refused as too blurry on
+    both, as S3.5 measured and left, its speed missed for its frame rate.
+    Each first read's body points match S3.3's exactly. A page's second
+    read moves a moment by 3 ms at most, and its points are S3.5's second
+    read's exactly (`a7d17f26`, `381d7e5b`): the same sequence in every
+    fresh browser, as before this wave. No real clip reads worse.
+  - **The tour,** set `s3`: `02-sample-report`, `06-report-fresh`, `07-report-reopened`,
+    `07b-report-real`, `09-report-after-drill` and `32b-accuracy`, at both
+    sizes, with no console errors.
+    - Every phone report still holds its six first-screen parts, in 2.1 to
+      2.4 screens, as at `s2`.
+    - The accuracy page is 1,411 words, from 1,237, for S3.3's and S3.4's
+      rows: 8.6 phone screens from 7.8. Its "Graded, but not yet tested"
+      part is gone, because the three ball rows it listed are measured now.
+  - **The release stopped once, at the first-time walk, and the walk was
+    wrong.**
+    - The walk reads the landing serve before the sharper tracker is on the
+      phone: a first read. Since S3.3 that read names no fix: 79, "Keep serving
+      like this", with "Check it again in full". The full read names the drop
+      (83), and Today, which sets no goal for a serve with nothing to fix, said
+      "Film again" where the walk looked for a step on court. Wave 2's copy of
+      the clip reads the same, so the code moved it, not the re-encode.
+    - **Measured first:** whether a first read is quieter than the full one,
+      as the suite's old column suggested (the elbow at the drop 5.81 against
+      22.6). It isn't. On the same eight cells, 120 takes each, with the hedge
+      off so every take counts, MediaPipe alone through the app's read moves
+      these rows as far as the full read does (the band rule, each row's
+      worst cell):
+
+      | Row | Full read, the control | First read |
+      |---|---|---|
+      | Arm extension | 2.90 | 2.86 |
+      | Elbow at the drop | 2.17 | 2.22 |
+      | Shoulder tilt | 1.59 | 1.60 |
+      | Knee bend, 3D knees | 1.21 | 1.21 |
+
+      The control reproduces S3.3's figures. The hedge is right on a first
+      read, so it stays: measured, not adopted.
+    - **The walk** now holds Today to the step the report earned: after a fix,
+      the step on court, as before; after nothing to fix, "Film again", the
+      step T1.8 chose and `firstFixToday.test.ts` holds.
+    - **What it costs.** A first-time player's first read hedges as a full
+      one does, so it names fewer fixes until the full read. The report says
+      it was a quick check and offers the full one.
+  - **The release:** `npm run release` passed every gate: the suite and its budgets,
+    the manifest, the worker, offline, and the first-time walk's five screens.
 
 ## Wave 4: analytics that make a player want to improve
 
