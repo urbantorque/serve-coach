@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2914 lines in 178 files.
+2917 lines in 178 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -17,7 +17,7 @@ each. `{…}` is a value filled in when the line is shown.
 | Information pages | 1 | 126 |
 | Shared components and sheets | 68 | 551 |
 | Coaching and grading tables | 27 | 1124 |
-| Other words from src/lib | 70 | 716 |
+| Other words from src/lib | 70 | 719 |
 
 ## The report
 
@@ -2852,6 +2852,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Second serves in: {…}. Tag where they land next time to compare.
 - Clearly faster
 - Clearly faster than when you started, on {…}.
+- Not clearly faster than your first session yet.
 - Your speed still sits inside the range of your first session.
 - Steadiest session
 - Your steadiest session yet, on {…}: {…} points between your best serve and your worst.
@@ -3328,6 +3329,8 @@ each. `{…}` is a value filled in when the line is shown.
 - New fastest serve
 - Fastest serve
 - Serving {…} than your last time on court: {…}, compared with {…}.
+- Faster since you started: {…}, up from {…}.
+- Slower than when you started: {…}, down from {…}.
 - First serves {…}; second serves {…}.
 - {…} Your second serve is the quicker one.
 - Your serves were all {…}, across {…} serves.

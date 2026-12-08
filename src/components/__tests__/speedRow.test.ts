@@ -82,7 +82,9 @@ check('the record and a clear trend are said; without readings there is no secti
   assert(quicker.includes('id="progress-speed"'), 'no speed section with readings')
   // 40.5 overlaps the 40 that took the record, so the record stands, not new.
   assert(/>Fastest serve: about/.test(quicker), "the record isn’t said, or is said as new")
-  assert(/Serving faster than your last time on court/.test(quicker), 'a clear rise between trips isn’t said')
+  // Two trips: the first is the last, so the rise is said once, as since you started (S4.1).
+  assert(/Faster since you started: about/.test(quicker), 'a clear rise between trips isn’t said')
+  assert(!/than your last time on court/.test(quicker), 'the same two trips were said twice')
   const none = renderToStaticMarkup(createElement(Progress, { ...props, sessions: [at(0, 0), at(0, 1), at(1, 0)] }))
   assert(!none.includes('progress-speed'), 'a speed section with nothing in it')
 })

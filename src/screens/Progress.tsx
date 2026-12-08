@@ -44,9 +44,9 @@ import type { Cadence } from '../lib/storage/prefs'
 import { partLabel, servePath, type PartState } from '../lib/servePath'
 import SixMomentsFold from '../components/SixMomentsFold'
 import { bodyBestLine, bodyBests } from '../lib/bests'
-import { fastestServe, speedByServeNumber, speedByTrip, speedTrend } from '../lib/speedTrend'
+import { fastestServe, speedByServeNumber, speedByTrip, speedSinceStart, speedTrend } from '../lib/speedTrend'
 import SpeedTrips from '../components/SpeedTrips'
-import { UNIT_LABEL, defaultSpeedUnit, fastestLine, serveNumberSpeedLine, speedFigures, speedTrendLine } from '../lib/speedCopy'
+import { UNIT_LABEL, defaultSpeedUnit, fastestLine, serveNumberSpeedLine, sinceStartLine, speedFigures, speedTrendLine } from '../lib/speedCopy'
 import { readPrefs } from '../lib/storage/prefs'
 import { bestSetLines, type SetResult } from '../lib/sets'
 import { serveProfile } from '../lib/serveProfile'
@@ -196,7 +196,12 @@ function ProgressBody({
   const inRates = useMemo(() => inRateByType(sessions, tags), [sessions, tags])
   const slowSecond = useMemo(() => secondServeSlower(sessions, tags), [sessions, tags])
   const fastest = useMemo(() => fastestServe(sessions), [sessions])
-  const quicker = useMemo(() => speedTrend(sessions, tags), [sessions, tags])
+  const sinceStart = useMemo(() => speedSinceStart(sessions, tags), [sessions, tags])
+  // The last-time line only when it compares another pair than the since-start one (S4.1).
+  const quicker = useMemo(() => {
+    const t = speedTrend(sessions, tags)
+    return t && !(sinceStart && t.then.at === sinceStart.then.at) ? t : undefined
+  }, [sessions, tags, sinceStart])
   const numberSpeeds = useMemo(() => speedByServeNumber(sessions, tags), [sessions, tags])
   const tripSpeeds = useMemo(() => speedByTrip(sessions, tags), [sessions, tags])
   const unit = readPrefs().speedUnit ?? defaultSpeedUnit()
@@ -238,8 +243,8 @@ function ProgressBody({
     if (!thenNow) return undefined
     const { then } = thenNow
     const first = sessions.every((s) => typeOf(s) !== typeOf(then) || s.createdAt >= then.createdAt)
-    return { first, gone: fixedCards.map((c) => c.name), speed: quicker ? speedTrendLine(quicker, unit) : undefined }
-  }, [thenNow, sessions, fixedCards, quicker, unit])
+    return { first, gone: fixedCards.map((c) => c.name), speed: sinceStart ? sinceStartLine(sinceStart, unit) : quicker ? speedTrendLine(quicker, unit) : undefined }
+  }, [thenNow, sessions, fixedCards, sinceStart, quicker, unit])
 
   const [changed, setChanged] = useState(0)
   const { pendingDelete, commitDelete, remove, undoDelete } = usePendingDelete({
@@ -410,7 +415,7 @@ function ProgressBody({
         </section>
       )}
 
-      {(fastest || quicker || numberSpeeds) && !allow('speedTrend') && (
+      {(fastest || sinceStart || quicker || numberSpeeds) && !allow('speedTrend') && (
         <Locked feature="speedTrend">
           {fastest && <p>{fastestLine(fastest, unit)}</p>}
           {tripSpeeds.length > 0 && (
@@ -420,7 +425,7 @@ function ProgressBody({
           )}
         </Locked>
       )}
-      {(fastest || quicker || numberSpeeds) && allow('speedTrend') && (
+      {(fastest || sinceStart || quicker || numberSpeeds) && allow('speedTrend') && (
         <section className="block" id="progress-speed">
           <h2 className="block-title">Serve speed</h2>
           {tripSpeeds.length >= 2 && (
@@ -432,6 +437,7 @@ function ProgressBody({
             </>
           )}
           {fastest && <p className="progress-foot">{fastestLine(fastest, unit)}</p>}
+          {sinceStart && <p className="progress-foot">{sinceStartLine(sinceStart, unit)}</p>}
           {quicker && <p className="progress-foot">{speedTrendLine(quicker, unit)}</p>}
           {numberSpeeds && <p className="progress-foot">{serveNumberSpeedLine(numberSpeeds, unit)}</p>}
         </section>

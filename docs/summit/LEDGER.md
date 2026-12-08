@@ -2004,7 +2004,65 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
 
 ## Wave 4: analytics that make a player want to improve
 
-- [ ] **S4.1 "Faster since you started."**
+- [x] **S4.1 "Faster since you started."** Adopted: Progress sets the latest
+  session against the first, by the `apart` rule the speed goal uses, and says
+  it when the two ranges are clear of each other. A gate test now holds every
+  speed on every screen that shows one to "about".
+  - **What a player saw before.** The speed block compared only the latest
+    session with the one before. On a gentle climb the two always overlap, so
+    it said nothing. On the seeded season (six sessions, 75 to 85 mph) the
+    block had no line on the climb at all; only the milestone stop said
+    "Clearly faster than when you started, on Dec 5". The head "Since you
+    started" carried the last-time line, which compares something else.
+  - **Measured first,** on four simulated histories of five sessions, ±5%:
+
+    | History | Last time vs the one before | First vs latest |
+    |---|---|---|
+    | Climbing, 1.5 m/s a session | silent | faster |
+    | Flat, within 0.6 m/s | silent | silent |
+    | Up, then back down | slower | silent |
+    | Falling, 1.5 m/s a session | silent | slower |
+
+    The climb and the fall were both silent on Progress. The milestone's
+    waiting line said "Your speed still sits inside the range of your first
+    session" on the fall, which was false.
+  - **The change.**
+    - `speedSinceStart` in `speedTrend.ts`: the first session with readings
+      against the latest, said only when apart.
+    - `sinceStartLine`: "Faster since you started: about 85 mph, likely 80
+      to 91, up from about 75 mph, likely 70 to 80." A fall is said plainly,
+      "Slower than when you started", as the last-time line says slower.
+    - On Progress's speed block it sits under the fastest serve. The
+      last-time line stays only when it compares another pair: with two
+      sessions the two lines would be one claim twice.
+    - Under "Since you started" the speed line is now the since-start one.
+    - The milestone's waiting line, on a latest session clear below the
+      first: "Not clearly faster than your first session yet."
+  - **Tests.** `bareSpeed.test.ts` renders Today on a climbing history, the
+    report live and the example, the court screen, Progress climbing and
+    flat, and a finished practice set. It applies the tour's bare-speed rule
+    to the words and to every aria-label: 7 screens, 17 speeds, 0 bare. With
+    "about" taken off Today's fastest serve it fails ("typical score best
+    136 km/h"), so it bites. The same file holds the climb (said, and no
+    last-time claim between overlapping neighbours), the flat run (silent on
+    the block and under the two bodies), two sessions (said once) and every
+    speed line. `milestones.test.ts` holds the fall's waiting line.
+  - **Looked at:** Progress on `?demo=history` at phone size and at laptop.
+    The block reads fastest, since you started, then first against second.
+    Nothing runs past the edge at 375 px, and the console is clean. The new
+    line is a `progress-foot` like its neighbours: no control, no new style.
+  - **SCORING_VERSION stays 8.** Nothing graded moves.
+  - **Found, for S4.2.** The comparison runs over every serve type at once. A
+    player steady at about 85 mph flat and about 69 mph kick gets a chart of
+    85, 86, 69, 78 and 70, and the new line says "Slower than when you
+    started", which is false. Each type alone is silent. S4.2 splits it by
+    type before the wave ships.
+  - **The gate** passed whole. `speedRow.test.ts` now expects two sessions'
+    rise said once, as since you started, and `screenFlow.test.ts` lists
+    `speedSinceStart` among the history readers R55 must cover.
+  - **Budgets:** the entry chunk is 381.36 kB (380.94), 129.90 kB gzip
+    (129.84), for the new comparison Today's module graph carries. The split
+    stylesheets are unchanged at 19.58 kB gzip.
 - [ ] **S4.2 Each serve's type, told once and changed in one tap.**
 - [ ] **S4.3 The milestone track.**
 - [ ] **S4.4 First against second, out of the fold.**

@@ -236,6 +236,8 @@ const HISTORY_CONSUMERS = [
   'fastestServe',
   'speedByServeNumber',
   'speedTrend',
+  // The latest trip against the first (Summit S4.1), over `speedByTrip`.
+  'speedSinceStart',
   // Every trip's typical first serve, the bars of the speed chart (C5).
   'speedByTrip',
   // A second serve swung slower than the first (L5.8).

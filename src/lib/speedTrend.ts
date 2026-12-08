@@ -93,6 +93,21 @@ export function speedTrend(sessions: Session[], tags: readonly ServeTag[]): Spee
   return direction && { direction, now, then }
 }
 
+/**
+ * The latest trip with readings against the first (Summit S4.1), by the same
+ * rule: said only when the two ranges are apart. A climb too gentle for any
+ * two neighbouring trips to clear each other still shows here once the ends
+ * do; a flat run, however long, stays silent.
+ */
+export function speedSinceStart(sessions: Session[], tags: readonly ServeTag[]): SpeedTrend | undefined {
+  const trips = speedByTrip(sessions, tags)
+  if (trips.length < 2) return undefined
+  const now = trips[trips.length - 1]
+  const then = trips[0]
+  const direction = apart(now, then)
+  return direction && { direction, now, then }
+}
+
 export interface ServeNumberSpeeds {
   first: SpeedSummary
   second: SpeedSummary

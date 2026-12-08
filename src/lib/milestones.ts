@@ -161,7 +161,8 @@ function faster(sessions: Session[], tags: readonly ServeTag[]): Milestone | und
     id: 'faster',
     name,
     reached: false,
-    line: 'Your speed still sits inside the range of your first session.',
+    // A latest trip clear below the first is not inside its range (S4.1): said without the figure.
+    line: trips.length > 1 && apart(latest, first) === 'slower' ? 'Not clearly faster than your first session yet.' : 'Your speed still sits inside the range of your first session.',
     near: trips.length > 1 ? clamp((latest.low - first.low) / Math.max(1e-6, first.high - first.low)) : 0,
   }
 }

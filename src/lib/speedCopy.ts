@@ -122,6 +122,13 @@ export function speedTrendLine(t: { direction: 'faster' | 'slower'; now: Ranged;
   return `Serving ${t.direction} than your last time on court: ${aboutSpeed(t.now, unit)}, compared with ${aboutSpeed(t.then, unit)}.`
 }
 
+/** The latest trip against the first, said only when their ranges are apart (Summit S4.1). */
+export function sinceStartLine(t: { direction: 'faster' | 'slower'; now: Ranged; then: Ranged }, unit: SpeedUnit): string {
+  return t.direction === 'faster'
+    ? `Faster since you started: ${aboutSpeed(t.now, unit)}, up from ${aboutSpeed(t.then, unit)}.`
+    : `Slower than when you started: ${aboutSpeed(t.now, unit)}, down from ${aboutSpeed(t.then, unit)}.`
+}
+
 /** Tagged first and second serves side by side (N2.8). */
 export function serveNumberSpeedLine(s: { first: Ranged; second: Ranged; direction?: 'faster' | 'slower' }, unit: SpeedUnit): string {
   const first = `First serves ${aboutSpeed(s.first, unit)}; second serves ${aboutSpeed(s.second, unit)}.`

@@ -38,7 +38,7 @@ export interface SinceThen {
   first: boolean
   /** The faults gone since, by their short names. */
   gone: string[]
-  /** The speed range that moved, as the speed trend says it, when it moved. */
+  /** The speed range that moved since the first session, or since the last, when it moved (S4.1). */
   speed?: string
 }
 

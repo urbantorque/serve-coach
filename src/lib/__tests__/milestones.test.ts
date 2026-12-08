@@ -93,6 +93,10 @@ check('clearly faster only when the ranges are apart', () => {
   const o = item(overlap, 'faster')
   assert(o?.reached === false && o.near > 0, `ranges overlapping: ${JSON.stringify(o)}`)
   assert(item(trip(0, 3), 'faster') === undefined, 'a speed item with no readings')
+  // A latest session clear below the first is not "inside its range" (S4.1).
+  const slower = item([...trip(0, 3, { ms: 40 }), ...trip(1, 3, { ms: 33 })], 'faster')
+  assert(slower?.reached === false && !slower.line.includes('inside the range'), `ranges apart, slower: ${slower?.line}`)
+  assert(o?.line.includes('inside the range') === true, `an overlap lost its line: ${o?.line}`)
 })
 
 check('second serves: on the track only once they’re tagged, reached only when clearly more go in', () => {
