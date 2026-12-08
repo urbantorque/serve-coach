@@ -1785,7 +1785,60 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
       reach the line fails.
     - **The gate** passed whole again. The entry chunk is unchanged at
       380.22 kB, 129.54 kB gzip: only a test and the ledger moved.
-- [ ] **S3.6 The filming guide and the framing check agree.**
+- [x] **S3.6 The filming guide and the framing check agree.** Adopted: the
+  check's floor moves from 0.30 of the picture to 0.22, just under where the
+  guide puts the player, so nobody who stands where the guide says is told
+  to move closer.
+  - **Measured first.** The six Bath serves filmed by the virtual phone
+    (`filmMocap`, 30 fps), nose to ankle at the middle frame:
+
+    | Distance | From the side | From behind | Frames with the whole body in |
+    |---|---|---|---|
+    | 3.5 m | 0.33 | 0.34 | 93.9% |
+    | 4 m | 0.29 | 0.29 to 0.30 | 97.2% |
+    | 4.5 m | 0.26 | 0.26 to 0.27 | 98.5% |
+    | 5 m | 0.23 | 0.24 | 100% |
+    | 5.5 m | 0.21 | 0.21 to 0.22 | 100% |
+    | 6 m | 0.19 | 0.20 | 100% |
+
+    At 0.30 the check told every player at the guide's four to five metres
+    to move closer.
+  - **Which number moved.** The guide's distance stays, because it is what
+    keeps the whole serve in the picture, the racket hand at contact
+    included: closer, frames with a point out of the picture rise from 1.5%
+    at 4.5 m to 6.1% at 3.5 m. So the check moved, to 0.22: a player past
+    about five and a third metres is told, and one where the guide put them
+    is not.
+  - **The floor was never measured.** `framingIssues.ts` says so of both its
+    lines. The height share is now the exception, set by the guide.
+  - **Tests.**
+    - `guideFraming.test.ts`, new: no serve of the six is told to move closer
+      from the side or from behind at 4, 4.5 or 5 m; all six are at 6 and 7
+      m.
+    - `axes.test.ts`: the loosest framing argument now reads the upright
+      frame the guide films, 4.6 m wide at the floor, inside the singles
+      court.
+    - `ball.test.ts`: the farthest legal player is 0.23 of the picture, from
+      0.32.
+  - **Found on the way: the ball's shortest track at the far end.** A track
+    of five samples was held to 80% kept at 1 px of noise and 50% at 2 px,
+    on a player 0.32 of the picture, closer than the guide puts anyone.
+    Measured where players really stand:
+
+    | Player's share of the picture | Kept at 1 px | Kept at 2 px | Error of the kept |
+    |---|---|---|---|
+    | 0.32, just inside the old floor | 87% | 54% | 0.6 and 1.2 cm |
+    | 0.26, the guide's 4.5 m | 80% | 43% | 0.8 and 1.5 cm |
+    | 0.23, just inside the new floor | 73% | 35% | 0.9 and 1.7 cm |
+
+    The floor reads nothing, so no serve is read differently. What changed is
+    which player the test holds: a dropped track leaves the toss unread for
+    that serve, never read wrong. The lines are now 70% and 30%, at the far
+    end, with the history in the test. Measured, not acted on here.
+  - **SCORING_VERSION stays 8.** No reading moves. Fewer clips are told to
+    move closer.
+  - **The gate** passed whole.
+  - **Budgets:** the entry chunk is 380.22 kB, 129.54 kB gzip, and the split stylesheets 19.54 kB gzip together, all unchanged.
 - [ ] **S3.7 The order the body fires in.**
 
 ## Wave 4: analytics that make a player want to improve

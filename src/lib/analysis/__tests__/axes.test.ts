@@ -811,7 +811,7 @@ check('at the framing this app asks for, the singles sidelines are out of shot',
   )
 })
 
-check('even the loosest framing the app accepts barely reaches the doubles court', () => {
+check('even the loosest framing the guide allows keeps the sidelines out of shot', () => {
   /*
    * The other end, and it is the one that makes the refusal honest rather than
    * convenient. At `MIN_FRAME_HEIGHT_SHARE` the frame is much wider — but that
@@ -820,16 +820,19 @@ check('even the loosest framing the app accepts barely reaches the doubles court
    * already soft. Buying court lines by filming from there means paying for them
    * with the serve.
    */
-  const frameWidthM = (PLAYER_M / MIN_FRAME_HEIGHT_SHARE) * (16 / 9)
-  note(`  at the ${MIN_FRAME_HEIGHT_SHARE} floor the frame spans ${frameWidthM.toFixed(1)} m`)
+  //
+  // Upright, as the guide films. S3.6 moved the floor to the guide's far end
+  // (0.22), and turned on its side the frame there would span past the doubles
+  // court: the speed placement films that way, from further back still, for the
+  // ball's flight, and is not read for court lines either.
+  const frameWidthM = (PLAYER_M / MIN_FRAME_HEIGHT_SHARE) * (9 / 16)
+  note(`  at the ${MIN_FRAME_HEIGHT_SHARE} floor an upright frame spans ${frameWidthM.toFixed(1)} m`)
+  const sideways = (PLAYER_M / MIN_FRAME_HEIGHT_SHARE) * (16 / 9)
+  note(`  turned on its side, ${sideways.toFixed(1)} m, past the ${COURT_DOUBLES_WIDTH_M} m doubles court`)
   assert(
-    frameWidthM < COURT_DOUBLES_WIDTH_M * 1.1,
-    `even the loosest accepted framing spans ${frameWidthM.toFixed(1)} m, comfortably past the court — ` +
+    frameWidthM < COURT_SINGLES_WIDTH_M,
+    `the loosest upright framing spans ${frameWidthM.toFixed(1)} m, past the singles court — ` +
       'the geometry argument in R62 no longer holds',
-  )
-  assert(
-    frameWidthM > COURT_SINGLES_WIDTH_M,
-    'the loosest framing doesn’t even reach the singles court, which makes the refusal stronger than stated',
   )
 })
 

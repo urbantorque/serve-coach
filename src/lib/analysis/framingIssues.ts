@@ -44,7 +44,8 @@ import { PLACEMENT } from '../placement'
  * up. They are the thresholds this function has always used, they are validated
  * only in the sense that the fixture suite runs against them, and a number
  * moved here moves what the analyser refuses. Treat them as a convention with a
- * test around it, not as a finding.
+ * test around it, not as a finding. The height share is the exception since
+ * Summit S3.6: it is set by where the filming guide puts the phone.
  */
 
 /** A landmark seen in fewer than this share of the frames counts as not seen. */
@@ -53,8 +54,20 @@ export const SEEN_FRACTION_FLOOR = 0.5
 /** …where "seen" in a single frame is the tracker's own visibility above this. */
 export const VISIBLE_FLOOR = 0.5
 
-/** Nose-to-ankle span, as a share of frame height, below which the player is too far away. */
-export const MIN_FRAME_HEIGHT_SHARE = 0.3
+/**
+ * Nose-to-ankle span, as a share of frame height, below which the player is
+ * too far away: just under where the filming guide puts them (Summit S3.6).
+ *
+ * It was 0.30, and told everyone who stood where the guide says to move
+ * closer. The six Bath serves filmed by the virtual phone from the guide's
+ * spot stand 0.29 of the picture at four metres, 0.26 at four and a half and
+ * 0.23 at five (`guideFraming.test.ts`). The guide's distance is the one
+ * kept, because it is what keeps the whole serve in the picture: every body
+ * point is inside it on 98.5% of frames at four and a half metres and 93.9%
+ * at three and a half. So a player past about five and a third metres is
+ * told, and one where the guide put them is not.
+ */
+export const MIN_FRAME_HEIGHT_SHARE = 0.22
 
 /**
  * Is this clip framed well enough to measure?

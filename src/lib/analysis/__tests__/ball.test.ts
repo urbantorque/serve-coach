@@ -702,10 +702,12 @@ function acceptance(
 
 /**
  * `assessBall` derives `expectedGravity` from the player's measured height, so a
- * player standing at the far end of the too-far cutoff (0.30) is the smallest
- * legal scale and the shortest usable track. 0.32 is just inside it.
+ * player standing at the far end of the too-far cutoff (0.22 since S3.6, the
+ * filming guide's far end) is the smallest legal scale and the shortest usable
+ * track. 0.23 is just inside it.
  */
-const FAR_PLAYER_GRAVITY = (9.81 * 0.32) / 1.78
+const FAR_PLAYER_SHARE = 0.23
+const FAR_PLAYER_GRAVITY = (9.81 * FAR_PLAYER_SHARE) / 1.78
 
 check('a short track isn’t rejected for a curvature it could never have measured', () => {
   // Five detections over 0.13s is the minimum this function advertises. A ball
@@ -721,15 +723,21 @@ check('a short track isn’t rejected for a curvature it could never have measur
   const clean = acceptance(400, FAR_PLAYER_GRAVITY, track(1), 0.3)
   const rough = acceptance(400, FAR_PLAYER_GRAVITY, track(2), 0.3)
   note(`far player, 5 samples/0.13s: 1px noise ${(clean.rate * 100).toFixed(0)}% accepted (was 58%), 2px ${(rough.rate * 100).toFixed(0)}% (was 28%)`)
-  note(`apex height error on the accepted fits: ${(clean.apexError / 0.32 * 178).toFixed(1)} cm at 1px, ${(rough.apexError / 0.32 * 178).toFixed(1)} cm at 2px`)
+  note(`apex height error on the accepted fits: ${(clean.apexError / FAR_PLAYER_SHARE * 178).toFixed(1)} cm at 1px, ${(rough.apexError / FAR_PLAYER_SHARE * 178).toFixed(1)} cm at 2px`)
 
-  within(clean.rate, 0.8, 1, 'acceptance of a legal short track at 1px of centroid noise')
-  within(rough.rate, 0.5, 1, 'acceptance of a legal short track at 2px of centroid noise')
+  // THE PROMISE CHANGED (Summit S3.6). The lines were 80% and 50% when the
+  // farthest legal player stood 0.32 of the picture, closer than the guide puts
+  // anyone. Where the guide does (0.26) these tracks were kept on 80% and 43%,
+  // and at its far end (0.23), the floor now, on 73% and 35%. A track dropped
+  // here leaves the toss unread for that serve, never read wrong: the kept
+  // ones land within 2 cm. So the lines hold the far end as it measures.
+  within(clean.rate, 0.7, 1, 'acceptance of a legal short track at 1px of centroid noise')
+  within(rough.rate, 0.3, 1, 'acceptance of a legal short track at 2px of centroid noise')
   // The whole argument for accepting these: what was being thrown away was
   // accurate. Expressed in body heights, which is the unit the toss metrics
   // report in, and then in centimetres of a 1.78 m player.
-  within(clean.apexError / 0.32, 0, 0.02, 'apex height error, in body heights, at 1px')
-  within(rough.apexError / 0.32, 0, 0.03, 'apex height error, in body heights, at 2px')
+  within(clean.apexError / FAR_PLAYER_SHARE, 0, 0.02, 'apex height error, in body heights, at 1px')
+  within(rough.apexError / FAR_PLAYER_SHARE, 0, 0.03, 'apex height error, in body heights, at 2px')
 })
 
 check('an apex a frame past the last detection survives the noise that put it there', () => {
