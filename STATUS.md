@@ -10,8 +10,47 @@ rules are `DESIGN.md`, and `README.md` says how to run it.
 
 The current programme is **Summit** (`docs/summit/PROMPT.md`, ledger
 `docs/summit/LEDGER.md`): an end-to-end review, then a holistic uplift in
-six waves. **Waves 0 to 4 are done and live (2026-12-08).** Wave 5, what
-sits underneath, is next.
+six waves. **Waves 0 to 5 are done and live (2026-12-09).** Wave 6, the
+close, is next.
+
+**Wave 5, what sits underneath** (tour set `s5`: the report, the camera,
+the sheets, Settings and the share choice, at phone and laptop size):
+- **A quicker read after hands-free filming** (S5.1), measured and left out.
+  A scan near the viewfinder's serve times was shorter, but moved the read
+  by a point or two: the pose engine carries what the scan saw into the
+  swing. `read-repeat.mjs` now prints each run's serve and stage times.
+- **The court path on a fake camera** (S5.2). `node scripts/fake-camera.mjs
+  court` plays the drawn model serve as Chrome's camera. It walks the framing
+  check, hands-free recording, the court screen and a set, in about 100 s.
+  `soak` films a 30-minute practice; the app stops it at 20 minutes, the file
+  keeps its length, and the heap stays flat.
+  - The walk found the second hands-free serve taking the page out of the
+    app, back to whatever the tab showed before it. `backStack.ts` now waits
+    for its own back to land before it pushes.
+  - The drawn serve reads about two times in three, live, so the walk films
+    again when a read refuses.
+- **Code that carries the next round** (S5.3). `ReportHost` owns the report's
+  props, and App.tsx fell from 1196 lines to 1002, held under 1050 by a test.
+  `FramingCheck`, `PosePlayer`, `TrackPlayer` and `StoragePanel` have render
+  tests. Ten unused exports and three unused components are gone, and
+  `deadExports.test.ts` keeps it so. The entry chunk fell from 383.05 kB to
+  366.44 kB.
+- **Sharing that says how it went** (S5.4). A share, save or export that
+  throws now ends on "That didn’t work. Try again", and the button is free
+  to try again. It used to stay on "Preparing…".
+- **The benches at the close.** The mocap bench prints line for line as at
+  Wave 4's close. The pipeline bench measures 36 of 42 drawn serves: 52 was
+  refused once and measured at 70 in all five reads since, and every serve
+  read at both closes scores the same. The real clips read Saque 83, 0SAQUE
+  82 and Rola refused as blurry, with every fingerprint as at Wave 4.
+- **SCORING_VERSION stays 8.** Nothing graded moved in this wave.
+- **Open:**
+  - the same serve reads a point or two apart depending on what the engine
+    read before it (S5.1);
+  - the fake-camera walk needs the dev server and runs for minutes, so it
+    isn't in the release;
+  - the first soak's missing file wasn't reproduced;
+  - the split stylesheets are 19.71 of 20 kB gzip.
 
 **Wave 4, analytics that make a player want to improve** (tour set `s4`:
 Today, Progress, the report, the court screen and the filming guide, at

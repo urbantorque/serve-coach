@@ -2892,6 +2892,86 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     button on "Preparing…" for as long as it stays open. That is the player
     choosing where to send it, so no clock cuts it short.
 
+- **Wave 5 closed (2026-12-09).** The benches re-run on the wave's last
+  commit (`5a95d1b2`), the tour re-shot for the screens it touched, and the
+  release.
+  - **The mocap bench, whole** (`npm run bench:mocap`) prints line for line
+    as at Wave 4's close. The wave graded nothing new.
+  - **The pipeline bench** from the guide's spot (`--fast`, the 42 drawn
+    serves, `docs/summit/bench/pipeline-w5.json`):
+
+    | | Wave 4's close | Wave 5's close |
+    |---|---|---|
+    | Measured | 37 | 36 |
+    | Contact's moment, error median and p90 | 9 and 26 ms | 10 and 26 ms |
+    | The trophy's moment, error median and p90 | 166 and 200 ms | 166 and 200 ms |
+    | Score under the truth's, mean | 12.2 | 12.2 |
+
+    - The one more miss is 52, refused in this run as ending before the
+      racket reaches the ball. Read again five times since, alone three times
+      and in its batch of six twice, it was measured every time at 70, its
+      score at Wave 4. That is the run-to-run wobble S5.1 found: the engine
+      carries what it read before into the next read. Nothing in Wave 5
+      changed the read's path; S5.3 only took unused exports out of the
+      engine's files.
+    - Contact's median moves by a millisecond because 52 left the count.
+    - The other five miss as at Wave 4: 53 and 56 end before the racket
+      reaches the ball, 94 is too blurry, and 86 and 95 aren't read as a
+      swing.
+    - Every serve read at both closes scores the same, all 37 of them.
+      Set against Wave 4's file, serve by serve (`--summarise --against`),
+      every reading moves by 0.00 apart from the arm at the hit
+      (`armExtension`) at 0.0024, and
+      the band rule's column is 0.00.
+  - **The real clips,** two reads each in one browser (`read-repeat.mjs`):
+    - Saque_con_pelota 83 and 0SAQUE 82, each with "Your arm stays straight
+      in the racket drop";
+    - Blaz_Rola refused as too blurry, 72 under it.
+
+    Each run's serve, frame times and body points match the same run in
+    S5.1's measure on Wave 4's code, all twelve fingerprints. The whole
+    reads ran slower on a busier machine (Saque's median 71.5 s against
+    54.7 s), and the read doesn't depend on the clock.
+  - **The tour,** set `s5`, re-shot on the last commit at both sizes, 36
+    shots with no console errors. It covers the screens the wave's code
+    sits under:
+    - the report (`02-sample-report`, `06-report-fresh`, `07-report-reopened`,
+      `07b-report-real`, `07c-report-launch`, `09-report-after-drill`,
+      `09b-six-moments`), now drawn by `ReportHost`;
+    - the camera (`03-camera-first-time`, `05-checking`), its lines now in
+      `filmLines.ts`;
+    - the sheets the back stack opens and closes (`08-lesson-sheet`,
+      `11-session-sheet`, `11b-session-sheet-first`, `13-settings`,
+      `13b-settings-new`) and `12b-progress-six`;
+    - the share choice and what it makes (`24-share-choice`, `25-poster`,
+      `26-coach-page`), whose buttons run S5.4's cycle.
+
+    Every screen measured:
+    - At most one lime action on any screen, and no text under the 14 px
+      floor.
+    - Every screen's first-screen controls match the last set to shoot it
+      (`s2`, `s3` or `s4`), and so do its words, apart from two shots that
+      caught something moving at another moment:
+      - the camera on a phone caught the framing check in its first moments,
+        "Stand where you will serve and hold still while I look." (62 words),
+        where `s2` caught "Step into the shot…" (63);
+      - the lesson sheet on a laptop caught its model serve at another moment
+        (96 words against 101).
+
+      Wave 5 changed no line a player reads: `docs/voice/COPY.md` only moved
+      the viewfinder's lines to `filmLines.ts`.
+    - Three screens run longer than at `s2`, all for Wave 4. The session
+      sheet and Settings open over Today, which is 1.7 phone screens and 185
+      words, as at `s4`. Progress grew with S4.4 to S4.6.
+  - **The release:** `npm run release` passed every gate: the suite and its
+    budgets (2805 checks), the manifest, the worker, offline, and the
+    first-time walk's five screens.
+  - **Budgets at the close:**
+    - the entry chunk is 366.51 kB raw and 124.75 kB gzip, from 383.05 and
+      130.36 at Wave 4's close;
+    - the 13 split stylesheets are 19.71 kB gzip together;
+    - App.tsx is 1002 lines.
+
 ## Wave 6: the close
 
 - [ ] **S6.1 The close.**
