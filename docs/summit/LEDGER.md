@@ -2699,7 +2699,32 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     its history, without moving the benches, is its own piece of work.
 - [ ] **S5.2 The court path, end to end, on a fake camera.**
 - [ ] **S5.3 Code that can carry the next round.**
-- [ ] **S5.4 Sharing that says how it went.**
+- [x] **S5.4 Sharing that says how it went.** Adopted: a share, save or
+  export that throws or rejects now ends on the one failure line, "That
+  didn’t work. Try again", on the button that tried it. The button is free to
+  try again.
+  - **What a player saw before.** A share that came back as failed already
+    said so (S1.7). One that threw left the cycle on "working": the button
+    stayed disabled on "Preparing…" until the screen closed, and nothing was
+    said. The picture cards draw on a canvas, and the coach page loads its
+    own chunk; either can throw before a share sheet opens. Every card's
+    share went through that gap: the report's picture, its slow clip and its
+    coach page, the basket card, and Progress's four.
+  - **The change.** `useShareState.ts`: the cycle's run is `runShare`, which
+    sets "working", awaits the share inside a `try`, and reads a throw or a
+    rejection as `'failed'`. The hook keeps its 2.5 s "Saved" window around
+    it. `ShareOutcome` names the four outcomes once.
+  - **Tests.** `shareState.test.ts`, six checks:
+    - a share that rejects, one that throws before it returns a promise, and
+      one that rejects late each go "working", then "failed";
+    - each of the four outcomes ends somewhere other than "working";
+    - every share button runs through the cycle, and the only held one is the
+      one mid-share;
+    - the failure is one line on the button that tried, said to a screen
+      reader, and the button no longer reads "Preparing".
+  - **What it can't prove.** A share sheet that stays open forever leaves the
+    button on "Preparing…" for as long as it stays open. That is the player
+    choosing where to send it, so no clock cuts it short.
 
 ## Wave 6: the close
 

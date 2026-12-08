@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 
 export type SharingState = 'idle' | 'working' | 'done' | 'failed'
 
+/** How a share, save or export came out, as every share function in this app says it. */
+export type ShareOutcome = 'shared' | 'downloaded' | 'cancelled' | 'failed'
+
 /** What a share, save or export that failed says, in the place of the button's own words (Summit S1.7). */
 export const FAILED_LINE = 'That didn’t work. Try again'
 
@@ -26,21 +29,37 @@ export const FAILED_LINE = 'That didn’t work. Try again'
  * firing after that screen is gone is exactly the kind of warning this
  * pattern exists to avoid.
  */
-export function useShareState(share: () => Promise<'shared' | 'downloaded' | 'cancelled' | 'failed'>) {
+export function useShareState(share: () => Promise<ShareOutcome>) {
   const [sharing, setSharing] = useState<SharingState>('idle')
   const sharedTimer = useRef<ReturnType<typeof setTimeout>>()
   useEffect(() => () => clearTimeout(sharedTimer.current), [])
 
   const trigger = async () => {
-    setSharing('working')
-    const outcome = await share()
-    const done = outcome === 'shared' || outcome === 'downloaded'
-    setSharing(done ? 'done' : outcome === 'failed' ? 'failed' : 'idle')
-    if (done) {
+    if ((await runShare(share, setSharing)) === 'done') {
       clearTimeout(sharedTimer.current)
       sharedTimer.current = setTimeout(() => setSharing('idle'), 2500)
     }
   }
 
   return { sharing, trigger }
+}
+
+/**
+ * One run of the cycle: working, then how it went. A share that throws or
+ * rejects is a failure said on the button, never a button left disabled on
+ * "Preparing…" (Summit S5.4). Picture cards draw on a canvas, the coach page
+ * loads its own chunk, and either can throw before the share sheet opens;
+ * before this, the button stayed on "Preparing…" until the screen closed.
+ */
+export async function runShare(share: () => Promise<ShareOutcome>, set: (state: SharingState) => void): Promise<SharingState> {
+  set('working')
+  let outcome: ShareOutcome
+  try {
+    outcome = await share()
+  } catch {
+    outcome = 'failed'
+  }
+  const state: SharingState = outcome === 'shared' || outcome === 'downloaded' ? 'done' : outcome === 'failed' ? 'failed' : 'idle'
+  set(state)
+  return state
 }
