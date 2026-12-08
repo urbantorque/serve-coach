@@ -10,8 +10,52 @@ rules are `DESIGN.md`, and `README.md` says how to run it.
 
 The current programme is **Summit** (`docs/summit/PROMPT.md`, ledger
 `docs/summit/LEDGER.md`): an end-to-end review, then a holistic uplift in
-six waves. **Waves 0, 1 and 2 are done and live (2026-12-04).** Wave 3, a more
-accurate, robust and reliable read, is next.
+six waves. **Waves 0 to 3 are done and live (2026-12-08).** Wave 4, analytics
+that make a player want to improve, is next.
+
+**Wave 3, a more accurate, robust and reliable read** (tour set `s3`: the
+report and the accuracy page, at phone and laptop size):
+- **The hand at contact** (S3.2). A wrist a model loses for a few frames is
+  put back on its path, and RTMPose's crop reaches an arm above the head. On
+  the pipeline bench's 42 drawn serves, 37 are read where 3 were, and
+  contact's moment is 9 ms out at the median, from 50.
+- **The knee along the court** (S3.1). With the phone behind or in front of
+  the server, the trophy and the knee bend come off the picture's nearer
+  leg. From the guide's spot the 3D knees stay: the picture's knees read
+  worse on two benches of three.
+- **The noise table is the app's own read** (S3.3), RTMPose's sharpened
+  window included. Arm extension, the elbow at the drop, shoulder tilt and
+  the 3D knee move as far as their targets there, so they are graded only
+  far outside.
+- **The ball rows measured** (S3.4) on a ball painted on a known arc, and
+  in the noise table with the rest.
+- **Three faults closed** (S3.5): load ratio is compared only between serves
+  timed alike; the speed pass is bounded by its frames, not the wall clock;
+  a slow file is refused for its frame rate. The Rola serve's refusal and
+  the blur gate's flip were measured and left: both are the picture.
+- **The framing check matches the guide** (S3.6). Its floor is 0.22 of the
+  picture, from 0.30, so nobody filmed from 4 to 5 m is told to move closer.
+- **Which led, the legs or the arm** (S3.7), from the side at 20 fps and
+  up, with the gap in tenths of a second, the finest step two takes agree
+  on. The trunk and the hand stay unshown.
+- **The benches at the close.** The mocap bench reads every moment and
+  reading as it did after S3.1, the score 1 to 2 points higher from S3.3.
+  The pipeline bench measures 37 of 42 drawn serves, contact 11 ms out at
+  the median. The real clips read as at S3.3: Saque 83, 0SAQUE 82, and Rola
+  refused as blurry.
+- **SCORING_VERSION 8** goes out with this wave. It is a measurement, so a
+  serve saved before keeps its score as its own era, and every new read is
+  scored on 8.
+- **Open:**
+  - from the guide's spot the knee still stands on MediaPipe's 3D knee;
+  - from behind, the read finds the right swing on 4 of the 42 drawn serves
+    (S3.1);
+  - a first read, made before the sharper tracker is on the phone, hedges
+    as the full read does (measured at the close), so a first report names
+    fewer fixes: the landing serve's names none, where its full read names
+    the drop;
+  - `TossMap` on the report borrows Progress's chart styles (found at S3.7);
+  - the entry chunk is 380.94 of 385 kB.
 
 **Wave 2, coaching a player can see** (tour set `s2`, every screen at phone
 and laptop size):
