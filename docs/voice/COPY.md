@@ -4,19 +4,19 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2912 lines in 178 files.
+2914 lines in 178 files.
 
 | Where | Files | Lines |
 |---|---|---|
-| The report | 7 | 199 |
+| The report | 7 | 198 |
 | Today | 1 | 38 |
 | Progress | 1 | 63 |
 | The court screen | 1 | 29 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 126 |
-| Shared components and sheets | 68 | 552 |
-| Coaching and grading tables | 27 | 1120 |
+| Shared components and sheets | 68 | 551 |
+| Coaching and grading tables | 27 | 1124 |
 | Other words from src/lib | 70 | 716 |
 
 ## The report
@@ -130,7 +130,6 @@ each. `{…}` is a value filled in when the line is shown.
 - The video for this report wasn’t saved, so I can’t score it again. Your new level applies from your next video.
 - At a glance
 - Every area I scored
-- Your legs and your arm
 - The order your body moved in
 - more
 - after this one, worst first.
@@ -773,12 +772,11 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/components/FiringTimeline.tsx
 
-- Legs, then elbow, then hand: the order that hands the speed up to the racket.
-- Your elbow got going before your legs finished pushing up. Let the legs start the swing.
-- Your hand whipped through before your elbow led. Lead up with the elbow and let the hand follow.
-- When each part peaked: {…}
+- Legs and arm
+- Your legs and your arm, at almost the same moment
+- Your legs, then your arm
+- Your arm, then your legs
 - contact
-- I show the trunk without checking it, because one camera can’t see its turn clearly.
 
 ### src/components/FirstFixCard.tsx
 
@@ -2490,9 +2488,13 @@ each. `{…}` is a value filled in when the line is shown.
 - your shoulder
 - I’ve warned you about {…} in {…}.
 - Also in {…} of your {…} before this one.
-- Your legs pushed up first and your arm followed, so your legs added speed to the racket.
+- less than a tenth of a second
+- about a tenth of a second
+- about two tenths of a second
+- more than a quarter of a second
+- Your legs pushed up first and your arm followed {…} later, so your legs added speed to the racket.
 - Your legs and arm moved at almost the same moment, too close for me to say which went first.
-- Your arm swung before your legs finished pushing up. Let the legs start the swing.
+- Your arm swung {…} before your legs finished pushing up. Let the legs start the swing.
 - Your grip turns the palm up under the racket
 - The strings face the sky, so your arm can’t turn through the ball. Turn your hand so the racket’s edge leads up.
 - Your toss height is too low
@@ -2767,7 +2769,7 @@ each. `{…}` is a value filled in when the line is shown.
 - The racket head falling behind your back in the moment before you swing up to the ball.
 - How your feet stand as you serve. Pinpoint brings the back foot up to the front one; platform keeps them apart.
 - Firing order
-- Which parts of your body reach their top speed first, from the legs up through the hips and shoulders to the racket arm.
+- Whether your legs push up before your racket arm swings. Legs first hands their speed on to the racket.
 - Your score
 - Every part of your serve, checked against studies and put into one number. A good serve scores about {…}; no coach has reviewed the scale.
 - Likely range

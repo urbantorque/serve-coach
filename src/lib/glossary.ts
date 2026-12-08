@@ -20,7 +20,7 @@ export const GLOSSARY = {
   },
   firingOrder: {
     word: 'Firing order',
-    meaning: 'Which parts of your body reach their top speed first, from the legs up through the hips and shoulders to the racket arm.',
+    meaning: 'Whether your legs push up before your racket arm swings. Legs first hands their speed on to the racket.',
   },
   // What the headline number is and is not (N2.11): built from published
   // serves, steady to a few points, and never checked against a coach.

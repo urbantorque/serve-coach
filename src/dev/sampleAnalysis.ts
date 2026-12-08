@@ -173,6 +173,12 @@ export const DEMO_DIALS: Record<string, Partial<ServeDials>> = {
   // the trophy lands on the toss and Rhythm has nothing left to grade (L1.1):
   // `?demo=collapsed` shows the area as not measured rather than as a 0.
   collapsed: { trophyKneeAngle: 170, dropBelowShoulder: -0.25 },
+  // The order the body fires in, in each of its three states, for looking at
+  // (Summit S3.7). The sample's stiff legs barely rise, so the order is never
+  // timed on it; these bend and drive as the rig does, then run the legs late.
+  legsfirst: { trophyKneeAngle: 133, contactHipHeight: 1.09 },
+  latelegs: { trophyKneeAngle: 133, contactHipHeight: 1.09, lateLegDrive: 1 },
+  legstie: { trophyKneeAngle: 133, contactHipHeight: 1.09, lateLegDrive: 0.75 },
   // A recognisable club serve: legs nearly straight, trunk barely coiled,
   // shoulders flat, arm folded at contact and the ball met below full reach.
   // Every one of those lands outside its band, which is the only state in which

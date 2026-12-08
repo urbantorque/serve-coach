@@ -213,6 +213,8 @@ export interface Diagnosis {
   /**
    * Whether the legs, the elbow and the hand peaked in that order
    * (`readFiringOrder`, D3.8). Absent below 60 fps or with a link unseen.
+   * Data only since Summit S3.7: the report shows `legLead`, which reads the
+   * legs and the arm at every rate and says the gap.
    */
   firingOrder?: FiringOrder
   /**
@@ -284,6 +286,11 @@ export interface LandingFeet {
  * order in 3D. Side-on none was. A corner is left out on the same grounds: the
  * reading there sits 20 to 30 ms off, and a wrong word costs more than a
  * missing one.
+ *
+ * NOT SHOWN SINCE SUMMIT S3.7. The report shows the legs and the arm alone,
+ * with the gap between them (`legLead`), at every rate from 20 fps. The trunk
+ * stays unshown for the reasons above, and so does the hand: the half of this
+ * check that reads it has never been shown to catch anything.
  */
 export interface FiringOrder {
   inOrder: boolean

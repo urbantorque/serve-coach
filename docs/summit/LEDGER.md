@@ -1839,7 +1839,83 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     move closer.
   - **The gate** passed whole.
   - **Budgets:** the entry chunk is 380.22 kB, 129.54 kB gzip, and the split stylesheets 19.54 kB gzip together, all unchanged.
-- [ ] **S3.7 The order the body fires in.**
+- [x] **S3.7 The order the body fires in.** Adopted: from the side, the
+  report shows the legs and the arm on one line to contact, which went first,
+  and the gap between them in tenths of a second. Nothing grades it.
+  - **What a player saw before.** At an ordinary clip's rate, a sentence
+    with no gap: "Your legs pushed up first and your arm followed". Only at
+    60 fps and above, a timeline of four marks, the trunk among them drawn
+    faint and said to be unchecked, and the hand. No player filming at 30
+    fps saw an order with a gap.
+  - **Measured first: the step the gap can be said in.** The six Bath serves
+    from the guide's side, 60 takes each under MediaPipe's fitted noise,
+    against the capture's own gap (`chainTruth`, 67 to 119 ms):
+
+    | Read | Twentieths: the truth's | Twentieths: two takes alike | Tenths: the truth's | Tenths: two takes alike |
+    |---|---|---|---|---|
+    | 30 fps, its frames | 67% | 63% | 99% | 97% |
+    | 60 fps, its frames | 68% | 71% | 100% | 100% |
+    | 30 fps, even grid | 67% | 62% | 96% | 92% |
+
+    In twentieths a second read of the same serve says another figure one
+    time in three, so the gap is said in tenths and never finer
+    (`GAP_STEP_MS`): less than a tenth, about a tenth, about two tenths, or more
+    than a quarter of a second.
+  - **The change.**
+    - One section, "The order your body moved in", wherever the legs and
+      the arm are read: from the side, from 20 fps, with the hips risen
+      enough to time (`legLead`, as before). It replaces both the sentence
+      and the 60 fps timeline.
+    - Two marks, Legs and Arm, against contact. A bracket over the gap says
+      "about 0.1 s"; a tie inside the call's own slack has no bracket.
+    - The line says the gap in words: "Your legs pushed up first and your
+      arm followed about a tenth of a second later, so your legs added speed
+      to the racket." An arm first says by how far, then the one move. A tie
+      says the camera cannot tell, with no gap.
+    - Neither mark is coloured and no number on it is graded: a gap scales
+      with tempo (92 ms on the rig's serve, 161 on a slow one) and no study
+      gives a club player's target.
+  - **What stays unshown, and why.**
+    - The trunk's order: its peak is read from guessed depth, drifts tens of
+      milliseconds between takes, and lands with or after the elbow's on the
+      rig and the real serves alike. Shown, it would accuse good servers of
+      the fault it names.
+    - The shoulder to the elbow, for the same reason: the shoulder end is
+      the trunk's.
+    - The hand after the elbow: nothing can pose a hand that leads the elbow,
+      on the rig or on real motion, so that half of the check has never been
+      shown to catch anything.
+    - `firingOrder` is still read and saved, data only.
+  - **The glossary's** "Firing order" no longer names the hips and shoulders:
+    "Whether your legs push up before your racket arm swings."
+  - **Tests.** `legLead.test.ts` holds tenths at 93% of the truth and 88% of
+    take pairs or better, and fails if twentieths ever hold 80% between
+    takes (then tenths would be coarser than they need be). Each order's
+    line carries its gap in words. `firingOrder.test.ts` draws the legs and
+    the arm, the bracket, and no trunk, elbow or hand, at 30 and 60 fps.
+    `wordsInChrome.test.ts` looked for the order’s term on the example at 60
+    fps, whose stiff legs are never timed now, so it looks on a serve whose
+    legs drive.
+  - **Looked at:** the three orders on the demo report, at phone size and at laptop:
+    `?demo=legsfirst`, `latelegs` and `legstie`, new dials in
+    `sampleAnalysis.ts` whose hips rise enough to time (legs first by
+    104 ms, arm first by 40, a tie at 7). Three faults found there and fixed:
+    - "contact" was drawn black on the dark ground, because `.chart-axis`
+      lives in Progress’s sheet and the report never loads it.
+    - The whole figure borrowed the `.chart` family the same way, so it took
+      a crosshair and a muted caption only after a visit to Progress. It now
+      owns its rules in `depth.css`, and reads the same on a cold load and
+      after Progress.
+    - Two marks close together set their labels side by side, and a tie
+      shares one, "Legs and arm", so no label says an order the call won’t.
+    - The console is clean on a fresh load.
+    - Found and left: `TossMap` on the report borrows `chart-svg` and
+      `chart-readout` the same way. It is outside this item.
+  - **SCORING_VERSION stays 8.** Nothing graded moves.
+  - **The gate** passed whole.
+  - **Budgets:** the entry chunk is 380.94 kB (380.22), 129.84 kB gzip
+    (129.54), for the gap in words and the timeline’s labels. The split
+    stylesheets are 19.58 kB gzip together (19.54), the figure’s own rules.
 
 ## Wave 4: analytics that make a player want to improve
 

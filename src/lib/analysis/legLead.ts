@@ -81,6 +81,22 @@ export const LEG_LEAD_SLACK = 39
 /** How far the hips must rise, in body heights, for the peak of that rise to be a moment. */
 export const LEG_LEAD_MIN_RISE = 0.05
 
+/**
+ * The step the gap is said in, ms: a tenth of a second (Summit S3.7).
+ *
+ * Measured on the six Bath serves from the guide's side, 60 takes each under
+ * MediaPipe's fitted noise, against the capture's own gap (`chainTruth`, 67 to
+ * 119 ms). Said in twentieths of a second, a take named the truth's figure on
+ * 67 to 68% and two takes of one serve agreed on 62 to 71%: finer than the
+ * camera can see. In tenths, 96 to 100% and 92 to 100%, on a 30 or 60 fps file
+ * read on its frames and a 30 fps one on the even grid. So the gap is said in
+ * tenths and never finer, and it is not graded: see MEASURED AND NOT GRADED.
+ */
+export const GAP_STEP_MS = 100
+
+/** The gap in whole steps, either way round: 0 is under a tenth of a second. */
+export const gapSteps = (ms: number) => Math.round(Math.abs(ms) / GAP_STEP_MS)
+
 /** Below this many samples a second it was not measured: 20 fps is the lowest that held. */
 export const LEG_LEAD_MIN_RATE = 20
 

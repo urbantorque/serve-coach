@@ -71,11 +71,23 @@ check('real serves filmed from behind aren’t told the order, and from a corner
   }
 })
 
-check('the timeline names every link it draws and says the order in words', () => {
-  const d = read({ lateLegDrive: 1 }, 60)
-  const html = renderToStaticMarkup(createElement(FiringTimeline, { chain: d.chain, order: d.firingOrder! }))
-  for (const label of ['Legs', 'Trunk', 'Elbow', 'Hand']) assert(html.includes(`>${label}</text>`), `no ${label} label`)
-  assert(html.includes('before your legs finished'), 'the out-of-order case wasn’t said')
+check('the timeline draws the legs and the arm, the gap between them, and nothing it cannot time (S3.7)', () => {
+  const draw = (dials: Partial<ServeDials>, fps: number) => {
+    const d = read(dials, fps)
+    return { lead: d.legLead!, html: renderToStaticMarkup(createElement(FiringTimeline, { chain: d.chain, lead: d.legLead! })) }
+  }
+  for (const fps of [30, 60]) {
+    const late = draw({ lateLegDrive: 1 }, fps)
+    note(`legs late at ${fps} fps: ${late.lead.order}, ${late.lead.ms} ms`)
+    for (const label of ['Legs', 'Arm']) assert(late.html.includes(`>${label}</text>`), `no ${label} label`)
+    for (const label of ['Trunk', 'Elbow', 'Hand']) assert(!late.html.includes(`>${label}</text>`), `${label} is drawn`)
+    assert(late.html.includes('before your legs finished'), 'the out-of-order case wasn’t said')
+    assert(late.html.includes('firing-gap'), 'the gap wasn’t bracketed')
+    const clean = draw({}, fps)
+    assert(clean.lead.order === 'legs_first' && clean.html.includes('about 0.1 s') && clean.html.includes('a tenth of a second'), `a clean serve at ${fps} fps: ${clean.lead.ms} ms`)
+  }
+  const tie = draw({ lateLegDrive: 0.75 }, 30)
+  assert(tie.lead.order === 'level' && !tie.html.includes('firing-gap'), 'a tie was bracketed')
 })
 
 report()

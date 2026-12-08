@@ -27,7 +27,7 @@ import { DRILLS } from './coachingCore'
 import type { FaultMove, MoveVerdict, RotationMove } from './carryForward'
 import type { Diagnosis } from './diagnose'
 import type { FlawId } from './flaws'
-import type { LegLead } from './legLead'
+import { gapSteps, type LegLead } from './legLead'
 import type { BodyAxis } from './axes'
 import { drillIdFor, hierarchyFor, isFirm } from './faultOrder'
 import type { InjuryFlag, RejectReason, Triage } from './triage'
@@ -337,16 +337,30 @@ export function strainBehindLine(record: { trips: number; of: number }): string 
 }
 
 /**
- * Which led, the legs or the arm, in words (`readLegLead`).
- *
- * No number: the copy rules keep raw measurements off the screen, and the size
- * of the gap is the part nothing can judge. `level` is the camera's limit and
- * not a fault, so it says that and gives no order to change anything.
+ * The gap between the legs and the arm, in words, in the tenths of a second
+ * the camera can stand behind (`GAP_STEP_MS`, Summit S3.7).
  */
-export function legLeadLine(lead: Pick<LegLead, 'order'>): string {
-  if (lead.order === 'legs_first') return cue('Your legs pushed up first and your arm followed, so your legs added speed to the racket.')
+const GAP_WORDS = ['less than a tenth of a second', 'about a tenth of a second', 'about two tenths of a second', 'more than a quarter of a second']
+
+export const gapWords = (ms: number) => GAP_WORDS[Math.min(gapSteps(ms), GAP_WORDS.length - 1)]
+
+/** The same, short enough to sit over the gap on the timeline. */
+const GAP_LABELS = ['under 0.1 s', 'about 0.1 s', 'about 0.2 s', 'over 0.25 s']
+
+export const gapLabel = (ms: number) => GAP_LABELS[Math.min(gapSteps(ms), GAP_LABELS.length - 1)]
+
+/**
+ * Which led, the legs or the arm, and by how far (`readLegLead`).
+ *
+ * The gap is said in words and in tenths, never finer, and nothing grades it:
+ * a gap scales with tempo and has no published target (`legLead.ts`). `level`
+ * is the camera's limit and not a fault, so it says that, with no gap and no
+ * order to change anything.
+ */
+export function legLeadLine(lead: Pick<LegLead, 'order' | 'ms'>): string {
+  if (lead.order === 'legs_first') return cue(`Your legs pushed up first and your arm followed ${gapWords(lead.ms)} later, so your legs added speed to the racket.`)
   if (lead.order === 'level') return cue('Your legs and arm moved at almost the same moment, too close for me to say which went first.')
-  return cue('Your arm swung before your legs finished pushing up. Let the legs start the swing.')
+  return cue(`Your arm swung ${gapWords(lead.ms)} before your legs finished pushing up. Let the legs start the swing.`)
 }
 
 /* ------------------------------------------------------------ the one job -- */

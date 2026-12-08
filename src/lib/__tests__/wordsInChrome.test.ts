@@ -69,7 +69,15 @@ check('trophy, racket drop, stance and firing order are each a tap away on the r
   assert(!html.includes('Tap a word to see what it means'), 'the row of words is back')
   assert(words.some((w) => /stance/i.test(w)) === Boolean(a.diagnosis?.stance), 'the stance chip isn’t a term')
   assert(words.includes('The order your body moved in') === html.includes('The order your body moved in'), 'firing order isn’t a term')
-  assert(html.includes('The order your body moved in') && a.diagnosis?.stance !== undefined, 'the fixture shows neither stance nor firing order')
+  assert(a.diagnosis?.stance !== undefined, 'the fixture shows no stance, so this check reaches nothing')
+  // The order is shown only where the legs and the arm are timed (Summit S3.7),
+  // and the example's stiff legs barely rise, so it is looked for on a serve
+  // whose legs drive.
+  const timed = sampleAnalysis(DEMO_DIALS.legsfirst, undefined, 30)
+  const timedHtml = renderToStaticMarkup(createElement(Report, { analysis: timed, onBack: noop, onAnalyzeAnother: noop }))
+  const timedWords = [...timedHtml.matchAll(/class="term-word"[^>]*>([^<]+)</g)].map((m) => m[1])
+  assert(timedHtml.includes('The order your body moved in'), 'the driven serve shows no firing order, so this check reaches nothing')
+  assert(timedWords.includes('The order your body moved in'), 'firing order isn’t a term')
 })
 
 heading('Renamed, and one narrator')

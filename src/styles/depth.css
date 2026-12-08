@@ -1269,15 +1269,40 @@
   color: var(--fg-muted);
 }
 
-/* The firing-order timeline (D3.8): labels in the muted ink, never the marks'. */
-.firing-label {
+/* The firing-order timeline (D3.8, S3.7): labels in the muted ink, never the marks'.
+   Every rule its own: the `.chart` family is Progress's, and the report never loads
+   it. Borrowed, "contact" was drawn black on the dark ground, and the figure took a
+   crosshair and a muted caption only after a visit to Progress. */
+.firing {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.firing-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The sentence is the reading, so it keeps the full ink at body size. */
+.firing-line {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+.firing-label,
+.firing-axis {
   fill: var(--fg-muted);
   font-size: 14px;
   font-family: var(--font);
 }
 
-.firing-note {
-  font-size: 0.875rem;
+.firing-axis {
+  fill: var(--fg-faint);
 }
 
 /* ============================================================================

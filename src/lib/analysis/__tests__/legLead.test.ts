@@ -10,12 +10,13 @@
  */
 import { CHAIN_NOISE_SD } from '../cardNoise'
 import { diagnose } from '../diagnose'
-import { LEG_LEAD_SLACK, LEG_LEAD_MIN_RISE, type LegLead } from '../legLead'
+import { GAP_STEP_MS, LEG_LEAD_SLACK, LEG_LEAD_MIN_RISE, type LegLead } from '../legLead'
 import { lateLegs, mocapTruth, trackedTake } from '../mocapServe'
 import { detectServe } from '../phases'
 import { buildServe, type ServeDials } from '../syntheticServe'
 import { MEDIAPIPE_FIT, RTMPOSE_FIT } from '../trackerNoise'
-import { legLeadLine } from '../verdict'
+import { gapLabel, gapWords, legLeadLine } from '../verdict'
+import { chainTruth } from '../../../dev/mocap/chain'
 import { cueIssues } from '../voice'
 import { REAL_SERVES, seeds } from './repeatability'
 import { assert, check, heading, note, report } from './harness'
@@ -173,14 +174,57 @@ check('from behind and from a corner it isn’t read, because the elbow’s spee
   }
 })
 
-check('each order has a line in the house voice, with no number and no coach’s word in it', () => {
-  for (const order of ['legs_first', 'level', 'arm_first'] as const) {
-    const line = legLeadLine({ order })
+check('the gap is said in tenths of a second, the finest step the camera holds (S3.7)', () => {
+  /*
+   * Summit S3.7. Said in twentieths, a take named the capture's own gap on two
+   * in three and two takes of one serve agreed on 62 to 71%: finer than the
+   * camera sees. In tenths, 96 to 100% and 92 to 100% over 60 takes a serve.
+   */
+  const steps = (ms: number, step: number) => Math.round(Math.abs(ms) / step)
+  for (const clip of [CLIPS[0], UNKNOWN[0]]) {
+    for (const step of [GAP_STEP_MS, GAP_STEP_MS / 2]) {
+      let named = 0
+      let n = 0
+      let alike = 0
+      let pairs = 0
+      for (const s of REAL_SERVES) {
+        const t = chainTruth(s)
+        const truth = steps((t.elbow - t.legs) * 1000, step)
+        const read = seeds(30)
+          .map((seed) => takeOf(s, clip, seed).legLead?.ms)
+          .filter((v): v is number => typeof v === 'number')
+        named += read.filter((ms) => steps(ms, step) === truth).length
+        n += read.length
+        for (let i = 0; i + 1 < read.length; i += 2, pairs++) if (steps(read[i], step) === steps(read[i + 1], step)) alike++
+      }
+      const pct = (a: number, b: number) => Math.round((100 * a) / b)
+      note(`${clip.name}, in steps of ${step} ms: the truth's on ${pct(named, n)}%, two takes alike on ${pct(alike, pairs)}%`)
+      if (step === GAP_STEP_MS) {
+        assert(named / n >= 0.93 && alike / pairs >= 0.88, `${clip.name}: tenths hold only ${pct(named, n)}% and ${pct(alike, pairs)}%`)
+      } else {
+        assert(alike / pairs < 0.8, `${clip.name}: twentieths now hold ${pct(alike, pairs)}% between takes, so tenths are coarser than they need be`)
+      }
+    }
+  }
+})
+
+check('each order has a line in the house voice, with the gap in words and no coach’s word in it', () => {
+  for (const [order, ms] of [
+    ['legs_first', 86],
+    ['legs_first', 44],
+    ['legs_first', 161],
+    ['level', 12],
+    ['arm_first', -74],
+  ] as const) {
+    const line = legLeadLine({ order, ms })
     note(line)
     assert(cueIssues(line).length === 0, `${order}: ${cueIssues(line).join(', ')}`)
     assert(!/\d/.test(line), `${order} carries a number: ${line}`)
     assert(!/\b(kinetic|chain|windmill|sequence|proximal)\b/i.test(line), `${order} carries jargon: ${line}`)
+    assert(order === 'level' ? !line.includes('tenth') : line.includes(gapWords(ms)), `${order} ${ms} ms: ${line}`)
   }
+  assert(gapWords(44) === 'less than a tenth of a second' && gapWords(-74) === 'about a tenth of a second' && gapWords(161) === 'about two tenths of a second', 'the gap rounds elsewhere')
+  assert(gapLabel(86) === 'about 0.1 s' && gapLabel(-44) === 'under 0.1 s', 'the label rounds elsewhere')
 })
 
 report()

@@ -56,7 +56,7 @@ import { unseenLines } from '../lib/analysis/angleReach'
 import { consistencyHeadline, type ServePairFrames } from '../lib/analysis/consistency'
 import { readAlike } from '../lib/analysis/realChange'
 import { scoreBreakdown } from '../lib/analysis/breakdown'
-import { injuryNotes, legLeadLine, refusalFor, suppressedNote, tierLabel } from '../lib/analysis/verdict'
+import { injuryNotes, refusalFor, suppressedNote, tierLabel } from '../lib/analysis/verdict'
 import { linkedPlan, missLinks } from '../lib/missLinks'
 import { guessLine, type ServeGuess } from '../lib/serveGuess'
 import type { InjuryFlag } from '../lib/analysis/triage'
@@ -1492,21 +1492,12 @@ export default function Report({
                   </div>
                 </section>
 
-                {!analysis.diagnosis?.firingOrder && analysis.diagnosis?.legLead && (
-                  <section className="block">
-                    <h2 className="block-title">
-                      <Term id="firingOrder">Your legs and your arm</Term>
-                    </h2>
-                    <p className="reading-unseen">{legLeadLine(analysis.diagnosis.legLead)}</p>
-                  </section>
-                )}
-
-                {analysis.diagnosis?.firingOrder && (
+                {analysis.diagnosis?.legLead && (
                   <section className="block">
                     <h2 className="block-title">
                       <Term id="firingOrder">The order your body moved in</Term>
                     </h2>
-                    <FiringTimeline chain={analysis.diagnosis.chain} order={analysis.diagnosis.firingOrder} />
+                    <FiringTimeline chain={analysis.diagnosis.chain} lead={analysis.diagnosis.legLead} />
                   </section>
                 )}
             </section>
