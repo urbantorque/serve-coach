@@ -48,6 +48,7 @@ import { fastestServe, speedByTrip, speedByType } from '../lib/speedTrend'
 import { typeSplit, typeTitle } from '../lib/typeSplit'
 import { firstSecond, numberGapLine } from '../lib/firstSecond'
 import { sessionPoints, sessionPointsLines } from '../lib/sessionPoints'
+import { landingLabel, landingSplit } from '../lib/landing'
 import SpeedTrips from '../components/SpeedTrips'
 import { UNIT_LABEL, aboutSpeedShort, defaultSpeedUnit, fastestLine, sinceStartLine, speedFigures, speedTrendLine } from '../lib/speedCopy'
 import { readPrefs } from '../lib/storage/prefs'
@@ -62,7 +63,7 @@ import { useCan } from '../components/usePlan'
 import { FREE_HISTORY } from '../lib/plans'
 import { playerBaseline } from '../lib/baseline'
 import { serveLinks } from '../lib/serveLinks'
-import { FaultGrid, InRateBars, LoadBars, PointsBars, ScoreRibbon } from '../components/ProgressCharts'
+import { FaultGrid, InRateBars, LoadBars, PointsBars, ScoreRibbon, ServiceBox } from '../components/ProgressCharts'
 import { exampleSeason } from '../lib/exampleSeason'
 import MilestoneTrackView from '../components/MilestoneTrack'
 import { milestoneTrack, momentumLine } from '../lib/milestones'
@@ -212,6 +213,8 @@ function ProgressBody({
   const types = useMemo(() => typeSplit(sessions, tags, ledger), [sessions, tags, ledger])
   // First serves against second, out of the fold, when both are tagged (S4.4).
   const pair = useMemo(() => firstSecond(sessions, tags), [sessions, tags])
+  // Where in the box, from the player's taps, by serve number and type (S4.6).
+  const landing = useMemo(() => landingSplit(sessions, tags), [sessions, tags])
   const pairGap = pair && numberGapLine(pair)
   // Only counted, for the locked block: sessions with a speed, any type.
   const readTrips = useMemo(() => speedByTrip(sessions, tags).length, [sessions, tags])
@@ -550,6 +553,21 @@ function ProgressBody({
               <Cue text={slowSecond.line} />
             </p>
           )}
+        </section>
+      )}
+
+      {/* Where in the box (S4.6): the player's own taps drawn in a service box, said once to be taps. */}
+      {landing.length > 0 && (
+        <section className="block" aria-labelledby="landing-title">
+          <h2 className="block-title" id="landing-title">
+            Where in the box, from your taps
+          </h2>
+          <div className="landing-boxes">
+            {landing.map((g) => (
+              <ServiceBox key={`${g.serveNumber ?? 0}${g.type}`} counts={g.counts} label={landingLabel(g)} />
+            ))}
+          </div>
+          <p className="progress-foot">The camera can’t see the bounce, so these are the spots you tapped.</p>
         </section>
       )}
 

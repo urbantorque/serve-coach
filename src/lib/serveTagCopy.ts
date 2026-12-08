@@ -2,7 +2,7 @@
  * The words on the serve-tag controls, held once for the two screens that draw
  * them: the glance after a recorded serve, and every report (D5.1).
  */
-import type { ServeOutcome } from './storage/db'
+import type { ServeOutcome, ServePlacement } from './storage/db'
 
 /**
  * The four outcomes as the player would say them.
@@ -16,6 +16,17 @@ export const OUTCOME_LABEL: Record<ServeOutcome, string> = {
   long: 'Long',
   net: 'Net',
   wide: 'Wide',
+}
+
+/**
+ * Where in the box, on a serve tapped in (Summit S4.6), in the order the box
+ * reads from the server's end. "Down the T" in full, so it can't be read as a
+ * letter; the row's heading keeps "Wide" apart from the outcome above it.
+ */
+export const PLACEMENT_LABEL: Record<ServePlacement, string> = {
+  wide: 'Wide',
+  body: 'Body',
+  t: 'Down the T',
 }
 
 export const SERVE_NUMBER_LABEL: Record<1 | 2, string> = {

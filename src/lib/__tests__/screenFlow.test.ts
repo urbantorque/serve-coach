@@ -241,6 +241,9 @@ const HISTORY_CONSUMERS = [
   // Where the points go over the latest session (Summit S4.5). Refused
   // reports are dropped at its first filter.
   'sessionPoints',
+  // Where in the box, from the player's taps (Summit S4.6). A refused
+  // report's tap counts nowhere, as its outcome doesn't.
+  'landingSplit',
   // One serve type at a time (Summit S4.2): each type's trips, and the types
   // side by side on Progress.
   'speedByType',

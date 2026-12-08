@@ -3,9 +3,9 @@ import { Cue, Icon, ScoreRing } from '../components/primitives'
 import { DeltaChip } from '../components/DeltaChip'
 import { causalPlan, faultMoveLine, refusalFor, rotationMoveLine } from '../lib/analysis/verdict'
 import type { FaultMove, RotationMove } from '../lib/analysis/carryForward'
-import { SERVE_OUTCOMES, type ServeOutcome } from '../lib/storage/db'
+import { SERVE_OUTCOMES, SERVE_PLACEMENTS, type ServeOutcome, type ServePlacement } from '../lib/storage/db'
 import type { Analysis } from '../lib/analysis/types'
-import { OUTCOME_LABEL, SERVE_NUMBER_LABEL, serveTagSummary } from '../lib/serveTagCopy'
+import { OUTCOME_LABEL, PLACEMENT_LABEL, SERVE_NUMBER_LABEL, serveTagSummary } from '../lib/serveTagCopy'
 import { hasLocalVoice, onVoicesChanged, speakLocally, stopSpeaking } from '../lib/speech'
 import { scoreMoveCaption, scoreMoveWords, type ScoreMove } from '../lib/progress'
 import { canMoveUp, tripCheckLine, tripDrillCheck } from '../lib/tripCheck'
@@ -105,6 +105,9 @@ interface Props {
   onTagOutcome?: (o: ServeOutcome | undefined) => void
   /** Where the player has already said it landed, if they said. */
   outcome?: ServeOutcome
+  /** Where in the box, on a serve tapped in (Summit S4.6), and the tap that changes it. */
+  placement?: ServePlacement
+  onTagPlacement?: (p: ServePlacement | undefined) => void
   onBack: () => void
   /**
    * Whether the fault the previous serve on this trip was told about moved.
@@ -169,6 +172,8 @@ export default function Glance({
   serveNumber,
   onTagOutcome,
   outcome,
+  placement,
+  onTagPlacement,
   onBack,
   move,
   rotation,
@@ -706,9 +711,11 @@ export default function Glance({
           report rather than copied into a new class, which is constraint 3 taken
           as written: nothing new, and no restyle of what was borrowed.
 
-          THE APP DOES NOT SEE THE COURT AND NEVER CLAIMS TO. There is no service
-          box here, no line, no judgement — four words a player would use, stored
-          exactly as tapped. "Wide" is safe beside the fault line above it, which
+          THE APP DOES NOT SEE THE COURT AND NEVER CLAIMS TO. No line here, no
+          judgement — four words a player would use, stored exactly as tapped.
+          Since Summit S4.6 a serve tapped in can say where in the box, and
+          Progress draws those taps in a service box labelled as taps. "Wide"
+          is safe beside the fault line above it, which
           renders as "Further out this time": `wider` is an enum and never
           reaches the screen. The heading is what keeps the two apart.
 
@@ -729,6 +736,18 @@ export default function Glance({
                   onClick={() => onTagOutcome(outcome === o ? undefined : o)}
                 >
                   {OUTCOME_LABEL[o]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {onTagPlacement && outcome === 'in' && (
+          <div className="glance-actions">
+            <span className="t-overline">Where in the box?</span>
+            <div className="reading-chips">
+              {SERVE_PLACEMENTS.map((p) => (
+                <button key={p} className="chip chip--button" aria-pressed={placement === p} onClick={() => onTagPlacement(placement === p ? undefined : p)}>
+                  {PLACEMENT_LABEL[p]}
                 </button>
               ))}
             </div>

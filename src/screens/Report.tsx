@@ -46,8 +46,8 @@ import TrackPlayer from '../components/TrackPlayer'
 import { replayFrom } from '../lib/storage/poseTrack'
 import { pairTracks } from '../lib/trackPair'
 import { focusAgainstBest } from '../lib/bestServe'
-import { OUTCOME_LABEL, SERVE_NUMBER_LABEL } from '../lib/serveTagCopy'
-import { SERVE_OUTCOMES, type ServeOutcome } from '../lib/storage/db'
+import { OUTCOME_LABEL, PLACEMENT_LABEL, SERVE_NUMBER_LABEL } from '../lib/serveTagCopy'
+import { SERVE_OUTCOMES, SERVE_PLACEMENTS, type ServeOutcome, type ServePlacement } from '../lib/storage/db'
 import { FIXTURE_PLAN } from '../lib/fixturePlan'
 import { useShareState } from '../components/useShareState'
 import { MAX_CONSISTENCY_SERVES } from '../lib/analysis/analyze'
@@ -133,6 +133,9 @@ interface Props {
   outcome?: ServeOutcome
   onTagServe?: (n: 1 | 2 | undefined) => void
   onTagOutcome?: (o: ServeOutcome | undefined) => void
+  /** Where in the box, on a serve tapped in (Summit S4.6), and the tap that changes it. */
+  placement?: ServePlacement
+  onTagPlacement?: (p: ServePlacement | undefined) => void
   /** What was drawn on this serve in the studio (E1.2), and the way to keep more. */
   marks?: StudioMark[]
   onMarks?: (marks: StudioMark[]) => void
@@ -237,6 +240,8 @@ export default function Report({
   outcome,
   onTagServe,
   onTagOutcome,
+  placement,
+  onTagPlacement,
   marks,
   onMarks,
   serveGuess,
@@ -1329,6 +1334,23 @@ export default function Report({
                         onClick={() => onTagOutcome(outcome === o ? undefined : o)}
                       >
                         {OUTCOME_LABEL[o]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {onTagPlacement && outcome === 'in' && (
+                <div className="serve-tags-row">
+                  <span className="serve-tags-lead">Where in the box</span>
+                  <div className="serve-tags-options">
+                    {SERVE_PLACEMENTS.map((p) => (
+                      <button
+                        key={p}
+                        className={`serve-tag${placement === p ? ' is-on' : ''}`}
+                        aria-pressed={placement === p}
+                        onClick={() => onTagPlacement(placement === p ? undefined : p)}
+                      >
+                        {PLACEMENT_LABEL[p]}
                       </button>
                     ))}
                   </div>

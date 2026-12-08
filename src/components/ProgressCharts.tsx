@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { shortDate, type FaultTrend, type TripPoint } from '../lib/progress'
 import type { ServeLoad } from '../lib/serveLoad'
+import { SERVE_PLACEMENTS, type ServePlacement } from '../lib/storage/db'
 import { CHECK_SERVES, progressionFor } from '../lib/analysis/progressions'
 import { faultRowLine } from '../lib/faultRows'
 
@@ -301,6 +302,38 @@ export function PointsBars({ areas, gap }: { areas: readonly { id: string; label
         </div>
       ))}
     </div>
+  )
+}
+
+/** The lanes' names under the box, left to right from the server's end. */
+const LANE_NAME: Record<ServePlacement, string> = { wide: 'Wide', body: 'Body', t: 'T' }
+
+/**
+ * A service box from the server's end (Summit S4.6): three lanes, wide, body
+ * and T, each carrying its count and shaded against the busiest lane, so the
+ * spot served to most is always the brightest. The T lane sits against the
+ * centre line, drawn heavier. Every count is a tap the player
+ * made: the camera films the server, never the bounce.
+ */
+export function ServiceBox({ counts, label }: { counts: Record<ServePlacement, number>; label: string }) {
+  const most = Math.max(1, ...SERVE_PLACEMENTS.map((p) => counts[p]))
+  return (
+    <figure className="landing-box" role="img" aria-label={`${label}: ${counts.wide} wide, ${counts.body} at the body, ${counts.t} down the T, from your taps`}>
+      <div className="landing-court">
+        {SERVE_PLACEMENTS.map((p) => (
+          <span key={p} className="landing-lane">
+            <span className="landing-fill" style={{ opacity: counts[p] ? 0.12 + (0.5 * counts[p]) / most : 0 }} />
+            <span className="landing-count t-figure tnum">{counts[p]}</span>
+          </span>
+        ))}
+      </div>
+      <div className="landing-names">
+        {SERVE_PLACEMENTS.map((p) => (
+          <span key={p}>{LANE_NAME[p]}</span>
+        ))}
+      </div>
+      <figcaption>{label}</figcaption>
+    </figure>
   )
 }
 

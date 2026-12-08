@@ -4,20 +4,20 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2942 lines in 180 files.
+2949 lines in 181 files.
 
 | Where | Files | Lines |
 |---|---|---|
-| The report | 7 | 198 |
+| The report | 7 | 199 |
 | Today | 1 | 38 |
-| Progress | 1 | 80 |
-| The court screen | 1 | 30 |
+| Progress | 1 | 82 |
+| The court screen | 1 | 31 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 126 |
-| Shared components and sheets | 68 | 552 |
+| Shared components and sheets | 68 | 553 |
 | Coaching and grading tables | 27 | 1124 |
-| Other words from src/lib | 72 | 725 |
+| Other words from src/lib | 73 | 727 |
 
 ## The report
 
@@ -114,6 +114,7 @@ each. `{…}` is a value filled in when the line is shown.
 - How this serve went
 - Which serve
 - Where it landed
+- Where in the box
 - Everything I measured
 - Score your last {…} serves
 - Score all {…} serves in this clip
@@ -339,6 +340,8 @@ each. `{…}` is a value filled in when the line is shown.
 - Your first and second serves’ typical score, how often each went in from your taps, and typical speed over all your sessions
 - Serve
 - Speed, all sessions
+- Where in the box, from your taps
+- The camera can’t see the bounce, so these are the spots you tapped.
 - What I’ve noticed
 - Faults you fixed recently
 - Injury warnings that keep coming back
@@ -395,6 +398,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Judged as
 - Which serve was it?
 - Where did it land?
+- Where in the box?
 - Count how many of your next 10 go in
 - First serves
 - Second serves
@@ -1074,6 +1078,7 @@ each. `{…}` is a value filled in when the line is shown.
 - clean
 - {…}: seen on {…} of {…} serves, oldest first. {…}
 - {…}: in on {…} of {…}
+- {…}: {…} wide, {…} at the body, {…} down the T, from your taps
 - Serves a week, this week {…}{…}. Week by week from {…}: {…}.
 - This week
 - Week of {…}
@@ -2852,6 +2857,10 @@ each. `{…}` is a value filled in when the line is shown.
 
 - Your last check stopped part way, most likely because the screen locked. Pick the video again to check it.
 
+### src/lib/landing.ts
+
+- All serves
+
 ### src/lib/lookFor.ts
 
 - Feet set side-on, weight balanced, both hands together.
@@ -3216,6 +3225,7 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/lib/serveTagCopy.ts
 
+- Down the T
 - First serve
 - Second serve
 - in the net

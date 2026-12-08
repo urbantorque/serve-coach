@@ -349,6 +349,26 @@ const SCREENS = [
       await p.waitForTimeout(400)
     },
   },
+  {
+    group: 'On court',
+    name: '14d-glance-box',
+    title: 'The court screen, where in the box once it went in',
+    url: '/?demo=glance',
+    ready: '.glance',
+    wait: 2400,
+    full: false,
+    // In, then where in the box (S4.6): the second row shows only once the serve went in.
+    steps: async (p) => {
+      await p.locator('.glance-tags > summary').first().click()
+      await p.waitForTimeout(600)
+      await p.getByRole('button', { name: 'In', exact: true }).first().click()
+      await p.waitForTimeout(400)
+      await p.getByRole('button', { name: 'Down the T', exact: true }).first().click()
+      await p.waitForTimeout(400)
+      await p.getByText('Where in the box?', { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      await p.waitForTimeout(400)
+    },
+  },
   { group: 'On court', name: '14b-glance-real', title: 'The court screen on real footage', url: '/?demo=real&glance', ready: '.glance', wait: 6000 },
   { group: 'On court', name: '15-glance-refused', title: 'The court screen, a refused serve', url: '/?demo=glance-refused', ready: '.glance', wait: 2400 },
   // A refusal whose fix is a picture (Mirror M2.2): the body wasn't all in the picture.

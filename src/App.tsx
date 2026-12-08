@@ -887,6 +887,8 @@ export default function App() {
               outcome={tagsById(serveTags).get(view.analysis.id)?.outcome}
               onTagServe={(n) => void applyServeTag(view.analysis.id, { serveNumber: n })}
               onTagOutcome={(o) => void applyServeTag(view.analysis.id, { outcome: o })}
+              placement={tagsById(serveTags).get(view.analysis.id)?.placement}
+              onTagPlacement={(p) => void applyServeTag(view.analysis.id, { placement: p })}
               set={glanceSet(view.analysis)}
               onStartSet={startSet}
               bestSets={bestSets}
@@ -934,6 +936,8 @@ export default function App() {
               outcome={tagsById(serveTags).get(shownReport.id)?.outcome}
               onTagServe={(n) => void applyServeTag(shownReport.id, { serveNumber: n })}
               onTagOutcome={(o) => void applyServeTag(shownReport.id, { outcome: o })}
+              placement={tagsById(serveTags).get(shownReport.id)?.placement}
+              onTagPlacement={(p) => void applyServeTag(shownReport.id, { placement: p })}
               marks={tagsById(serveTags).get(shownReport.id)?.marks}
               onMarks={(m) => void applyServeTag(shownReport.id, { marks: m })}
               tossMap={tossMapFor(shownReport, sessions, serveTags)}

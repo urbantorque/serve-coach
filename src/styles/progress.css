@@ -819,3 +819,57 @@
   color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* Where in the box, from the player's taps (Summit S4.6): the box from the
+   server's end, the T lane against the heavier centre line. */
+.landing-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+  margin: 8px 0 12px;
+}
+
+.landing-box {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+}
+
+.landing-court,
+.landing-names {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+
+.landing-court {
+  height: 88px;
+  border: 1px solid var(--fg-faint);
+  border-right: 3px solid var(--fg);
+}
+
+.landing-lane {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-size: 1.125rem;
+  color: var(--fg);
+}
+
+.landing-lane + .landing-lane {
+  border-left: 1px dashed var(--ink-4);
+}
+
+.landing-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--fg-muted);
+}
+
+.landing-count {
+  position: relative;
+}
+
+.landing-names {
+  margin: 4px 0 2px;
+}

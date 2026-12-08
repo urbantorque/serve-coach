@@ -1542,6 +1542,15 @@ export const SERVE_OUTCOMES = ['in', 'long', 'net', 'wide'] as const
 export type ServeOutcome = (typeof SERVE_OUTCOMES)[number]
 
 /**
+ * Where in the box a serve that went in landed, if the player said (Summit
+ * S4.6): wide, at the body, or down the T, in the order the box reads from the
+ * server's end. Kept only beside an outcome of "in", and never inferred: the
+ * camera films the server, not the bounce.
+ */
+export const SERVE_PLACEMENTS = ['wide', 'body', 't'] as const
+export type ServePlacement = (typeof SERVE_PLACEMENTS)[number]
+
+/**
  * What the player said about one serve, after the fact.
  *
  * BOTH FIELDS OPTIONAL, AND THAT IS THE SHAPE THE FEATURE NEEDED. A player taps
@@ -1577,6 +1586,8 @@ export interface ServeTag {
   serveNumber?: 1 | 2
   /** Where it finished, if the player said. Never inferred — nothing sees the court. */
   outcome?: ServeOutcome
+  /** Where in the box, on a serve tapped in (Summit S4.6). Gone when the outcome is. */
+  placement?: ServePlacement
   /**
    * What the player or their coach drew on it (E1.2). Here, on the serve's
    * own tag, so the marks live and die with the report, travel in a backup
@@ -1603,17 +1614,19 @@ export interface ServeTag {
 export function withServeTag(
   existing: ServeTag | undefined,
   id: string,
-  patch: Partial<Pick<ServeTag, 'serveNumber' | 'outcome' | 'marks'>>,
+  patch: Partial<Pick<ServeTag, 'serveNumber' | 'outcome' | 'placement' | 'marks'>>,
   now: number,
 ): ServeTag | undefined {
   const serveNumber = 'serveNumber' in patch ? patch.serveNumber : existing?.serveNumber
   const outcome = 'outcome' in patch ? patch.outcome : existing?.outcome
+  // Where in the box only means something on a serve that went in: a tap of long clears it.
+  const placement = outcome === 'in' ? ('placement' in patch ? patch.placement : existing?.placement) : undefined
   const marks = ('marks' in patch ? patch.marks : existing?.marks)?.slice(0, MAX_MARKS)
   // Nothing left to say. Delete rather than store a row that only carries a
   // timestamp — the store's own count is what tells a later screen whether the
   // player uses this at all.
   if (serveNumber === undefined && outcome === undefined && !marks?.length) return undefined
-  return { id, serveNumber, outcome, ...(marks?.length ? { marks } : {}), taggedAt: now }
+  return { id, serveNumber, outcome, ...(placement ? { placement } : {}), ...(marks?.length ? { marks } : {}), taggedAt: now }
 }
 
 /**
@@ -1648,12 +1661,14 @@ export function normaliseServeTag(raw: unknown): ServeTag | undefined {
   const outcome = SERVE_OUTCOMES.includes(t.outcome as ServeOutcome)
     ? (t.outcome as ServeOutcome)
     : undefined
+  // Where in the box stands only beside "in", as `withServeTag` keeps it.
+  const placement = outcome === 'in' && SERVE_PLACEMENTS.includes(t.placement as ServePlacement) ? (t.placement as ServePlacement) : undefined
   const marks = Array.isArray(t.marks) ? t.marks.filter(validMark).slice(0, MAX_MARKS) : []
   // And a row that survived with nothing on it is not a tag, by the same rule
   // `withServeTag` deletes on: an empty row is a claim that the player said
   // something, and they did not.
   if (serveNumber === undefined && outcome === undefined && !marks.length) return undefined
-  return { id: t.id, serveNumber, outcome, ...(marks.length ? { marks } : {}), taggedAt: t.taggedAt }
+  return { id: t.id, serveNumber, outcome, ...(placement ? { placement } : {}), ...(marks.length ? { marks } : {}), taggedAt: t.taggedAt }
 }
 
 /** A mark that can be drawn: its kind, the right number of points, each inside the picture. */

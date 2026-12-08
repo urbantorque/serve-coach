@@ -431,10 +431,18 @@ export function sampleHistory(now = Date.now()): {
   // Every fifth serve a second, with where each landed, so a season can show
   // second serves as their own view and the in-rates have something to count,
   // and still leaves enough firsts for a baseline.
+  // And where in the box each one that went in landed (Summit S4.6), mostly down the T.
   const OUTCOMES = ['in', 'in', 'long', 'in', 'net', 'in'] as const
+  const PLACES = ['t', 'wide', 't', 'body', 't'] as const
   const tags: ServeTag[] = sessions
     .filter((s) => s.serveType === 'flat')
-    .map((s, i) => ({ id: s.id, serveNumber: i % 5 === 4 ? 2 : 1, outcome: OUTCOMES[i % 6], taggedAt: s.createdAt }))
+    .map((s, i) => ({
+      id: s.id,
+      serveNumber: i % 5 === 4 ? 2 : 1,
+      outcome: OUTCOMES[i % 6],
+      ...(OUTCOMES[i % 6] === 'in' ? { placement: PLACES[i % 5] } : {}),
+      taggedAt: s.createdAt,
+    }))
 
   return { sessions, practice, tags }
 }

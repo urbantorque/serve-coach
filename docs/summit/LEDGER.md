@@ -2341,7 +2341,65 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     (130.13) by the budget test; `sessionPoints` loads with Progress. The
     split stylesheets are unchanged at 19.58 kB gzip: the grey fill is one
     rule in `blocks.css`.
-- [ ] **S4.6 Placement from your taps.**
+- [x] **S4.6 Placement from your taps.** Adopted: a serve tapped in can now
+  say where in the box it went, wide, at the body or down the T, on the court
+  screen and on the report. Progress draws those taps in a service box for
+  each serve number and type, and says once that they are taps.
+  - **What a player saw before.** "Where did it land?" took In, Long, Net
+    and Wide, and nothing said where in the box a good serve went. A player
+    working on hitting the T had no count of it anywhere, and Progress had
+    no picture of where serves land.
+  - **What the app can't see.** The camera films the server, not the
+    bounce, so nothing here is read from the clip. Every count is a tap, the
+    box's caption says "taps", and the block's foot line says it once: "The
+    camera can’t see the bounce, so these are the spots you tapped."
+  - **The change.**
+    - `ServeTag.placement` (`db.ts`): wide, body or t, kept only beside an
+      outcome of in. `withServeTag` drops it when the outcome changes to
+      anything else, and `normaliseServeTag` drops a bad or stray one from a
+      backup without losing the rest of the row.
+    - The court screen and the report ask "Where in the box?" only once the
+      serve is tapped in. Three chips, each pressed when chosen and taken
+      back on a second tap, in the same style as the rows above them.
+    - `landingSplit` (new, `landing.ts`): the tapped places by serve number
+      and type. A refused report's tap counts nowhere, as its outcome
+      doesn't. A group is drawn from five taps, the floor every in-rate
+      keeps.
+    - `ServiceBox` (`ProgressCharts.tsx`): the box from the server's end,
+      three lanes with the T against the heavier centre line, each lane's
+      count in figures and a grey wash that deepens with the count against
+      the busiest lane. A text version names every count.
+  - **Numbers.** The seeded season's first flat serves: 4 wide, 4 at the
+    body, 7 down the T, over 15 taps. The first try washed each lane by its
+    share of the whole, and 4 against 7 read as nearly the same grey;
+    against the busiest lane the T stands out.
+  - **Tests.** `landing.test.ts` (new, 6 checks):
+    - the place is kept only beside in: a tap of long clears it, and taking
+      in back takes it too;
+    - a backup's door keeps a good tap and drops a bad one, without losing
+      the rest of the row;
+    - the split by serve number and type, each from its own taps, none from
+      four taps, a refused serve, or a place beside a miss;
+    - Progress draws a box for each, with a text version, and says once
+      that they are taps;
+    - the court screen asks where in the box only once the serve is tapped
+      in, with the tapped place pressed;
+    - every line keeps the copy rules.
+  - **Looked at:** the court screen and a report at 375 px, tapping In and
+    then a place: the row appears only after In, and the console is clean.
+    Progress at 375 and 1280 px with the seeded taps: the box's three
+    counts, nothing past the edge. Tour set s4 adds `14d-glance-box` (1.5
+    screens on a phone, 0 console errors) and re-shoots `12-progress` and
+    `12d-progress-seconds`: phone Progress is 4.2 screens (3.9) with the new
+    block. On court, the new question is one more small overline like the
+    three above it (5 under 27 px, 4 before).
+  - **SCORING_VERSION stays 8.** Nothing graded moves.
+  - **The gate** ran every test file and passed.
+  - **Budgets:** the entry chunk is 382.68 kB (382.31), 130.25 kB gzip
+    (130.11) by the budget test: the place on a tag and its row on the court
+    screen load with it. The split stylesheets are 19.72 kB gzip (19.58), the
+    box's rules in Progress's sheet, 0.28 kB under the 20 kB cap. App.tsx
+    is 1196 lines.
 - [ ] **S4.7 Film for speed.**
 - [ ] **S4.8 How the ball leaves the racket.**
 
