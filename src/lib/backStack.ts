@@ -21,6 +21,17 @@
  * what lets a layer underneath close first (going home with a sheet open)
  * without the two falling out of step.
  *
+ * `history.back()` lands later, and Chrome aims it when it is called: one entry
+ * back from where the page was then. A layer opened before it lands — the
+ * court screen closing as the camera opens over Home, both from one tap — had
+ * its entry pushed on top and then stepped over, so the stack counted one
+ * entry more than the browser held, and the next layer the app closed itself
+ * took the page out of the app (Summit S5.2, found by the fake-camera walk:
+ * the second hands-free serve of a set left for whatever page came before).
+ * So the stack moves the browser one step at a time: while one of its own backs
+ * is on its way, what it owes waits, a push and a back cancelling out, and the
+ * rest goes once that back lands.
+ *
  * DOM-free by construction — the history and the listener are passed in — so
  * the bookkeeping is tested in Node against a fake history rather than trusted.
  */
@@ -41,26 +52,42 @@ export interface BackStack {
 
 export function createBackStack(history: HistoryLike): BackStack {
   const layers: { onBack: () => void }[] = []
-  let ignore = 0
+  // Entries owed to the browser: pushes when above zero, backs when below.
+  let owed = 0
+  // One of this stack's own backs is on its way, and its `popstate` is to be ignored.
+  let landing = false
+
+  /** Pays what is owed, unless a back is still landing: then it waits for `popped`. */
+  const settle = () => {
+    if (landing) return
+    for (; owed > 0; owed--) history.pushState({ serveCoachLayer: layers.length - owed + 1 }, '')
+    if (owed < 0) {
+      owed++
+      landing = true
+      history.back()
+    }
+  }
 
   return {
     open(onBack) {
       const layer = { onBack }
       layers.push(layer)
-      history.pushState({ serveCoachLayer: layers.length }, '')
+      owed++
+      settle()
       return () => {
         const i = layers.indexOf(layer)
         // Already gone: the back press that closed it popped it first, and the
         // browser has already moved, so there is no entry left to take back.
         if (i < 0) return
         layers.splice(i, 1)
-        ignore++
-        history.back()
+        owed--
+        settle()
       }
     },
     popped() {
-      if (ignore > 0) {
-        ignore--
+      if (landing) {
+        landing = false
+        settle()
         return
       }
       // A back press with no layer open is a genuine exit, or an entry left

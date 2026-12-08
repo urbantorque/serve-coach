@@ -2697,7 +2697,106 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **What it found.** The same serve can read a point or two apart
     depending on what the engine read before it. A read that doesn't hang on
     its history, without moving the benches, is its own piece of work.
-- [ ] **S5.2 The court path, end to end, on a fake camera.**
+- [x] **S5.2 The court path, end to end, on a fake camera.** Adopted, with a
+  fix it found. The court path holds on a fake camera, from the framing check
+  to the set's count. On the way the walk found the app leaving itself during
+  the second hands-free serve, and `backStack.ts` no longer does that.
+  - **The camera** (`scripts/fake-camera.mjs`).
+    - The model serve is drawn in a page by the app's own figure: 640×360 at
+      30 frames a second, 3 s standing ready, the serve, then 1.5 s holding
+      the finish.
+    - That is 179 frames, a 6.0 s loop and a 62 MB `.y4m`, written from Node
+      and played by Chrome as its camera (`--use-file-for-fake-video-capture`).
+    - Each frame carries its number in eight squares in the corner. The walk
+      reads where the loop is, and presses "Start hands-free" so the countdown
+      runs out with the player standing ready 2 s before the serve, as a
+      player would.
+  - **The walk** (`node scripts/fake-camera.mjs court`, about 100 s on the dev
+    server) behaves as a phone on a fence would:
+    1. The framing check calls the drawn serve clear: "Film from here. I can
+       see all of you, from a good angle."
+    2. Hands-free counts down and records, and the serve stops it.
+    3. The court screen scores it.
+    4. A set of first serves starts from the court screen's fold.
+    5. The camera starts itself for the next serve once the figure stands
+       ready, and the court screen scores that one.
+    6. Tapped In, the set says "1 in of 1".
+
+    Nothing reaches the console.
+  - **What it found: the app left itself.** The walk's first runs all stopped
+    on the same thing. The set's serve recorded, and as the serve stopped the
+    recording, the page went to `about:blank`, the entry before the app's
+    first. Logging every history call showed why:
+    - "Film another serve" closes the court screen's layer and opens the
+      camera's in one tap. The close calls `history.back()`, and the open
+      pushes an entry before that back lands.
+    - Chrome aims a back when it is called, so it stepped over the new entry
+      to the app's first. The stack ignored that `popstate` as its own, and
+      counted one entry more than the browser held.
+    - The next layer the app closed itself was the camera, when the serve
+      stopped the recording. Its back left the app.
+    - "Film it again" on a refused read does the same. The first serve
+      escaped only because a third of a second passed between its close and
+      the next push.
+    - Opening the camera from Today by hand, the set ran through. With
+      `--memory-pressure-off` the page still left, so Chrome discarding the
+      tab wasn't the cause.
+    - On a phone, in a tab opened from a link or a search, the second
+      hands-free serve would have taken the player back to that page.
+  - **The fix.**
+    - The stack now moves the browser one step at a time. While one of its own
+      backs is landing, what a layer owes waits; a close and an open cancel
+      out, and the rest goes once the back lands.
+    - `backStack.test.ts` adds a second fake history, one that lands a back
+      later, aimed when it was called, as Chrome does. Its four checks are the
+      court path's close-and-open, three rounds of glance, camera and read,
+      two closes in one tick, and a layer opened and closed before its push.
+      The old stack fails all four; the five checks on the synchronous fake
+      still pass.
+    - Walked again with the fix: the set's serve read 69, and the set counted
+      it.
+  - **Measured: the drawn serve reads about two times in three, live.**
+    - Of the eleven first recordings timed to stand ready, the read took
+      seven, and it took both set serves the walk reached.
+    - The refusals: "That doesn't look like a serve" twice, "The clip ends
+      before the racket reaches the ball" once, and "That clip is too short
+      to read" once.
+    - One recording, kept (`KEEP_CLIPS=1`), is a 5.4 s MP4. It holds the loop
+      from frame 30 round to frame 11, the whole serve, with about one frame
+      in five missing: the encoder and the pose model share a busy machine.
+    - The app scored that file 70. `read-repeat` read the same file as "I
+      couldn't see your racket hand". The drawn figure, compressed and
+      thinned, sits at the edge of what the engine reads.
+    - So the walk films again when a read refuses, as a player would, up to
+      four recordings, and says how many each read took.
+    - The landing's real serve as the camera (`CAMERA=landing`) read 73. The
+      framing check calls its stance leaning ("Straighten up, and check the
+      phone is level") and never clear, so the next serve never starts itself.
+      The drawn serve stays the camera.
+  - **The soak** (`node scripts/fake-camera.mjs soak`) films a whole practice
+    for 30 minutes of wall clock.
+    - The app stopped it by itself at 20 minutes (`MAX_PRACTICE_SECONDS`) and
+      opened the practice's own screen.
+    - Chrome recorded MP4, so the file is `practice/recording` as written:
+      `patchDuration` rewrites only WebM. It is 54 MB, and it shows 20.00
+      minutes for 20.00 filmed, the same length as playing it to the end.
+    - Checked every minute after the stop, it was still on the device 656 s
+      later.
+    - The heap, collected and read once a minute while recording, went from
+      11.2 MB to at most 12.1 MB over 19 minutes: flat.
+    - The first 30-minute run found no file when it first looked, ten minutes
+      after the stop. Watched minute by minute, the second run kept it, as a
+      3-minute run did. Not reproduced. This disk has 3% free, where Chrome
+      evicts what a site hasn't been granted to keep; that is a guess, unproven.
+  - **What it can't prove.**
+    - A drawn figure isn't a player, and Chrome on a desk isn't a phone. The
+      phone's hardware encoder, its camera's own frame timing, its voice and
+      its wake lock aren't here.
+    - Only Chrome's back was watched. A browser whose back lands at once is
+      the first fake's case, and the stack still passes it.
+    - The walk isn't in the release. It needs the dev server, since the model
+      serve is drawn from the app's source, and it runs for minutes. It is a
+      script to run, like the benches.
 - [x] **S5.3 Code that can carry the next round.** Adopted: the report's
   props have a host of their own, App.tsx is capped by a test, the four
   untested parts render in one, and what nothing used is gone.
