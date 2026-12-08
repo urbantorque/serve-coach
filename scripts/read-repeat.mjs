@@ -12,6 +12,9 @@
  * say where the runs part. `LOAD=1` keeps a busy loop running beside the
  * read, as another app on the machine would.
  *
+ * Each run also prints which serve of how many it read and how long its
+ * stages took, and the runs' medians (Summit S5.1).
+ *
  * Dev tooling: nothing here ships. The default clip is the landing's licensed
  * serve, `bench-data/clips/Saque_con_pelota.webm`.
  */
@@ -45,7 +48,25 @@ const rows = []
 for (let i = 0; i < runs; i++) {
   const row = await page.evaluate(async ({ url, name }) => {
     const { analyzeServe } = await import('/src/lib/analysis/analyze.ts')
-    const a = await analyzeServe({ videoUrl: url, fileName: name, skipThumbnails: true, waitForRefine: true })
+    // When each step began, for the stage times (Summit S5.1).
+    const began = {}
+    const t0 = performance.now()
+    const a = await analyzeServe({
+      videoUrl: url,
+      fileName: name,
+      skipThumbnails: true,
+      waitForRefine: true,
+      onProgress: (p) => {
+        began[p.step] ??= performance.now() - t0
+      },
+    })
+    const ended = performance.now() - t0
+    const order = ['engine', 'reading', 'scanning', 'tracking', 'measuring']
+    const stage = (k) => {
+      if (began[k] === undefined) return 0
+      const next = order.slice(order.indexOf(k) + 1).map((n) => began[n]).find((v) => v !== undefined) ?? ended
+      return Math.round(next - began[k])
+    }
     const hash = (s) => {
       let h = 2166136261
       for (let k = 0; k < s.length; k++) h = Math.imul(h ^ s.charCodeAt(k), 16777619)
@@ -54,6 +75,8 @@ for (let i = 0; i < runs; i++) {
     return {
       // Whether the gate shows the read, and the speed, whose pass has its own clock (Summit S0.3).
       outcome: a.triage?.status === 'rejected' ? `refused: ${a.triage.reason}` : 'measured',
+      // Which serve of how many the scan found (S5.1).
+      serve: `${a.serves.index + 1} of ${a.serves.count}`,
       speed: a.speed && 'speed' in a.speed ? Math.round(a.speed.speed.ms * 360) / 100 : null,
       // Why there is none: the pass's own reason, or nothing at all where it gave up (Summit S3.5).
       speedMiss: !a.speed ? 'nothing said' : 'miss' in a.speed ? a.speed.miss : 'read',
@@ -65,14 +88,22 @@ for (let i = 0; i < runs; i++) {
       frames: a.frames.length,
       refined: a.cost.refined,
       ms: a.cost.ms,
+      scanMs: stage('scanning'),
+      trackMs: stage('tracking'),
+      measureMs: stage('measuring'),
       times: hash(a.frames.map((f) => f.t.toFixed(4)).join(',')),
       points: hash(a.frames.map((f) => f.image.map((p) => `${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(';')).join('|')),
     }
   }, { url: `/bench-data/clips/${clip}`, name: clip })
   rows.push(row)
-  console.log(`run ${i + 1}: ${row.outcome}, ${row.overall}, ${row.view}, speed ${row.speed ?? '-'} km/h (${row.speedMiss}), "${row.focus}" refined ${row.refined} of ${row.frames} frames, ${(row.ms / 1000).toFixed(1)} s, times ${row.times}, points ${row.points}`)
+  console.log(`run ${i + 1}: ${row.outcome}, serve ${row.serve}, ${row.overall}, ${row.view}, speed ${row.speed ?? '-'} km/h (${row.speedMiss}), "${row.focus}" refined ${row.refined} of ${row.frames} frames, ${(row.ms / 1000).toFixed(1)} s (scan ${(row.scanMs / 1000).toFixed(1)}, track ${(row.trackMs / 1000).toFixed(1)}, measure ${(row.measureMs / 1000).toFixed(1)}), times ${row.times}, points ${row.points}`)
   console.log(`        ${row.phases}`)
 }
 await browser.close()
+const median = (k) => {
+  const v = rows.map((r) => r[k]).sort((a, b) => a - b)
+  return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2
+}
+console.log(`median: ${(median('ms') / 1000).toFixed(1)} s, scan ${(median('scanMs') / 1000).toFixed(1)} s, track ${(median('trackMs') / 1000).toFixed(1)} s, measure ${(median('measureMs') / 1000).toFixed(1)} s`)
 const same = (k) => rows.every((r) => r[k] === rows[0][k])
-console.log(`same outcome: ${same('outcome')}, same speed: ${same('speed') && same('speedMiss')}, same score: ${same('overall')}, same fix: ${same('focus')}, same moments: ${same('phases')}, same frame times: ${same('times')}, same points: ${same('points')}`)
+console.log(`same serve: ${same('serve')}, same outcome: ${same('outcome')}, same speed: ${same('speed') && same('speedMiss')}, same score: ${same('overall')}, same fix: ${same('focus')}, same moments: ${same('phases')}, same frame times: ${same('times')}, same points: ${same('points')}`)

@@ -2639,7 +2639,64 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
 
 ## Wave 5: what sits underneath
 
-- [ ] **S5.1 A quicker read after hands-free filming.**
+- [x] **S5.1 A quicker read after hands-free filming.** Measured, not
+  adopted: the scan still reads the whole clip. Any shorter scan moves the
+  swing's read, because the pose engine carries what it saw during the scan
+  into the swing.
+  - **The idea.** Hands-free filming already sees each serve while it
+    records: a hand goes up, then both come down. Handing those times on
+    with the clip would let the scan look only near them.
+  - **Measured first:** the whole clip, three runs, the median, with
+    `read-repeat.mjs`'s new stage times.
+
+    | Clip | Length | Whole read | Scan | The read |
+    |---|---|---|---|---|
+    | Saque_con_pelota | 18 s | 54.7 s | 22.9 s | 83, "Your arm stays straight in the racket drop" |
+    | 0SAQUE | 48 s | 51.7 s | 32.9 s | 82 |
+    | Blaz_Rola | 140 s | 190.5 s | 148.0 s | refused as too blurry, 72 under it, 8 serves |
+
+    On Saque, tracking took 11.2 s and measuring 17.4 s.
+  - **What the viewfinder counts.** Replayed the way it reads while
+    recording, one pose every 350 ms over the whole frame:
+    - Saque counted serves at 2.10, 5.95, 10.85 and 16.10 s, where the scan
+      finds 2.08, 6.08, 11.00 and 16.25;
+    - 0SAQUE counted seven, and Blaz_Rola 17.
+  - **Offline, on the scan's saved readings:**
+    - The windows around the counted serves hold 65 of the 72 first-pass
+      readings on Saque, 103 of 193 on 0SAQUE and 78 of 420 on Blaz_Rola.
+    - 0SAQUE's slow-motion serve at 9.58 s is lost near the serves. It
+      clears the whole clip's bar by 0.001, and a two-second hold with the
+      hand up lifts the resting height the bar is set from.
+    - A guard that reads the whole clip whenever the near search finds a
+      serve the counted times don't pair with: 89 one-serve searches stood
+      and 6 fell back.
+  - **In the browser, near against whole, one session:**
+    - Saque: scan 16.4 s against 17.5 s, the same read point for point.
+    - 0SAQUE: 80 near against 82 whole, 5 serves found against 6, from the
+      same frame times.
+    - Blaz_Rola: near read another serve, 74 against 72, with a scan of
+      77.8 s against 153.7 s.
+    - 0SAQUE as a basket of four counted serves (32.2, 36.4, 40.95 and
+      46.2 s), with the guard passing all four: scan 12.5 s against 37.7 s,
+      but 80 against 82 on all three runs of each. Contact sat at 46.354 s
+      against 46.329 s.
+  - **Why the read moves.** In video mode the engine keeps where it last
+    found the body and smooths across frames, so the swing's points depend
+    on what the scan read before it. Three different scans before the same
+    swing gave three different first frames.
+  - **Tried and not adopted: a fresh start before the swing.** Rebuilding
+    the engine's graph (`setOptions({})`, 23 to 45 ms) before the fine
+    pass made the swing's first frames the same whatever came before. It
+    moved Saque from 83 to 79 and left 0SAQUE flipping between 80 and 81,
+    where it held 82. That fails the read's bar.
+  - **What stays.** `read-repeat.mjs` now prints each run's serve as "X of
+    Y", its scan, tracking and measuring times, and the runs' medians, and
+    says whether the serve was the same in every run. The near search is
+    left out of the tree; nothing in the app changes, and SCORING_VERSION
+    stays 8.
+  - **What it found.** The same serve can read a point or two apart
+    depending on what the engine read before it. A read that doesn't hang on
+    its history, without moving the benches, is its own piece of work.
 - [ ] **S5.2 The court path, end to end, on a fake camera.**
 - [ ] **S5.3 Code that can carry the next round.**
 - [ ] **S5.4 Sharing that says how it went.**
