@@ -274,6 +274,15 @@ const SCREENS = [
       await openSix(p)
     },
   },
+  // A flat server who took up the kick (Summit S4.2): a speed chart for each type, and the types side by side.
+  {
+    group: 'Today and Progress',
+    name: '12c-progress-types',
+    title: 'Progress, flat and kick serves',
+    url: '/?demo=types',
+    wait: 2400,
+    steps: openProgress,
+  },
   {
     group: 'Today and Progress',
     name: '13-settings',
@@ -300,6 +309,22 @@ const SCREENS = [
 
   // On court
   { group: 'On court', name: '14-glance', title: 'The court screen', url: '/?demo=glance', ready: '.glance', wait: 2400 },
+  // The serve's type in one tap, beside where it landed (Summit S4.2).
+  {
+    group: 'On court',
+    name: '14c-glance-type',
+    title: 'The court screen, the serve’s type in one tap',
+    url: '/?demo=glance',
+    ready: '.glance',
+    wait: 2400,
+    full: false,
+    steps: async (p) => {
+      await p.locator('.glance-tags > summary').first().click()
+      await p.waitForTimeout(600)
+      await p.getByText('Judged as', { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      await p.waitForTimeout(400)
+    },
+  },
   { group: 'On court', name: '14b-glance-real', title: 'The court screen on real footage', url: '/?demo=real&glance', ready: '.glance', wait: 6000 },
   { group: 'On court', name: '15-glance-refused', title: 'The court screen, a refused serve', url: '/?demo=glance-refused', ready: '.glance', wait: 2400 },
   // A refusal whose fix is a picture (Mirror M2.2): the body wasn't all in the picture.

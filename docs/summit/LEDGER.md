@@ -2063,7 +2063,82 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **Budgets:** the entry chunk is 381.36 kB (380.94), 129.90 kB gzip
     (129.84), for the new comparison Today's module graph carries. The split
     stylesheets are unchanged at 19.58 kB gzip.
-- [ ] **S4.2 Each serve's type, told once and changed in one tap.**
+- [x] **S4.2 Each serve's type, told once and changed in one tap.** Adopted:
+  every speed comparison now stays inside one serve type, Progress draws a
+  speed chart for each type and sets the types side by side, and the court
+  screen changes a fresh serve's type in one tap, as the report does.
+  - **What was already true.** Each saved serve carries its own type, from
+    the player's usual (`prefs.serveType`) unless changed. The fresh report's
+    "Judged as" chips change it in one tap and remember it. Nothing infers
+    it. Scores were already one type at a time (`buildProgress`), and the
+    in-rate by type existed, folded under "More detail".
+  - **Measured first,** on a flat server who takes up the kick (five
+    sessions, about 85 mph flat and about 69 mph kick, each steady on its
+    own):
+
+    | | Before | After |
+    |---|---|---|
+    | The speed chart | one chart: 85, 86, 69, 78, 70 | flat 85, 86, 86; kick 69, 70, 70 |
+    | Since you started (S4.1) | "Slower than when you started" | silent |
+    | Kick first, then flat: the milestone | "Clearly faster" reached | not reached |
+
+    Both claims were false: neither type moved. The speed goal's trips mixed
+    types the same way.
+  - **The change.**
+    - `speedByTrip` takes a type. `speedTrend` and `speedSinceStart` follow
+      the type with the most first-serve readings (`speedType`), the newest
+      serve's on a tie. `speedByType` gives each type its bars and what
+      moved, each said once.
+    - The milestone counts a trip that clears its own type's first. The
+      speed goal follows the type read most.
+    - Progress's speed block: a chart per type with its since-start and
+      last-time lines, headed "Flat serves" and "Kick serves" when both have
+      two sessions. The caption says "by type"; each chart's label names its
+      type for a screen reader.
+    - "By serve type" on Progress, with two types or more: a table of each
+      type's typical score (its latest session, on its own type's bands),
+      how often it went in from the player's taps, and its typical speed
+      with "about". One line under it says a kick's score is set against
+      other kicks. The folded in-rate lines step aside when the table shows.
+    - The court screen: "Judged as" with Flat, Kick and Slice, in the tag
+      fold beside where it landed, the same words as the report. One tap
+      re-scores the fresh serve in place and remembers the type. A reopened
+      report has no frames to re-score, so it gets no row. The handler is
+      the report's, moved out of the JSX into one function, so App.tsx went
+      from 1198 lines to 1192.
+  - **Checked and left: a type tap on the dev rig moves the score a point or
+    two even when the type stays the same** (0 of 9 rig dials unchanged). The
+    readings and keyframes are identical. The rig scores its first read with
+    no confidence inputs, so its rows are never hedged, while the re-score
+    passes them as a real read does. A real read and its re-score take the
+    same inputs. Fixing the rig would move every sample report.
+  - **Tests.** `serveTypes.test.ts`, on a mixed basket: a chart per type,
+    named; no speed change said; the table's scores are each type's own,
+    with in-rates and speeds with "about"; one type gets no table; kick then
+    flat is no milestone; the court screen's row has the serve's type
+    pressed beside the other two, and no row without frames.
+    `speedTrend.test.ts` adds four checks on the split.
+    `screenFlow.test.ts` lists `speedByType` and `typeSplit`.
+  - **Looked at:** `?demo=types`, a new seed in which the last seven weeks
+    alternate flat and kick, the kicks about a fifth slower. Progress at
+    phone size and laptop, and the court screen's row, where one tap on
+    Kick re-scored the serve (76 to 75), kept the court screen and stored
+    kick for the next serve. Nothing runs past 375 px. The tour shoots both
+    as `12c-progress-types` and `14c-glance-type` in set s4: 0 console
+    errors. The court shot counts four labels under 27 px; they are the
+    open fold's question labels, the new "Judged as" among them, as the fold
+    had before.
+  - **SCORING_VERSION stays 8.** Nothing graded moves.
+  - **The gate** passed whole, after two catches by the copy lint: the
+    line under the table first read "Each type is scored its own way, …
+    not your flat serves" (passive, and a "not X" turn). It is now "I score
+    each type its own way, so set a kick’s score against your other
+    kicks." A title helper in Progress read as screen text to the scanner,
+    so it lives in `typeSplit.ts`.
+  - **Budgets:** the entry chunk is 382.14 kB (381.36), 130.28 kB gzip
+    (129.90): the split by type rides in with `fastestServe`, which Today
+    loads. The split stylesheets are unchanged at 19.58 kB gzip: the table
+    borrows Progress's `.dtable`, the chips the court screen's own.
 - [ ] **S4.3 The milestone track.**
 - [ ] **S4.4 First against second, out of the fold.**
 - [ ] **S4.5 Where the points go, over a session.**

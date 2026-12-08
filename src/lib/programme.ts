@@ -57,7 +57,7 @@ import { GRADUATION_TRIPS, fixName, graduation, type Graduation } from './gradua
 import { SPEED_PLACEMENT } from './placement'
 import { CADENCE_GAP_MS, CADENCE_WORDS, inferCadence, type Visitable } from './progress'
 import { aboutSpeed, defaultSpeedUnit, type SpeedUnit } from './speedCopy'
-import { apart, speedByTrip, type SpeedSummary } from './speedTrend'
+import { apart, speedByTrip, speedType, type SpeedSummary } from './speedTrend'
 import type { ServeTag, Session } from './storage/db'
 import type { TripRecord } from './storage/ledger'
 import type { Cadence, Prefs } from './storage/prefs'
@@ -296,7 +296,8 @@ function reading(
     now,
     evidence,
     week: weekPlan(sessions, prefs.ladder, now, evidence),
-    trips: speedByTrip(sessions, more.tags ?? []),
+    // One serve type's trips, the one read most (S4.2): a kick session is no slump.
+    trips: speedByTrip(sessions, more.tags ?? [], speedType(sessions, more.tags ?? [])),
     seconds: secondInByTrip(sessions, more.tags ?? []),
     cadence: cadenceOf(sessions, prefs, more),
     unit: prefs.speedUnit ?? defaultSpeedUnit(),

@@ -27,7 +27,7 @@ import { CHECK_SERVES, progressionFor } from './analysis/progressions'
 import { FAULT_NAME, standing } from './graduation'
 import { MIN_TRIP_SERVES, buildConsistencyTrend, buildProgress, currentRubricEra, shortDate, sixWeekMilestone, type Progress } from './progress'
 import { clearlyMoreIn, inLine, secondInByTrip } from './secondServe'
-import { apart, speedByTrip } from './speedTrend'
+import { apart, speedByType } from './speedTrend'
 import type { ServeTag, Session } from './storage/db'
 import type { ServeType } from './storage/prefs'
 import type { TripRecord } from './storage/ledger'
@@ -146,16 +146,26 @@ function secondIn(sessions: Session[], tags: readonly ServeTag[]): Milestone | u
   }
 }
 
-/** Clearly faster than the first trip with readings: the two ranges apart. */
+/**
+ * Clearly faster than the first trip with readings: the two ranges apart,
+ * within one serve type (S4.2), so taking up the kick is never a slump and
+ * going back to the flat serve never a record. Reached on the earliest trip
+ * of any type that clears its own type's first.
+ */
 function faster(sessions: Session[], tags: readonly ServeTag[]): Milestone | undefined {
-  const trips = speedByTrip(sessions, tags)
-  const first = trips[0]
-  if (!first) return undefined
+  const types = speedByType(sessions, tags)
+  if (!types.length) return undefined
   const name = 'Clearly faster'
-  const up = trips.slice(1).find((t) => apart(t, first) === 'faster')
+  const up = types
+    .map((t) => t.trips.slice(1).find((trip) => apart(trip, t.trips[0]) === 'faster'))
+    .filter((t) => t !== undefined)
+    .sort((a, b) => a.at - b.at)[0]
   if (up) {
     return { id: 'faster', name, reached: true, at: up.at, line: `Clearly faster than when you started, on ${shortDate(up.at)}.`, near: 1 }
   }
+  // Short of it: told on the type read most.
+  const { trips } = types[0]
+  const first = trips[0]
   const latest = trips[trips.length - 1]
   return {
     id: 'faster',

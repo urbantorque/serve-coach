@@ -29,9 +29,10 @@ const day = (at: number) => new Date(at).toLocaleDateString(undefined, { day: 'n
  * under it refuses to call a change. The newest trip is the lime one.
  *
  * Drawn to scale on whole units, and only with two trips or more: one bar is
- * the fastest-serve line again, as a shape.
+ * the fastest-serve line again, as a shape. One serve type to a chart (S4.2):
+ * `type` names it for a screen reader when the player has more than one.
  */
-export default function SpeedTrips({ trips, unit }: { trips: readonly SpeedSummary[]; unit: SpeedUnit }) {
+export default function SpeedTrips({ trips, unit, type }: { trips: readonly SpeedSummary[]; unit: SpeedUnit; type?: string }) {
   const shown = trips.slice(-MOST)
   if (shown.length < 2) return null
   const figs = shown.map((t) => speedFigures(t, unit))
@@ -53,7 +54,7 @@ export default function SpeedTrips({ trips, unit }: { trips: readonly SpeedSumma
       className="speed-trips"
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`Typical first serve speed each time you played, ${shown.length} times, from about ${figs[0].best} to about ${last.best} ${last.unit}. Each bar is the likely range.`}
+      aria-label={`Typical first ${type ? `${type} ` : ''}serve speed each time you played, ${shown.length} times, from about ${figs[0].best} to about ${last.best} ${last.unit}. Each bar is the likely range.`}
     >
       {lines.map((v) => (
         <g key={v}>

@@ -2,7 +2,7 @@
  * Serve speed over time (N2.8): ranges compared with ranges, and nothing said
  * where they overlap.
  */
-import { MIN_SPEED_SERVES, apart, fastestServe, speedByServeNumber, speedByTrip, speedTrend, summarise } from '../speedTrend'
+import { MIN_SPEED_SERVES, apart, fastestServe, speedByServeNumber, speedByTrip, speedByType, speedSinceStart, speedTrend, speedType, summarise } from '../speedTrend'
 import { assert, check, heading, report } from '../analysis/__tests__/harness'
 import type { ServeTag, Session } from '../storage/db'
 
@@ -91,6 +91,48 @@ check('each side needs readings, and only separated ranges are given a direction
   const near = [served(0, 'f', 42), served(1, 'g', 43), served(2, 'h', 41), served(3, 'i', 42)]
   const close = speedByServeNumber(near, [tag('f', 1), tag('g', 1), tag('h', 2), tag('i', 2)])
   assert(close !== undefined && close.direction === undefined, 'overlapping sides were given a direction')
+})
+
+heading('One serve type at a time (Summit S4.2)')
+
+/** A trip of serves of one type, or several, at these speeds. */
+const typed = (day: number, list: [string, number][]) =>
+  list.map(([type, ms], k) => ({ ...served(day * 3 * DAY + k * 3600_000, `t${day}-${k}`, ms), serveType: type }) as Session)
+// A flat server taking up the kick: each type steady on its own, about 85 mph flat and 69 kick.
+const mixed = [
+  ...typed(0, [['flat', 38], ['flat', 38.2], ['flat', 37.9]]),
+  ...typed(1, [['flat', 38.4], ['flat', 38.1], ['flat', 38.3]]),
+  ...typed(2, [['kick', 31], ['kick', 31.3], ['kick', 30.8]]),
+  ...typed(3, [['flat', 38.5], ['kick', 31.2], ['flat', 38.2], ['kick', 31]]),
+  ...typed(4, [['kick', 31.1], ['kick', 31.4], ['kick', 30.9]]),
+]
+
+check('taking up the kick is no slump: each type is compared with itself', () => {
+  // Every type at once, the way it was: a fall the player never made.
+  assert(apart(speedByTrip(mixed, []).at(-1)!, speedByTrip(mixed, [])[0]) === 'slower', 'the mixed trips no longer show the trap this guards')
+  assert(speedSinceStart(mixed, []) === undefined && speedTrend(mixed, []) === undefined, 'a change of serve was called a change of speed')
+  const types = speedByType(mixed, [])
+  assert(types.map((t) => t.type).sort().join() === 'flat,kick', `types ${types.map((t) => t.type)}`)
+  assert(types.every((t) => t.trips.length === 3 && !t.since && !t.last), 'a steady type said it moved')
+})
+
+check('a type that climbs says so on its own, while the other holds', () => {
+  const climbing = [...mixed, ...typed(5, [['flat', 43], ['flat', 43.3], ['flat', 42.9]])]
+  const flat = speedByType(climbing, []).find((t) => t.type === 'flat')!
+  assert(flat.since?.direction === 'faster', `flat since ${flat.since?.direction}`)
+  assert(speedByType(climbing, []).find((t) => t.type === 'kick')!.since === undefined, 'the kick moved with the flat')
+})
+
+check('one comparison follows the type read most, the newest on a tie', () => {
+  assert(speedType(mixed, []) === 'kick', `most read: ${speedType(mixed, [])}`)
+  const tie = [...typed(0, [['flat', 38], ['flat', 38]]), ...typed(1, [['kick', 31], ['kick', 31]])]
+  assert(speedType(tie, []) === 'kick', 'a tie did not go to the newest')
+  assert(speedType([served(0, 'a')], []) === undefined, 'a type was picked with no reading')
+})
+
+check('two sessions of a type say the change once, as since you started', () => {
+  const two = speedByType([...typed(0, [['flat', 33], ['flat', 33]]), ...typed(1, [['flat', 40], ['flat', 40]])], [])[0]
+  assert(two.since?.direction === 'faster' && two.last === undefined, JSON.stringify(two))
 })
 
 heading('The fastest serve on record')

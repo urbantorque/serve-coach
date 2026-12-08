@@ -17,7 +17,8 @@ import { beforeAfter } from '../lib/graduationCard'
 import FixedPair from '../components/FixedPair'
 import TermCue from '../components/TermCue'
 import type { Session } from '../lib/storage/db'
-import { readPrefs } from '../lib/storage/prefs'
+import { readPrefs, type ServeType } from '../lib/storage/prefs'
+import { SERVE_TYPE_SPECS } from '../lib/analysis/coachingCore'
 import { onCourtDefault } from '../lib/framing/handsFree'
 import { defaultSpeedUnit, speedFigures, speedGlanceLine, speedRangeLine, speedSpokenLine } from '../lib/speedCopy'
 import '../styles/court.css'
@@ -87,6 +88,11 @@ interface Props {
    * every optional prop on this file has had to pass since `move` was added.
    */
   onTagServe?: (n: 1 | 2 | undefined) => void
+  /**
+   * The serve's type, changed in one tap (Summit S4.2): told, never read from
+   * the video. Absent on a reopened report, which has no frames to re-score.
+   */
+  onPickServeType?: (t: ServeType) => void
   /** What the player has already said about this serve, if anything. */
   serveNumber?: 1 | 2
   /**
@@ -159,6 +165,7 @@ export default function Glance({
   onRecordAnother,
   onOpenReport,
   onTagServe,
+  onPickServeType,
   serveNumber,
   onTagOutcome,
   outcome,
@@ -639,7 +646,7 @@ export default function Glance({
       {/* Both tag rows folded to one line that says what is known (2026-11-25):
           optional, and open while a set of ten is counting, which needs the
           landing taps. */}
-      {(onTagServe || onTagOutcome) && !refusal && (
+      {(onTagServe || onTagOutcome || onPickServeType) && !refusal && (
         <details
           className="glance-tags"
           open={tagsOpen || Boolean(set?.running)}
@@ -649,6 +656,24 @@ export default function Glance({
             {serveTagSummary(serveNumber, outcome)}
             <Icon name="chevron" size={16} />
           </summary>
+        {onPickServeType && (
+          <div className="glance-actions">
+            {/* The report's own words for it, so a type changed here reads the same there. */}
+            <span className="t-overline">Judged as</span>
+            <div className="reading-chips">
+              {(Object.keys(SERVE_TYPE_SPECS) as ServeType[]).map((t) => (
+                <button
+                  key={t}
+                  className="chip chip--button"
+                  aria-pressed={analysis.serveType === t}
+                  onClick={() => analysis.serveType !== t && onPickServeType(t)}
+                >
+                  {SERVE_TYPE_SPECS[t].word.charAt(0).toUpperCase() + SERVE_TYPE_SPECS[t].word.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {onTagServe && (
           <div className="glance-actions">
             <span className="t-overline">Which serve was it?</span>

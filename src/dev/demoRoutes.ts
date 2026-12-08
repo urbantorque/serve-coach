@@ -116,6 +116,27 @@ export async function runDemoRoute(
     return
   }
   /*
+   * A flat server who has taken up the kick (Summit S4.2): the season, with
+   * every other serve of the last seven weeks told as a kick, about a fifth
+   * slower as a kick is, and where each kick landed. Progress then draws a
+   * speed chart for each type and sets the two side by side.
+   */
+  if (demo === 'types') {
+    const history = sampleHistory()
+    const since = Date.now() - 50 * 86_400_000
+    let k = 0
+    const sessions = history.sessions.map((s) => {
+      const r = s.speed && 'speed' in s.speed ? s.speed.speed : undefined
+      if (s.createdAt < since || k++ % 2 === 0 || !r) return s
+      return { ...s, serveType: 'kick' as const, speed: { speed: { ...r, ms: r.ms * 0.82, low: r.low * 0.82, high: r.high * 0.82 } } }
+    })
+    const kicks = sessions.filter((s) => s.serveType === 'kick')
+    const landed = ['in', 'in', 'long', 'in', 'in', 'wide', 'in'] as const
+    const tags = [...history.tags.filter((t) => !kicks.some((s) => s.id === t.id)), ...kicks.map((s, i) => ({ id: s.id, outcome: landed[i % landed.length], taggedAt: s.createdAt }))]
+    seedHistory({ ...history, sessions, tags })
+    return
+  }
+  /*
    * The loop closed (C1.4): the season of practice, with the latest serve's
    * drill marked done just before it was filmed, opened on that serve's report.
    */

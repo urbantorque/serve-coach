@@ -4,14 +4,14 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2917 lines in 178 files.
+2931 lines in 178 files.
 
 | Where | Files | Lines |
 |---|---|---|
 | The report | 7 | 198 |
 | Today | 1 | 38 |
-| Progress | 1 | 63 |
-| The court screen | 1 | 29 |
+| Progress | 1 | 76 |
+| The court screen | 1 | 30 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 126 |
@@ -320,8 +320,21 @@ each. `{…}` is a value filled in when the line is shown.
 - Faults, serve by serve
 - with a speed to compare.
 - Serve speed
-- Your typical first serve speed each session, in
+- serves
+- Your typical first
+- serve speed each session
+- , in
 - , with each bar showing its likely range. Not checked against a radar.
+- By serve type
+- Each serve type’s typical score, how often it went in from your taps, and its typical speed
+- Type
+- Typical score
+- In, from your taps
+- Speed
+- Not yet
+- {…} of {…}
+- Not read
+- I score each type its own way, so set a kick’s score against your other kicks.
 - What I’ve noticed
 - Faults you fixed recently
 - Injury warnings that keep coming back
@@ -375,6 +388,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Drill:
 - That step, then and now
 - serves in that clip. This is number
+- Judged as
 - Which serve was it?
 - Where did it land?
 - Count how many of your next 10 go in
@@ -1149,7 +1163,7 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/components/SpeedTrips.tsx
 
-- Typical first serve speed each time you played, {…} times, from about {…} to about {…} {…}. Each bar is the likely range.
+- Typical first {…}serve speed each time you played, {…} times, from about {…} to about {…} {…}. Each bar is the likely range.
 
 ### src/components/SpeedUnitPicker.tsx
 

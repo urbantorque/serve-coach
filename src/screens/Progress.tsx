@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, Suspense, lazy, useMemo, useState, type ReactNode } from 'react'
 import '../styles/blocks.css'
 import '../styles/depth.css'
 import '../styles/report.css'
@@ -44,9 +44,10 @@ import type { Cadence } from '../lib/storage/prefs'
 import { partLabel, servePath, type PartState } from '../lib/servePath'
 import SixMomentsFold from '../components/SixMomentsFold'
 import { bodyBestLine, bodyBests } from '../lib/bests'
-import { fastestServe, speedByServeNumber, speedByTrip, speedSinceStart, speedTrend } from '../lib/speedTrend'
+import { fastestServe, speedByServeNumber, speedByTrip, speedByType } from '../lib/speedTrend'
+import { typeSplit, typeTitle } from '../lib/typeSplit'
 import SpeedTrips from '../components/SpeedTrips'
-import { UNIT_LABEL, defaultSpeedUnit, fastestLine, serveNumberSpeedLine, sinceStartLine, speedFigures, speedTrendLine } from '../lib/speedCopy'
+import { UNIT_LABEL, aboutSpeedShort, defaultSpeedUnit, fastestLine, serveNumberSpeedLine, sinceStartLine, speedFigures, speedTrendLine } from '../lib/speedCopy'
 import { readPrefs } from '../lib/storage/prefs'
 import { bestSetLines, type SetResult } from '../lib/sets'
 import { serveProfile } from '../lib/serveProfile'
@@ -196,14 +197,14 @@ function ProgressBody({
   const inRates = useMemo(() => inRateByType(sessions, tags), [sessions, tags])
   const slowSecond = useMemo(() => secondServeSlower(sessions, tags), [sessions, tags])
   const fastest = useMemo(() => fastestServe(sessions), [sessions])
-  const sinceStart = useMemo(() => speedSinceStart(sessions, tags), [sessions, tags])
-  // The last-time line only when it compares another pair than the since-start one (S4.1).
-  const quicker = useMemo(() => {
-    const t = speedTrend(sessions, tags)
-    return t && !(sinceStart && t.then.at === sinceStart.then.at) ? t : undefined
-  }, [sessions, tags, sinceStart])
+  // Each serve type's speeds on its own (S4.1, S4.2): its bars, and what moved since the start or last time.
+  const speedTypes = useMemo(() => speedByType(sessions, tags), [sessions, tags])
+  const charted = speedTypes.filter((t) => t.trips.length >= 2)
+  // Each serve type side by side, when there are two or more (S4.2).
+  const types = useMemo(() => typeSplit(sessions, tags, ledger), [sessions, tags, ledger])
   const numberSpeeds = useMemo(() => speedByServeNumber(sessions, tags), [sessions, tags])
-  const tripSpeeds = useMemo(() => speedByTrip(sessions, tags), [sessions, tags])
+  // Only counted, for the locked block: sessions with a speed, any type.
+  const readTrips = useMemo(() => speedByTrip(sessions, tags).length, [sessions, tags])
   const unit = readPrefs().speedUnit ?? defaultSpeedUnit()
   const load = useMemo(() => serveLoad(sessions, Date.now(), practiceSessions), [sessions, practiceSessions])
   const faults = useMemo(() => faultTrends(sessions, ladder, form?.serveType), [sessions, ladder, form])
@@ -243,8 +244,11 @@ function ProgressBody({
     if (!thenNow) return undefined
     const { then } = thenNow
     const first = sessions.every((s) => typeOf(s) !== typeOf(then) || s.createdAt >= then.createdAt)
-    return { first, gone: fixedCards.map((c) => c.name), speed: sinceStart ? sinceStartLine(sinceStart, unit) : quicker ? speedTrendLine(quicker, unit) : undefined }
-  }, [thenNow, sessions, fixedCards, sinceStart, quicker, unit])
+    // The speed of the type the two bodies are (S4.2).
+    const own = speedTypes.find((t) => t.type === typeOf(then))
+    const speed = own?.since ? sinceStartLine(own.since, unit) : own?.last ? speedTrendLine(own.last, unit) : undefined
+    return { first, gone: fixedCards.map((c) => c.name), speed }
+  }, [thenNow, sessions, fixedCards, speedTypes, unit])
 
   const [changed, setChanged] = useState(0)
   const { pendingDelete, commitDelete, remove, undoDelete } = usePendingDelete({
@@ -415,31 +419,72 @@ function ProgressBody({
         </section>
       )}
 
-      {(fastest || sinceStart || quicker || numberSpeeds) && !allow('speedTrend') && (
+      {(fastest || numberSpeeds) && !allow('speedTrend') && (
         <Locked feature="speedTrend">
           {fastest && <p>{fastestLine(fastest, unit)}</p>}
-          {tripSpeeds.length > 0 && (
+          {readTrips > 0 && (
             <p>
-              <strong className="tnum">{tripSpeeds.length}</strong> {tripSpeeds.length === 1 ? 'session' : 'sessions'} with a speed to compare.
+              <strong className="tnum">{readTrips}</strong> {readTrips === 1 ? 'session' : 'sessions'} with a speed to compare.
             </p>
           )}
         </Locked>
       )}
-      {(fastest || sinceStart || quicker || numberSpeeds) && allow('speedTrend') && (
+      {(fastest || numberSpeeds) && allow('speedTrend') && (
         <section className="block" id="progress-speed">
           <h2 className="block-title">Serve speed</h2>
-          {tripSpeeds.length >= 2 && (
-            <>
-              <SpeedTrips trips={tripSpeeds} unit={unit} />
-              <p className="progress-foot">
-                Your typical first serve speed each session, in {UNIT_LABEL[unit]}, with each bar showing its likely range. Not checked against a radar.
-              </p>
-            </>
+          {speedTypes.map((t) => (
+            <Fragment key={t.type}>
+              {/* A chart for each type with two sessions (S4.2), named when there is more than one. */}
+              {charted.length > 1 && t.trips.length >= 2 && <h3 className="t-subhead">{typeTitle(t.type)} serves</h3>}
+              {t.trips.length >= 2 && <SpeedTrips trips={t.trips} unit={unit} type={speedTypes.length > 1 ? SERVE_TYPE_SPECS[t.type].word : undefined} />}
+              {t.since && <p className="progress-foot">{sinceStartLine(t.since, unit)}</p>}
+              {t.last && <p className="progress-foot">{speedTrendLine(t.last, unit)}</p>}
+            </Fragment>
+          ))}
+          {charted.length > 0 && (
+            <p className="progress-foot">
+              Your typical first {speedTypes.length > 1 && charted.length === 1 ? `${SERVE_TYPE_SPECS[charted[0].type].word} ` : ''}serve speed each
+              session{charted.length > 1 ? ', by type' : ''}, in {UNIT_LABEL[unit]}, with each bar showing its likely range. Not checked against a radar.
+            </p>
           )}
           {fastest && <p className="progress-foot">{fastestLine(fastest, unit)}</p>}
-          {sinceStart && <p className="progress-foot">{sinceStartLine(sinceStart, unit)}</p>}
-          {quicker && <p className="progress-foot">{speedTrendLine(quicker, unit)}</p>}
           {numberSpeeds && <p className="progress-foot">{serveNumberSpeedLine(numberSpeeds, unit)}</p>}
+        </section>
+      )}
+
+      {types.length > 1 && (
+        <section className="block" aria-labelledby="types-title">
+          <h2 className="block-title" id="types-title">
+            By serve type
+          </h2>
+          <table className="dtable">
+            <caption className="sr-only">Each serve type’s typical score, how often it went in from your taps, and its typical speed</caption>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Typical score</th>
+                <th scope="col">In, from your taps</th>
+                <th scope="col">Speed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {types.map((r) => (
+                <tr key={r.type}>
+                  <th scope="row">
+                    {typeTitle(r.type)}
+                    <span className="chart-hint">
+                      {' '}
+                      · {r.serves} {r.serves === 1 ? 'serve' : 'serves'}
+                    </span>
+                  </th>
+                  <td className="tnum">{r.score ?? 'Not yet'}</td>
+                  <td className="tnum">{r.inRate ? `${r.inRate.inServes} of ${r.inRate.outcomes}` : 'Not yet'}</td>
+                  <td className="tnum">{r.speed ? aboutSpeedShort(r.speed, unit) : 'Not read'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="progress-foot">I score each type its own way, so set a kick’s score against your other kicks.</p>
         </section>
       )}
 
@@ -498,7 +543,7 @@ function ProgressBody({
           More detail
           <Icon name="chevron" size={16} />
         </summary>
-        {(numbers.length > 0 || inRates.length > 0 || slowSecond || misses.length > 0) && (
+        {(numbers.length > 0 || (types.length < 2 && inRates.length > 0) || slowSecond || misses.length > 0) && (
           <div className="progress-part">
             <h3 className="t-subhead">First and second serves</h3>
             <InRateBars
@@ -512,7 +557,7 @@ function ProgressBody({
                 {n.outcomes >= MIN_OUTCOMES_FOR_RATE ? `, in on ${n.inServes} of the ${n.outcomes} you said where they landed.` : '.'}
               </p>
             ))}
-            {inRates.map((r) => (
+            {types.length < 2 && inRates.map((r) => (
               <p key={r.serveType} className="progress-foot">
                 {SERVE_TYPE_SPECS[r.serveType].word.charAt(0).toUpperCase() + SERVE_TYPE_SPECS[r.serveType].word.slice(1)} serves: in on {r.inServes} of the {r.outcomes} you marked.
               </p>

@@ -41,7 +41,7 @@ import { SCORING_VERSION, type Analysis, type FailedCapture } from './lib/analys
 import { parsePath, pathFor, titleFor, type InfoPageId } from './lib/routes'
 import { getPracticeSession, getSession, logPractice, safely, saveSession, tagsById, unlogPractice, type Session } from './lib/storage/db'
 import { storageNudge } from './lib/storage/nudge'
-import { readPrefs, writePrefs, type Prefs } from './lib/storage/prefs'
+import { readPrefs, writePrefs, type Prefs, type ServeType } from './lib/storage/prefs'
 import { clipIdOf } from './lib/storage/sessionKey'
 import type { PracticeSession, SessionStage } from './lib/session/session'
 import type { KeptOther } from './screens/Report'
@@ -655,6 +655,23 @@ export default function App() {
   // The report on screen, live or reopened, and the live one when there is one
   // — see the single `<Report>` below (W5.3).
   const liveReport = view.kind === 'report' ? view : undefined
+  /*
+   * A serve's type in one tap, on the report or the court screen (S4.2), and
+   * remembered: a player working on their kick will film several in a row. It
+   * moves target bands and nothing measured, so it is arithmetic on frames in
+   * memory, not another pass over the video.
+   */
+  const retype = async (shown: { kind: 'report' | 'glance'; analysis: Analysis; videoUrl?: string }, serveType: ServeType) => {
+    setPrefs(writePrefs({ serveType }))
+    const rescored = (await loadAnalysis()).rescore(shown.analysis, serveType)
+    if (!rescored) {
+      if (shown.kind === 'report' && lastFileRef.current) void run(lastFileRef.current, shown.analysis.handedness, shown.analysis.serves.index, serveType)
+      return
+    }
+    remember({ sessionKey: rescored.id, handedness: rescored.handedness }, rescored)
+    setView(shown.kind === 'report' ? { kind: 'report', analysis: rescored, videoUrl: shown.videoUrl ?? '' } : { kind: 'glance', analysis: rescored, videoUrl: shown.videoUrl })
+    void trySave(rescored)
+  }
   const shownReport = liveReport?.analysis ?? (view.kind === 'saved' && !view.example ? view.session : undefined)
   const shownSelf = useMemo(() => (shownReport ? selfRead(shownReport, sessions, serveTags) : undefined), [shownReport, sessions, serveTags])
   const shownMoment = useMemo(
@@ -835,6 +852,8 @@ export default function App() {
               onLadderStep={moveLadder}
               speak={prefs.speakGlance}
               onToggleSpeak={(on) => setPrefs(writePrefs({ speakGlance: on }))}
+              // A fresh read only: a reopened report has no frames to re-score.
+              onPickServeType={'frames' in view.analysis && view.analysis.frames?.length ? (t) => void retype({ ...view, analysis: view.analysis as Analysis }, t) : undefined}
               onBack={goHome}
               // Home owns the viewfinder sheet, so going back and reopening it is
               // the honest route — and it releases this clip's object URL on the
@@ -973,32 +992,7 @@ export default function App() {
                   ? (i) => void run(lastFileRef.current!, liveReport.analysis.handedness, i)
                   : undefined
               }
-              onPickServeType={
-                liveReport
-                  ? async (serveType) => {
-                      // Remembered, because a player working on their kick serve is
-                      // going to film several of them in a row.
-                      setPrefs(writePrefs({ serveType }))
-                      // The serve type moves target bands and nothing measured, so
-                      // this is arithmetic on frames already in memory rather than
-                      // another pass over the video. Instant, where re-running would
-                      // be half a minute to arrive at the same numbers.
-                      const rescored = (await loadAnalysis()).rescore(liveReport.analysis, serveType)
-                      if (rescored) {
-                        remember({ sessionKey: rescored.id, handedness: rescored.handedness }, rescored)
-                        setView({ kind: 'report', analysis: rescored, videoUrl: liveReport.videoUrl })
-                        void trySave(rescored)
-                      } else if (lastFileRef.current) {
-                        void run(
-                          lastFileRef.current,
-                          liveReport.analysis.handedness,
-                          liveReport.analysis.serves.index,
-                          serveType,
-                        )
-                      }
-                    }
-                  : undefined
-              }
+              onPickServeType={liveReport ? (t) => void retype(liveReport, t) : undefined}
               statedTier={liveReport ? prefs.tier : undefined}
               onPickTier={
                 liveReport

@@ -9,12 +9,15 @@
  * serves' ranges: held no tighter than one serve is, so a trip of lucky-steady
  * readings cannot claim a change one serve could not.
  *
- * Every serve type, unlike the scores: a speed is not judged on a type's band.
- * Second serves stay out of the trend, which compares like with like; they are
- * set against first serves on their own.
+ * One serve type at a time (Summit S4.2), as the scores are: a speed is not
+ * judged on a type's band, but a kick is meant to be slower than a flat serve,
+ * so a session of kicks set against one of flats would call the change of serve
+ * a slump. Second serves stay out of the trend, which compares like with like;
+ * they are set against first serves on their own.
  */
-import { tripsOf } from './progress'
+import { tripsOf, typeOf } from './progress'
 import type { ServeTag, Session } from './storage/db'
+import type { ServeType } from './storage/prefs'
 import type { ServeSpeed } from './vision/serveSpeed'
 
 /** Readings a trip or a side needs before it is said: one serve can be any serve. */
@@ -64,11 +67,12 @@ export function apart(now: Pick<SpeedSummary, 'low' | 'high'>, then: Pick<SpeedS
  * Each trip's typical first serve, oldest first (C5): the bars on Progress's
  * speed chart, and the two newest of them are what `speedTrend` compares.
  * Trips with too few readings are left out rather than drawn from one serve,
- * and second serves stay out, as they do from the trend.
+ * and second serves stay out, as they do from the trend. Given a type, only
+ * that type's serves (S4.2).
  */
-export function speedByTrip(sessions: Session[], tags: readonly ServeTag[]): SpeedSummary[] {
+export function speedByTrip(sessions: Session[], tags: readonly ServeTag[], type?: ServeType): SpeedSummary[] {
   const second = new Set(tags.filter((t) => t.serveNumber === 2).map((t) => t.id))
-  return tripsOf(sessions.filter((s) => !second.has(s.id)))
+  return tripsOf(sessions.filter((s) => !second.has(s.id) && (type === undefined || typeOf(s) === type)))
     .map(summarise)
     .filter((t): t is SpeedSummary => t !== undefined)
 }
@@ -82,30 +86,73 @@ export interface SpeedTrend {
 /**
  * The newest trip with readings against the one before it with readings, said
  * only when their ranges do not overlap. One trip, or two that overlap, say
- * nothing.
+ * nothing. Within one serve type: the most read, unless given (S4.2).
  */
-export function speedTrend(sessions: Session[], tags: readonly ServeTag[]): SpeedTrend | undefined {
-  const trips = speedByTrip(sessions, tags)
+export function speedTrend(sessions: Session[], tags: readonly ServeTag[], type = speedType(sessions, tags)): SpeedTrend | undefined {
+  return between(speedByTrip(sessions, tags, type), -2)
+}
+
+/** The newest trip against the one at `then` (counted from the end when negative), when apart. */
+function between(trips: readonly SpeedSummary[], then: number): SpeedTrend | undefined {
   if (trips.length < 2) return undefined
   const now = trips[trips.length - 1]
-  const then = trips[trips.length - 2]
-  const direction = apart(now, then)
-  return direction && { direction, now, then }
+  const was = trips.at(then)!
+  const direction = apart(now, was)
+  return direction && { direction, now, then: was }
 }
 
 /**
  * The latest trip with readings against the first (Summit S4.1), by the same
  * rule: said only when the two ranges are apart. A climb too gentle for any
  * two neighbouring trips to clear each other still shows here once the ends
- * do; a flat run, however long, stays silent.
+ * do; a flat run, however long, stays silent. Within one serve type, as
+ * `speedTrend` is.
  */
-export function speedSinceStart(sessions: Session[], tags: readonly ServeTag[]): SpeedTrend | undefined {
-  const trips = speedByTrip(sessions, tags)
-  if (trips.length < 2) return undefined
-  const now = trips[trips.length - 1]
-  const then = trips[0]
-  const direction = apart(now, then)
-  return direction && { direction, now, then }
+export function speedSinceStart(sessions: Session[], tags: readonly ServeTag[], type = speedType(sessions, tags)): SpeedTrend | undefined {
+  return between(speedByTrip(sessions, tags, type), 0)
+}
+
+/**
+ * The serve type a single speed comparison follows (S4.2): the one with the
+ * most first-serve readings, the newest serve's type on a tie. None without a reading.
+ */
+export function speedType(sessions: readonly Session[], tags: readonly ServeTag[]): ServeType | undefined {
+  const second = new Set(tags.filter((t) => t.serveNumber === 2).map((t) => t.id))
+  const count = new Map<ServeType, number>()
+  let newest: Session | undefined
+  for (const s of sessions) {
+    if (second.has(s.id) || !readingOf(s)) continue
+    count.set(typeOf(s), (count.get(typeOf(s)) ?? 0) + 1)
+    if (!newest || s.createdAt > newest.createdAt) newest = s
+  }
+  if (!newest) return undefined
+  let best = typeOf(newest)
+  for (const [type, n] of count) if (n > count.get(best)!) best = type
+  return best
+}
+
+/** One serve type's speeds (S4.2): its bars, and what moved, each said once. */
+export interface TypeSpeeds {
+  type: ServeType
+  trips: SpeedSummary[]
+  /** The latest trip against the first, when apart. */
+  since?: SpeedTrend
+  /** The latest against the one before, when apart and not the pair `since` already is. */
+  last?: SpeedTrend
+}
+
+/** Each serve type with a trip of first-serve readings, the most read first (S4.2). */
+export function speedByType(sessions: Session[], tags: readonly ServeTag[]): TypeSpeeds[] {
+  const out: TypeSpeeds[] = []
+  for (const type of ['flat', 'kick', 'slice'] as const) {
+    const trips = speedByTrip(sessions, tags, type)
+    if (!trips.length) continue
+    const since = between(trips, 0)
+    const last = trips.length > 2 ? between(trips, -2) : undefined
+    out.push({ type, trips, ...(since ? { since } : {}), ...(last ? { last } : {}) })
+  }
+  const read = (t: TypeSpeeds) => t.trips.reduce((n, trip) => n + trip.serves, 0)
+  return out.sort((a, b) => read(b) - read(a))
 }
 
 export interface ServeNumberSpeeds {
