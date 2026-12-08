@@ -78,8 +78,27 @@
  * hedged and left out. And seeds are six serves, so it proves consistency, not
  * accuracy.
  *
- * A reading missing here has no measured noise, and none is subtracted from it:
- * the ball readings, which the mocap bench has no ball for.
+ * THE BALL'S THREE ROWS (Summit S3.4) are measured another way, since the lab
+ * serves have no ball. On the pipeline bench (`pipelineBall.ts`) each of the 42
+ * drawn serves is filmed with a ball painted on a known arc, from the tossing
+ * hand at release to the racket head at contact, and read by the app's own ball
+ * pass from the guide's spot at 30 fps; the truth is the same engine on the
+ * ball's exact places. Read twice, the second take half a frame later in the
+ * motion (`docs/summit/bench/ball.json`, `ball-later.json`). Each figure is the
+ * larger of the error's spread over the serves both read (34 and 35) and the
+ * spread between the two takes (31, 31 and 26 serves), 2026-12-08:
+ *   - toss peak height: 0.0103 and 0.0118 against the truth, 0.0094 take to take;
+ *   - the fall to contact: 0.088 and 0.090 m, 0.086 m;
+ *   - the ball's contact height: 0.045 and 0.042, 0.044.
+ * At 1.96 spreads each is under half its target's half-width (0.07, 0.35 and
+ * 0.48). A painted ball is sharper than a real one and flies over a plain court,
+ * so these are a floor, as the rest are. Not in them: the app reads the toss's
+ * peak 0.085 of a body height above the truth on both runs and the ball at
+ * contact 0.05 to 0.07 above, as it reads the release 0.044 above. A bias the
+ * same on every serve moves a grade, not a comparison, and is not chased here.
+ *
+ * A reading missing here has no measured noise, and none is subtracted from it.
+ * Since S3.4 every graded reading has one (`bandNoise.test.ts`).
  */
 export const CARD_NOISE_SD: Record<string, number> = {
   releaseHeight: 0.021,
@@ -96,6 +115,10 @@ export const CARD_NOISE_SD: Record<string, number> = {
   armExtension: 24.4,
   contactAhead: 4.43,
   loadRatio: 2.34,
+  // The ball's, on the pipeline bench (S3.4).
+  tossPeakHeight: 0.012,
+  contactBelowPeak: 0.09,
+  ballContactHeight: 0.045,
 }
 
 /**

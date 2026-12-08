@@ -344,6 +344,7 @@ function Accuracy({ onPage }: { onPage: Go }) {
         <p>I checked six serves recorded in a motion capture lab, 240 times each, adding typical phone camera errors every time.</p>
         <p>Each copy goes through the same steps as your video. That shows how much a measurement varies on one serve.</p>
         <p>Besides the lab serves, I use a test serve I built to show each fault on purpose.</p>
+        <p>For the ball, I drew the lab serves as videos with a ball on a known path, and read each one twice.</p>
         <p>This doesn’t prove my measurements match the lab. One camera can’t be that accurate, and I don’t claim it is.</p>
         <p>A real camera can be less accurate than my test, so every figure here is the smallest error to expect.</p>
         <p>I also checked two small public videos again, made darker, further away, smaller and a frame later.</p>

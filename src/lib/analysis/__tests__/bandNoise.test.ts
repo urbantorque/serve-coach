@@ -21,6 +21,16 @@ import { CARD_NOISE_SD } from '../cardNoise'
 import { BAND_NOISE_SD, noiseOutgrowsBand } from '../confidence'
 import type { Skeleton } from '../phases'
 import { assert, check, heading, note, report } from './harness'
+import { BALL_ROWS, summarise, takeToTake, type ServeRow } from '../../../dev/bench/pipelineScore'
+// @ts-expect-error - node's fs, and this project carries no @types/node
+import fsUntyped from 'fs'
+// @ts-expect-error - node's path, same
+import pathUntyped from 'path'
+
+const fs = fsUntyped as { readFileSync: (p: string, e: 'utf8') => string }
+const path = pathUntyped as { join: (...p: string[]) => string }
+declare const process: { cwd(): string }
+const at = (p: string) => path.join(process.cwd(), p)
 
 /** Two-sided 95%: the half-width a centred serve needs to stay inside. */
 const Z95 = 1.96
@@ -77,10 +87,27 @@ check('a serve at the middle of every graded band reads inside it on 95% of take
   for (const id of Object.keys(BAND_NOISE_SD)) assert(short.includes(id), `${id} now clears the rule: stop hedging it`)
 })
 
-check('only the ball readings go unjudged, because the bench has no ball', () => {
+check('every graded reading has a measured noise, the ball’s three since S3.4', () => {
   const unmeasured = graded.filter((id) => CARD_NOISE_SD[id] === undefined)
-  const ball = new Set(['tossPeakHeight', 'ballContactHeight', 'contactBelowPeak'])
-  for (const id of unmeasured) assert(ball.has(id), `${id} is graded with no measured noise`)
+  assert(unmeasured.length === 0, `graded with no measured noise: ${unmeasured.join(', ')}`)
+})
+
+check('the ball’s noise is what the painted ball’s two runs measured, and no less', () => {
+  // The two saved runs of the pipeline bench (S3.4): each row's figure is the
+  // larger of its error's spread on either run and its take-to-take spread.
+  const run = (name: string) => JSON.parse(fs.readFileSync(at(`docs/summit/bench/${name}.json`), 'utf8')) as { rows: ServeRow[] }
+  const [a, b] = [run('ball'), run('ball-later')]
+  const spreads = [summarise(a.rows).ball!, summarise(b.rows).ball!]
+  const takes = takeToTake(a.rows, b.rows)
+  for (const id of BALL_ROWS) {
+    const errors = spreads.map((s) => s.rows.find((r) => r.id === id)!.sd)
+    const take = takes.find((t) => t.id === id)!.app
+    const wanted = Math.max(...errors, take)
+    note(`${id}: error ${errors.map((e) => e.toPrecision(3)).join(' and ')}, take to take ${take.toPrecision(3)}; the table ${CARD_NOISE_SD[id]}`)
+    assert(CARD_NOISE_SD[id] >= wanted * 0.99, `${id}'s noise is under what the bench measured, ${wanted.toPrecision(3)}`)
+    assert(CARD_NOISE_SD[id] <= wanted * 1.15, `${id}'s noise is well over what the bench measured, ${wanted.toPrecision(3)}`)
+  }
+  for (const s of spreads) assert(s.bothFound === s.measured && s.measured >= 30, `the ball was followed on ${s.bothFound} of ${s.measured}`)
 })
 
 check('every row the noise table names is still graded', () => {

@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2908 lines in 178 files.
+2909 lines in 178 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -14,7 +14,7 @@ each. `{…}` is a value filled in when the line is shown.
 | The court screen | 1 | 29 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
-| Information pages | 1 | 125 |
+| Information pages | 1 | 126 |
 | Shared components and sheets | 68 | 552 |
 | Coaching and grading tables | 27 | 1117 |
 | Other words from src/lib | 70 | 716 |
@@ -524,6 +524,7 @@ each. `{…}` is a value filled in when the line is shown.
 - I checked six serves recorded in a motion capture lab, 240 times each, adding typical phone camera errors every time.
 - Each copy goes through the same steps as your video. That shows how much a measurement varies on one serve.
 - Besides the lab serves, I use a test serve I built to show each fault on purpose.
+- For the ball, I drew the lab serves as videos with a ball on a known path, and read each one twice.
 - This doesn’t prove my measurements match the lab. One camera can’t be that accurate, and I don’t claim it is.
 - A real camera can be less accurate than my test, so every figure here is the smallest error to expect.
 - I also checked two small public videos again, made darker, further away, smaller and a frame later.

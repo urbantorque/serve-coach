@@ -7,6 +7,7 @@
  * total the batches it ran in separate pages.
  */
 import { CARD_NOISE_SD } from '../../lib/analysis/cardNoise'
+import { METRIC_SPECS } from '../../lib/analysis/coachingCore'
 
 /** What one read of a serve came to: the card's readings and the verdict around them. */
 export interface PipelineReading {
@@ -85,6 +86,8 @@ export interface ServeRow {
   truth?: PipelineReading
   /** Pipeline minus truth, per card reading both reads gave. */
   errors?: Record<string, number>
+  /** The same for the ball's rows, where a ball was painted (S3.4); empty where either read lost it. */
+  ballErrors?: Record<string, number>
   /**
    * The bench's copy of the engine's steps on MediaPipe's own frames: it must
    * come to the pipeline's outcome, or the truth read is not the app's engine.
@@ -104,6 +107,92 @@ export function compareReadings(pipeline: PipelineReading, truth: PipelineReadin
     if (Number.isFinite(p) && Number.isFinite(t)) out[id] = p - t
   }
   return out
+}
+
+/** The rows read off the ball, whose stated noise S3.4 measured here (`CARD_NOISE_SD`). */
+export const BALL_ROWS = ['tossPeakHeight', 'contactBelowPeak', 'ballContactHeight'] as const
+
+/** Pipeline minus truth for each ball row both reads gave. */
+export function compareBall(pipeline: PipelineReading, truth: PipelineReading): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const id of BALL_ROWS) {
+    const p = pipeline.metrics[id]
+    const t = truth.metrics[id]
+    if (Number.isFinite(p) && Number.isFinite(t)) out[id] = p - t
+  }
+  return out
+}
+
+/** Half a row's target, for the band rule: 1.96 of its noise inside it. */
+const halfBand = (id: string): number => {
+  const ideal = METRIC_SPECS[id]?.ideal
+  return ideal ? (ideal[1] - ideal[0]) / 2 : NaN
+}
+
+/** A spread set against its row's target: what the band rule asks of it, 1 or under passes. */
+export const bandRule = (id: string, sd: number): number => round((1.96 * sd) / halfBand(id), 2)
+
+/** The painted ball over a run (S3.4): who found it, and each ball row's error. */
+export interface BallSummary {
+  /** Serves both reads measured. */
+  measured: number
+  /** Of those, how many the truth's tracker followed, the app's, and both. */
+  truthFound: number
+  pipelineFound: number
+  bothFound: number
+  /** Contact read off the ball rather than the hand, by each read. */
+  truthContactFromBall: number
+  rows: { id: string; n: number; bias: number; rms: number; sd: number; rule: number }[]
+}
+
+function ballSummary(rows: ServeRow[]): BallSummary {
+  const both = rows.filter((r) => r.outcome === 'measured' && r.pipeline && r.truth && r.ballErrors)
+  const found = (x?: PipelineReading) => Number.isFinite(x?.metrics.tossPeakHeight)
+  return {
+    measured: both.length,
+    truthFound: both.filter((r) => found(r.truth)).length,
+    pipelineFound: both.filter((r) => found(r.pipeline)).length,
+    bothFound: both.filter((r) => found(r.truth) && found(r.pipeline)).length,
+    truthContactFromBall: both.filter((r) => Number.isFinite(r.truth?.metrics.ballContactHeight)).length,
+    rows: BALL_ROWS.map((id) => {
+      const e = both.map((r) => r.ballErrors![id]).filter((v): v is number => Number.isFinite(v))
+      const bias = mean(e)
+      const sd = Math.sqrt(mean(e.map((v) => (v - bias) ** 2)) * (e.length / Math.max(1, e.length - 1)))
+      return { id, n: e.length, bias: round(bias), rms: round(rmsOf(e)), sd: round(sd), rule: e.length > 1 ? bandRule(id, sd) : NaN }
+    }),
+  }
+}
+
+/**
+ * The same serves read twice, the frames at other moments of the motion the
+ * second time (`--lead`): each row's take-to-take spread, the app's and the
+ * truth's, from the differences between the two runs over the serves both
+ * measured. A difference of two takes spreads √2 times one take.
+ */
+export function takeToTake(a: ServeRow[], b: ServeRow[]): { id: string; n: number; app: number; truth: number; stated?: number; rule: number }[] {
+  const pairs = a
+    .filter((r) => r.outcome === 'measured')
+    .map((r) => [r, b.find((s) => s.serve === r.serve && s.outcome === 'measured')] as const)
+    .filter((p): p is readonly [ServeRow, ServeRow] => Boolean(p[1]))
+  const spread = (d: number[]) => Math.sqrt(mean(d.map((v) => v * v)) / 2)
+  const ids = [...new Set([...Object.keys(CARD_NOISE_SD), ...BALL_ROWS])]
+  return ids.map((id) => {
+    const diff = (x: (r: ServeRow) => PipelineReading | undefined) =>
+      pairs.map(([r, s]) => (x(r)?.metrics[id] ?? NaN) - (x(s)?.metrics[id] ?? NaN)).filter(Number.isFinite)
+    const app = diff((r) => r.pipeline)
+    const truth = diff((r) => r.truth)
+    return { id, n: app.length, app: round(spread(app)), truth: round(spread(truth)), stated: CARD_NOISE_SD[id], rule: app.length > 1 ? bandRule(id, spread(app)) : NaN }
+  })
+}
+
+/** `takeToTake` as plain lines. */
+export function formatTakes(t: ReturnType<typeof takeToTake>): string {
+  const f = (v: number | undefined) => (v === undefined || !Number.isFinite(v) ? '-' : Math.abs(v) < 0.1 && v !== 0 ? v.toFixed(4) : v.toFixed(2)).padStart(8)
+  return [
+    'take to take, two runs of the same serves (app, the truth\'s own, the stated noise, the band rule on the app):',
+    '  reading            n      app    truth   stated  rule',
+    ...t.filter((r) => r.n).map((r) => `  ${r.id.padEnd(16)} ${String(r.n).padStart(3)} ${f(r.app)} ${f(r.truth)} ${f(r.stated)} ${Number.isFinite(r.rule) ? r.rule.toFixed(2).padStart(5) : '    -'}`),
+  ].join('\n')
 }
 
 export interface MetricSummary {
@@ -177,6 +266,8 @@ export interface PipelineSummary {
   contactWristFinalOf?: number
   /** Median over serves of each joint angle's median error, degrees. */
   angles: Record<string, number>
+  /** Where a ball was painted (S3.4). */
+  ball?: BallSummary
 }
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length)
@@ -305,6 +396,7 @@ export function summarise(rows: ServeRow[]): PipelineSummary {
     jointsFinal: medianJoints(rows.map((r) => r.jointsFinal)),
     ...(contact.length ? { contactWrist: round(quantile(contact, 0.5)) } : {}),
     ...(contactFinal.length ? { contactWristFinal: round(quantile(contactFinal, 0.5)), contactWristFinalOf: contactFinal.length } : {}),
+    ...(rows.some((r) => r.ballErrors) ? { ball: ballSummary(rows) } : {}),
   }
 }
 
@@ -348,5 +440,16 @@ export function formatSummary(s: PipelineSummary): string {
   if (s.contactWristFinal !== undefined) lines.push(`the same on the app's own frames, over the ${s.contactWristFinalOf} serves it read: ${s.contactWristFinal.toFixed(3)}`)
   const angles = Object.entries(s.angles)
   if (angles.length) lines.push(`MediaPipe's joint angles minus the truth's, degrees, median: ${angles.map(([a, v]) => `${a} ${v >= 0 ? '+' : ''}${v.toFixed(1)}`).join(', ')}`)
+  if (s.ball) {
+    const b = s.ball
+    lines.push(
+      `the painted ball, over ${b.measured} serves both read: followed by the truth on ${b.truthFound}, the app on ${b.pipelineFound}, both ${b.bothFound}; the truth's contact on the ball ${b.truthContactFromBall}`,
+      '  reading            n     bias      rms       sd  rule',
+      ...b.rows.filter((r) => r.n).map((r) => {
+        const f = (v: number) => (Math.abs(v) < 0.1 && v !== 0 ? v.toFixed(4) : v.toFixed(2)).padStart(8)
+        return `  ${r.id.padEnd(16)} ${String(r.n).padStart(3)} ${f(r.bias)} ${f(r.rms)} ${f(r.sd)} ${Number.isFinite(r.rule) ? r.rule.toFixed(2).padStart(5) : '    -'}`
+      }),
+    )
+  }
   return lines.join('\n')
 }

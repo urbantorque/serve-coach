@@ -107,7 +107,7 @@ export function accuracyRows(): AccuracyRow[] {
     })
 }
 
-/** Graded with nothing measured under it: the ball readings, which the bench has no ball for. */
+/** Graded with nothing measured under it. None since the ball's rows were measured (Summit S3.4). */
 export function unmeasuredRows(): { id: string; label: string }[] {
   return gradedIds()
     .filter((id) => CARD_NOISE_SD[id] === undefined && METRICS[id])

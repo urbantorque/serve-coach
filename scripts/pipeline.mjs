@@ -18,6 +18,10 @@
  *   node scripts/pipeline.mjs --place back --dist 6 that far behind (default the guide's 4.5 m)
  *   node scripts/pipeline.mjs --whatif swing        only the reads the app does not make whose name holds that word
  *   node scripts/pipeline.mjs --unfinished          the serves whose capture stops read by the app too
+ *   node scripts/pipeline.mjs --ball                a ball painted on a known arc, read by the app's ball pass (S3.4)
+ *   node scripts/pipeline.mjs --lead 1.0167         the frames half a frame later in the motion: a second take
+ *   node scripts/pipeline.mjs --fps 60              filmed at that rate
+ *   node scripts/pipeline.mjs --summarise --against b.json   and each row's take-to-take spread between the two runs
  *
  * Needs the dev server (BASE, default http://localhost:5180) and
  * `npm run setup:bench` for the Bath serves. Each batch gets a fresh browser:
@@ -44,6 +48,8 @@ const place = flag('--place', 'guide')
 const dist = Number(flag('--dist', 4.5))
 const batchSize = Number(flag('--batch', 6))
 const outName = flag('--out', 'pipeline.json')
+const lead = flag('--lead', '')
+const fps = Number(flag('--fps', 30))
 const named = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'))
 // `--dump`: keep each serve's MediaPipe samples and filmed truth for `pipeline-replay.mjs`.
 const dump = args.includes('--dump')
@@ -64,7 +70,7 @@ const serves = named
 // The arithmetic, bundled out of the TypeScript the page uses, so both total alike.
 const bundle = join(tmpdir(), `serve-coach-pipeline-score-${process.pid}.mjs`)
 await build({ entryPoints: [join(root, 'src', 'dev', 'bench', 'pipelineScore.ts')], bundle: true, platform: 'node', format: 'esm', outfile: bundle, logLevel: 'warning' })
-const { summarise, formatSummary } = await import(pathToFileURL(bundle).href)
+const { summarise, formatSummary, takeToTake, formatTakes } = await import(pathToFileURL(bundle).href)
 rmSync(bundle, { force: true })
 
 const outDir = join(root, 'docs', 'next', 'bench')
@@ -79,6 +85,11 @@ if (args.includes('--summarise')) {
   saved.summary = summarise(saved.rows)
   writeFileSync(outFile, JSON.stringify(saved, null, 1) + '\n')
   console.log(formatSummary(saved.summary))
+  const against = flag('--against', '')
+  if (against) {
+    const other = JSON.parse(readFileSync(/[\\/]/.test(against) ? against : join(outDir, against), 'utf8'))
+    console.log('\n' + formatTakes(takeToTake(saved.rows, other.rows)))
+  }
   process.exit(0)
 }
 
@@ -92,7 +103,7 @@ function save(complete) {
   const summary = summarise(rows)
   writeFileSync(
     outFile,
-    JSON.stringify({ ranAt: startedAt, about: 'docs/next/LEDGER.md, N2.8', look, fps: 30, placement: place === 'back' ? `behind the server: ${dist} m back, lens at 1 m, upright 9:16` : 'the filming guide: 4.5 m to the left, lens at 1 m, upright 9:16', complete, summary, rows }, null, 1) + '\n',
+    JSON.stringify({ ranAt: startedAt, about: 'docs/next/LEDGER.md, N2.8', look, fps, ...(lead ? { lead: Number(lead) } : {}), ball: args.includes('--ball'), placement: place === 'back' ? `behind the server: ${dist} m back, lens at 1 m, upright 9:16` : 'the filming guide: 4.5 m to the left, lens at 1 m, upright 9:16', complete, summary, rows }, null, 1) + '\n',
   )
   return summary
 }
@@ -108,7 +119,7 @@ for (let i = 0; i < serves.length; i += batchSize) {
       if (m.type() === 'log' || m.type() === 'error') console.log(m.text().slice(0, 400))
     })
     page.on('pageerror', (e) => console.log(`pageerror: ${String(e).slice(0, 200)}`))
-    await page.goto(`${base}/pipeline.html?serves=${batch.join(',')}&look=${look}${args.includes('--debug') ? '&debug=1' : ''}${args.includes('--no-crop') ? '&crop=off' : ''}${dump ? '&dump=1' : ''}${args.includes('--fast') ? '&whatif=off' : flag('--whatif', '') ? '&whatif=' + encodeURIComponent(flag('--whatif', '')) : ''}${place === 'back' ? `&place=back&dist=${dist}` : ''}${args.includes('--unfinished') ? '&unfinished=read' : ''}`, { waitUntil: 'load' })
+    await page.goto(`${base}/pipeline.html?serves=${batch.join(',')}&look=${look}${args.includes('--debug') ? '&debug=1' : ''}${args.includes('--no-crop') ? '&crop=off' : ''}${dump ? '&dump=1' : ''}${args.includes('--fast') ? '&whatif=off' : flag('--whatif', '') ? '&whatif=' + encodeURIComponent(flag('--whatif', '')) : ''}${place === 'back' ? `&place=back&dist=${dist}` : ''}${args.includes('--unfinished') ? '&unfinished=read' : ''}${args.includes('--ball') ? '&ball=on' : ''}${lead ? `&lead=${lead}` : ''}${fps !== 30 ? `&fps=${fps}` : ''}`, { waitUntil: 'load' })
     const deadline = Date.now() + batch.length * 8 * 60_000
     for (;;) {
       got = (await page.evaluate(() => window.__pipeline ?? [])) ?? got

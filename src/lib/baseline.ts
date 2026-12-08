@@ -297,9 +297,10 @@ function usualOf(values: number[]): { typical: number; spread: number } {
  * What this player usually does on one serve, or nothing when too little has
  * been seen to say.
  *
- * A row with no measured camera noise (the ball rows, which the mocap bench has
- * no ball for) has no floor, so its spread could be tighter than the camera and
- * nobody would know. It is left out, the rule `bests.ts` keeps.
+ * A row with no measured camera noise has no floor, so its spread could be
+ * tighter than the camera and nobody would know. It is left out, the rule
+ * `bests.ts` keeps. Every graded row has one since the ball's were measured
+ * (Summit S3.4).
  *
  * `history` must be one player's, which `forProfile` sees to at the source.
  */

@@ -292,11 +292,8 @@ function feetAtStart(serve: MocapServe): Vec3 {
  * clip filmed as `FilmingGuide.tsx` asks starts a second before the toss, so a
  * short stand at the first pose is what a phone would have caught.
  */
-export function filmMocap(serve: MocapServe, phone: Partial<VirtualPhone> = {}): Frame[] {
-  const cam = { ...GUIDE_PHONE, ...phone }
-  const rand = seeded(cam.seed)
-  const jitter = () => (cam.noise ? ((rand() + rand()) / 2 - 0.5) * 2 * cam.noise : 0)
-
+/** The phone's lens and axes in the court frame, aimed at the server's feet. */
+function lensOf(serve: MocapServe, cam: VirtualPhone) {
   const target = feetAtStart(serve)
   const b = (cam.bearing * Math.PI) / 180
   // Bearing 0 is towards the net (+x) and 90 the server's left (+y).
@@ -309,6 +306,30 @@ export function filmMocap(serve: MocapServe, phone: Partial<VirtualPhone> = {}):
   const right = unit(cross(forward, up))
   const down = scale(up, -1)
   const focal = 0.5 / Math.tan(((cam.fov / 2) * Math.PI) / 180)
+  return { eye, forward, right, down, focal }
+}
+
+/**
+ * Where a point in the court frame lands in the picture `filmMocap` makes with
+ * this phone: x and y as its image landmarks are, and how many frame heights a
+ * metre spans there, for drawing what the capture did not mark at its true
+ * size (the pipeline bench's ball, Summit S3.4).
+ */
+export function phoneProjection(serve: MocapServe, phone: Partial<VirtualPhone> = {}): (p: Vec3) => { x: number; y: number; perMetre: number } {
+  const cam = { ...GUIDE_PHONE, ...phone }
+  const { eye, forward, right, down, focal } = lensOf(serve, cam)
+  return (p) => {
+    const rel = sub(p, eye)
+    const depth = Math.max(0.05, dot(rel, forward))
+    return { x: cam.aspect / 2 + (focal * dot(rel, right)) / depth, y: 0.5 + (focal * dot(rel, down)) / depth, perMetre: focal / depth }
+  }
+}
+
+export function filmMocap(serve: MocapServe, phone: Partial<VirtualPhone> = {}): Frame[] {
+  const cam = { ...GUIDE_PHONE, ...phone }
+  const rand = seeded(cam.seed)
+  const jitter = () => (cam.noise ? ((rand() + rand()) / 2 - 0.5) * 2 * cam.noise : 0)
+  const { eye, forward, right, down, focal } = lensOf(serve, cam)
 
   const duration = durationOf(serve)
   const total = cam.lead + duration

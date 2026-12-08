@@ -1575,7 +1575,81 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **Budgets:** the entry chunk is 379.24 kB (379.24), 129.16 kB gzip
     (129.16). The split stylesheets are 19.54 kB gzip together, unchanged at
     that rounding, InfoPage's 0.95 with the hedged line.
-- [ ] **S3.4 The ball rows' noise.**
+- [x] **S3.4 The ball rows' noise.** Adopted: the three ball rows are in the
+  noise table, measured on the pipeline bench with a ball painted on a known
+  arc, so they are compared like every other row and the accuracy page says
+  how far they move.
+  - **The bench.** `pipelineBall.ts` paints a ball on each of the 42 drawn
+    serves. It sits in the tossing hand (between the index and pinky) until
+    the capture's own release, flies a parabola under gravity to the racket
+    head at the capture's contact, and leaves the racket at 40 m/s. On the
+    six fixture serves its apex is 3.1 to 3.5 m and it falls 0.50 to 0.95 m
+    to contact, as the published serves do. It is drawn through the same lens
+    as the figure (`phoneProjection`, which `filmMocap` now shares, its
+    output unchanged: `kneeView` still reads worst 3.1).
+  - **Two reads of every serve.** The app reads the clip as shipped, its own
+    ball pass included (`--ball`). The truth is the same engine on the
+    capture's exact body, given the ball's exact centre in each frame through
+    the app's own tracker: the same window, the same line above the
+    shoulders, the same gravity off the player's height and the same floor on
+    the fit's confidence, levelled with the frames. Each serve was read
+    twice, the second time half a frame later in the motion (`--lead
+    1.0167`), so the two runs are two takes of one serve
+    (`docs/summit/bench/ball.json`, `ball-later.json`, and the figures).
+  - **Found.** Both reads followed the ball on every serve both measured (34
+    and 35), and the truth's contact came off the ball on all of them. The
+    app's error against the truth, and its spread between the two takes:
+
+    | Reading | Bias | Spread, run 1 | Spread, run 2 | Take to take | Band rule |
+    |---|---|---|---|---|---|
+    | Toss peak height | +0.087, +0.085 | 0.0103 | 0.0118 | 0.0094 | 0.07 |
+    | Fall to contact (m) | +0.001, +0.019 | 0.088 | 0.090 | 0.086 | 0.35 |
+    | Ball contact height | +0.066, +0.053 | 0.045 | 0.042 | 0.044 | 0.48 |
+
+    The take-to-take spread is near the error's, so the error is mostly the
+    take: where the frames fall on the toss and the hit. The truth's own read
+    of the exact ball moves 0.0029, 0.045 m and 0.025 between the takes for
+    the same reason.
+  - **The change.** `CARD_NOISE_SD` gains each row at the larger of its
+    error's spread and its take-to-take spread: toss peak height 0.012, the
+    fall to contact 0.09 m, the ball's contact height 0.045. All three pass
+    the band rule by more than half, so none is hedged. Every graded row now
+    has a measured noise.
+    - The usual, the bests, the serve links, the baskets and a session's
+      spread now compare the ball rows, and take the camera's part out of
+      them, which before took nothing out.
+    - The accuracy page lists them with the rest (1.2% of your height, 9.0 cm
+      and 4.5%, each keeping its grade 99 times in 100). The "Graded, but not
+      yet tested for accuracy" section is gone, and "How I know" says how the
+      ball was checked.
+  - **What it does not cover.**
+    - A painted ball is sharper than a real one and flies over a plain
+      court, so these figures are a floor, as the rest are.
+    - The app reads the toss's peak 0.085 of a body height above the truth on
+      both runs, the ball at contact 0.05 to 0.07 above, and the release 0.044
+      above. A bias the same on every serve moves a grade, not a comparison,
+      and is not chased here.
+    - One placement, the guide's, at 30 fps.
+  - **Found on the way: the drawn figure moves some body rows further than
+    the table.** Between the two takes, contact ahead moves 10.9 (the table
+    says 4.43, band rule 1.34) and arm extension 12.0 (1.35), on 26 and 31
+    serves; drop depth 0.048 against 0.0174 on the 11 serves that showed it.
+    The table models MediaPipe's error on the capture; a drawn figure read
+    off pixels is a harder read for it. Measured, not acted on here.
+  - **Tests.** `bandNoise.test.ts` re-derives the three figures from the two
+    saved runs and holds the table between them and 15% over; every graded
+    row has a noise. `accuracy.test.ts` shows the ball rows measured and
+    nothing saying they weren't. The usual's "no noise, no usual" check uses a
+    row the table does not name, since no graded row is left without one.
+  - **SCORING_VERSION stays 8.** No single serve's grade moves; what moves is
+    what a basket, a usual or a best calls a change. It lands at the same
+    break as the rest of the wave.
+  - **Looked at:** the accuracy page lists 17 rows with the ball's three
+    among them, and no console errors on the load.
+  - **The gate** passed whole.
+  - **Budgets:** the entry chunk is 379.31 kB (379.24), 129.17 kB gzip
+    (129.16). The split stylesheets are 19.54 kB gzip together, unchanged,
+    InfoPage's 0.95 with its new line. App.tsx is 1198 lines.
 - [ ] **S3.5 Three known faults closed.** S0.3 found two more:
   - the blur gate flips between recordings on a re-encoded copy;
   - the Rola serve is refused for a still wrist (blur 1).

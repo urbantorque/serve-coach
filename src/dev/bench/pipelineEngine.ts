@@ -19,6 +19,7 @@ import { guardPose } from '../../lib/analysis/wristGuard'
 import { kneesAlongTheCourt } from '../../lib/analysis/kneeView'
 import { assessResilience, triage } from '../../lib/analysis/triage'
 import { NotAServeError, type Analysis, type Frame, type Fundamental } from '../../lib/analysis/types'
+import { levelFlight, type BallFlight } from '../../lib/vision/ballTrack'
 import { causalFocus } from '../../lib/analysis/verdict'
 import type { PipelineReading } from './pipelineScore'
 
@@ -67,9 +68,19 @@ export function pipelineReading(a: Analysis): PipelineReading {
  * it), levelling, contact without a ball, the camera, the quality, measure,
  * diagnose and triage, with the same arguments. Kept in step by hand, like
  * `src/dev/mocap/engine.ts`.
+ *
+ * `findBall`, where the bench painted one (S3.4): the ball's flight over the
+ * frames before levelling, as `findBall` reads the pixels, which is then
+ * levelled with them and given to contact, measure and diagnose, as there.
  */
-export function readEngine(input: Frame[], fps: number, aspect: number): { reading?: PipelineReading; refusal?: string } {
+export function readEngine(
+  input: Frame[],
+  fps: number,
+  aspect: number,
+  findBall?: (frames: Frame[], skel: Skeleton) => BallFlight | undefined,
+): { reading?: PipelineReading; refusal?: string } {
   let frames = guardPose(input)
+  const unlevelled = frames
   for (const f of frames) f.visibility = keyVisibility(f)
   const turned = turnedPicture(frames)
   if (turned) return { refusal: turned.message }
@@ -85,10 +96,13 @@ export function readEngine(input: Frame[], fps: number, aspect: number): { readi
   try {
     let skel = detect()
     const tilt = assessSpatial(frames, skel.keys.ready, skel.bodyHeight)
+    let applied: { roll_deg: number; cx: number; cy: number } | undefined
     if (levelled(tilt.roll_deg) !== 0) {
-      frames = levelFrames(frames, tilt.roll_deg, levelPivot(frames))
+      const pivot = levelPivot(frames)
+      frames = levelFrames(frames, tilt.roll_deg, pivot)
       for (const f of frames) f.visibility = keyVisibility(f)
       skel = detect()
+      applied = { roll_deg: levelled(tilt.roll_deg), ...pivot }
     }
     // Along the court, the trophy on the picture's knees (S3.1), as `runAnalysis` does.
     if (kneesAlongTheCourt(frames, skel)) {
@@ -99,12 +113,15 @@ export function readEngine(input: Frame[], fps: number, aspect: number): { readi
         kneesFromPicture = false
       }
     }
-    const fused = detectWithContact(frames, fps, skel.racket !== skel.detectedRacket ? skel.racket : undefined, undefined, skel)
+    let ball = findBall?.(unlevelled, skel)
+    if (ball && applied) ball = levelFlight(ball, applied.roll_deg, { cx: applied.cx, cy: applied.cy }, aspect)
+    const fused = detectWithContact(frames, fps, skel.racket !== skel.detectedRacket ? skel.racket : undefined, ball, skel)
     skel = fused.skel
     const contact = fused.contact
     const resilience = assessResilience(frames, skel)
     const quality = assessQuality(frames, skel, fps, resilience.blur)
     const fundamentals = measure(frames, skel, quality.view === 'side', {
+      ball,
       serveType: 'flat',
       contact,
       confidence: {
@@ -112,12 +129,13 @@ export function readEngine(input: Frame[], fps: number, aspect: number): { readi
         skel,
         swingSamples: quality.swingSamples,
         view: quality.view,
+        ballConfidence: ball?.confidence,
         contactAgreement: contact.agreement,
         depthUnreliable: resilience.spatial.depth_unreliable,
         blur: resilience.blur,
       },
     })
-    const diagnosis = diagnose(frames, skel, { serveType: 'flat', aspect, blur: resilience.blur, contactAgreement: contact.agreement })
+    const diagnosis = diagnose(frames, skel, { ball, serveType: 'flat', aspect, blur: resilience.blur, contactAgreement: contact.agreement })
     const verdict = triage(diagnosis, resilience)
     return {
       reading: readingOf({

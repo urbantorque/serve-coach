@@ -39,10 +39,12 @@ check('the small public clips show only where they moved more, and only from the
   assert(rows.some((r) => r.onSmallClips !== undefined), 'nothing from the real footage reached the page')
 })
 
-check('the ball readings say nothing measured them', () => {
-  const ball = unmeasuredRows().map((r) => r.id)
-  note(ball.join(', '))
-  assert(ball.length > 0 && ball.every((id) => CARD_NOISE_SD[id] === undefined), ball.join(', '))
+check('the ball readings are measured now, and nothing is left saying it wasn’t (S3.4)', () => {
+  assert(unmeasuredRows().length === 0, unmeasuredRows().map((r) => r.id).join(', '))
+  for (const id of ['tossPeakHeight', 'contactBelowPeak', 'ballContactHeight']) {
+    const row = rows.find((r) => r.id === id)
+    assert(row !== undefined && row.wobble === CARD_NOISE_SD[id] && !row.hedged, `${id}: ${JSON.stringify(row)}`)
+  }
 })
 
 check('every wobble reads in a unit a player knows, and every row names what it rests on', () => {

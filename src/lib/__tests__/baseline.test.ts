@@ -138,9 +138,21 @@ check('one wild take moves neither the usual nor the spread by much', () => {
 })
 
 check('a row with no measured camera noise has no baseline', () => {
-  const readings = TWELVE(0.01).map((o) => ({ ...row('kneeBend', 50), tossPeakHeight: 1.6 + o }))
-  const base = playerBaseline(spaced(readings, 3))!
-  assert(!base.rows.some((r) => r.metricId === 'tossPeakHeight'), 'a ball row with no floor was given a spread')
+  // Every graded row has one since the ball's were measured (S3.4). A row added
+  // without one is still left out, and one the table does not name stands for it.
+  const serves = spaced(TWELVE(0.01).map(() => row('kneeBend', 50)), 3).map(
+    (s, i) =>
+      ({
+        ...s,
+        fundamentals: [
+          ...s.fundamentals,
+          { id: 'contact', score: 70, metrics: [{ id: 'newRow', label: 'A new row', value: 1.6 + TWELVE(0.01)[i], unit: '×', decimals: 2, ideal: [1, 2], confidence: 1, score: 70 }] },
+        ],
+      }) as Session,
+  )
+  const base = playerBaseline(serves)!
+  assert(base.rows.some((r) => r.metricId === 'kneeBend'), 'the rows with a floor made no usual')
+  assert(!base.rows.some((r) => r.metricId === 'newRow'), 'a row with no floor was given a spread')
 })
 
 heading('Too little to say')

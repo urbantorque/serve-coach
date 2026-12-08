@@ -14,8 +14,10 @@
  * video encoder on exact timestamps (`webm.ts`) and the file is read by
  * `analyzeServe`, the app's whole path: the framing check, the person crop,
  * MediaPipe, the swap guard, RTMPose's refine, levelling, keyframes, measure,
- * diagnose and triage. The ball, the racket boxes, the speed and the stills are
- * skipped: there is no ball in the picture and the truth has none either.
+ * diagnose and triage. The racket boxes, the speed and the stills are skipped,
+ * and so is the ball unless `?ball=on` paints one (S3.4, `pipelineBall.ts`):
+ * then the app's ball pass reads it, and the truth read gets the same tracker
+ * on the ball's exact places.
  *
  * THE TRUTH READ. The same engine, on the true landmarks of exactly the frames
  * the pipeline sampled, filed under the same times (`readEngine`, which follows
@@ -45,7 +47,9 @@ import { VISIBLE_FLOOR } from '../../lib/analysis/framingIssues'
 import { jointAngle, LM, signedElevationFromHorizontal, type Side } from '../../lib/analysis/geometry'
 import { bridgeDetectionGaps, type PoseSample } from '../../lib/analysis/kalman'
 import { filmMocap, swingCompleted, type MocapServe } from '../../lib/analysis/mocapServe'
+import type { Skeleton } from '../../lib/analysis/phases'
 import { NotAServeError, type Analysis, type Frame, type Landmark } from '../../lib/analysis/types'
+import { trackBall, type BallFlight } from '../../lib/vision/ballTrack'
 import type { Material } from '../../lib/figure/athlete'
 import { paintPose, type Placement } from '../../lib/figure/stage'
 import { statureOf } from '../../lib/figure/shape'
@@ -55,9 +59,10 @@ import { loadRefineEngine, readPose } from '../../lib/pose/refineEngine'
 import { armReach, boxFromFrame, refineFrame, swingBox } from '../../lib/pose/rtmpose'
 import { bathServe } from '../mocap/bath'
 import { readMat } from '../mocap/mat'
+import { ballOnFilm, exactCandidates, paintBall, type BallInFrame } from './pipelineBall'
 import { copyFrame, pipelineReading, readEngine } from './pipelineEngine'
 import type { PipelineDump } from './pipelineReplay'
-import { compareReadings, formatSummary, summarise, type ServeRow, type WhatIf } from './pipelineScore'
+import { compareBall, compareReadings, formatSummary, summarise, type ServeRow, type WhatIf } from './pipelineScore'
 import { muxWebm, type WebmFrame } from './webm'
 
 const params = new URLSearchParams(location.search)
@@ -68,8 +73,14 @@ const FPS = Number(params.get('fps') ?? 30)
 // `?place=back`: filmed from behind the server, where a knee bends across the picture (S3.1), at the
 // guide's 4.5 m unless `?dist=` says otherwise.
 const PHONE = params.get('place') === 'back' ? { bearing: 180, distance: Number(params.get('dist') ?? 4.5) } : {}
-/** Seconds of the first captured pose before the motion: a clip filmed as the guide asks starts a second before the toss. */
-const LEAD = 1.0
+/**
+ * Seconds of the first captured pose before the motion: a clip filmed as the
+ * guide asks starts a second before the toss. `?lead=` moves it, so a second
+ * run puts the frames at other moments of the same serve: a second take.
+ */
+const LEAD = Number(params.get('lead') ?? 1.0)
+/** `?ball=on`: a ball painted on a known arc, and the app's ball pass reading it (S3.4). */
+const BALL = params.get('ball') === 'on'
 /** Seconds of the last pose held after the capture ends, so the clip does not stop on the follow-through. */
 const TAIL = 0.4
 /** The picture: upright, 9:16, as the guide's phone. */
@@ -199,13 +210,15 @@ function placementFor(frames: Frame[]): Placement {
   return { place, scale: H, ox: 0, oy: 0, stature, floor }
 }
 
-function paintFrame(ctx: CanvasRenderingContext2D, look: Look, frame: Frame, at: Placement, hand: Side) {
+function paintFrame(ctx: CanvasRenderingContext2D, look: Look, frame: Frame, at: Placement, hand: Side, ball?: BallInFrame) {
   look.paint(ctx)
   paintPose(ctx, frame, at, { racket: hand, material: look.material, ground: 1, still: false })
+  // Over the figure: in the fingers, in the air, and struck.
+  if (ball) paintBall(ctx, ball, H)
 }
 
 /** The serve as a WebM, each frame on the instant it was drawn for. */
-async function renderClip(frames: Frame[], look: Look, hand: Side): Promise<Blob> {
+async function renderClip(frames: Frame[], look: Look, hand: Side, ball?: (t: number) => BallInFrame): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = W
   canvas.height = H
@@ -223,7 +236,7 @@ async function renderClip(frames: Frame[], look: Look, hand: Side): Promise<Blob
   })
   encoder.configure({ codec: 'vp8', width: W, height: H, bitrate: 6_000_000, framerate: FPS })
   for (let i = 0; i < frames.length; i++) {
-    paintFrame(ctx, look, frames[i], at, hand)
+    paintFrame(ctx, look, frames[i], at, hand, ball?.(frames[i].t))
     const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) })
     encoder.encode(frame, { keyFrame: i % FPS === 0 })
     frame.close()
@@ -464,22 +477,24 @@ const win = window as unknown as { __pipeline: ServeRow[]; __pipelineDone?: bool
 win.__pipeline = rows
 
 /** One picture of the serve as the models saw it: four moments side by side, for the ledger. */
-function still(film: Frame[], look: Look, hand: Side, times: number[]): string {
+function still(film: Frame[], look: Look, hand: Side, times: number[], ball?: (t: number) => BallInFrame): string {
   const canvas = document.createElement('canvas')
   canvas.width = W
   canvas.height = H
   const ctx = canvas.getContext('2d')!
   const at = placementFor(film)
   const sheet = document.createElement('canvas')
-  // The band the body and the racket move through, not the empty court below.
-  const top = 0.16 * H
-  const band = 0.58 * H
+  // The band the body and the racket move through, not the empty court below,
+  // and the sky above it where a ball was painted.
+  const top = (ball ? 0.04 : 0.16) * H
+  const band = (ball ? 0.7 : 0.58) * H
   const cell = 300
   sheet.width = cell * times.length
   sheet.height = Math.round((cell * band) / W)
   const sctx = sheet.getContext('2d')!
   times.forEach((t, i) => {
-    paintFrame(ctx, look, frameAt(film, t), at, hand)
+    const frame = frameAt(film, t)
+    paintFrame(ctx, look, frame, at, hand, ball?.(frame.t))
     sctx.drawImage(canvas, 0, top, W, band, i * cell, 0, cell, sheet.height)
   })
   document.getElementById('still')!.append(sheet)
@@ -512,7 +527,7 @@ async function readClip(url: string, id: string, pastFramingCheck: boolean): Pro
       fileName: `${id}.webm`,
       // The file's rate, as a phone's MP4 tells the app through its container.
       knownFileFps: FPS,
-      skipBall: true,
+      skipBall: !BALL,
       skipSpeed: true,
       skipThumbnails: true,
       skipRacketBoxes: true,
@@ -552,7 +567,8 @@ async function benchServe(n: string, look: Look): Promise<ServeRow> {
     }
   }
   const film = filmed(serve)
-  const blob = await renderClip(film, look, serve.hand)
+  const ball = BALL ? ballOnFilm(serve, PHONE, LEAD) : undefined
+  const blob = await renderClip(film, look, serve.hand, ball)
   const url = URL.createObjectURL(blob)
   try {
     const want = film.length / FPS
@@ -606,7 +622,7 @@ async function benchServe(n: string, look: Look): Promise<ServeRow> {
     const times = samples.length ? samples.map((s) => s.t) : film.map((_, k) => (k + 0.5) / FPS)
     const steps = times.slice(1).map((t, i) => t - times[i]).sort((a, b) => a - b)
     const fps = steps.length ? Math.round(100 / steps[Math.floor(steps.length / 2)]) / 100 : FPS
-    const truth = readEngine(truthFrames(film, times), fps, W / H)
+    const truth = readEngine(truthFrames(film, times), fps, W / H, ball && exactBall(ball))
     row.truth = truth.reading
 
     if (analysis) {
@@ -626,6 +642,7 @@ async function benchServe(n: string, look: Look): Promise<ServeRow> {
       } else {
         row.outcome = 'measured'
         row.errors = compareReadings(row.pipeline, truth.reading)
+        if (ball) row.ballErrors = compareBall(row.pipeline, truth.reading)
       }
     } else if (!truth.reading || truth.reading.outcome !== 'measured') {
       row.detail = `${row.detail ?? ''}; the truth: ${truth.refusal ?? truth.reading?.outcome}`
@@ -709,7 +726,7 @@ async function benchServe(n: string, look: Look): Promise<ServeRow> {
     if (!win.__pipelineStill && truth.reading?.phases) {
       const p = truth.reading.phases
       // The contact and the frame after it, where the models lose the racket arm.
-      win.__pipelineStill = still(film, look, serve.hand, [p.ready, p.trophy, p.drop, p.contact, p.contact + 1 / FPS].filter((t) => Number.isFinite(t)))
+      win.__pipelineStill = still(film, look, serve.hand, [p.ready, p.trophy, p.drop, p.contact, p.contact + 1 / FPS].filter((t) => Number.isFinite(t)), ball)
     }
     return row
   } finally {
@@ -718,9 +735,28 @@ async function benchServe(n: string, look: Look): Promise<ServeRow> {
   }
 }
 
+/**
+ * The truth's ball: `findBall` with a detector that is never wrong. The same
+ * window (the toss two samples early to contact two late), the same line
+ * above the shoulders, the same gravity off the player's height and the same
+ * floor on the fit's confidence, on the ball's exact centre in each frame.
+ */
+const exactBall =
+  (ball: (t: number) => BallInFrame) =>
+  (frames: Frame[], skel: Skeleton): BallFlight | undefined => {
+    const from = Math.max(0, skel.keys.toss - 2)
+    const to = Math.min(frames.length - 1, skel.keys.contact + 2)
+    if (to - from < 4 || !(skel.bodyHeight > 0)) return undefined
+    const window = frames.slice(from, to + 1)
+    const shoulderY = Math.min(...window.map((f) => Math.min(f.image[LM.leftShoulder].y, f.image[LM.rightShoulder].y)))
+    const seen = exactCandidates(ball, window.map((f) => f.t), W / H, Math.min(1, shoulderY + 0.05))
+    const flight = trackBall(seen, { expectedGravity: (9.81 * skel.bodyHeight) / 1.78 })
+    return flight && flight.confidence >= 0.45 ? flight : undefined
+  }
+
 async function run() {
   const look = LOOKS[LOOK] ?? LOOKS.court
-  log(`look ${LOOK}, ${FPS} fps, serves ${SERVES.join(' ')}`)
+  log(`look ${LOOK}, ${FPS} fps, lead ${LEAD} s${BALL ? ', a ball painted' : ''}, serves ${SERVES.join(' ')}`)
   for (const n of SERVES) {
     let row: ServeRow
     try {
@@ -729,7 +765,7 @@ async function run() {
       row = { serve: `bath-${n}`, look: LOOK, gate: 'on', outcome: 'failed', detail: (e as Error).message.slice(0, 160), frames: 0, found: 0, onFigure: 0, wristSeen: 0, refined: 0 }
     }
     rows.push(row)
-    const errs = row.errors ? Object.entries(row.errors).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(', ') : ''
+    const errs = row.errors ? Object.entries({ ...row.errors, ...row.ballErrors }).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(', ') : ''
     log(
       `${row.serve}: framing check ${row.framingCheck ?? "-"}; read ${row.gate === "off" ? "past it" : "as shipped"}: ${row.outcome}${row.detail ? ` (${row.detail})` : ""}; body on ${row.found}/${row.frames} frames, on the figure ${row.onFigure}, a wrist seen ${row.wristSeen}; refined ${row.refined}; ${row.ms} ms` +
         (row.pipeline && row.truth ? `; score ${row.pipeline.overall} vs ${row.truth.overall}, faults ${row.pipeline.flaws.join(' ') || 'none'} vs ${row.truth.flaws.join(' ') || 'none'}` : '') +
