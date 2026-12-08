@@ -31,7 +31,12 @@ const read = (...p: string[]) => fs.readFileSync(path.join(process.cwd(), 'src',
  * every view it sets is a move on the screen graph as much as one in App.
  */
 const RUN = read('components', 'useAnalysisRun.ts')
-const APP = read('App.tsx') + '\n' + RUN
+/**
+ * The report's props, worked out by its host (Summit S5.3): the views it sets
+ * are moves on the graph, and what it reads of the history is read here too.
+ */
+const HOST = read('screens', 'ReportHost.tsx')
+const APP = read('App.tsx') + '\n' + RUN + '\n' + HOST
 /**
  * Where a whole history is read. `App.tsx` and the hooks it hands its history
  * to (L6.11), and the progress screen, which took its selectors with it when it

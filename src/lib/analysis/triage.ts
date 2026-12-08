@@ -22,7 +22,7 @@
  * could not be read.
  */
 import { SLOWEST_BRIDGED_FPS, blurOf, capturedSamples, frozenThroughSwing, stabilise } from './kalman'
-import { assessSpatial, spatialVisibility, type Spatial } from './spatial'
+import { assessSpatial, type Spatial } from './spatial'
 import { clamp, keyVisibility, mean, sided } from './geometry'
 import type { BodyAxis } from './axes'
 import type { Diagnosis } from './diagnose'
@@ -487,5 +487,3 @@ export function injuriesIn(d: Diagnosis): { flag: InjuryFlag; severity: Severity
 }
 
 const round2 = (v: number) => Math.round(v * 100) / 100
-
-export { spatialVisibility }

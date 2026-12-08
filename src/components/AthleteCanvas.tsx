@@ -1,15 +1,14 @@
 import { useEffect, useRef } from 'react'
 import type { Swing } from '../lib/figure/swing'
-import { paintExposure, paintPose, placeSwing, type PlaceOptions, type Placement } from '../lib/figure/stage'
+import { paintPose, placeSwing, type PlaceOptions, type Placement } from '../lib/figure/stage'
 
 interface Props {
   swing: Swing
   /**
-   * What to draw. `pose` holds one frame, `loop` plays the swing, `reveal`
-   * plays it once up to `at` and holds, and `exposure` lays the whole swing
-   * down as one picture.
+   * What to draw. `pose` holds one frame, `loop` plays the swing, and
+   * `reveal` plays it once up to `at` and holds.
    */
-  mode: 'pose' | 'loop' | 'reveal' | 'exposure'
+  mode: 'pose' | 'loop' | 'reveal'
   /** The frame to hold, and where a loop rests for a player who asked for less motion. */
   at: number
   /** Solids to paint as the part to work on: see `workParts`. */
@@ -73,10 +72,6 @@ export default function AthleteCanvas({ swing, mode, at, work, teach, rate = 0.4
     const paint = (i: number, moving: boolean) => {
       if (!placement) return
       clear()
-      if (mode === 'exposure') {
-        paintExposure(ctx, frames, placement, { racket, bodyHeight, from: 0, to: Math.max(1, i) })
-        return
-      }
       paintPose(ctx, frames[i], placement, {
         racket,
         swing: frames,

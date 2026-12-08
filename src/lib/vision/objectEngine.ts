@@ -133,8 +133,6 @@ export function loadObjectEngine(
 
 export const objectEngineResident = (): boolean => detector !== null
 
-export const objectEnginePaths = () => ({ model: MODEL_URL })
-
 /**
  * True once the object model is in the cache — the WASM runtime is not
  * checked here because it is the same file, at the same URL, that

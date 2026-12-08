@@ -2698,7 +2698,74 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     depending on what the engine read before it. A read that doesn't hang on
     its history, without moving the benches, is its own piece of work.
 - [ ] **S5.2 The court path, end to end, on a fake camera.**
-- [ ] **S5.3 Code that can carry the next round.**
+- [x] **S5.3 Code that can carry the next round.** Adopted: the report's
+  props have a host of their own, App.tsx is capped by a test, the four
+  untested parts render in one, and what nothing used is gone.
+  - **What it was.**
+    - `App.tsx` was 1196 lines, 140 of them passing 51 props to `Report`,
+      beside two memos and a kept-clip effect only the report read.
+    - `FramingCheck`, `PosePlayer`, `TrackPlayer` and `StoragePanel` were
+      imported by no test.
+    - The brief counted nine exports used nowhere.
+  - **ReportHost** (`screens/ReportHost.tsx`) takes what App holds, grouped
+    as App holds it: the report on screen, the live one, the history, the
+    lookups, the reading, the saving, and the player's moves. Seven props.
+    It works out the rest: the serve before and the best, the self-read, the
+    moment, the tags, the toss map, the coach page, the live-only moves, the
+    kept clips (`useKeptClips`, the effect that was App's) and the fixture
+    flag.
+    - The example report comes from the same chunk, so `run`'s early fetch
+      still fetches the report.
+    - App.tsx is 1002 lines. The rest of the way under 1000 is the error
+      screen, which several tests read where it is; it stays.
+  - **The cap.** `analysisRun.test.ts` holds App under 1050 lines. It also
+    holds the report's call to at most eight props, and checks that nothing
+    the report alone reads is worked out in App again. `screenFlow.test.ts`
+    reads ReportHost with App, so the views it sets are moves on the graph.
+    The history it reads stays on R55's list.
+  - **The parts, rendered** (`parts.test.ts`, seven checks):
+    - `FramingCheck`: each of the six blocks says its reason and offers the
+      camera app only where it helps. The first screen says nothing records
+      yet, with "Start hands-free" on a phone and "Record the serve" at a
+      desk. No recorder means no record button. The rules show on a first
+      visit, and a drill being checked is named.
+    - The blocked screen is `BlockedFilm`, a part of its own. The record
+      button's words and the line under it are `recordLabel` and `filmFoot`
+      (`lib/framing/filmLines.ts`), read in all seven states.
+    - `PosePlayer` and `TrackPlayer` draw the clip or the body, the scrubber,
+      play and every moment. The studio's tools show only when asked for.
+    - `StoragePanel` says the export for none, one and 23 serves. What the
+      file holds is said before the button.
+  - **What nothing used, deleted.**
+    - Six functions nothing called: `withDuration`, `refineEnginePaths`,
+      `objectEnginePaths`, `clearPracticeLogs`, `deletePracticeSession` and
+      `clearServeTags`.
+    - Four re-exports nothing imported: `spatialVisibility` from triage,
+      `readingPlan` from extract, `renderReportCard` from reportCard, and
+      `MIN_SERVE_GAP` from the session plan.
+    - Looking for those turned up three whole components nothing imported,
+      each left behind when a redesign took its place away:
+      - `ModelExposure`, an empty Progress's picture, replaced by its chart
+        in S1.7;
+      - `BodyBest`, a footnote Today dropped on 2026-11-06;
+      - `PoseStill`, the report's old filmstrip.
+
+      They went too, with `AthleteCanvas`'s `exposure` mode, which only
+      `ModelExposure` used, and `.strip-placeholder`, which only `PoseStill`
+      drew.
+    - `deadExports.test.ts` keeps it so. Every exported declaration under
+      `src` must be named somewhere besides its declaration (2183 read across
+      684 files). Every file outside `src/dev` must be reached by its path
+      from another; a file made to stand alone fails it.
+  - **Looked at.** The report live (`?demo=live`), reopened (`?demo=report`)
+    and the sample (`/sample`) render as before, with clean consoles. The
+    viewfinder's markup is unchanged. It is driven live on a fake camera in
+    S5.2.
+  - **Budgets.** The entry chunk fell from 383.05 kB to 366.44 kB raw and
+    from 130.36 kB to 124.70 kB gzip, by the budget test. The report's
+    history helpers (`selfRead`, `momentOn`, `tossMapFor`, `bestPriorTo`,
+    `guessServeNumber`) left it with ReportHost. The split stylesheets are
+    19.71 kB gzip; the report's is now named for its host.
 - [x] **S5.4 Sharing that says how it went.** Adopted: a share, save or
   export that throws or rejects now ends on the one failure line, "That
   didn’t work. Try again", on the button that tried it. The button is free to

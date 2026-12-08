@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2963 lines in 183 files.
+2963 lines in 184 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -15,9 +15,9 @@ each. `{…}` is a value filled in when the line is shown.
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 126 |
-| Shared components and sheets | 69 | 556 |
+| Shared components and sheets | 69 | 543 |
 | Coaching and grading tables | 27 | 1124 |
-| Other words from src/lib | 74 | 737 |
+| Other words from src/lib | 75 | 750 |
 
 ## The report
 
@@ -872,10 +872,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Close the camera
 - Pick a video from this {…}
 - Upload
-- Film with your camera app
-- Pick a video from this
-- Your video stays on this
-- either way.
 - Before you film
 - Get all of you in the picture, feet included.
 - Start filming a second before your toss.
@@ -891,20 +887,11 @@ each. `{…}` is a value filled in when the line is shown.
 - Say tips out loud
 - Film a whole practice
 - Stop after
-- Stop and check this practice
-- Stop and check this serve
-- Cancel the countdown
-- Record a whole practice
-- Start hands-free
-- Record the serve
 - Filming options
-- The coach needs this to check any video. It only downloads once.
-- Recording your practice. Serve as many as you like, then stop (up to {…} minutes).
-- Recording. Serve, and I stop by myself once {…} over.
-- the serve is
-- {…} serves are
-- Recording. Serve, then stop.
-- Nothing records until you press record. Your video stays on this {…}.
+- Film with your camera app
+- Pick a video from this
+- Your video stays on this
+- either way.
 
 ### src/components/FramingDiagram.tsx
 
@@ -2782,6 +2769,22 @@ each. `{…}` is a value filled in when the line is shown.
 - Your camera is filming in slow motion.
 - For slow motion, film in your camera app and upload the clip.
 - camera last {…} at {…}
+
+### src/lib/framing/filmLines.ts
+
+- Stop and check this practice
+- Stop and check this serve
+- Cancel the countdown
+- Record a whole practice
+- Start hands-free
+- Record the serve
+- The coach needs this to check any video. It only downloads once.
+- Recording your practice. Serve as many as you like, then stop (up to {…} minutes).
+- Recording. Serve, and I stop by myself once {…} over.
+- the serve is
+- {…} serves are
+- Recording. Serve, then stop.
+- Nothing records until you press record. Your video stays on this {…}.
 
 ### src/lib/framing/handsFree.ts
 

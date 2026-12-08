@@ -6,7 +6,7 @@
  */
 export const loadAnalysis = () => import('./lib/analysis/analyze')
 export const loadAnalyzing = () => import('./screens/Analyzing')
-export const loadReport = () => import('./screens/Report')
+export const loadReport = () => import('./screens/ReportHost')
 export const loadSessionScreen = () => import('./screens/Session')
 export const loadSessionLive = () => import('./lib/session/live')
 export const loadGlance = () => import('./screens/Glance')

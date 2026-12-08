@@ -29,8 +29,6 @@ const ORT_DIR = `${BASE}ort/`
 let session: InferenceSession | null = null
 let pending: Promise<InferenceSession> | null = null
 
-export const refineEnginePaths = () => ({ model: MODEL_URL, runtime: ORT_DIR })
-
 export const refineEngineResident = (): boolean => session !== null
 
 /** True once the refinement model and its runtime are cached, beside the pose engine's own check. */

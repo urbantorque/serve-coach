@@ -181,7 +181,7 @@ export async function attemptShare(
  * itself. Shared by both card kinds, so a basket card and a single-serve one
  * cannot drift apart on how the same three outcomes are decided.
  */
-export { clipsWork, renderReportCard }
+export { clipsWork }
 
 /** The serve as a slow clip that builds the poster, made here and sent only
  *  from the player's own sheet. The same words as the poster, record line too. */

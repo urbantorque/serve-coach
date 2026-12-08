@@ -102,9 +102,21 @@ check('the history lookups and the sets read what they are given', () => {
 })
 
 check('the screen is under its size, with the work in its own file', () => {
-  const lines = fs.readFileSync('src/App.tsx', 'utf8').split('\n').length
+  const app = fs.readFileSync('src/App.tsx', 'utf8')
+  const lines = app.split('\n').length
   note(`App.tsx is ${lines} lines`)
-  assert(lines < 1200, `App.tsx is ${lines} lines`)
+  /*
+   * Capped where the report's props left it (Summit S5.3): 1196 lines, 140 of
+   * them passing 51 props to `Report`, came down to about a thousand when
+   * `ReportHost` took the props, the kept clips and the fixture flag. The cap
+   * leaves room for a wave's wiring, not for another screen's props.
+   */
+  assert(lines < 1050, `App.tsx is ${lines} lines`)
+  // The report is handed what App holds, grouped, and works the rest out itself.
+  const host = app.slice(app.indexOf('<ReportHost'), app.indexOf('/>', app.indexOf('<ReportHost')))
+  const props = host.match(/^\s+[a-zA-Z]+=\{/gm) ?? []
+  assert(props.length > 0 && props.length <= 8, `App hands the report ${props.length} props`)
+  assert(!/\bkeptMedia\b|\bFIXTURE_EXPORT\b|\btossMapFor\(|\bselfRead\(/.test(app), 'what the report alone reads is worked out in App again')
 })
 
 report()

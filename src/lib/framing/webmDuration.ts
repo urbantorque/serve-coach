@@ -122,10 +122,3 @@ export function patchDuration(header: Uint8Array, durationMs: number): Uint8Arra
   }
   return undefined
 }
-
-/** The whole recording with Duration written in, read in a stream: only the header is held in memory. */
-export async function withDuration(file: Blob, durationMs: number): Promise<Blob> {
-  const head = new Uint8Array(await file.slice(0, HEADER_BYTES).arrayBuffer())
-  const patched = patchDuration(head, durationMs)
-  return patched ? new Blob([patched as Uint8Array<ArrayBuffer>, file.slice(HEADER_BYTES)], { type: file.type }) : file
-}

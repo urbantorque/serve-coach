@@ -19,14 +19,9 @@ import { captureAgainWith } from './components/captureAgain'
 import { previewSupported } from './lib/framing/access'
 import { withTransition } from './components/viewTransition'
 import { leaveForHome } from './components/runDecisions'
-import { forgetAll } from './lib/analysisCache'
 import type { FixKey } from './lib/analysis/progressions'
-import { faultMoveOnTrip, rotationMoveOnTrip, scoreMoveAgainst, scoringVersionOf, streakLine, typeOf } from './lib/progress'
-import { bestPriorTo } from './lib/bestServe'
-import { selfRead } from './lib/selfRead'
-import { momentOn } from './lib/moments'
+import { faultMoveOnTrip, rotationMoveOnTrip, scoreMoveAgainst, streakLine, typeOf } from './lib/progress'
 import { unlockEarcons } from './lib/earcon'
-import { tossMapFor } from './lib/tossMap'
 /*
  * The engine, loaded when there is a serve to read or re-judge and not before.
  * Statically imported it was most of the entry chunk, which every player
@@ -42,10 +37,7 @@ import { parsePath, pathFor, titleFor, type InfoPageId } from './lib/routes'
 import { getPracticeSession, getSession, logPractice, safely, saveSession, tagsById, unlogPractice, type Session } from './lib/storage/db'
 import { storageNudge } from './lib/storage/nudge'
 import { readPrefs, writePrefs, type Prefs, type ServeType } from './lib/storage/prefs'
-import { clipIdOf } from './lib/storage/sessionKey'
 import type { PracticeSession, SessionStage } from './lib/session/session'
-import type { KeptOther } from './screens/Report'
-import { guessServeNumber } from './lib/serveGuess'
 import type { ProtectionStatus, RecoveryOffer } from './lib/storage/protect'
 import Home from './screens/Home'
 import { deviceNoun } from './lib/device'
@@ -59,18 +51,20 @@ import { deviceNoun } from './lib/device'
  */
 const Progress = lazy(() => import('./screens/Progress'))
 /*
- * The report too, which is the larger half: the player, the fundamentals, the
- * comparison panel and the share-card renderer. Nothing on the first screen
- * needs it, and `run` starts fetching it the moment an analysis begins, so it
- * has half a minute to arrive before the report is drawn.
- */
-/*
  * The analysing screen, fetched the moment a clip is picked rather than with
  * the home screen (L6.8's bundle note): nobody sees it before choosing a file,
  * and the entry chunk is held under its budget.
  */
 const Analyzing = lazy(loadAnalyzing)
-const Report = lazy(loadReport)
+/*
+ * The report too, which is the larger half: the player, the fundamentals, the
+ * comparison panel and the share-card renderer. Nothing on the first screen
+ * needs it, and `run` starts fetching it the moment an analysis begins, so it
+ * has half a minute to arrive before the report is drawn. Its host works out
+ * its props (S5.3); the example's bare report comes from the same chunk.
+ */
+const ReportHost = lazy(loadReport)
+const Report = lazy(() => loadReport().then((m) => ({ default: m.Report })))
 /*
  * A practice session (L2.4): the screen, and the video work behind it, which
  * brings the engine with it. Both fetched when a long clip is picked.
@@ -86,7 +80,6 @@ const Glance = lazy(loadGlance)
 /** The camera, a full-screen sheet: the viewfinder and its pose loop load with the tap. */
 const FramingCheck = lazy(() => import('./components/FramingCheck'))
 const InfoPage = lazy(() => import('./screens/InfoPage'))
-
 
 /**
  * The analysis the last page load did not live to finish (L6.4), read once
@@ -155,21 +148,6 @@ export type View =
   /** How sure I am, privacy, terms or credits (N6.3): read, not used. */
   | { kind: 'page'; page: InfoPageId }
 
-
-/**
- * Whether this session may turn a report into a ground-truth fixture.
- *
- * `?fixture`, in the production bundle, for the reason `?check` is: five threads
- * in `NEXT.md` are blocked on somebody filming a real serve, that somebody is
- * standing on a court holding a phone, and a path that only runs in a dev build
- * cannot be run there.
- *
- * Read once, at module scope, because the query string cannot change without a
- * navigation and a second reader is how a screen and its router come to disagree
- * about which mode the app is in.
- */
-const FIXTURE_EXPORT = new URLSearchParams(location.search).has('fixture')
-
 /**
  * Arrived back from paying, or with Plus brought from another device (N6.5).
  * Read once at load, because the address effect renames `/plus` to the plans
@@ -211,8 +189,6 @@ export default function App() {
    * right way round: `ServeGap` says the same thing in words and does survive.
    */
   const [pair, setPair] = useState<ServePairFrames>()
-  /** The kept clip on screen for a reopened report — see the effect beside `shownReport`. */
-  const [keptMedia, setKeptMedia] = useState<{ id: string; url: string; others: KeptOther[] }>()
   // The saved reports, the practice log and the serve tags, loaded and
   // refreshed together — see `useHistory` (W5.2).
   const {
@@ -523,7 +499,6 @@ export default function App() {
     }
   }, [seedHistory, urlRef])
 
-
   // The clip goes with the report (L6.10), before home shows: `leaveForHome`.
   const goHome = () => leaveForHome({ releaseVideo, showHome: () => setView({ kind: 'home' }), refresh: refreshSessions })
 
@@ -536,7 +511,6 @@ export default function App() {
     lastFileRef.current = undefined
     goHome()
   }
-
 
   /*
    * Back from any screen but home comes home, the way the on-screen back
@@ -575,7 +549,6 @@ export default function App() {
     }
     goHome()
   })
-
 
   /*
    * The rest of what an address can ask for (N3.1): a stored serve, the sample
@@ -653,7 +626,7 @@ export default function App() {
       : undefined
 
   // The report on screen, live or reopened, and the live one when there is one
-  // — see the single `<Report>` below (W5.3).
+  // — see `ReportHost` (W5.3, S5.3).
   const liveReport = view.kind === 'report' ? view : undefined
   /*
    * A serve's type in one tap, on the report or the court screen (S4.2), and
@@ -673,56 +646,6 @@ export default function App() {
     void trySave(rescored)
   }
   const shownReport = liveReport?.analysis ?? (view.kind === 'saved' && !view.example ? view.session : undefined)
-  const shownSelf = useMemo(() => (shownReport ? selfRead(shownReport, sessions, serveTags) : undefined), [shownReport, sessions, serveTags])
-  const shownMoment = useMemo(
-    () => (shownReport ? momentOn(shownReport as Session, sessions, { ledger: tripLedger, practice: practiceSessions, prefs }) : undefined),
-    [shownReport, sessions, tripLedger, practiceSessions, prefs],
-  )
-  // A reopened report's kept clip, and the earlier serves' kept clips to set
-  // beside it (D6.4; four up, Apex E): read from the device as object URLs, and
-  // revoked when the report changes. Which serves is `compareSet`, loaded with
-  // the clips, so it stays off the first screen.
-  const reopenedId = liveReport ? undefined : shownReport?.id
-  useEffect(() => {
-    if (!reopenedId) return
-    let cancelled = false
-    const urls = new Map<string, string>()
-    void (async () => {
-      // The clip store loads with the first reopened report, not the entry (Mirror M0.4).
-      const { clipFor, keptClips } = (await import('./lib/storage/clipStore').catch(() => undefined)) ?? {}
-      if (!clipFor || !keptClips || cancelled) return
-      const own = await clipFor(clipIdOf(reopenedId))
-      if (!own || cancelled) return
-      const all = historyRef.current.sessions
-      const shown = all.find((s) => s.id === reopenedId)
-      const [{ compareSet }, list] = await Promise.all([import('./lib/compareSet'), keptClips().catch(() => [])])
-      const have = new Set(list.map((c) => c.id))
-      const slots = shown ? compareSet(all, shown, (s) => have.has(clipIdOf(s.id))) : []
-      // A basket's serves share one video, which then plays more than once,
-      // each copy from its own toss.
-      const urlOf = async (clipId: string, file?: File) => {
-        if (urls.has(clipId)) return urls.get(clipId)
-        const f = file ?? (await clipFor(clipId))
-        if (!f || cancelled) return undefined
-        const u = URL.createObjectURL(f)
-        urls.set(clipId, u)
-        return u
-      }
-      const url = (await urlOf(clipIdOf(reopenedId), own))!
-      const others: KeptOther[] = []
-      for (const slot of slots) {
-        const u = await urlOf(clipIdOf(slot.session.id))
-        if (u) others.push({ who: slot.who, session: slot.session, url: u })
-      }
-      if (!cancelled) setKeptMedia({ id: reopenedId, url, others })
-    })()
-    return () => {
-      cancelled = true
-      for (const u of urls.values()) URL.revokeObjectURL(u)
-      setKeptMedia(undefined)
-    }
-  }, [reopenedId, sessions.length])
-
   return (
     <div className={(view.kind === 'home' || view.kind === 'progress') && sessions.length > 0 ? 'app has-bar' : 'app'}>
       {/* Any paywall below opens the plans through this (N6.4). */}
@@ -896,134 +819,16 @@ export default function App() {
             />
           )}
 
-          {/*
-           * One report, live or reopened (W5.3). Everything a report shows from
-           * the history — the last serve, the best, the toss map, the tags, the
-           * records, the practice — is passed the same way to both, so a
-           * reopened report cannot fall a prop behind a live one again. What
-           * only a live report can do — re-read the clip, rescore it, re-judge
-           * it, compare a basket — needs the frames, so it is passed only when
-           * there are frames.
-           */}
+          {/* One report, live or reopened, its props worked out by its host (W5.3, S5.3). */}
           {shownReport && (
-            <Report
-              // The first serve is read in full on any plan (N6.4).
-              firstServe={sessions.length === 0 || shownReport.id === sessions[sessions.length - 1]?.id}
-              /*
-               * Keyed, so the report's own state cannot outlive the report.
-               *
-               * Two things in there are decisions about one specific serve: having
-               * chosen to see the numbers off a clip that was refused, and having
-               * hidden the spreads. Switching serves inside a basket is a cache
-               * hit, which swaps the analysis without passing through the
-               * analysing screen — so without a key the component is never
-               * remounted, and serve three's override silently applies to serve
-               * two's refusal.
-               */
-              key={shownReport.id}
-              analysis={shownReport}
-              videoUrl={liveReport?.videoUrl}
-              previous={priorTo(shownReport.createdAt, typeOf(shownReport))}
-              best={bestPriorTo(sessions, shownReport.createdAt, typeOf(shownReport), scoringVersionOf(shownReport))}
-              self={shownSelf}
-              drillLogs={drillLogs}
-              moment={shownMoment}
-              coachContext={() => import('./lib/share/coachContext').then((c) => c.coachContextOf(shownReport, sessions, serveTags, prefs))}
-              sessions={sessions}
-              tags={serveTags}
-              serveNumber={tagsById(serveTags).get(shownReport.id)?.serveNumber}
-              serveGuess={guessServeNumber(shownReport as Session, sessions, serveTags)}
-              outcome={tagsById(serveTags).get(shownReport.id)?.outcome}
-              onTagServe={(n) => void applyServeTag(shownReport.id, { serveNumber: n })}
-              onTagOutcome={(o) => void applyServeTag(shownReport.id, { outcome: o })}
-              placement={tagsById(serveTags).get(shownReport.id)?.placement}
-              onTagPlacement={(p) => void applyServeTag(shownReport.id, { placement: p })}
-              marks={tagsById(serveTags).get(shownReport.id)?.marks}
-              onMarks={(m) => void applyServeTag(shownReport.id, { marks: m })}
-              tossMap={tossMapFor(shownReport, sessions, serveTags)}
-              kept={keptMedia?.id === shownReport.id ? { url: keptMedia.url, others: keptMedia.others } : undefined}
-              keepsClips={Boolean(prefs.keepClips)}
-              keepFailed={keepFailedFor === shownReport.id}
-              fixtureExport={FIXTURE_EXPORT}
-              onBack={goHome}
-              onAnalyzeAnother={() => captureAgain(shownReport.capture ? 'framing' : 'pick')}
-              onFilmAgain={() => captureAgain('framing')}
-              onReadFully={
-                liveReport?.analysis.firstRead && lastFileRef.current
-                  ? () => {
-                      forgetAll()
-                      void run(lastFileRef.current!, liveReport.analysis.handedness, liveReport.analysis.serves.index, liveReport.analysis.serveType, 'report', { waitForRefine: true })
-                    }
-                  : undefined
-              }
-              bestGap={bestGapFor(typeOf(shownReport))}
-              basketGapDelta={gapDeltaForView(shownReport.id, typeOf(shownReport))}
-              bestScore={bestScoreFor(typeOf(shownReport))}
-              streak={streak}
-              strainBehind={strainBehindFor(shownReport.createdAt)}
-              practice={practice}
-              onLogDrill={logDrill}
-              onUndoDrill={practice?.drilled ? undoDrill : undefined}
-              ladder={prefs.ladder}
-              onLadderStep={moveLadder}
-              onFilmCheck={(flaw, drill) => {
-                setCheckTarget({ flaw: flaw as FixKey, drill })
-                captureAgain('framing')
-              }}
-              // From a reopened report too (N1.8): the glance reads the report,
-              // never the clip.
-              onGlance={() =>
-                setView(
-                  liveReport
-                    ? { kind: 'glance', analysis: liveReport.analysis, videoUrl: liveReport.videoUrl }
-                    : { kind: 'glance', analysis: shownReport },
-                )
-              }
-              onFlipHandedness={
-                liveReport && lastFileRef.current
-                  ? () => {
-                      // Correcting the badge is the player stating which hand they
-                      // serve with, so it is remembered rather than being asked
-                      // again on the next clip.
-                      const flipped = liveReport.analysis.handedness === 'right' ? 'left' : 'right'
-                      setPrefs(writePrefs({ handedness: flipped }))
-                      void run(lastFileRef.current!, flipped, liveReport.analysis.serves.index)
-                    }
-                  : undefined
-              }
-              onPickServe={
-                liveReport && lastFileRef.current
-                  ? (i) => void run(lastFileRef.current!, liveReport.analysis.handedness, i)
-                  : undefined
-              }
-              onPickServeType={liveReport ? (t) => void retype(liveReport, t) : undefined}
-              statedTier={liveReport ? prefs.tier : undefined}
-              onPickTier={
-                liveReport
-                  ? async (tier) => {
-                      // Remembered for the next clip, and applied to this one
-                      // without touching the video: the tier moves which band every
-                      // signal is judged against and nothing that was measured, so
-                      // re-reading the clip would spend half a minute arriving at
-                      // the same landmarks.
-                      setPrefs(writePrefs({ tier }))
-                      const rejudged = (await loadAnalysis()).rediagnose(liveReport.analysis, tier)
-                      if (!rejudged) return
-                      remember({ sessionKey: rejudged.id, handedness: rejudged.handedness }, rejudged)
-                      setView({ kind: 'report', analysis: rejudged, videoUrl: liveReport.videoUrl })
-                      void trySave(rejudged)
-                    }
-                  : undefined
-              }
-              onCheckConsistency={
-                liveReport && lastFileRef.current && liveReport.analysis.serves.count > 1
-                  ? () => void compareServes(liveReport.analysis)
-                  : undefined
-              }
-              servePair={liveReport ? pair : undefined}
-              scoring={liveReport && sweep ? { done: sweep.done.length, total: sweep.total, stopping: sweep.stopping } : undefined}
-              onStopScoring={stopSweep}
-              saveWarning={liveReport ? saveWarning : undefined}
+            <ReportHost
+              shown={shownReport}
+              live={liveReport}
+              history={{ sessions, serveTags, drillLogs, tripLedger, practiceSessions, applyServeTag, prefs, practice, streak }}
+              lookups={{ priorTo, bestGapFor, gapDeltaForView, bestScoreFor, strainBehindFor }}
+              reading={{ run, lastFileRef, compareServes, stopSweep, sweep, pair }}
+              saving={{ trySave, keepFailedFor, saveWarning }}
+              moves={{ setView, setPrefs, goHome, captureAgain, retype, logDrill, undoDrill, moveLadder, setCheckTarget }}
             />
           )}
 

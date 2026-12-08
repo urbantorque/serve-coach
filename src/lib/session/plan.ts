@@ -14,7 +14,7 @@
  * Pure: no video, no storage, no clock. The runner and the screens call it.
  */
 import { SPEED_PLACEMENT } from '../placement'
-import { MIN_SERVE_GAP, SCAN_FPS, planScan } from '../analysis/serves'
+import { SCAN_FPS, planScan } from '../analysis/serves'
 
 export { SESSION_SECONDS, isSession } from './length'
 
@@ -234,6 +234,3 @@ export function speedCostLine(choices: PlanChoice[]): string {
   const added = extra.length ? `Speeds add ${extra.join(' and ')}.` : 'Speeds add the ball\u2019s flight to every serve read.'
   return `${added} Film from ${SPEED_PLACEMENT.distance} away for them to come out.`
 }
-
-/** Serves closer together than this in the scan are one. Re-exported for the runner's checks. */
-export { MIN_SERVE_GAP }

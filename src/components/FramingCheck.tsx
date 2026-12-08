@@ -1,5 +1,5 @@
 import type { IconName } from './icons'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useWakeLock } from './useWakeLock'
 import { Cue, Icon } from './primitives'
 import '../styles/court.css'
@@ -18,6 +18,7 @@ import { MAX_RECORDING_SECONDS, recordClip, recordingOutcome, recordingType } fr
 import { MAX_PRACTICE_SECONDS, canRecordPractice, privateFileSink, recordPractice } from '../lib/framing/practice'
 import { loadEngine, nextVideoTimestamp } from '../lib/pose/poseEngine'
 import { frameRateFor, recordingConstraints, speedFilmLines } from '../lib/framing/camera'
+import { filmFoot, recordLabel } from '../lib/framing/filmLines'
 import { primeSpeech, speakLocally, speakThen } from '../lib/speech'
 import { setIntro } from '../lib/guidedSet'
 import type { FixKey } from '../lib/analysis/progressions'
@@ -737,34 +738,7 @@ export default function FramingCheck({ onRecorded, target, targetFlaw, rearm = f
     </button>
   )
 
-  if (block) {
-    return (
-      <div className="film film--blocked">
-        <div className="film-top">
-          {closeButton}
-        </div>
-        <div className="film-bottom">
-          {targetLine}
-          <p className="framer-cue framer-cue--blocked" role="status">
-            <Cue text={PREVIEW_BLOCK_CUE[block]} />
-          </p>
-          {onCameraApp && CAMERA_APP_HELPS.has(block) && (
-            <button type="button" className="btn btn--primary btn--big btn--full" onClick={onCameraApp}>
-              <Icon name="camera" size={20} />
-              Film with your camera app
-            </button>
-          )}
-          {onPick && (
-            <button type="button" className="btn btn--ghost btn--full" onClick={onPick}>
-              <Icon name="gallery" size={19} />
-              Pick a video from this {deviceNoun()}
-            </button>
-          )}
-          <p className="framer-foot">Your video stays on this {deviceNoun()} either way.</p>
-        </div>
-      </div>
-    )
-  }
+  if (block) return <BlockedFilm block={block} close={closeButton} targetLine={targetLine} onCameraApp={onCameraApp} onPick={onPick} />
 
   const idle = !recording && countdown === null
   // Nobody in the picture yet is an invitation, not a fault: no red edge for it.
@@ -950,7 +924,7 @@ export default function FramingCheck({ onRecorded, target, targetFlaw, rearm = f
               type="button"
               className={`film-record${recording ? ' is-recording' : ''}${countdown !== null ? ' is-counting' : ''}`}
               onClick={toggleRecording}
-              aria-label={recording ? (practice ? 'Stop and check this practice' : 'Stop and check this serve') : countdown !== null ? 'Cancel the countdown' : practice ? 'Record a whole practice' : handsFree ? 'Start hands-free' : 'Record the serve'}
+              aria-label={recordLabel({ recording, counting: countdown !== null, practice, handsFree })}
             >
               <span />
             </button>
@@ -973,17 +947,53 @@ export default function FramingCheck({ onRecorded, target, targetFlaw, rearm = f
           )}
         </div>
 
-        <p className="framer-foot">
-          {warming !== null
-            ? 'The coach needs this to check any video. It only downloads once.'
-            : recording && practice
-              ? `Recording your practice. Serve as many as you like, then stop (up to ${MAX_PRACTICE_SECONDS / 60} minutes).`
-              : recording && handsFree
-              ? `Recording. Serve, and I stop by myself once ${serveCount === 1 ? 'the serve is' : `${serveCount} serves are`} over.`
-              : recording
-                ? 'Recording. Serve, then stop.'
-                : `Nothing records until you press record. Your video stays on this ${deviceNoun()}.`}
+        <p className="framer-foot">{filmFoot({ warming: warming !== null, recording, practice, handsFree, serveCount })}</p>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The viewfinder that can't open: why, said once, and the two ways round it,
+ * the phone's own camera app and the file picker (Summit S5.3, a part of its
+ * own so each block renders in a test).
+ */
+export function BlockedFilm({
+  block,
+  close,
+  targetLine,
+  onCameraApp,
+  onPick,
+}: {
+  block: PreviewBlock
+  close?: ReactNode
+  targetLine?: ReactNode
+  onCameraApp?: () => void
+  onPick?: () => void
+}) {
+  return (
+    <div className="film film--blocked">
+      <div className="film-top">
+        {close}
+      </div>
+      <div className="film-bottom">
+        {targetLine}
+        <p className="framer-cue framer-cue--blocked" role="status">
+          <Cue text={PREVIEW_BLOCK_CUE[block]} />
         </p>
+        {onCameraApp && CAMERA_APP_HELPS.has(block) && (
+          <button type="button" className="btn btn--primary btn--big btn--full" onClick={onCameraApp}>
+            <Icon name="camera" size={20} />
+            Film with your camera app
+          </button>
+        )}
+        {onPick && (
+          <button type="button" className="btn btn--ghost btn--full" onClick={onPick}>
+            <Icon name="gallery" size={19} />
+            Pick a video from this {deviceNoun()}
+          </button>
+        )}
+        <p className="framer-foot">Your video stays on this {deviceNoun()} either way.</p>
       </div>
     </div>
   )

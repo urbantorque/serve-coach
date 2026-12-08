@@ -22,7 +22,7 @@ import { FINE_FPS, MAX_FINE_FRAMES, phaseOf, readingPlan, samplingRateFor } from
 
 // Re-exported so every existing importer keeps reading them from here. They
 // live in `rate.ts` now so the DOM-free vision layer can share the one grid.
-export { FINE_FPS, MAX_FINE_FRAMES, readingPlan, samplingRateFor }
+export { FINE_FPS, MAX_FINE_FRAMES, samplingRateFor }
 
 /** Clips this short are sampled in one pass; longer ones get a locating scan. */
 const SINGLE_PASS_SECONDS = 4.5

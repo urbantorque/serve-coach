@@ -1445,10 +1445,6 @@ export async function unlogPractice(id: string): Promise<void> {
   await tx('readwrite', (s) => s.delete(id), PRACTICE_STORE)
 }
 
-export async function clearPracticeLogs(): Promise<void> {
-  await tx('readwrite', (s) => s.clear(), PRACTICE_STORE)
-}
-
 /** Storage is best-effort: history is a convenience, never a blocker. */
 export async function safely<T>(op: () => Promise<T>, fallback: T): Promise<T> {
   try {
@@ -1720,10 +1716,6 @@ export async function getPracticeSession(id: string): Promise<PracticeSession | 
   return normalisePracticeSession(row)
 }
 
-export async function deletePracticeSession(id: string): Promise<void> {
-  await tx('readwrite', (s) => s.delete(id), PRACTICE_SESSION_STORE)
-}
-
 export async function listServeTags(): Promise<ServeTag[]> {
   const rows = await tx<unknown[]>('readonly', (s) => s.getAll() as IDBRequest<unknown[]>, TAG_STORE)
   return rows.map(normaliseServeTag).filter((t): t is ServeTag => t !== undefined)
@@ -1736,10 +1728,6 @@ export async function tagServe(tag: ServeTag): Promise<void> {
 /** Untag. A tap on a phone is easy to make by accident — the practice log's rule. */
 export async function untagServe(id: string): Promise<void> {
   await tx('readwrite', (s) => s.delete(id), TAG_STORE)
-}
-
-export async function clearServeTags(): Promise<void> {
-  await tx('readwrite', (s) => s.clear(), TAG_STORE)
 }
 
 /**
