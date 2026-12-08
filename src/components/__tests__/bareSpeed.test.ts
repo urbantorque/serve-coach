@@ -26,7 +26,7 @@ import { normalise, type Session } from '../../lib/storage/db'
 import { lineOf } from '../../lib/session/line'
 import type { PracticeSession } from '../../lib/session/session'
 import { fastestServe, speedSinceStart } from '../../lib/speedTrend'
-import { aboutSpeed, fastestLine, serveNumberSpeedLine, sessionSpeedLine, sinceStartLine, speedTrendLine } from '../../lib/speedCopy'
+import { aboutSpeed, fastestLine, sessionSpeedLine, sinceStartLine, speedTrendLine } from '../../lib/speedCopy'
 import { summarise } from '../../lib/speedTrend'
 import type { Analysis } from '../../lib/analysis/types'
 import { assert, check, heading, note, report } from '../../lib/analysis/__tests__/harness'
@@ -151,7 +151,6 @@ check('every line that says a speed says it with “about”', () => {
     speedTrendLine({ direction: 'faster', now: r, then: { ms: 30, low: 28, high: 32 } }, 'mph'),
     sinceStartLine({ direction: 'faster', now: r, then: { ms: 30, low: 28, high: 32 } }, 'kmh'),
     sinceStartLine({ direction: 'slower', now: { ms: 30, low: 28, high: 32 }, then: r }, 'mph'),
-    serveNumberSpeedLine({ first: r, second: { ms: 30, low: 28, high: 32 } }, 'mph'),
     sessionSpeedLine({ read: 6, fastest: r, typical: { ms: 33, low: 31, high: 35 } }, 'kmh'),
   ]
   const found = lines.flatMap(bare)

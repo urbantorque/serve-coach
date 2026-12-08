@@ -44,10 +44,11 @@ import type { Cadence } from '../lib/storage/prefs'
 import { partLabel, servePath, type PartState } from '../lib/servePath'
 import SixMomentsFold from '../components/SixMomentsFold'
 import { bodyBestLine, bodyBests } from '../lib/bests'
-import { fastestServe, speedByServeNumber, speedByTrip, speedByType } from '../lib/speedTrend'
+import { fastestServe, speedByTrip, speedByType } from '../lib/speedTrend'
 import { typeSplit, typeTitle } from '../lib/typeSplit'
+import { firstSecond, numberGapLine } from '../lib/firstSecond'
 import SpeedTrips from '../components/SpeedTrips'
-import { UNIT_LABEL, aboutSpeedShort, defaultSpeedUnit, fastestLine, serveNumberSpeedLine, sinceStartLine, speedFigures, speedTrendLine } from '../lib/speedCopy'
+import { UNIT_LABEL, aboutSpeedShort, defaultSpeedUnit, fastestLine, sinceStartLine, speedFigures, speedTrendLine } from '../lib/speedCopy'
 import { readPrefs } from '../lib/storage/prefs'
 import { bestSetLines, type SetResult } from '../lib/sets'
 import { serveProfile } from '../lib/serveProfile'
@@ -202,7 +203,9 @@ function ProgressBody({
   const charted = speedTypes.filter((t) => t.trips.length >= 2)
   // Each serve type side by side, when there are two or more (S4.2).
   const types = useMemo(() => typeSplit(sessions, tags, ledger), [sessions, tags, ledger])
-  const numberSpeeds = useMemo(() => speedByServeNumber(sessions, tags), [sessions, tags])
+  // First serves against second, out of the fold, when both are tagged (S4.4).
+  const pair = useMemo(() => firstSecond(sessions, tags), [sessions, tags])
+  const pairGap = pair && numberGapLine(pair)
   // Only counted, for the locked block: sessions with a speed, any type.
   const readTrips = useMemo(() => speedByTrip(sessions, tags).length, [sessions, tags])
   const unit = readPrefs().speedUnit ?? defaultSpeedUnit()
@@ -419,7 +422,7 @@ function ProgressBody({
         </section>
       )}
 
-      {(fastest || numberSpeeds) && !allow('speedTrend') && (
+      {fastest && !allow('speedTrend') && (
         <Locked feature="speedTrend">
           {fastest && <p>{fastestLine(fastest, unit)}</p>}
           {readTrips > 0 && (
@@ -429,7 +432,7 @@ function ProgressBody({
           )}
         </Locked>
       )}
-      {(fastest || numberSpeeds) && allow('speedTrend') && (
+      {fastest && allow('speedTrend') && (
         <section className="block" id="progress-speed">
           <h2 className="block-title">Serve speed</h2>
           {speedTypes.map((t) => (
@@ -448,7 +451,6 @@ function ProgressBody({
             </p>
           )}
           {fastest && <p className="progress-foot">{fastestLine(fastest, unit)}</p>}
-          {numberSpeeds && <p className="progress-foot">{serveNumberSpeedLine(numberSpeeds, unit)}</p>}
         </section>
       )}
 
@@ -458,13 +460,13 @@ function ProgressBody({
             By serve type
           </h2>
           <table className="dtable">
-            <caption className="sr-only">Each serve type’s typical score, how often it went in from your taps, and its typical speed</caption>
+            <caption className="sr-only">Each serve type’s typical score, how often it went in from your taps, and its typical first-serve speed</caption>
             <thead>
               <tr>
                 <th scope="col">Type</th>
                 <th scope="col">Typical score</th>
                 <th scope="col">In, from your taps</th>
-                <th scope="col">Speed</th>
+                <th scope="col">First-serve speed</th>
               </tr>
             </thead>
             <tbody>
@@ -485,6 +487,50 @@ function ProgressBody({
             </tbody>
           </table>
           <p className="progress-foot">I score each type its own way, so set a kick’s score against your other kicks.</p>
+        </section>
+      )}
+
+      {/* First against second, out of the fold (S4.4): each one's score, in-rate and speed, and the
+          gap beside a pro's, said as a fact. A second serve is meant to be the slower, safer one. */}
+      {pair && (
+        <section className="block" aria-labelledby="numbers-title">
+          <h2 className="block-title" id="numbers-title">
+            First and second serves
+          </h2>
+          <table className="dtable">
+            <caption className="sr-only">Your first and second serves’ typical score, how often each went in from your taps, and typical speed over all your sessions</caption>
+            <thead>
+              <tr>
+                <th scope="col">Serve</th>
+                <th scope="col">Typical score</th>
+                <th scope="col">In, from your taps</th>
+                <th scope="col">Speed, all sessions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[pair.first, pair.second].map((r) => (
+                <tr key={r.serveNumber}>
+                  <th scope="row">
+                    {SERVE_NUMBER_LABEL[r.serveNumber]}
+                    <span className="chart-hint">
+                      {' '}
+                      · {r.serves} {r.serves === 1 ? 'serve' : 'serves'}
+                      {pair.first.type !== pair.second.type && `, ${SERVE_TYPE_SPECS[r.type].word}`}
+                    </span>
+                  </th>
+                  <td className="tnum">{r.score ?? 'Not yet'}</td>
+                  <td className="tnum">{r.inRate ? `${r.inRate.inServes} of ${r.inRate.outcomes}` : 'Not yet'}</td>
+                  <td className="tnum">{r.speed ? aboutSpeedShort(r.speed, unit) : 'Not read'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {pairGap && <p className="progress-foot">{pairGap}</p>}
+          {slowSecond && (
+            <p className="progress-foot">
+              <Cue text={slowSecond.line} />
+            </p>
+          )}
         </section>
       )}
 
@@ -543,15 +589,17 @@ function ProgressBody({
           More detail
           <Icon name="chevron" size={16} />
         </summary>
-        {(numbers.length > 0 || (types.length < 2 && inRates.length > 0) || slowSecond || misses.length > 0) && (
+        {((!pair && numbers.length > 0) || (types.length < 2 && inRates.length > 0) || misses.length > 0) && (
           <div className="progress-part">
-            <h3 className="t-subhead">First and second serves</h3>
-            <InRateBars
-              rows={numbers
-                .filter((n) => n.outcomes >= MIN_OUTCOMES_FOR_RATE)
-                .map((n) => ({ label: `${SERVE_NUMBER_LABEL[n.serveNumber]}s`, inServes: n.inServes, outcomes: n.outcomes }))}
-            />
-            {numbers.map((n) => (
+            <h3 className="t-subhead">{pair ? 'Where your serves land' : 'First and second serves'}</h3>
+            {!pair && (
+              <InRateBars
+                rows={numbers
+                  .filter((n) => n.outcomes >= MIN_OUTCOMES_FOR_RATE)
+                  .map((n) => ({ label: `${SERVE_NUMBER_LABEL[n.serveNumber]}s`, inServes: n.inServes, outcomes: n.outcomes }))}
+              />
+            )}
+            {!pair && numbers.map((n) => (
               <p key={n.serveNumber} className="progress-foot">
                 {SERVE_NUMBER_LABEL[n.serveNumber]}s: {n.serves} marked, average score {n.average}
                 {n.outcomes >= MIN_OUTCOMES_FOR_RATE ? `, in on ${n.inServes} of the ${n.outcomes} you said where they landed.` : '.'}
@@ -562,11 +610,6 @@ function ProgressBody({
                 {SERVE_TYPE_SPECS[r.serveType].word.charAt(0).toUpperCase() + SERVE_TYPE_SPECS[r.serveType].word.slice(1)} serves: in on {r.inServes} of the {r.outcomes} you marked.
               </p>
             ))}
-            {slowSecond && (
-              <p className="progress-foot">
-                <Cue text={slowSecond.line} />
-              </p>
-            )}
             {misses.map((m) => (
               <p key={m.miss} className="progress-foot">
                 <Cue text={m.line} />

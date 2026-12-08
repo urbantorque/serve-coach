@@ -2,7 +2,7 @@
  * Serve speed over time (N2.8): ranges compared with ranges, and nothing said
  * where they overlap.
  */
-import { MIN_SPEED_SERVES, apart, fastestServe, speedByServeNumber, speedByTrip, speedByType, speedSinceStart, speedTrend, speedType, summarise } from '../speedTrend'
+import { MIN_SPEED_SERVES, apart, fastestServe, speedByTrip, speedByType, speedSinceStart, speedTrend, speedType, summarise } from '../speedTrend'
 import { assert, check, heading, report } from '../analysis/__tests__/harness'
 import type { ServeTag, Session } from '../storage/db'
 
@@ -78,19 +78,6 @@ check('the trend is read off the same bars the chart draws', () => {
   const t = speedTrend(sessions, [])!
   assert(JSON.stringify(t.now) === JSON.stringify(bars[2]), 'the trend compared a trip the chart doesn’t show')
   assert(JSON.stringify(t.then) === JSON.stringify(bars[1]), 'the trend skipped the trip before the newest')
-})
-
-heading('First serves against second serves')
-
-check('each side needs readings, and only separated ranges are given a direction', () => {
-  const sessions = [served(0, 'a', 42), served(1, 'b', 43), served(2, 'c', 33), served(3, 'd', 32)]
-  const tag = (id: string, n: 1 | 2) => ({ id, serveNumber: n }) as ServeTag
-  const both = speedByServeNumber(sessions, [tag('a', 1), tag('b', 1), tag('c', 2), tag('d', 2)])
-  assert(both?.direction === 'slower' && both.first.serves === 2 && both.second.serves === 2, JSON.stringify(both))
-  assert(speedByServeNumber(sessions, [tag('a', 1), tag('b', 1), tag('c', 2)]) === undefined, 'one second serve was a side')
-  const near = [served(0, 'f', 42), served(1, 'g', 43), served(2, 'h', 41), served(3, 'i', 42)]
-  const close = speedByServeNumber(near, [tag('f', 1), tag('g', 1), tag('h', 2), tag('i', 2)])
-  assert(close !== undefined && close.direction === undefined, 'overlapping sides were given a direction')
 })
 
 heading('One serve type at a time (Summit S4.2)')

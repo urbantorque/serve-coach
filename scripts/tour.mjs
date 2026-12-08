@@ -285,6 +285,14 @@ const SCREENS = [
   },
   {
     group: 'Today and Progress',
+    name: '12d-progress-seconds',
+    title: 'Progress, first serves against second',
+    url: '/?demo=seconds',
+    wait: 2400,
+    steps: openProgress,
+  },
+  {
+    group: 'Today and Progress',
     name: '13-settings',
     title: 'Settings',
     url: '/?demo=history',

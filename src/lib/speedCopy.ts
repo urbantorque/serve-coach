@@ -129,13 +129,6 @@ export function sinceStartLine(t: { direction: 'faster' | 'slower'; now: Ranged;
     : `Slower than when you started: ${aboutSpeed(t.now, unit)}, down from ${aboutSpeed(t.then, unit)}.`
 }
 
-/** Tagged first and second serves side by side (N2.8). */
-export function serveNumberSpeedLine(s: { first: Ranged; second: Ranged; direction?: 'faster' | 'slower' }, unit: SpeedUnit): string {
-  const first = `First serves ${aboutSpeed(s.first, unit)}; second serves ${aboutSpeed(s.second, unit)}.`
-  // A slower second serve is what a second serve is for: said as a fact, not a fault.
-  return s.direction === 'faster' ? `${first} Your second serve is the quicker one.` : first
-}
-
 /** A practice session's speeds, on its dashboard (N2.8). */
 export function sessionSpeedLine(s: { read: number; fastest: Ranged; typical?: Ranged }, unit: SpeedUnit): string {
   const top = aboutSpeed(s.fastest, unit)

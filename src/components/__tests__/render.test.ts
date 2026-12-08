@@ -928,9 +928,11 @@ check('progress keeps first and second serves apart, and counts the weeks (D5.3,
       onBack: noop,
     }),
   )
-  assert(out.includes('First and second serves'), 'no serve-number block')
-  assert(out.includes('First serves: 4 marked'), 'first serves weren’t counted on their own')
-  assert(out.includes('Second serves: 4 marked'), 'second serves weren’t counted on their own')
+  // Out of the fold as a table since Summit S4.4, each number on its own row.
+  const text = out.replace(/<[^>]+>/g, '')
+  assert(out.includes('id="numbers-title"') && text.includes('First and second serves'), 'no serve-number block')
+  assert(text.includes('First serve · 4 serves'), 'first serves weren’t counted on their own')
+  assert(text.includes('Second serve · 4 serves'), 'second serves weren’t counted on their own')
   assert(out.includes('in on 6 of the 8 you marked'), 'no in-rate for the serve type')
   assert(out.includes('Serves per week'), 'no weekly count')
   const bare = html(createElement(Progress, { sessions: history, onLogDrill: noop, onUndoDrill: noop, seeded: false, onBack: noop }))
@@ -949,7 +951,8 @@ check('progress leads its faults and serves with pictures, and folds the prose (
   const out = html(createElement(Progress, { sessions: history, tags, onLogDrill: noop, onUndoDrill: noop, seeded: false, onBack: noop }))
   assert(/class="fault-cells"[^>]*role="img"[^>]*aria-label="[^"]+seen on \d+ of \d+/.test(out), 'no fault grid with a text version')
   assert((out.match(/class="fault-cell is-named"/g) ?? []).length > 0, 'the grid drew no named serve')
-  assert(out.includes('class="inrate-bars"') && /aria-label="First serves: in on \d+ of \d+"/.test(out), 'no in-rate bar with a text version')
+  // Each number's in-rate is a cell in the first-and-second table since Summit S4.4.
+  assert(/First serve<span class="chart-hint">[^<]*<\/span><\/th><td class="tnum">\d+<\/td><td class="tnum">4 of 6<\/td>/.test(out), 'no in-rate for first serves, in text')
   const open = (out.match(/<section class="block"/g) ?? []).length
   assert(open <= 7, `${open} sections stand open`)
   assert(out.includes('class="block progress-more progress-deeper"'), 'nothing was folded')

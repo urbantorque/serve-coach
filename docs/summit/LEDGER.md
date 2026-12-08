@@ -2194,7 +2194,91 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     (130.14) by the budget test, for the one-line summary and the compact
     view Today loads. The dots' rules sit in `today.css`, inside the entry
     stylesheet; the split stylesheets are unchanged at 19.58 kB gzip.
-- [ ] **S4.4 First against second, out of the fold.**
+- [x] **S4.4 First against second, out of the fold.** Adopted: Progress sets
+  first serves against second in a table above "More detail", with each one's
+  typical score, how often it went in from the player's taps, and its speed.
+  Under it the gap is said as a fraction beside a pro's, as a fact.
+  - **What a player saw before.** On the seeded season, where every fifth
+    serve is tagged second, the speed block said "First serves about 82 mph,
+    likely 76 to 87; second serves about 80 mph, likely 75 to 86." Each one's
+    score and in-rate sat in the closed "More detail" fold, 3.4 screens down
+    at 375 px, beside the second-serve tempo line. Nothing set the gap against
+    a pro's.
+  - **Measured first,** on three simulated baskets of six sessions, a flat
+    first serve at about 85 mph in each:
+
+    | Second serve | Before | After |
+    |---|---|---|
+    | Kick, a fifth slower | both speeds, no gap said | "about a fifth slower than your first", beside a pro's "about a sixth" |
+    | Flat, as fast | both speeds | "Your two speeds overlap, so the gap between them is still unclear.", beside a pro's |
+    | Flat, clearly faster | "Your second serve is the quicker one." | the same, beside a pro's |
+
+  - **A pro's gap.** Tennis Abstract's top-10 averages put the ATP at about
+    117 mph first against 96 second (18% slower) and the WTA at about 102
+    against 84 (17%). The 2018 Australian Open's last eight give the same:
+    men 115 against 94, women 98 against 81. So 17%, said "about a sixth":
+    the copy lint keeps a percentage off the screen, so the player's own gap
+    is said the same way, with the fractions the score breakdown already uses
+    (`shareInWords`).
+  - **The change.**
+    - `firstSecond` (new, `firstSecond.ts`), shaped like `typeSplit`. For
+      each number: its count, its usual type, the latest session's typical
+      score on that type's bands, its in-rate from taps once there are five,
+      and its speed over every session. The gap only when the two ranges are
+      apart.
+    - Progress: "First and second serves", after "By serve type", when both
+      numbers are tagged. The columns are Typical score, In from your taps,
+      and Speed, all sessions; each row names its type when the two differ.
+      The tempo line (L5.8) moved with it.
+    - The speed block's two-speed line is gone, so the speeds are said once.
+      `speedByServeNumber` and `serveNumberSpeedLine` had no other reader, so
+      they went with their checks; `firstSecond` keeps their rule.
+    - The fold keeps what is left. With one number tagged, the per-number
+      lines stay as before; with both, the type in-rates and the misses sit
+      under "Where your serves land".
+    - The type table's speed column now says "First-serve speed". Beside the
+      new table, a kick hit only as a second serve read "Not read" there and
+      "about 64 mph" here, with nothing to say why.
+  - **Caught by looking.** The first draft scored each number by its average
+    over the rubric era (`byServeNumber`), while the type table above it
+    shows the latest session's typical score: flat 79 there, first serve 77
+    here. Both now use the latest session's. The speeds keep different
+    windows on purpose, and each header names its own. A session in the seed
+    holds about one second serve, so the latest session would rarely have the
+    two readings a speed needs.
+  - **Tests.** `firstSecond.test.ts` (new, 7 checks), on stored rig serves:
+    the kick basket's types, counts, scores (75 and 67, each the latest
+    session's), in-rates (3 of 6 and 5 of 6) and a gap of a fifth, worded
+    with no grade; overlap and a clearly faster second serve; no pair without
+    second serves or taps, or with them refused; no in-rate from three taps;
+    no gap line with no readings; 17% reads as a sixth; every line keeps the
+    copy rules. Progress rendered with the kick basket puts the block above
+    "More detail", with every speed beside "about" and the two speeds said
+    once. The copy check caught the first wording ("about 20% slower …
+    about 17% slower": a raw measurement on screen).
+    `screenFlow.test.ts` lists `firstSecond` in place of
+    `speedByServeNumber`.
+  - **Looked at:** `?demo=seconds`, a new seed in which the season's tagged
+    second serves are kicks, a fifth slower and mostly in, at 375 and 1280
+    px. It reads first serve, 22 serves, flat, 79, 15 of 22, about 82 mph;
+    second serve, 5 serves, kick, 77, 4 of 5, about 64 mph; "about a fifth
+    slower". Nothing runs past 375 px, and the console is clean. Tour set s4
+    adds `12d-progress-seconds` and re-shoots `12-progress` and
+    `12c-progress-types`: 0 console errors. Phone Progress on the seeded
+    season is 3.9 screens (3.6), the new table's 300 px less the fold's
+    per-number lines.
+  - **SCORING_VERSION stays 8.** Nothing graded moves.
+  - **The gate** ran every test file, and only `render.test.ts` failed, on
+    two checks written for the fold: "First serves: 4 marked" and the
+    in-rate bars. They now find the table's rows and the first serve's
+    in-rate cell ("4 of 6"). The rest of that check stands, including at most
+    seven open sections. Re-run alone it passes 57 of 57; typecheck and lint
+    are clean. The in-rate bars step aside when the table shows: the table
+    carries both rates as text.
+  - **Budgets:** the entry chunk is 382.30 kB (382.69), 130.13 kB gzip
+    (130.21) by the budget test: the two retired helpers rode in it, and
+    `firstSecond` loads with Progress. The split stylesheets are unchanged
+    at 19.58 kB gzip; the table borrows `.dtable`.
 - [ ] **S4.5 Where the points go, over a session.**
 - [ ] **S4.6 Placement from your taps.**
 - [ ] **S4.7 Film for speed.**

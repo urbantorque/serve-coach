@@ -137,6 +137,23 @@ export async function runDemoRoute(
     return
   }
   /*
+   * Second serves as kicks (Summit S4.4): the seeded season's tagged second
+   * serves judged as kicks, a fifth slower and mostly in, so Progress sets
+   * first against second with a gap clear of the camera's noise.
+   */
+  if (demo === 'seconds') {
+    const history = sampleHistory()
+    const second = new Set(history.tags.filter((t) => t.serveNumber === 2).map((t) => t.id))
+    const sessions = history.sessions.map((s) => {
+      const r = s.speed && 'speed' in s.speed ? s.speed.speed : undefined
+      if (!second.has(s.id)) return s
+      return { ...s, serveType: 'kick' as const, ...(r ? { speed: { speed: { ...r, ms: r.ms * 0.8, low: r.low * 0.8, high: r.high * 0.8 } } } : {}) }
+    })
+    const tags = history.tags.map((t) => (second.has(t.id) && t.outcome !== 'net' ? { ...t, outcome: 'in' as const } : t))
+    seedHistory({ ...history, sessions, tags })
+    return
+  }
+  /*
    * The loop closed (C1.4): the season of practice, with the latest serve's
    * drill marked done just before it was filmed, opened on that serve's report.
    */

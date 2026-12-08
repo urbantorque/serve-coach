@@ -231,11 +231,13 @@ const HISTORY_CONSUMERS = [
   // filter, which is R55's.
   'missesInCommon',
   'recurringStrainOf',
-  // Serve speed over time (N2.8): the record and first serves against second.
-  // Refused reports are dropped in `readingOf`. The trends between trips
-  // (`speedTrend`, `speedSinceStart`, S4.1) read only `speedByTrip`'s bars now.
+  // Serve speed over time (N2.8): the record. Refused reports are dropped in
+  // `readingOf`. The trends between trips (`speedTrend`, `speedSinceStart`,
+  // S4.1) read only `speedByTrip`'s bars now.
   'fastestServe',
-  'speedByServeNumber',
+  // First serves against second, out of the fold (Summit S4.4): each one's
+  // speed, in-rate and score. Refused reports are dropped at its first filter.
+  'firstSecond',
   // One serve type at a time (Summit S4.2): each type's trips, and the types
   // side by side on Progress.
   'speedByType',

@@ -155,23 +155,6 @@ export function speedByType(sessions: Session[], tags: readonly ServeTag[]): Typ
   return out.sort((a, b) => read(b) - read(a))
 }
 
-export interface ServeNumberSpeeds {
-  first: SpeedSummary
-  second: SpeedSummary
-  /** Set only when the two ranges do not overlap. */
-  direction?: 'faster' | 'slower'
-}
-
-/** Tagged first serves against tagged second serves, when each side has enough readings. */
-export function speedByServeNumber(sessions: Session[], tags: readonly ServeTag[]): ServeNumberSpeeds | undefined {
-  const number = new Map(tags.map((t) => [t.id, t.serveNumber]))
-  const first = summarise(sessions.filter((s) => number.get(s.id) === 1))
-  const second = summarise(sessions.filter((s) => number.get(s.id) === 2))
-  if (!first || !second) return undefined
-  const direction = apart(second, first)
-  return { first, second, ...(direction ? { direction } : {}) }
-}
-
 export interface FastestServe {
   /** The report that holds it. */
   id: string

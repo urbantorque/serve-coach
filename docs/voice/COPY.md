@@ -4,20 +4,20 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2932 lines in 178 files.
+2938 lines in 179 files.
 
 | Where | Files | Lines |
 |---|---|---|
 | The report | 7 | 198 |
 | Today | 1 | 38 |
-| Progress | 1 | 76 |
+| Progress | 1 | 80 |
 | The court screen | 1 | 30 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 126 |
 | Shared components and sheets | 68 | 552 |
 | Coaching and grading tables | 27 | 1124 |
-| Other words from src/lib | 70 | 719 |
+| Other words from src/lib | 71 | 721 |
 
 ## The report
 
@@ -326,15 +326,19 @@ each. `{…}` is a value filled in when the line is shown.
 - , in
 - , with each bar showing its likely range. Not checked against a radar.
 - By serve type
-- Each serve type’s typical score, how often it went in from your taps, and its typical speed
+- Each serve type’s typical score, how often it went in from your taps, and its typical first-serve speed
 - Type
 - Typical score
 - In, from your taps
-- Speed
+- First-serve speed
 - Not yet
 - {…} of {…}
 - Not read
 - I score each type its own way, so set a kick’s score against your other kicks.
+- First and second serves
+- Your first and second serves’ typical score, how often each went in from your taps, and typical speed over all your sessions
+- Serve
+- Speed, all sessions
 - What I’ve noticed
 - Faults you fixed recently
 - Injury warnings that keep coming back
@@ -342,7 +346,7 @@ each. `{…}` is a value filled in when the line is shown.
 - What your best serves have in common
 - Found in your own serves, more often than chance would give. It shows what tends to go together; it can’t say what causes what.
 - More detail
-- First and second serves
+- Where your serves land
 - s:
 - marked, average score
 - , in on {…} of the {…} you said where they landed.
@@ -2740,6 +2744,13 @@ each. `{…}` is a value filled in when the line is shown.
 - seen from an end of the court
 - seen at an angle
 
+### src/lib/firstSecond.ts
+
+- A pro’s second serve runs about {…} slower than their first.
+- Your second serve runs about {…} slower than your first. {…}
+- Your second serve is the quicker one. {…}
+- Your two speeds overlap, so the gap between them is still unclear. {…}
+
 ### src/lib/fixGoal.ts
 
 - Because {…}.
@@ -3346,8 +3357,6 @@ each. `{…}` is a value filled in when the line is shown.
 - Serving {…} than your last time on court: {…}, compared with {…}.
 - Faster since you started: {…}, up from {…}.
 - Slower than when you started: {…}, down from {…}.
-- First serves {…}; second serves {…}.
-- {…} Your second serve is the quicker one.
 - Your serves were all {…}, across {…} serves.
 - Fastest serve {…}. Typical serve {…}, over {…} serves.
 - Fastest serve {…}.
