@@ -1650,9 +1650,103 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **Budgets:** the entry chunk is 379.31 kB (379.24), 129.17 kB gzip
     (129.16). The split stylesheets are 19.54 kB gzip together, unchanged,
     InfoPage's 0.95 with its new line. App.tsx is 1198 lines.
-- [ ] **S3.5 Three known faults closed.** S0.3 found two more:
-  - the blur gate flips between recordings on a re-encoded copy;
-  - the Rola serve is refused for a still wrist (blur 1).
+`- [ ] **S3.5 Three known faults closed.** S0.3 found two more:
+`  - the blur gate flips between recordings on a re-encoded copy;
+`  - the Rola serve is refused for a still wrist (blur 1).
+`
+`  The brief's three are closed (below); S0.3's two are next.
+`  - **H46, the load timed two ways.** Adopted: every comparison of serves
+`    compares load ratio only between serves timed alike.
+`    - **Measured first.** On the rig with no drop, legs bent to 150 to 165
+`      degrees, 240 takes a cell at 30 and 60 fps, load ratio reads 38.6 to
+`      41.1 timed from the hips' lowest or the knees' deepest, and 24.5 to 26.7
+`      timed from the arms' trophy. The hips and knees are one moment, the
+`      bottom of the bend, within 2.5 points. So there are two clocks, the legs
+`      and the arms (`LoadClock`), and the row carries its own.
+`    - **The baskets** (`consistency.ts`) leave the row out of a basket timed
+`      two ways. On 100 still baskets of six a cell, before, the row showed
+`      moved on 9 and 13 mixed baskets at 155 degrees (30 and 60 fps) and 13
+`      and 21 at 160. Now 7 to 27 of 40 baskets are timed two ways and none is
+`      told the time from trophy to contact moves. The KNOWN check that held
+`      the rate at 8 is now the proof: no basket compares across clocks.
+`    - **The usual** was the same fault, unseen. 2,000 histories of 24 serves
+`      over 6 trips a cell, each with one serve read against it, drawn from
+`      those takes. Serves told something false, of 2,000, with load ratio's
+`      share:
+`
+`      | Knees | fps | Before | After |
+`      |---|---|---|---|
+`      | 150 | 30 | 70 (19) | 70 (19) |
+`      | 150 | 60 | 110 (53) | 104 (46) |
+`      | 155 | 30 | 107 (51) | 75 (19) |
+`      | 155 | 60 | 107 (65) | 77 (35) |
+`      | 160 | 30 | 57 (8) | 60 (11) |
+`      | 160 | 60 | 28 (11) | 23 (6) |
+`      | 165 | 30 | 31 (8) | 23 (0) |
+`      | 165 | 60 | 9 (7) | 2 (0) |
+`
+`      The stated rate is 100 of 2,000. Three cells were over it and now one
+`      is, at 104: at 150 degrees, where one take of 211 is timed from the
+`      arms. What is left there is the legs' own moment on a shallow bend: a
+`      long tail, the 95th percentile at 46 to 48 against a median of 39 and
+`      the 99th at 50 to 53. That is not the clock. Measured and left.
+`    - **One rule everywhere** (`oneClock`, `cardNoise.ts`): a set of serves
+`      keeps the commoner clock, the newest winning a tie. The usual is built
+`      on it and a serve on the other clock is not read against it; a best is
+`      set only against a serve on its clock; the bests, the serve links and
+`      the drill check (which says it could not read the row) take the same
+`      rule. `baseline.test.ts`, `bests.test.ts` and `consistency.test.ts` each
+`      fail without it.
+`  - **The speed pass off the wall clock.** Adopted: it is bounded by its
+`    frames, a quarter of a second of the file's own, and only cancelling
+`    stops it. Before, it gave up after five seconds of wall clock and said
+`    nothing, so one serve could get a speed on a quiet phone and none on a
+`    busy one, the fault M6.1 took out of the refine.
+`    - `speedPass.test.ts`: with every timer firing at once, the old pass said
+`      nothing; the new one reads the speed a quiet phone reads.
+`    - **Read-repeat under load** (`LOAD=1`), three runs each, the old pass
+`      (the side worktree) and the new: Saque_con_pelota and 0SAQUE read the
+`      same both ways, 83 and 82, the same fix, the same frame times, and the
+`      body points in the same order run for run. The speed pass answers "no
+`      toss" on every run: on these clips it stops before reading a frame, so
+`      they never reach a clock. `read-repeat.mjs` now prints the pass's own
+`      answer beside the speed, and holds both. No real clip in the set
+`      reaches the frames, so the test above is the proof.
+`  - **The right refusal for a slow file.** Adopted: a file under 26.8 frames
+`    a second (\`SLOWEST_BRIDGED_FPS\`), the rate below which two missed samples
+`    cannot be filled in, is refused for its frame rate.
+`    - **Measured first,** 120 takes a rate of the six Bath serves on the app's
+`      read, clean and with the two samples at contact lost:
+`
+`      | File | Clean | Two lost at contact |
+`      |---|---|---|
+`      | 12 fps | 58 read, 42 too blurry, 20 clip ends | 56 read, 30 clip ends, 30 too blurry, 4 too short |
+`      | 15 fps | 69 read, 42 too blurry, 7 clip ends, 2 too short | 76 read, 28 too blurry, 12 clip ends, 4 too short |
+`      | 24 fps | 120 read | 71 read, 38 clip ends, 11 too short |
+`      | 25 fps | 120 read | 87 read, 25 clip ends, 8 too short |
+`      | 30 fps | 120 read | 120 read |
+`
+`      None of those refusals was the reason, and none of their fixes (more
+`      light, a longer clip, filming on) is the one that works.
+`    - **The change.** A new refusal, \`frame_rate\`: "Your video has too few
+`      frames a second", with "The swing lasts about a fifth of a second. At 25
+`      frames a second or fewer, I miss too much of it to follow." and "Set the
+`      camera to 30 frames a second or more, or film in slow motion." It shows
+`      the few-frames picture. On a file that slow, too few swing samples or
+`      too much blur is filed as the frame rate (\`rejectionFor\`), and so is a
+`      lost swing on a clip that runs on at least 0.7 s past the toss, which a
+`      real serve's contact always does (\`lostToTheRate\`). A file whose rate
+`      is not known is never called slow. A report refused for its rate keeps
+`      that reason when it is graded again.
+`    - **After,** 60 takes a rate: every refusal at 12, 15, 24 and 25 fps,
+`      clean or with two samples lost, names the frame rate (\`frameRate.test.ts\`).
+`      A 24 fps clip cut half a second before contact still says the clip ends
+`      before the racket reaches the ball. A 30 fps take with two samples lost
+`      still reads.
+`  - **The gate** passed whole.
+`  - **Budgets:** the entry chunk is 380.22 kB (379.31), 129.54 kB gzip
+`    (129.17): the new refusal's words and the clock rule. The split
+`    stylesheets are 19.54 kB gzip together, unchanged.
 - [ ] **S3.6 The filming guide and the framing check agree.**
 - [ ] **S3.7 The order the body fires in.**
 

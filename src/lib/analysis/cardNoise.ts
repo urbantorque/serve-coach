@@ -3,6 +3,7 @@
  * reads it from the home screen, and `consistency.ts`, where it was measured
  * and is tested, brings the whole diagnosis with it.
  */
+import type { LoadClock } from './types'
 
 /**
  * How far each card reading moves between takes of one serve, from the camera
@@ -65,9 +66,9 @@
  *     contact ahead, contact height, toss arm and load ratio about 1.4.
  *
  * Nor a still serve whose legs bend to 150 to 165°: the load is timed from the
- * hips on some takes and the arms on others, and a basket that mixes them is told
- * its time from trophy to contact moves on 16 to 24% of still baskets of six with
- * no drop, up to 14% with one (H46, held in `consistency.test.ts`).
+ * legs on some takes and the arms on others, about fifteen points apart (H46).
+ * Since Summit S3.5 serves are compared on it only when timed alike
+ * (`oneClock`, `consistency.test.ts`, `baseline.test.ts`).
  *
  * WHAT IT DOES NOT. The error is fitted to MediaPipe's and RTMPose's and laid
  * on the capture's own motion, not read off a phone's pixels: real footage
@@ -189,3 +190,18 @@ export const RETEST_SD: Record<string, number> = {
   dropToContact: 43,
 }
 
+
+/**
+ * The readings of one row that were timed alike, oldest first (H46). Load ratio
+ * timed from the legs reads about fifteen points above the same serve timed from
+ * the arms' trophy, so serves that hold both keep only the commoner clock, the
+ * newest winning a tie. Every other row has one clock and passes whole.
+ */
+export function oneClock<T extends { clock?: LoadClock }>(read: readonly T[]): T[] {
+  const counts = new Map<LoadClock | undefined, number>()
+  for (const m of read) counts.set(m.clock, (counts.get(m.clock) ?? 0) + 1)
+  if (counts.size < 2) return [...read]
+  let keep = read[read.length - 1].clock
+  for (const [clock, n] of counts) if (n > (counts.get(keep) ?? 0)) keep = clock
+  return read.filter((m) => m.clock === keep)
+}

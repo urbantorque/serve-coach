@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2909 lines in 178 files.
+2912 lines in 178 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -16,7 +16,7 @@ each. `{…}` is a value filled in when the line is shown.
 | A practice video | 1 | 44 |
 | Information pages | 1 | 126 |
 | Shared components and sheets | 68 | 552 |
-| Coaching and grading tables | 27 | 1117 |
+| Coaching and grading tables | 27 | 1120 |
 | Other words from src/lib | 70 | 716 |
 
 ## The report
@@ -2463,6 +2463,9 @@ each. `{…}` is a value filled in when the line is shown.
 - I couldn’t work out where the camera was
 - Rest the phone on something steady {…}, {…} to your side.
 - Keep it still. If the phone moves, every measurement moves with it.
+- Your video has too few frames a second
+- The swing lasts about a fifth of a second. At 25 frames a second or fewer, I miss too much of it to follow.
+- Set the camera to 30 frames a second or more, or film in slow motion.
 - I couldn’t read that clip
 - Film side-on from {…} away, {…}, with your whole body in frame.
 - Bright light and slow motion fix most of what goes wrong.

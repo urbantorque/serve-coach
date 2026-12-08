@@ -131,7 +131,8 @@ export function drillLoop(
   if (!readable(serve, baseline)) return said(judged === 'clean' ? 'no_usual_clean' : 'no_usual_named')
   const usual = baseline.rows.find((r) => r.metricId === row)!
   const here = trustedRows(serve).get(row)
-  if (!here) return said('unread')
+  // Timed another way than the usual (H46): not a reading this usual can judge.
+  if (!here || here.clock !== usual.clock) return said('unread')
   const past = Math.abs(here.value - usual.typical) > reachOf(usual) && (here.value < usual.low || here.value > usual.high)
   if (!past) return said('within')
   const [lo, hi] = usual.ideal

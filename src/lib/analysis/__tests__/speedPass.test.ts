@@ -7,7 +7,7 @@
  * pixels, map it back to the whole frame and read the true speed inside its
  * range, and it has to answer a real-time clip without a single seek.
  */
-import { readServeSpeed, speedTimes, speedWindow, SPEED_BUDGET_MS } from '../speedPass'
+import { readServeSpeed, speedTimes, speedWindow } from '../speedPass'
 import { BALL_DRAG, GRAVITY } from '../../vision/serveSpeed'
 import type { BallFlight } from '../../vision/ballTrack'
 import { assert, check, heading, note, report } from './harness'
@@ -147,7 +147,31 @@ await check('slow motion, read from the pixels the pass asked for, holds the tru
   note(JSON.stringify(r))
   assert(r !== undefined && 'speed' in r, `no speed: ${JSON.stringify(r)}`)
   if (r && 'speed' in r) assert(SPEED >= r.speed.low && SPEED <= r.speed.high, `${SPEED} outside ${r.speed.low.toFixed(1)}–${r.speed.high.toFixed(1)}`)
-  assert(SPEED_BUDGET_MS > 0, 'no time budget')
+})
+
+await check('no clock decides whether a serve gets a speed (S3.5)', async () => {
+  // A phone so busy every timer fires at once: the pass used to give up past five
+  // seconds of wall clock and say nothing, so the same serve got a speed on a
+  // quiet phone and none on a loaded one. Every timer here fires straight away.
+  const quiet = await readServeSpeed(input(120, 4), { width: W, height: H }, fakeDecoder(4, 0.5 / 120).readBitmaps)
+  const realTimeout = globalThis.setTimeout
+  globalThis.setTimeout = ((fn: () => void) => {
+    fn()
+    return 0
+  }) as unknown as typeof setTimeout
+  let busy: Awaited<ReturnType<typeof readServeSpeed>>
+  try {
+    busy = await readServeSpeed(input(120, 4), { width: W, height: H }, fakeDecoder(4, 0.5 / 120).readBitmaps)
+  } finally {
+    globalThis.setTimeout = realTimeout
+  }
+  assert(busy !== undefined && 'speed' in busy, `a loaded phone gave ${JSON.stringify(busy)}`)
+  assert(JSON.stringify(busy) === JSON.stringify(quiet), 'a loaded phone read a different speed')
+  // Cancelling still stops it, and says nothing.
+  const cancel = new AbortController()
+  cancel.abort()
+  const stopped = await readServeSpeed({ ...input(120, 4), signal: cancel.signal }, { width: W, height: H }, fakeDecoder(4, 0.5 / 120).readBitmaps)
+  assert(stopped === undefined, `a cancelled pass said ${JSON.stringify(stopped)}`)
 })
 
 await check('a clip that stops just after the hit says so, and no moment is planned past where a seek reaches', async () => {

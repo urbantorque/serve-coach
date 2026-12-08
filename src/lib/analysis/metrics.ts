@@ -34,7 +34,7 @@ import {
 } from './confidence'
 import type { Skeleton } from './phases'
 import { ballFallMetres, flightHeightAt, type BallFlight } from '../vision/ballTrack'
-import type { Frame, Fundamental, FundamentalId, Metric, Reading } from './types'
+import type { Frame, Fundamental, FundamentalId, LoadClock, Metric, Reading } from './types'
 import { couldSeeTheDrop } from './dropEvidence'
 import { nearLegKnee } from './kneeView'
 
@@ -346,10 +346,20 @@ const LOAD_MIN_SINK = 0.012
  * and the pose drawn on it stay on the sampled frame.
  */
 export function loadBottom(frames: Frame[], skel: Skeleton): number {
+  return loadMoment(frames, skel).t
+}
+
+/**
+ * `loadBottom`'s moment and which clock gave it (`LoadClock`), kept on the
+ * load ratio's row so serves timed differently are never compared on it (H46).
+ * The hips' lowest and the knees' deepest are both the bottom of the legs' bend
+ * and read alike (within two points on the rig); the arms' trophy comes later.
+ */
+export function loadMoment(frames: Frame[], skel: Skeleton): { t: number; clock: LoadClock } {
   const { ready, toss, trophy } = skel.keys
   const knees = frames[clamp(trophy, 0, frames.length - 1)].t
   // No load to bottom out. The arms found this trophy.
-  if (skel.derivation.trophyFromArms) return knees
+  if (skel.derivation.trophyFromArms) return { t: knees, clock: 'arms' }
   const earliest = Math.max(frames[clamp(toss, 0, frames.length - 1)].t, knees - LOAD_PATH_REACH)
   const latest = Math.min(skel.times.contact, knees + LOAD_PATH_REACH)
   const step = LOAD_PATH_REACH * 0.75
@@ -357,7 +367,7 @@ export function loadBottom(frames: Frame[], skel: Skeleton): number {
   let low = Number.NEGATIVE_INFINITY
   for (let pass = 0; pass < LOAD_PATH_PASSES; pass++) {
     const hips = pathsThrough(frames, [LM.leftHip, LM.rightHip], at, LOAD_PATH_REACH, 'image')
-    if (!hips) return knees
+    if (!hips) return { t: knees, clock: 'legs' }
     // One parabola, so three of its points are all of it. Image y grows
     // downwards, so the lowest hips are the top of this curve. One that does
     // not turn says which way to look, and the next pass looks there.
@@ -374,8 +384,8 @@ export function loadBottom(frames: Frame[], skel: Skeleton): number {
   const stance = median(
     frames.slice(ready, toss + 1).map((f) => midpoint(f.image[LM.leftHip], f.image[LM.rightHip]).y),
   )
-  if ((low - stance) / skel.bodyHeight >= LOAD_MIN_SINK) return at
-  return skel.armsTrophy > toss ? frames[skel.armsTrophy].t : knees
+  if ((low - stance) / skel.bodyHeight >= LOAD_MIN_SINK) return { t: at, clock: 'legs' }
+  return skel.armsTrophy > toss ? { t: frames[skel.armsTrophy].t, clock: 'arms' } : { t: knees, clock: 'legs' }
 }
 
 /* ========================================================================== */
@@ -693,9 +703,10 @@ export function measure(
 
   /* --------------------------------------------------------------- rhythm */
   values.totalTime = (skel.times.contact - at(keys.ready).t) * 1000
+  const load = loadMoment(frames, skel)
   {
     const total = Math.max(1e-3, skel.times.contact - at(keys.ready).t)
-    values.loadRatio = ((skel.times.contact - loadBottom(frames, skel)) / total) * 100
+    values.loadRatio = ((skel.times.contact - load.t) / total) * 100
   }
   values.syncAtRelease = (fToss.image[R.shoulder].y - fToss.image[R.wrist].y) / bodyHeight
 
@@ -773,6 +784,8 @@ export function measure(
       .filter((m) => (m === 'handUnderElbow' ? m in values : true))
       .map((m) => build(m, values[m], confidenceCtx, serveType, measuredAxis[m]))
       .map((m) => (m?.id === 'dropDepth' && skel.derivation.dropOnTrophy ? neverFell(m) : m))
+      // The load's clock, so serves are compared on it only when timed alike (H46).
+      .map((m) => (m?.id === 'loadRatio' ? { ...m, clock: load.clock } : m))
       // And whatever `build` declined to invent. Everything above this line
       // names a condition we can see coming and drops the measurement for a
       // stated reason; this catches the ones we cannot — an arithmetic that came

@@ -488,6 +488,10 @@ export function buildConsistency(all: Analysis[], attempted: number): Consistenc
       // A reading the card marked approximate on any serve is not compared
       // (L1.8): its spread would be the hedge as much as the serve.
       if (!m || (m.confidence ?? 1) < SOFT_MEASUREMENT) break
+      // Timed from another moment than the first serve's (H46): legs that half
+      // bend are timed from the legs on one serve and the arms on the next,
+      // about fifteen points of load ratio apart. That is the clock, not the serve.
+      if (template && m.clock !== template.clock) break
       template = template ?? m
       readings.push(m.value)
     }

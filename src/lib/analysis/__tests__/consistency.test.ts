@@ -32,6 +32,8 @@ import type { Analysis, Frame } from '../types'
 import { REAL_CHANGE, bestWorstGap } from '../realChange'
 import { FILE_RATES, REAL_SERVES, appOnFile, realOnFile, rigOnFile, seeds } from './repeatability'
 import { BAND_NOISE_SD, SOFT_MEASUREMENT } from '../confidence'
+import { oneClock } from '../cardNoise'
+import type { LoadClock } from '../types'
 import { cueIssues } from '../voice'
 import { assert, check, heading, note, report } from './harness'
 
@@ -180,26 +182,63 @@ check('legs that barely bend are called steady too, and hold their timing', () =
   }
 })
 
-check('legs bent to 155 or 160 with no drop: what load ratio still tells a still serve, held where it is', () => {
+check('legs bent to 155 or 160 with no drop: load ratio is compared only between serves timed alike', () => {
   /*
-   * KNOWN, NOT FIXED (H46). Between a full load and rigid legs the load is timed
-   * from the hips on some takes and from the arms' trophy on others
-   * (`LOAD_MIN_SINK`), and the two read about nine points apart. A basket that
-   * mixes them is told its time from trophy to contact drifts or changes most:
-   * 16 to 24% of still baskets of six at 155–160° with no drop on the review's
-   * own seeds (3 to 7 of 40 on the suite's takes), and up to 14% with the drop
-   * at 150° at 60 fps. Comparing the row only where every serve was timed the
-   * same way is the fix it wants. Until then the rate is held here, at the worst
-   * cell's 7, so it cannot grow unseen.
+   * H46, closed at Summit S3.5. Between a full load and rigid legs the load is
+   * timed from the legs on some takes and from the arms' trophy on others
+   * (`loadMoment`): on the rig with no drop, about 40 points of load ratio from
+   * the legs against 25 from the arms. A basket that mixed them read the clock
+   * as the serve. Each row now carries its clock, and a basket timed two ways
+   * leaves the row out.
    */
+  const clock = (a: Analysis) => a.fundamentals.flatMap((f) => f.metrics).find((m) => m.id === 'loadRatio')?.clock
   for (const trophyKneeAngle of [155, 160]) {
     for (const fps of FILE_RATES) {
-      const baskets = basketsOf(rigTakes({ trophyKneeAngle, dropBelowShoulder: -0.25 }, fps))
+      const takes = rigTakes({ trophyKneeAngle, dropBelowShoulder: -0.25 }, fps)
+      let mixed = 0
+      for (let start = 0; start + 6 <= takes.length; start += 6) {
+        const six = takes.slice(start, start + 6)
+        const clocks = new Set(six.map(clock).filter(Boolean))
+        if (clocks.size > 1) mixed++
+        const row = buildConsistency(six, 6)!.metrics.find((m) => m.id === 'loadRatio')
+        assert(!row || clocks.size === 1, `${trophyKneeAngle}° at ${fps}, takes ${start + 1}–${start + 6}: load ratio compared across ${[...clocks].join(' and ')}`)
+      }
+      const baskets = basketsOf(takes)
       const told = baskets.filter((b) => /Time from trophy to contact (drifts|changes most)/.test(consistencyHeadline(b))).length
-      note(`${trophyKneeAngle}° with no drop at ${fps}: ${told} of ${baskets.length} told load ratio moves`)
-      assert(told <= 8, `${trophyKneeAngle}° at ${fps}: ${told} of ${baskets.length}`)
+      note(`${trophyKneeAngle}° with no drop at ${fps}: ${mixed} of ${baskets.length} baskets timed two ways, ${told} told load ratio moves`)
+      assert(told === 0, `${trophyKneeAngle}° at ${fps}: ${told} of ${baskets.length} told load ratio moves`)
     }
   }
+})
+
+check('a serve timed from the arms is not compared with one timed from the legs', () => {
+  // The same basket twice: as read, and with one serve's load filed under the
+  // other clock. The second leaves the row out, and nothing else moves.
+  const six = rig[0].slice(0, 6)
+  const asRead = buildConsistency(six, 6)!
+  assert(asRead.metrics.some((m) => m.id === 'loadRatio'), 'the clean rig basket compares load ratio')
+  const flipped = six.map((a, i) =>
+    i === 0
+      ? ({
+          ...a,
+          fundamentals: a.fundamentals.map((f) => ({
+            ...f,
+            metrics: f.metrics.map((m) => (m.id === 'loadRatio' ? { ...m, clock: m.clock === 'arms' ? 'legs' : 'arms' } : m)),
+          })),
+        } as Analysis)
+      : a,
+  )
+  const mixed = buildConsistency(flipped, 6)!
+  assert(!mixed.metrics.some((m) => m.id === 'loadRatio'), 'a basket timed two ways compared load ratio')
+  const others = (c: typeof asRead) => c.metrics.filter((m) => m.id !== 'loadRatio').map((m) => `${m.id} ${m.score}`).sort().join()
+  assert(others(mixed) === others(asRead), 'leaving the load out moved another row')
+})
+
+check('one clock: the commoner way a row was timed, the newest winning a tie, and every other row whole', () => {
+  const m = (clock?: LoadClock) => ({ clock })
+  assert(oneClock([m('legs'), m('arms'), m('legs')]).length === 2, 'the commoner clock was not kept')
+  assert(oneClock([m('legs'), m('arms')])[0].clock === 'arms', 'a tie did not go to the newest')
+  assert(oneClock([m(), m(), m()]).length === 3, 'a row with no clock lost readings')
 })
 
 check('a basket that really varies is still found, on the app’s read', () => {

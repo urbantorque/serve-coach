@@ -405,6 +405,15 @@ export const MAX_BRIDGED_SAMPLES = 3
 export const MAX_BRIDGED_SPAN = 0.112
 
 /**
+ * The slowest file whose two missed samples are bridged: three gaps inside
+ * `MAX_BRIDGED_SPAN`, 26.8 frames a second. On a slower file a swing the pose
+ * model misses twice is lost, and a third of clean serves at 12 to 15 a second
+ * read as blurred. That is the frame rate's doing, and a refusal there says so
+ * (`slowFile`, Summit S3.5).
+ */
+export const SLOWEST_BRIDGED_FPS = 3 / MAX_BRIDGED_SPAN
+
+/**
  * What a bridged landmark admits about itself.
  *
  * Zero, because zero is true: nobody saw it. Everything downstream that decides

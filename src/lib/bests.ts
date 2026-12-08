@@ -14,7 +14,7 @@
  * (`CARD_NOISE_SD`) — a best on a reading of unknown noise would be a guess.
  */
 import { rungsOf } from './analysis/anatomy'
-import { CARD_NOISE_SD } from './analysis/cardNoise'
+import { CARD_NOISE_SD, oneClock } from './analysis/cardNoise'
 import { SOFT_MEASUREMENT } from './analysis/softness'
 import { MIN_TRIP_SERVES, currentRubricEra, dominantType, tripRuns, typeOf } from './progress'
 import type { Session } from './storage/db'
@@ -72,20 +72,27 @@ export function bodyBests(sessions: readonly Session[], serveType?: ServeType): 
     }
   }
 
-  /** A trip's median reading of one row, when enough of its serves were stood behind. */
-  const medianOf = (trip: Session[], id: string): number | undefined => {
-    const values = trip
+  /** The readings of one row a trip stood behind. */
+  const readOf = (trip: Session[], id: string) =>
+    trip
       .flatMap((s) => s.fundamentals.flatMap((f) => f.metrics))
       .filter((m) => m.id === id && (m.confidence ?? 1) >= SOFT_MEASUREMENT && Number.isFinite(m.value))
+
+  /** A trip's median reading of one row on one clock, when enough of its serves were stood behind. */
+  const medianOf = (trip: Session[], id: string, clock: string | undefined): number | undefined => {
+    const values = readOf(trip, id)
+      .filter((m) => m.clock === clock)
       .map((m) => m.value)
     return values.length >= MIN_TRIP_SERVES ? median(values) : undefined
   }
 
   const out: BodyBest[] = []
   for (const [id, { label, ideal }] of rows) {
-    const now = medianOf(latest, id)
+    // Every trip on one clock (H46): a load timed another way is not a best.
+    const clock = oneClock(trips.flatMap((t) => readOf(t, id)))[0]?.clock
+    const now = medianOf(latest, id, clock)
     if (now === undefined) continue
-    const before = earlier.map((t) => medianOf(t, id)).filter((v): v is number => v !== undefined)
+    const before = earlier.map((t) => medianOf(t, id, clock)).filter((v): v is number => v !== undefined)
     if (!before.length) continue
     // A rung no earlier trip reached…
     const rung = rungIndex(id, now)

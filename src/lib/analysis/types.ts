@@ -248,7 +248,20 @@ export interface Metric {
   confidence: number
   /** Why it is soft, when it is. Shown instead of a bare number. */
   softness?: string
+  /**
+   * Which moment timed it, on a row that can be timed more than one way: load
+   * ratio from the legs (the hips at their lowest, or the knees at their deepest)
+   * or from the arms' trophy (`loadMoment`). Legs bent to 150 or 160 degrees are
+   * timed from the legs on some serves and the arms on others, about fifteen
+   * points apart on the rig, so serves timed differently are never compared on
+   * it (`oneClock`, Summit S3.5, H46). Absent on every other row, and on reports
+   * saved before.
+   */
+  clock?: LoadClock
 }
+
+/** What timed the load: the legs at the bottom of the bend, or the arms' trophy. */
+export type LoadClock = 'legs' | 'arms'
 
 export type FundamentalId = 'toss' | 'loading' | 'swing' | 'contact' | 'rhythm'
 
@@ -588,6 +601,13 @@ export class NotAServeError extends Error {
    * the clip again with RTMPose before passing it on (S3.2).
    */
   lostSwing?: boolean
+  /**
+   * On a lost swing, the seconds of clip after the toss. A real serve puts 0.7
+   * to 0.8 s between the toss and contact, so a clip that runs on past that did
+   * not end before the ball: on a slow file the swing was lost to the frame rate
+   * (`lostToTheRate`, Summit S3.5).
+   */
+  pastToss?: number
   constructor(message: string, hints: string[]) {
     super(message)
     this.name = 'NotAServeError'

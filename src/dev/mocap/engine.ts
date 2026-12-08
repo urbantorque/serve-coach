@@ -33,7 +33,7 @@ export interface EngineRun {
   verdict: Triage
 }
 
-export type EngineResult = { ok: true; run: EngineRun } | { ok: false; refusal: string }
+export type EngineResult = { ok: true; run: EngineRun } | { ok: false; refusal: string; error?: NotAServeError }
 
 /**
  * `detect` in `runAnalysis`: a refusal that names the other hand is answered by
@@ -70,7 +70,7 @@ export function runEngine(input: Frame[], fps: number, serveType: ServeType = 'f
       }
     }
   } catch (err) {
-    if (err instanceof NotAServeError) return { ok: false, refusal: err.message }
+    if (err instanceof NotAServeError) return { ok: false, refusal: err.message, error: err }
     throw err
   }
 

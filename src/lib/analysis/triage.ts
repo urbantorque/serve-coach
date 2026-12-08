@@ -21,7 +21,7 @@
  * tracker could not see the hand, and the only safe output is a reason the clip
  * could not be read.
  */
-import { blurOf, capturedSamples, frozenThroughSwing, stabilise } from './kalman'
+import { SLOWEST_BRIDGED_FPS, blurOf, capturedSamples, frozenThroughSwing, stabilise } from './kalman'
 import { assessSpatial, spatialVisibility, type Spatial } from './spatial'
 import { clamp, keyVisibility, mean, sided } from './geometry'
 import type { BodyAxis } from './axes'
@@ -67,6 +67,7 @@ export const REJECTIONS = [
   'too_few_frames',
   'too_blurry',
   'camera_unusable',
+  'frame_rate',
 ] as const
 
 export type RejectReason = (typeof REJECTIONS)[number]
@@ -257,13 +258,23 @@ export function assessResilience(frames: Frame[], skel: Skeleton): Resilience {
  * something they can do differently next time, which is the only test that
  * matters for a refusal.
  */
-export function rejectionFor(r: Resilience): RejectReason | undefined {
+export function rejectionFor(r: Resilience, slow = false): RejectReason | undefined {
   if (r.visibility < LIMITS.visibility) return 'body_not_visible'
-  if (r.swingSamples < LIMITS.swingSamples) return 'too_few_frames'
-  if (r.blur >= LIMITS.blur) return 'too_blurry'
+  // On a file slower than the read can bridge (`slowFile`), a swing sampled
+  // too thinly or smeared between samples is the frame rate's doing (Summit
+  // S3.5): at 12 to 15 a second a third of clean serves read as blurred, and
+  // the fix is the camera's setting, not the light or the length.
+  if (r.swingSamples < LIMITS.swingSamples) return slow ? 'frame_rate' : 'too_few_frames'
+  if (r.blur >= LIMITS.blur) return slow ? 'frame_rate' : 'too_blurry'
   if (r.spatial.confidence < LIMITS.spatial) return 'camera_unusable'
   return undefined
 }
+
+/**
+ * A file slower than the read can bridge a missed sample on (`SLOWEST_BRIDGED_FPS`).
+ * Unknown is not slow: only a rate the file or the camera stated says so.
+ */
+export const slowFile = (fileFps: number | undefined): boolean => fileFps !== undefined && fileFps < SLOWEST_BRIDGED_FPS
 
 /* ---------------------------------------------------------------- triage -- */
 
@@ -275,7 +286,7 @@ export function rejectionFor(r: Resilience): RejectReason | undefined {
  * even when it is the more severe of the two — the whole point of attributing it
  * was to say that fixing it directly is wasted work.
  */
-export function triage(diagnosis: Diagnosis, resilience: Resilience): Triage {
+export function triage(diagnosis: Diagnosis, resilience: Resilience, opts: { slowFile?: boolean } = {}): Triage {
   /*
    * The floor of everything that could have gone wrong with the clip, then
    * shaded by whatever else also went wrong.
@@ -312,7 +323,7 @@ export function triage(diagnosis: Diagnosis, resilience: Resilience): Triage {
     depth_unreliable: resilience.spatial.depth_unreliable,
   }
 
-  const reason = rejectionFor(resilience)
+  const reason = rejectionFor(resilience, opts.slowFile)
   if (reason) {
     // A refusal carries no tier, no flaw and no drill. Half an answer off a clip
     // this bad is worse than none: it is the half the player would act on.

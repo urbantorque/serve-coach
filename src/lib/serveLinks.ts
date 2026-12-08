@@ -32,7 +32,7 @@
  * Every rate here is measured on synthetic histories by `serveLinks.test.ts`.
  * That proves consistency with the stated rate, not accuracy on real serves.
  */
-import { CARD_NOISE_SD } from './analysis/cardNoise'
+import { CARD_NOISE_SD, oneClock } from './analysis/cardNoise'
 import { mean } from './analysis/geometry'
 import { CARD_SIGNAL } from './analysis/tiers'
 import { cue } from './analysis/voice'
@@ -322,10 +322,12 @@ function linksIn(serves: Session[], tags: readonly ServeTag[]): Found[] {
   const tests: Found[] = []
   for (const { kind, ours, others } of questions) {
     Object.entries(CARD_NOISE_SD).forEach(([metricId, camera], index) => {
+      // One clock (H46): a load timed another way is left out of both sides.
+      const clock = oneClock(serves.flatMap((s) => rows.get(s.id)?.get(metricId) ?? []))[0]?.clock
       const read = (side: Session[]) =>
         side.flatMap((s) => {
-          const value = rows.get(s.id)?.get(metricId)?.value
-          return value === undefined ? [] : [{ value, stratum: stratumOf.get(s.id) ?? '' }]
+          const m = rows.get(s.id)?.get(metricId)
+          return m === undefined || m.clock !== clock ? [] : [{ value: m.value, stratum: stratumOf.get(s.id) ?? '' }]
         })
       const { a, b } = withinStrata(read(ours), read(others))
       if (a.length < MIN_LINK_SERVES || b.length < MIN_LINK_SERVES) return

@@ -34,7 +34,7 @@ import type { InjuryFlag, RejectReason, Triage } from './triage'
 import { progressionFor, startingRung } from './progressions'
 import { STRAIN_WINDOW, type StrainCleared, type StrainRecord } from './strain'
 import { SEVERITY_RANK, rungName, type Severity } from './tiers'
-import type { Analysis, Drill } from './types'
+import { NotAServeError, type Analysis, type Drill } from './types'
 import { cue } from './voice'
 import { PLACEMENT } from '../placement'
 import { sessions } from '../phrases'
@@ -87,6 +87,37 @@ const REFUSALS: Record<RejectReason, { title: string; hints: string[] }> = {
       'Keep it still. If the phone moves, every measurement moves with it.',
     ],
   },
+  // Summit S3.5. A file under 27 frames a second: at 24 or 25 two missed
+  // samples cannot be filled in, and at 12 to 15 the swing jumps too far
+  // between frames to follow. Said instead of blur, a short clip or a clip
+  // that ends, none of which was the reason.
+  frame_rate: {
+    title: 'Your video has too few frames a second',
+    hints: [
+      'The swing lasts about a fifth of a second. At 25 frames a second or fewer, I miss too much of it to follow.',
+      'Set the camera to 30 frames a second or more, or film in slow motion.',
+    ],
+  },
+}
+
+/** A lost swing on a file this slow runs on past where contact would be (`NotAServeError.pastToss`). */
+const CONTACT_AFTER_TOSS = 0.7
+
+/**
+ * A swing lost on a file slower than the read can bridge, said for the frame
+ * rate (Summit S3.5), or nothing. A clip that runs on 0.7 s past the toss did
+ * not end before the ball, whatever contact on the toss suggests: the pose
+ * model missed the swing and the file had too few frames to put it back. At
+ * 24 and 25 a second that was a quarter to a third of serves with two samples
+ * lost at contact; at 12 a sixth of clean ones.
+ */
+export function lostToTheRate(err: unknown, slow: boolean): NotAServeError | undefined {
+  if (!slow || !(err instanceof NotAServeError) || !err.lostSwing) return undefined
+  if (!((err.pastToss ?? 0) >= CONTACT_AFTER_TOSS)) return undefined
+  const { title, hints } = REFUSALS.frame_rate
+  const said = new NotAServeError(`${title}.`, hints)
+  said.capture = err.capture
+  return said
 }
 
 /**

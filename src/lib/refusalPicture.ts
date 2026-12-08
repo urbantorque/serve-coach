@@ -22,6 +22,8 @@ export const REFUSAL_PICTURE: Record<RejectReason, RefusalPicture | null> = {
   too_few_frames: 'frames',
   // "Film in brighter light... Slow motion fixes it too."
   too_blurry: 'blur',
+  // "At 25 frames a second or fewer, I miss too much of it": the swing caught a few times (S3.5).
+  frame_rate: 'frames',
 }
 
 /**

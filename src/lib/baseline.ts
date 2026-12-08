@@ -26,12 +26,12 @@
  * nothing here leaves the device.
  */
 import { readoutOf } from './analysis/anatomy'
-import { CARD_NOISE_SD } from './analysis/cardNoise'
+import { CARD_NOISE_SD, oneClock } from './analysis/cardNoise'
 import { isMeasured } from './analysis/coachingCore'
 import { median } from './analysis/geometry'
 import { REAL_CHANGE } from './analysis/realChange'
 import { SOFT_MEASUREMENT } from './analysis/softness'
-import type { Metric, Quality } from './analysis/types'
+import type { LoadClock, Metric, Quality } from './analysis/types'
 import { cue } from './analysis/voice'
 import { bestPriorTo } from './bestServe'
 import { offBand } from './bests'
@@ -180,6 +180,8 @@ export interface BaselineRow {
   ideal: [number, number]
   /** The usual, in body language. */
   readout: string
+  /** Load ratio's clock, where the row has one: only serves timed alike are in it, or read against it (H46). */
+  clock?: LoadClock
 }
 
 export interface PlayerBaseline {
@@ -314,7 +316,10 @@ export function playerBaseline(history: readonly Session[], opts: BaselineOption
 
   const rows: BaselineRow[] = []
   for (const [metricId, camera] of Object.entries(CARD_NOISE_SD)) {
-    const byTrip = trips.map((trip) => trip.flatMap((row) => row.get(metricId) ?? []))
+    const all = trips.map((trip) => trip.flatMap((row) => row.get(metricId) ?? []))
+    // One clock (H46): serves timed another way are not this usual.
+    const clock = oneClock(all.flat())[0]?.clock
+    const byTrip = all.map((trip) => trip.filter((m) => m.clock === clock))
     const counted = byTrip.reduce((sum, trip) => sum + Math.min(trip.length, SERVES_A_TRIP_COUNTS_FOR), 0)
     if (counted < MIN_BASELINE_SERVES) continue
     const read = byTrip.flat()
@@ -336,6 +341,7 @@ export function playerBaseline(history: readonly Session[], opts: BaselineOption
       high: Math.max(...values),
       ideal: newest.ideal,
       readout: readoutOf(metricId, typical),
+      ...(clock ? { clock } : {}),
     })
   }
   if (!rows.length) return undefined
@@ -534,7 +540,7 @@ export function againstUsual(serve: ReadableServe, baseline: PlayerBaseline): Se
   const found: SelfFinding[] = []
   for (const row of baseline.rows) {
     const m = here.get(row.metricId)
-    if (!m || Math.abs(m.value - row.typical) <= reachOf(row)) continue
+    if (!m || m.clock !== row.clock || Math.abs(m.value - row.typical) <= reachOf(row)) continue
     if (m.value >= row.low && m.value <= row.high) continue
     found.push(finding(m, row.typical, row.noise, 'usual'))
   }
@@ -591,7 +597,7 @@ export function againstBest(serve: ReadableServe, best: Session, baseline: Playe
   for (const row of baseline.rows) {
     const m = here.get(row.metricId)
     const b = there.get(row.metricId)
-    if (!m || !b || Math.abs(m.value - b.value) <= Math.SQRT2 * reachOf(row)) continue
+    if (!m || !b || m.clock !== b.clock || Math.abs(m.value - b.value) <= Math.SQRT2 * reachOf(row)) continue
     found.push(finding(m, b.value, Math.SQRT2 * row.noise, 'best'))
   }
   return strongest(found)
@@ -620,7 +626,7 @@ export function closestToBest(serve: ReadableServe, best: Session, baseline: Pla
   for (const row of baseline.rows) {
     const m = here.get(row.metricId)
     const b = there.get(row.metricId)
-    if (!m || !b) continue
+    if (!m || !b || m.clock !== row.clock || b.clock !== row.clock) continue
     const bestGap = b.value - row.typical
     const nowGap = m.value - row.typical
     if (Math.abs(bestGap) <= reachOf(row) || offBand(b.value, row.ideal) >= offBand(row.typical, row.ideal)) continue

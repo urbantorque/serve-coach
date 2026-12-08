@@ -9,6 +9,7 @@ import { sampleAnalysis } from '../../dev/sampleAnalysis'
 import Progress from '../../screens/Progress'
 import type { Session } from '../storage/db'
 import type { ServeDials } from '../analysis/syntheticServe'
+import type { LoadClock } from '../analysis/types'
 import { assert, check, heading, note, report } from '../analysis/__tests__/harness'
 
 const HOUR = 60 * 60 * 1000
@@ -55,6 +56,18 @@ check('a crossing inside the camera\'s own wobble isn’t a best', () => {
   const sessions = [...trip(0, [edge - 0.004, edge - 0.004, edge - 0.004]), ...trip(3, [edge + 0.002, edge + 0.002, edge + 0.002])]
   note(`margin ${wobble.toFixed(4)}`)
   assert(bodyBests(sessions).length === 0, 'a crossing smaller than the camera moves the reading was a best')
+})
+
+check('a load timed from the arms is never a best against loads timed from the legs', () => {
+  // H46, Summit S3.5: about fifteen points of load ratio apart for the clock alone.
+  const load = (day: number, value: number, clock: LoadClock) =>
+    [0, 1, 2].map((i) => ({
+      ...serve(day * DAY + i * HOUR, 0),
+      fundamentals: [{ id: 'rhythm', score: 70, metrics: [{ id: 'loadRatio', label: 'Your swing after the trophy', value, ideal: [22, 42], confidence: 1, score: 70, clock }] }],
+    })) as unknown as Session[]
+  const earlier = [...load(0, 50, 'legs'), ...load(3, 50, 'legs')]
+  assert(bodyBests([...earlier, ...load(6, 30, 'arms')]).length === 0, 'the arms\' clock was called a best')
+  assert(bodyBests([...earlier, ...load(6, 30, 'legs')]).length === 1, 'the same load timed from the legs was not a best')
 })
 
 check('moving away from the target is never a best', () => {

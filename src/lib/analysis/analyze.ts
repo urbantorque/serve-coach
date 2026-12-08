@@ -78,9 +78,9 @@ import {
   viewFromCourtYaw,
   type Tilt,
 } from './spatial'
-import { assessResilience, triage } from './triage'
+import { assessResilience, slowFile, triage } from './triage'
 import { swingTrack } from '../storage/poseTrack'
-import { causalFocus } from './verdict'
+import { causalFocus, lostToTheRate } from './verdict'
 import { cue } from './voice'
 import { blockingFramingIssue } from './framingIssues'
 import { buildPhases, detectOnView, detectServe, looksSlowedDown, type Skeleton } from './phases'
@@ -1224,7 +1224,8 @@ export function rescore(analysis: Analysis, serveType: ServeType): Analysis | un
     blur: resilience.blur,
     contactAgreement: contact.agreement,
   })
-  const verdict = triage(diagnosis, resilience)
+  // Refused for the frame rate when first read: the frames do not say the file's rate.
+  const verdict = triage(diagnosis, resilience, { slowFile: analysis.triage?.reason === 'frame_rate' })
 
   // The keyframes and the tracked ball are unchanged by a serve-type rescore —
   // only the target bands moved — so this recomputes to the same values every
@@ -1299,7 +1300,8 @@ export function rediagnose(analysis: Analysis, tier: number | undefined): Analys
     blur: resilience.blur,
     contactAgreement: contact.agreement,
   })
-  const verdict = triage(diagnosis, resilience)
+  // Refused for the frame rate when first read: the frames do not say the file's rate.
+  const verdict = triage(diagnosis, resilience, { slowFile: analysis.triage?.reason === 'frame_rate' })
 
   return {
     ...analysis,
@@ -1696,6 +1698,13 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
       if (opts.captureOnFailure) neither.capture = { frames, fps }
       return neither
     }
+    // A swing lost on a file too slow to put it back: the frame rate, not a
+    // clip that ended (S3.5).
+    const rate = lostToTheRate(err, slowFile(fileFps))
+    if (rate) {
+      if (opts.captureOnFailure) rate.capture = { frames, fps }
+      return rate
+    }
     // The window was chosen blind, so a serve failing to turn up in it says
     // far more about the scan than about the player. Told "that does not
     // look like a serve" about a clip that is nothing but serves, the one
@@ -2002,8 +2011,8 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
   // reason there is nothing worth saying. Carried as data rather than acted on
   // here: whether a rejected clip is shown as a report or as a refusal is a
   // decision for whatever is rendering, and the engine's job is to be right
-  // about which one it is.
-  const verdict = triage(diagnosis, resilience)
+  // about which one it is. On a slow file, for the frame rate (S3.5).
+  const verdict = triage(diagnosis, resilience, { slowFile: slowFile(fileFps) })
   // A window chosen blind, and the read of it refused: as with a serve that
   // never turned up in it, that says the scan found nothing to aim at, not
   // that the clip was too short or too blurred (W6.12). A clip where the

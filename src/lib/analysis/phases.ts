@@ -852,6 +852,7 @@ export function detectServe(
     otherArm: heightSeries(frames, T.wrist),
     racket,
     stated: forceRacket !== undefined,
+    pastToss: frames[frames.length - 1].t - frames[Math.min(keys.toss, frames.length - 1)].t,
   })
 
   const ts = frames.map((f) => f.t)
@@ -902,7 +903,7 @@ function assertPlausible(
   keys: Keyframes,
   racketHeight: number[],
   bodyHeight: number,
-  context: { otherArm: number[]; racket: Side; stated: boolean },
+  context: { otherArm: number[]; racket: Side; stated: boolean; pastToss: number },
 ): void {
   const filming = [
     `Film from the side or from behind, ${PLACEMENT.distance} back.`,
@@ -940,6 +941,7 @@ function assertPlausible(
       ...filming,
     ])
     err.lostSwing = true
+    err.pastToss = context.pastToss
     throw err
   }
 

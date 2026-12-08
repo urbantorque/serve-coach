@@ -11,8 +11,14 @@
  *
  * Gated before it seeks anything: a clip whose real-time rate is under
  * `LOWEST_FPS` is answered `frame_rate` at no cost, so a clip too slow to read pays
- * nothing. Bounded in time: past `SPEED_BUDGET_MS` the pass gives up and says
- * nothing, as the refine pass does.
+ * nothing. Bounded by its frames, not by the clock: a quarter of a second of the
+ * file's own frames, about sixty at 240 a second.
+ *
+ * NO CLOCK DECIDES IT (Summit S3.5). It used to give up past five seconds of wall
+ * clock and say nothing, as the refine pass did until Mirror found that made which
+ * model read a serve depend on how busy the phone was (`refineSwing`). The same
+ * held here: one serve could get a speed on a quiet phone and none on a loaded one.
+ * Cancelling still stops it.
  *
  * The reading goes on the report, under the hero, with its range (N2.7).
  */
@@ -29,9 +35,6 @@ import {
 } from '../vision/serveSpeed'
 import { struckCandidates } from '../vision/struckBall'
 import type { BallFlight } from '../vision/ballTrack'
-
-/** Wall clock the pass may spend, milliseconds. */
-export const SPEED_BUDGET_MS = 5000
 
 export type SpeedReading = { speed: ServeSpeed } | { miss: SpeedMiss }
 
@@ -121,31 +124,21 @@ export async function readServeSpeed(
   const toss = tossPath(tossSamples, { noise, aspect, t0: input.contactT })
   if (!toss) return { miss: 'no_toss' }
 
-  const budget = new AbortController()
-  const timer = setTimeout(() => budget.abort(), SPEED_BUDGET_MS)
-  const abortWith = () => budget.abort()
-  input.signal?.addEventListener('abort', abortWith)
   const times = speedTimes(input)
-  let frames: StruckFrame[]
-  try {
-    frames = await readBitmaps(
-      times,
-      (frame, previous, at) => ({
-        t: at / input.factor,
-        candidates: struckCandidates(frame, previous).map((c) => ({
-          // Back from the window's scaled pixels to the whole frame, in frame heights.
-          x: (region.x + (c.x * frame.height) / scale) / video.height,
-          y: (region.y + (c.y * frame.height) / scale) / video.height,
-        })),
-      }),
-      { signal: budget.signal, maxWidth, region },
-    )
-  } finally {
-    clearTimeout(timer)
-    input.signal?.removeEventListener('abort', abortWith)
-  }
-  // Out of time, or cancelled: nothing to stand behind, and nothing is said.
-  if (budget.signal.aborted) return undefined
+  const frames: StruckFrame[] = await readBitmaps(
+    times,
+    (frame, previous, at) => ({
+      t: at / input.factor,
+      candidates: struckCandidates(frame, previous).map((c) => ({
+        // Back from the window's scaled pixels to the whole frame, in frame heights.
+        x: (region.x + (c.x * frame.height) / scale) / video.height,
+        y: (region.y + (c.y * frame.height) / scale) / video.height,
+      })),
+    }),
+    { signal: input.signal, maxWidth, region },
+  )
+  // Cancelled: the read stopped part way, nothing to stand behind, and nothing is said.
+  if (input.signal?.aborted) return undefined
   const reading = measureServeSpeed(frames, { contactT: input.contactT, bodyHeight: input.bodyHeight, netSide: input.netSide, aspect, toss, noise })
   const lost = 'miss' in reading && (reading.miss === 'not_found' || reading.miss === 'unsure')
   return lost && cutAtTheHit(input, times) ? { miss: 'clip_end' } : reading

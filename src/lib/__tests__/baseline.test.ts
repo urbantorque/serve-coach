@@ -38,6 +38,7 @@ import { METRICS } from '../analysis/coaching'
 import { median } from '../analysis/geometry'
 import { MAX_WORDS, command, cueIssues, plain, wordCount } from '../analysis/voice'
 import type { ServeDials } from '../analysis/syntheticServe'
+import type { LoadClock } from '../analysis/types'
 import type { ServeTag, Session } from '../storage/db'
 import type { ServeType } from '../storage/prefs'
 import { assert, check, heading, near, note, report } from '../analysis/__tests__/harness'
@@ -279,6 +280,26 @@ check('another camera angle is another usual', () => {
   const serve = stub(later(all), row('kneeBend', 90), { quality: { view: 'front-back' } } as Partial<Session>)
   assert(baselineFor(serve, all) === undefined, 'eight serves from behind made a usual for that angle')
   assert(againstUsual(serve, playerBaseline(all)!).length === 0, 'a serve from behind was read against side-on serves')
+})
+
+check('a load timed from the arms is neither in a usual timed from the legs nor read against it', () => {
+  // H46, Summit S3.5. Legs that half bend are timed from the legs on some serves
+  // and the arms' trophy on others, about fifteen points of load ratio apart.
+  const clocked = (s: Session, clock: LoadClock) =>
+    ({ ...s, fundamentals: s.fundamentals.map((f) => ({ ...f, metrics: f.metrics.map((m) => (m.id === 'loadRatio' ? { ...m, clock } : m)) })) }) as Session
+  const arms = (i: number) => i % 4 === 3
+  const readings = [...TWELVE(1), 0, 0, 0, 0].map((o, i) => row('loadRatio', (arms(i) ? 25 : 40) + o))
+  const history = spaced(readings, 4).map((s, i) => clocked(s, arms(i) ? 'arms' : 'legs'))
+  const usual = playerBaseline(history)!.rows.find((r) => r.metricId === 'loadRatio')!
+  assert(usual.clock === 'legs' && usual.serves === 12, `the usual held ${usual.serves} serves on ${usual.clock}`)
+  assert(usual.typical === 40 && usual.low >= 37, `the arms' loads moved the usual: ${usual.typical}, low ${usual.low}`)
+  const base = playerBaseline(history)!
+  const fromArms = clocked(stub(later(history), row('loadRatio', 25)), 'arms')
+  assert(!againstUsual(fromArms, base).some((f) => f.metricId === 'loadRatio'), 'a load timed from the arms was read against the legs')
+  const fromLegs = clocked(stub(later(history), row('loadRatio', 25)), 'legs')
+  assert(againstUsual(fromLegs, base).some((f) => f.metricId === 'loadRatio'), 'the same load timed from the legs was not found')
+  const best = clocked(stub(later(history) - DAY, row('loadRatio', 40)), 'legs')
+  assert(!againstBest(fromArms, best, base).some((f) => f.metricId === 'loadRatio'), 'a load timed from the arms was set against a best timed from the legs')
 })
 
 check('a serve is never read against a usual it helped set', () => {

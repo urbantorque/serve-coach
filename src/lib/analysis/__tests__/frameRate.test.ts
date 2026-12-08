@@ -26,7 +26,10 @@ import { assessSpatial, viewFromCourtYaw } from '../spatial'
 import { guardPose } from '../wristGuard'
 import { buildServe } from '../syntheticServe'
 import type { Frame, Landmark } from '../types'
-import { DEPTH_AWARE, DEPTH_BIAS, DEPTH_MULTIPLIER, IN_PLANE, REAL_SERVES, SEEDS, realOnFile, seeds } from './repeatability'
+import { DEPTH_AWARE, DEPTH_BIAS, DEPTH_MULTIPLIER, IN_PLANE, REAL_SERVES, SEEDS, appOnFile, realOnFile, seeds } from './repeatability'
+import { SLOWEST_BRIDGED_FPS, bridgeDetectionGaps, type PoseSample } from '../kalman'
+import { rejectionFor, slowFile } from '../triage'
+import { lostToTheRate, refusalFor } from '../verdict'
 import { assert, check, heading, near, note, report } from './harness'
 
 heading('Between two samples')
@@ -321,6 +324,80 @@ check('KNOWN: past four seconds a 30 fps clip is read with frames left out, and 
   const worst = Object.entries(moved).sort((x, y) => y[1] - x[1])
   note(`a 4.4 s clip, the most a take moved: ${worst.slice(0, 3).map(([id, v]) => `${id} ${v.toFixed(2)}`).join(', ')} of its noise`)
   assert(worst[0][1] > 1, 'a long clip now reads like the same clip read whole: say so in rate.ts and drop this')
+})
+
+heading('A file too slow to read says so')
+
+/**
+ * What the app says of a take of a file at this rate: read, or the refusal a
+ * player is shown, as `runAnalysis` decides it (the lost swing re-read by
+ * RTMPose aside, which cannot put back a sample with no pose in it).
+ */
+function saidOn(frames: Frame[], fileFps: number): string {
+  const r = runEngine(guardPose(frames), Math.min(fileFps, 32))
+  if (!r.ok) return lostToTheRate(r.error, slowFile(fileFps))?.message ?? r.refusal
+  const reason = rejectionFor(r.run.resilience, slowFile(fileFps))
+  return reason ? `${refusalFor({ status: 'rejected', reason } as never)!.title} (${reason})` : 'read'
+}
+
+/** The sample where the racket wrist is highest and the one after it, with no pose: the model missed a blurred body twice. */
+function twoLostAtContact(frames: Frame[], hand: 'left' | 'right'): Frame[] {
+  const w = hand === 'right' ? LM.rightWrist : LM.leftWrist
+  let top = 0
+  frames.forEach((f, i) => {
+    if (f.image[w].y < frames[top].image[w].y) top = i
+  })
+  const samples: PoseSample[] = frames.map((f, i) => ({ t: f.t, pose: i === top || i === top + 1 ? null : { image: f.image, world: f.world } }))
+  return bridgeDetectionGaps(samples)
+}
+
+const tally = (said: string[]) => {
+  const count = new Map<string, number>()
+  for (const s of said) count.set(s, (count.get(s) ?? 0) + 1)
+  return [...count].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${n} ${s}`).join(' · ')
+}
+
+check('a file under 27 frames a second is refused for its frame rate, never for blur, length or an end', () => {
+  /*
+   * Summit S3.5. Before, on 120 takes a rate of the six Bath serves: at 12 and
+   * 15 a second 42 were called too blurry and 7 to 20 a clip that ends before
+   * contact; at 24 and 25, with two samples lost at contact, 25 to 38 were
+   * refused as a clip that ends and 8 to 11 as too short. None of those was the
+   * reason, and none of their fixes (light, slow motion for length, filming
+   * on) is the one that works: the camera's frame rate.
+   */
+  const notTheRate = new Set(['body_not_visible', 'camera_unusable'])
+  for (const fps of [12, 15, 24, 25]) {
+    for (const holed of [false, true]) {
+      const said = REAL_SERVES.flatMap((serve) =>
+        seeds(10).map((seed) => {
+          const frames = appOnFile(serve, {}, seed, fps)
+          return saidOn(holed ? twoLostAtContact(frames, serve.hand) : frames, fps)
+        }),
+      )
+      note(`${fps} fps${holed ? ', two samples lost at contact' : ''}: ${tally(said)}`)
+      const wrong = said.filter((s) => s !== 'read' && !s.includes('(frame_rate)') && !s.startsWith('Your video has too few frames') && ![...notTheRate].some((r) => s.includes(r)))
+      assert(wrong.length === 0, `${fps} fps: ${tally(wrong)}`)
+    }
+  }
+})
+
+check('a clip that really ends before contact still says so, and a 30 fps file never hears about its rate', () => {
+  // Cut half a second before contact: about a quarter of a second past the toss.
+  for (const serve of REAL_SERVES.slice(0, 3)) {
+    const frames = appOnFile(serve, {}, seeds(1)[0], 24)
+    const w = serve.hand === 'right' ? LM.rightWrist : LM.leftWrist
+    const top = frames.reduce((best, f, i) => (f.image[w].y < frames[best].image[w].y ? i : best), 0)
+    const cut = frames.filter((f) => f.t <= frames[top].t - 0.5)
+    const said = saidOn(cut, 24)
+    note(`${serve.hand}-handed, cut half a second before contact: ${said}`)
+    assert(!said.startsWith('Your video has too few frames'), `a clip cut before contact was told its rate: ${said}`)
+  }
+  assert(!slowFile(undefined) && !slowFile(29.97) && !slowFile(SLOWEST_BRIDGED_FPS) && slowFile(25), 'the line sits elsewhere')
+  for (const serve of REAL_SERVES) {
+    const said = saidOn(twoLostAtContact(appOnFile(serve, {}, seeds(1)[0], 30), serve.hand), 30)
+    assert(said === 'read', `a 30 fps take with two samples lost: ${said}`)
+  }
 })
 
 heading('A lighter read for sessions')

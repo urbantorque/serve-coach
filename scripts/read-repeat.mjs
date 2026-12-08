@@ -55,6 +55,8 @@ for (let i = 0; i < runs; i++) {
       // Whether the gate shows the read, and the speed, whose pass has its own clock (Summit S0.3).
       outcome: a.triage?.status === 'rejected' ? `refused: ${a.triage.reason}` : 'measured',
       speed: a.speed && 'speed' in a.speed ? Math.round(a.speed.speed.ms * 360) / 100 : null,
+      // Why there is none: the pass's own reason, or nothing at all where it gave up (Summit S3.5).
+      speedMiss: !a.speed ? 'nothing said' : 'miss' in a.speed ? a.speed.miss : 'read',
       overall: a.overall,
       // Where the camera stood, which picks the knees the trophy is found on (Summit S3.1).
       view: a.quality.view,
@@ -68,9 +70,9 @@ for (let i = 0; i < runs; i++) {
     }
   }, { url: `/bench-data/clips/${clip}`, name: clip })
   rows.push(row)
-  console.log(`run ${i + 1}: ${row.outcome}, ${row.overall}, ${row.view}, speed ${row.speed ?? '-'} km/h, "${row.focus}" refined ${row.refined} of ${row.frames} frames, ${(row.ms / 1000).toFixed(1)} s, times ${row.times}, points ${row.points}`)
+  console.log(`run ${i + 1}: ${row.outcome}, ${row.overall}, ${row.view}, speed ${row.speed ?? '-'} km/h (${row.speedMiss}), "${row.focus}" refined ${row.refined} of ${row.frames} frames, ${(row.ms / 1000).toFixed(1)} s, times ${row.times}, points ${row.points}`)
   console.log(`        ${row.phases}`)
 }
 await browser.close()
 const same = (k) => rows.every((r) => r[k] === rows[0][k])
-console.log(`same outcome: ${same('outcome')}, same speed: ${same('speed')}, same score: ${same('overall')}, same fix: ${same('focus')}, same moments: ${same('phases')}, same frame times: ${same('times')}, same points: ${same('points')}`)
+console.log(`same outcome: ${same('outcome')}, same speed: ${same('speed') && same('speedMiss')}, same score: ${same('overall')}, same fix: ${same('focus')}, same moments: ${same('phases')}, same frame times: ${same('times')}, same points: ${same('points')}`)
