@@ -506,7 +506,10 @@ heading('Through the real engine')
 check('knees that really bend further on the fast serves are found', () => {
   const r = seeded(21)
   const zs = Array.from({ length: 36 }, () => r.normal())
-  const takes = rigTakes(36, 8000, (_, i) => ({ trophyKneeAngle: 133 - 9 * zs[i] }))
+  // Twelve degrees a deviation: the fast half bends about 19 further than the
+  // slow, past the 13.9 the camera moves a knee on the app's read (S3.3). At
+  // nine the gap was about 14, which the camera alone can make.
+  const takes = rigTakes(36, 8000, (_, i) => ({ trophyKneeAngle: 133 - 12 * zs[i] }))
   const sessions = takes.map((s, i) => ({ ...s, createdAt: when(i, 6, 36), speed: speedAt(36 + 4 * zs[i]) })) as unknown as Session[]
   const links = serveLinks(sessions, [])
   note(links.map((l) => `${l.line} (${l.metricId} ${l.gap}${l.unit})`).join(' · ') || 'nothing')

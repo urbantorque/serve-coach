@@ -120,6 +120,9 @@ export interface Frame {
 // S3.1 lands at the same break: filmed along the court, the trophy is found on
 // the picture's knees and the knee bend read off the nearer leg, which moves
 // both on a clip from behind; a saved report is re-detected on its own view.
+// S3.3 lands there too: the four rows the camera moves as far as their bands
+// (`noiseOutgrowsBand`) are hedged unless they sit far outside, which moves
+// the area scores and the fix of a new read.
 export const SCORING_VERSION = 8
 
 /**
@@ -162,7 +165,7 @@ export const SCORING_KINDS: Record<number, 'card-bands' | 'measurement'> = {
   6: 'measurement',
   // A drop the picture could not show is withheld (N2.5, N2.6): see above.
   7: 'measurement',
-  // The racket hand kept at contact (S3.2), the knee off the picture (S3.1): see above.
+  // The racket hand kept at contact (S3.2), the knee off the picture (S3.1), the noisy rows hedged (S3.3).
   8: 'measurement',
 }
 

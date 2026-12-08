@@ -51,7 +51,9 @@ import { detectServe } from '../phases'
 import { buildServe, CLEAN_SERVE, type ServeDials } from '../syntheticServe'
 import { guardPose } from '../wristGuard'
 import { NOISE_FLOOR, SIGNALS, UNDER_RESOLVED } from '../tiers'
-import type { Frame } from '../types'
+import { MEDIAPIPE_FIT, RTMPOSE_FIT, withTrackerNoise, type TrackerFit } from '../trackerNoise'
+import { REFINED_JOINTS } from '../../pose/rtmpose'
+import { NotAServeError, type Frame } from '../types'
 import type { FlawId } from '../flaws'
 
 /**
@@ -300,6 +302,62 @@ export function realOnFile(
     depthBias: DEPTH_BIAS * scale,
   })
   return appRead(film, fileFps, read === 'frames', gridTrim(seed, fileFps, read))
+}
+
+/**
+ * One take of a real serve on the read the app makes (Summit S3.3), which the
+ * card's noise table is measured on (`CARD_NOISE_SD`): MediaPipe's fitted
+ * error (`MEDIAPIPE_FIT`) on every frame, and RTMPose's (`RTMPOSE_FIT`) on the
+ * points it sharpens from two samples before the toss to three after contact,
+ * as `refineSwing` reads them. Both through the app's guards and its read of
+ * the file, on a sampling phase of the take's own, with the suite's depth
+ * error on the 3D points as `trackedTake` gives it.
+ */
+export function appOnFile(serve: MocapServe, phone: Partial<VirtualPhone>, seed: number, fileFps: number): Frame[] {
+  const lead = (phone.lead ?? GUIDE_PHONE.lead) + readPhase(seed) * stepOf(fileFps, 'frames')
+  const clean = filmMocap(serve, { ...phone, fps: fileFps, lead })
+  const tall = (space: 'image' | 'world') =>
+    (Math.max(clean[0][space][LM.leftAnkle].y, clean[0][space][LM.rightAnkle].y) - clean[0][space][LM.nose].y) / 0.93
+  const read = (fit: TrackerFit, noiseSeed: number) =>
+    appRead(
+      guardPose(
+        withTrackerNoise(clean, {
+          fit,
+          fps: fileFps,
+          stature: tall('image'),
+          statureM: tall('world'),
+          seed: noiseSeed,
+          depthMultiplier: DEPTH_MULTIPLIER,
+          depthBias: DEPTH_BIAS * (tall('image') / 0.54),
+        }),
+      ),
+      fileFps,
+      true,
+    )
+  const whole = read(MEDIAPIPE_FIT, seed)
+  let keys: { toss: number; contact: number }
+  try {
+    keys = detectServe(whole, 32).keys
+  } catch (err) {
+    if (!(err instanceof NotAServeError && err.suggestedHand)) return whole
+    try {
+      keys = detectServe(whole, 32, err.suggestedHand).keys
+    } catch {
+      return whole
+    }
+  }
+  const sharp = read(RTMPOSE_FIT, seed + 104729)
+  const from = Math.max(0, keys.toss - 2)
+  const to = Math.min(whole.length - 1, keys.contact + 3)
+  return guardPose(
+    whole.map((f, i) => {
+      if (i < from || i > to) return f
+      const image = f.image.slice()
+      for (const { mp, carries } of REFINED_JOINTS)
+        for (const k of [mp, ...carries]) image[k] = { ...sharp[i].image[k], visibility: f.image[k].visibility }
+      return { ...f, image }
+    }),
+  )
 }
 
 /**

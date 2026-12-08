@@ -328,7 +328,9 @@ export function sampleHistory(now = Date.now()): {
     { daysAgo: 39, serves: [{ reach: 1.2 }, { reach: 1.19, kick: true }, { reach: 1.21, sore: 'back' }, { reach: 1.2 }, { reach: 1.19 }] },
     { daysAgo: 25, serves: [{ reach: 1.24, basket: true }, { reach: 1.22 }, { reach: 1.23 }] },
     { daysAgo: 12, serves: [{ reach: 1.27, sore: 'back' }, { reach: 1.25, kick: true }, { reach: 1.26 }, { reach: 1.26 }, { reach: 1.25 }] },
-    { daysAgo: 3, serves: [{ reach: 1.31, basket: true }, { reach: 1.29 }, { reach: 1.3, sore: 'back' }, { reach: 1.3, knees: 128 }] },
+    // Knees from 170 to 125 on the newest: a move past the camera's reach on the
+    // knee, about 42 degrees on the app's read (S3.3).
+    { daysAgo: 3, serves: [{ reach: 1.31, basket: true }, { reach: 1.29 }, { reach: 1.3, sore: 'back' }, { reach: 1.3, knees: 125 }] },
   ]
 
   const sessions: Session[] = []

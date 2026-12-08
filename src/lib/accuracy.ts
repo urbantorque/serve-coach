@@ -45,6 +45,11 @@ export interface AccuracyRow {
   onSmallClips?: number
   /** Of 100 takes of a serve held at the middle of its band, how many keep the grade. */
   keepsGrade: number
+  /**
+   * The camera moves it further than its band allows (`bandNoise.test.ts`), so
+   * the report shows it loosely unless it sits far outside (Summit S3.3).
+   */
+  hedged: boolean
   /** What the band rests on, in the source's own words. */
   against: string
 }
@@ -96,6 +101,7 @@ export function accuracyRows(): AccuracyRow[] {
         // Rounded down and never above 99: the noise behind it is a floor, so the
         // page may understate how often a grade holds and never overstate it.
         keepsGrade: Math.min(99, Math.floor(100 * erf(half / (wobble * Math.SQRT2)))),
+        hedged: half < 1.96 * wobble,
         against: sourceText(m.source),
       }
     })

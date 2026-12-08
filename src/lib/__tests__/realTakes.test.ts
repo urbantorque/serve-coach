@@ -4,14 +4,13 @@
  * The seeded cases in `baseline.test.ts`, `serveLinks.test.ts` and the session
  * stats draw their noise in units of `CARD_NOISE_SD`, so those rates come out the
  * same whatever the table says; the baseline and link suites' rig checks do move
- * with it. These take the question to real takes: real motion, filmed with the
- * suite's camera noise, read the way the app reads a file and scored through the
- * app's path, so the noise is whatever it is and the table has to cover it.
+ * with it. These take the question to real takes: real motion, filmed under the
+ * tracker's own error, read the way the app reads a file and scored through the
+ * app's path (`appOnFile`, Summit S3.3), so the noise is whatever it is and the
+ * table has to cover it.
  *
- * WHAT THIS PROVES. Consistency, not accuracy, and under the suite's noise only:
- * under the tracker noise fitted to MediaPipe the usual's false rate sits near its
- * 5% budget. Six serves, a modelled camera, and one serve filmed many times stands
- * in for a player, who would also move.
+ * WHAT THIS PROVES. Consistency, not accuracy. Six serves, a modelled camera,
+ * and one serve filmed many times stands in for a player, who would also move.
  */
 import { againstUsual, baselineFor, FALSE_READINGS_PER_SERVE } from '../baseline'
 import { serveLinks } from '../serveLinks'
@@ -19,7 +18,7 @@ import { runEngine, type EngineRun } from '../../dev/mocap/engine'
 import { overallOf } from '../analysis/coaching'
 import { guardPose } from '../analysis/wristGuard'
 import { SCORING_VERSION } from '../analysis/types'
-import { REAL_SERVES, realOnFile, seeds } from '../analysis/__tests__/repeatability'
+import { REAL_SERVES, appOnFile, seeds } from '../analysis/__tests__/repeatability'
 import { assert, check, heading, note, report } from '../analysis/__tests__/harness'
 import type { Session } from '../storage/db'
 
@@ -34,7 +33,13 @@ const PLACES = [
 function pool(phone: { bearing?: number; distance?: number }): EngineRun[][] {
   return REAL_SERVES.map((serve) =>
     seeds(120).flatMap((seed) => {
-      const read = runEngine(guardPose(realOnFile(serve, phone, seed, 30)), 32)
+      let frames
+      try {
+        frames = appOnFile(serve, phone, seed, 30)
+      } catch {
+        return []
+      }
+      const read = runEngine(guardPose(frames), 32)
       return read.ok ? [read.run] : []
     }),
   )

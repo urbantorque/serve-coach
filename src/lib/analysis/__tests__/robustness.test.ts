@@ -23,8 +23,10 @@ import { REAL_SERVES } from './repeatability'
 import { FINE_FPS, MAX_FINE_FRAMES, readWindow, samplingRateFor } from '../../pose/extract'
 import { assessSpatial, DEPTH_YAW_RANGE, viewFromCourtYaw } from '../spatial'
 import {
+  BAND_NOISE_SD,
   SOFT_MEASUREMENT,
   metricConfidence,
+  noiseOutgrowsBand,
   softnessReason,
   type ConfidenceContext,
 } from '../confidence'
@@ -1807,9 +1809,12 @@ check('a hand the app is unsure of stops the sign it can mirror arriving crisp',
     ...base,
     skel: { ...base.skel, handednessConfidence: 0.4, detectionConfidence: 0.4 },
   }
-  note(`shoulderTilt: ${metricConfidence('shoulderTilt', base).toFixed(2)} → ${metricConfidence('shoulderTilt', unsure).toFixed(2)}`)
-  within(metricConfidence('shoulderTilt', base), SOFT_MEASUREMENT, 1, 'shoulder tilt when the hand is clear')
-  within(metricConfidence('shoulderTilt', unsure), 0, SOFT_MEASUREMENT, 'shoulder tilt when the hand isn’t')
+  // A tilt read far enough from its band's middle that the camera's own noise
+  // leaves it graded (S3.3), so the hand is the only cost in play.
+  const far = { value: 60, ideal: [14, 36] as const }
+  note(`shoulderTilt: ${metricConfidence('shoulderTilt', base, far).toFixed(2)} → ${metricConfidence('shoulderTilt', unsure, far).toFixed(2)}`)
+  within(metricConfidence('shoulderTilt', base, far), SOFT_MEASUREMENT, 1, 'shoulder tilt when the hand is clear')
+  within(metricConfidence('shoulderTilt', unsure, far), 0, SOFT_MEASUREMENT, 'shoulder tilt when the hand isn’t')
 
   // And only that one. Every other measurement is either unsigned or signed
   // against something the hand has no say in, so an uncertain hand must leave
@@ -2177,10 +2182,18 @@ const cropFeet = (frames: Frame[]) =>
     ),
   }))
 
-check('a clean, fully visible serve trusts everything it measured', () => {
-  const { fundamentals } = measured({})
+check('a clean, fully visible serve trusts everything the camera can hold', () => {
+  const { skel, fundamentals } = measured({})
+  // Hedged only where the camera's own take-to-take noise is as wide as the
+  // row's target (S3.3), and then for that and nothing else.
   const soft = fundamentals.flatMap((f) => f.metrics).filter((m) => m.confidence < SOFT_MEASUREMENT)
-  assert(soft.length === 0, `hedged on a clean serve: ${soft.map((m) => m.id).join(', ')}`)
+  const other = soft.filter((m) => !noiseOutgrowsBand(m.id, { skel }, { value: m.value, ideal: m.ideal }))
+  assert(other.length === 0, `hedged on a clean serve: ${other.map((m) => m.id).join(', ')}`)
+  note(`hedged for the camera's own noise: ${soft.map((m) => m.id).join(', ')}`)
+  for (const m of soft) {
+    assert(m.id in BAND_NOISE_SD, `${m.id} hedged with no measured noise`)
+    assert(/one end of its target to the other/.test(m.softness ?? ''), `${m.id} gave another reason: "${m.softness}"`)
+  }
 })
 
 check('cropped feet soften the heights and leave the angles alone', () => {
@@ -2193,7 +2206,11 @@ check('cropped feet soften the heights and leave the angles alone', () => {
   // Every height is a ratio against a number now estimated from a torso; joint
   // angles are read from world landmarks and do not touch it at all.
   within(height.confidence, 0, SOFT_MEASUREMENT, 'contact height confidence with cropped feet')
-  within(angle.confidence, 0.8, 1, 'arm extension confidence with cropped feet')
+  // Against the same serve with its feet in frame: arm extension is hedged for
+  // the camera's own noise either way (S3.3), and the feet cost it nothing.
+  const whole = measured({}).metric('armExtension')!
+  near(angle.confidence, whole.confidence, 1e-9, 'arm extension confidence with cropped feet')
+  assert(!/feet/i.test(angle.softness ?? ''), `arm extension blamed the feet: "${angle.softness}"`)
   assert(Boolean(height.softness), 'no explanation offered for the soft height')
   assert(
     height.softness!.toLowerCase().includes('feet'),
@@ -2548,10 +2565,16 @@ check('a ball the app followed cleanly is never blamed', () => {
 check('a camera that can’t see depth softens what is read from depth', () => {
   const seen = confidenceCtx({ view: 'side' })
   const collapsed = confidenceCtx({ view: 'side', depthUnreliable: true })
+  // Shoulder tilt read far enough from its band's middle that the camera's own
+  // noise leaves it graded (S3.3), so depth is the only cost in play.
+  const at: Record<string, { value: number; ideal: readonly [number, number] } | undefined> = {
+    shoulderTilt: { value: 60, ideal: [14, 36] },
+  }
   for (const id of ['hipShoulderSeparation', 'shoulderTilt']) {
-    note(`${id}: ${metricConfidence(id, seen).toFixed(2)} → ${metricConfidence(id, collapsed).toFixed(2)}`)
-    within(metricConfidence(id, seen), SOFT_MEASUREMENT, 1, `${id} before the depth verdict lands`)
-    within(metricConfidence(id, collapsed), 0, SOFT_MEASUREMENT, `${id} once depth is called unreadable`)
+    const [before, after] = [metricConfidence(id, seen, at[id]), metricConfidence(id, collapsed, at[id])]
+    note(`${id}: ${before.toFixed(2)} → ${after.toFixed(2)}`)
+    within(before, SOFT_MEASUREMENT, 1, `${id} before the depth verdict lands`)
+    within(after, 0, SOFT_MEASUREMENT, `${id} once depth is called unreadable`)
   }
   // And only those: a knee angle is read in the image plane and owes the camera
   // angle nothing.

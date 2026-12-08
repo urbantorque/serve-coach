@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2906 lines in 178 files.
+2908 lines in 178 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -14,9 +14,9 @@ each. `{…}` is a value filled in when the line is shown.
 | The court screen | 1 | 29 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
-| Information pages | 1 | 124 |
+| Information pages | 1 | 125 |
 | Shared components and sheets | 68 | 552 |
-| Coaching and grading tables | 27 | 1116 |
+| Coaching and grading tables | 27 | 1117 |
 | Other words from src/lib | 70 | 716 |
 
 ## The report
@@ -513,6 +513,7 @@ each. `{…}` is a value filled in when the line is shown.
 - An unchanged serve keeps its grade
 - times in 100
 - On two small, dark public clips
+- My camera can move this one across its whole target, so I show it loosely unless it sits far outside.
 - Graded against:
 - Graded, but not yet tested for accuracy
 - My test serves come from a sports lab with no ball, so I haven’t tested how reliable these are.
@@ -1729,6 +1730,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Your ball blurred into the background. Read this one loosely and film your whole toss against a plainer backdrop.
 - Your camera sits in line with your stance, so depth here comes from a guess. Film from a corner instead.
 - Your camera sits halfway between side-on and face-on, so I can’t tell which way your toss wandered. Film from further round.
+- Your camera can move this reading from one end of its target to the other between serves. Read this one loosely.
 - I couldn’t follow your chest turning up to the ball, so this reading may be off. Read this one loosely.
 - Parts of your body blurred here. Read this one loosely.
 

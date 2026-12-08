@@ -188,17 +188,16 @@ check('contact height reads the same at 30 fps as at 50, within its noise', () =
   assert(appRate.contactHeight <= 1, `contact height moved ${appRate.contactHeight.toFixed(2)} deviations with the frame rate`)
 })
 
-check('KNOWN: contact ahead still moves with the frame rate, because the contact moment does', () => {
+check('contact ahead reads the same at 30 fps as at 50, within its noise', () => {
   /*
-   * Read at the refined moment between samples, and still apart. The moment
-   * itself is the cause: `refineExtremum` places contact up to 12 ms differently
-   * at 30 fps than at 50, and the hand crosses the body at about seven metres a
-   * second there, so 12 ms is five per cent of the body. This fails the day the
-   * contact moment stops moving with the rate; contact ahead then wants its noise
-   * re-measured, and this check retired.
+   * A KNOWN check until S3.3 (L2.6). `refineExtremum` places contact up to 12 ms
+   * differently at 30 fps than at 50, and the hand crosses the body at about
+   * seven metres a second there, so 12 ms is five per cent of the body: more
+   * than the suite's noise on the row. Measured on the app's own read, the
+   * camera moves it 4.43 points, and the frame rate's move sits inside that.
    */
   note(`contact ahead moved ${appRate.contactAhead.toFixed(2)} deviations between 50 and 30 fps`)
-  assert(appRate.contactAhead > 1, 'contact ahead now holds across frame rates: retire this check (L2.6)')
+  assert(appRate.contactAhead <= 1, `contact ahead moved ${appRate.contactAhead.toFixed(2)} deviations with the frame rate`)
 })
 
 check('the two readings taken off curves stay steady at the app’s own rate', () => {

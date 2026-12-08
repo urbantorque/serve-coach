@@ -6,6 +6,7 @@ import { SCORE_STEADY, accuracyRows, gradedIds, plainSource, unmeasuredRows, wob
 import { REAL_CHANGE } from '../analysis/realChange'
 import { CARD_NOISE_SD, RETEST_SD } from '../analysis/cardNoise'
 import { METRICS } from '../analysis/coaching'
+import { BAND_NOISE_SD } from '../analysis/confidence'
 import { assert, check, heading, note, report } from '../analysis/__tests__/harness'
 
 heading('How sure I am, from the tables I grade with')
@@ -18,11 +19,16 @@ check('every graded reading is on the page, measured or said to be unmeasured', 
   for (const r of rows) assert(r.wobble === CARD_NOISE_SD[r.id], `${r.id} shows a wobble the engine doesn’t use`)
 })
 
-check('a steady serve keeps its grade 95 times in 100 where the band rule holds, and fewer where it is known not to', () => {
-  for (const r of rows) note(`${r.label}: ${wobbleText(r.unit, r.wobble)}, keeps its grade ${r.keepsGrade} in 100`)
-  const arm = rows.find((r) => r.id === 'armExtension')
-  assert(arm !== undefined && arm.keepsGrade < 95 && arm.keepsGrade >= 90, `arm extension, the one known short band, shows ${arm?.keepsGrade}`)
-  for (const r of rows.filter((x) => x.id !== 'armExtension')) assert(r.keepsGrade >= 95, `${r.id} keeps its grade ${r.keepsGrade} in 100, under the rule`)
+check('a steady serve keeps its grade 95 times in 100 where the band rule holds, and the page says which rows it hedges', () => {
+  for (const r of rows) note(`${r.label}: ${wobbleText(r.unit, r.wobble)}, keeps its grade ${r.keepsGrade} in 100${r.hedged ? ', hedged' : ''}`)
+  // The rows the engine hedges for the camera's own noise (S3.3) are the ones
+  // under 95 here, and the page marks every one of them.
+  for (const r of rows) {
+    const hedged = r.id in BAND_NOISE_SD
+    assert(r.hedged === hedged, `${r.id}: the page says hedged ${r.hedged}, the engine ${hedged}`)
+    if (hedged) assert(r.keepsGrade < 95, `${r.id} is hedged and keeps its grade ${r.keepsGrade} in 100`)
+    else assert(r.keepsGrade >= 95, `${r.id} keeps its grade ${r.keepsGrade} in 100, under the rule`)
+  }
 })
 
 check('the small public clips show only where they moved more, and only from the measured table', () => {

@@ -103,7 +103,8 @@ function build(
   const copy = metricCopy(id, serveType, axis)
   if (!copy) throw new Error(`no coaching copy for metric "${id}"`)
   if (!Number.isFinite(value)) return undefined
-  const confidence = ctx ? metricConfidence(id, ctx) : 1
+  const at = { value, ideal: copy.ideal }
+  const confidence = ctx ? metricConfidence(id, ctx, at) : 1
   const below = value < copy.ideal[0]
   const above = value > copy.ideal[1]
   // A side of the band with no fix is not a fault on that side (N7.3). Contact
@@ -159,7 +160,7 @@ function build(
     phase: copy.phase,
     confidence,
     softness:
-      ctx && confidence < SOFT_MEASUREMENT ? softnessReason(id, ctx) : undefined,
+      ctx && confidence < SOFT_MEASUREMENT ? softnessReason(id, ctx, at) : undefined,
   }
 }
 

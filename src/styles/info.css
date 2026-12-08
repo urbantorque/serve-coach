@@ -151,7 +151,8 @@
   color: var(--fg);
 }
 
-.info-section .acc-against {
+.info-section .acc-against,
+.info-section .acc-hedged {
   font-size: 0.875rem;
   line-height: 1.45;
   color: var(--fg-faint);

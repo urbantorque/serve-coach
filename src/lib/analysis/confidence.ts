@@ -22,6 +22,7 @@ import { assessSpatial } from './spatial'
 import type { Frame, Metric } from './types'
 import { cue } from './voice'
 import { SOFT_MEASUREMENT } from './softness'
+import { CARD_NOISE_SD } from './cardNoise'
 import { tossLiftStart } from './tossPath'
 
 export { SOFT_MEASUREMENT } from './softness'
@@ -46,6 +47,7 @@ const BALL_MEASUREMENTS = new Set(['tossPeakHeight', 'contactBelowPeak', 'ballCo
  * `handedness` — signed against the racket arm, so the wrong hand mirrors it.
  * `trunkSweep` — signed against the shoulders uncoiling, so it needs that sweep.
  * `imageXAxis` — read along image x, so the camera decides which body axis it is.
+ * `bandNoise` — the camera's own take-to-take noise is as wide as its band (S3.3).
  */
 type Dependency =
   | 'scale'
@@ -57,6 +59,7 @@ type Dependency =
   | 'trunkSweep'
   | 'imageXAxis'
   | 'realTime'
+  | 'bandNoise'
 
 const DEPENDENCIES: Record<string, Dependency[]> = {
   // Toss
@@ -87,7 +90,7 @@ const DEPENDENCIES: Record<string, Dependency[]> = {
   // alone.
   tossPathWobble: ['scale', 'imageXAxis'],
   // Loading
-  kneeBend: ['trophy'],
+  kneeBend: ['trophy', 'bandNoise'],
   // Coil takes its sign from the shoulders uncoiling between the trophy and
   // contact, not from the racket arm — `trunkCoil` derives the direction rather
   // than assuming it, which is what makes the reading identical for a left- and
@@ -98,11 +101,11 @@ const DEPENDENCIES: Record<string, Dependency[]> = {
   hipShoulderSeparation: ['trophy', 'depth', 'trunkSweep'],
   // Tilt does still mirror with the hand: which shoulder should ride high is
   // decided by which one swings the racket, and nothing in the motion says so.
-  shoulderTilt: ['trophy', 'depth', 'handedness'],
+  shoulderTilt: ['trophy', 'depth', 'handedness', 'bandNoise'],
   legDrive: ['scale', 'trophy'],
   // Swing
   dropDepth: ['scale'],
-  elbowAtDrop: [],
+  elbowAtDrop: ['bandNoise'],
   dropToContact: ['swingTiming', 'realTime', 'contact'],
   // Empty, and worth spelling out rather than leaving as an absence, because
   // the emptiness is the point of the measurement.
@@ -132,7 +135,7 @@ const DEPENDENCIES: Record<string, Dependency[]> = {
   // No `scale` since L5.6: read from the clock, not the picture.
   contactBelowPeak: ['contact'],
   ballContactHeight: ['scale', 'contact'],
-  armExtension: ['contact'],
+  armExtension: ['contact', 'bandNoise'],
   bodyExtension: ['scale', 'trophy', 'contact'],
   // No `depth` since L5.3. The row is shown from the side only, where it is
   // read along the picture's horizontal — the court's length — and no inferred
@@ -370,6 +373,72 @@ export const CAMERA_MOVED = 0.4
 export const SLOWED_TIMING = 0.3
 
 /**
+ * What a row is worth where the camera's own noise is as wide as its band and
+ * the reading sits where that noise could carry it across an edge
+ * (`noiseOutgrowsBand`). Half a measurement, as an unsure hand is: just under
+ * `SOFT_MEASUREMENT`, so the row is shown hedged, keeps half a vote in its
+ * area's score and is never the fix.
+ */
+export const NOISIER_THAN_BAND = 0.5
+
+/**
+ * The rows that fail the band rule on the read the app makes (Summit S3.3,
+ * `bandNoise.test.ts`), with how far the camera moves each: the noise table's
+ * own figure, the worst Bath serve in the worst cell. Arm extension and the
+ * elbow at the drop fail everywhere, shoulder tilt in five cells of eight, knee
+ * bend off MediaPipe's 3D knees on a 30 fps file from the guide's spot.
+ */
+export const BAND_NOISE_SD: Record<string, number> = Object.fromEntries(
+  ['armExtension', 'elbowAtDrop', 'shoulderTilt', 'kneeBend'].map((id) => [id, CARD_NOISE_SD[id]]),
+)
+
+/**
+ * How many of its noise a noisy row's reading has to sit from the middle of its
+ * band before the camera alone could not have put a serve at the middle there,
+ * one take in forty on that side. The band rule's own 1.96: a row that passes
+ * it has its edges at least this far out, so this is where a noisy row's edges
+ * would be if its band were as wide as its noise.
+ */
+export const OUTSIDE_THE_NOISE = 1.96
+
+/** A graded row's reading and its band, for `noiseOutgrowsBand`. */
+export interface BandReading {
+  value: number
+  ideal: readonly [number, number]
+}
+
+/**
+ * Where the camera's own take-to-take noise on a row is as wide as its band,
+ * on the read the app makes (Summit S3.3, `CARD_NOISE_SD`): MediaPipe's fitted
+ * error, and RTMPose's through the swing it sharpens. A serve held at the
+ * middle of such a band reads outside it on more than one take in twenty.
+ *
+ * Measured on the six Bath serves, 120 takes a cell, from the guide's spot,
+ * the back fence and both rear corners at 30 and 60 fps. Arm extension moves
+ * 2.2 to 2.9 times what its band allows, the elbow at the drop 1.2 to 2.2 and
+ * shoulder tilt up to 1.6, in five cells of eight: noisy wherever they are read.
+ * Knee bend off MediaPipe's 3D knees moves 1.12 to 1.21 times what its band
+ * allows on a 30 fps file from the guide's spot, every serve, and 0.93 to 0.97
+ * on a 60 fps one. The app reads both at about 30 samples a second and cannot
+ * tell them apart, so it is noisy wherever it is read off the 3D knees. Off the
+ * picture's knees, from behind (S3.1), it is 0.38. Averaged over two frames
+ * either side of the trophy instead of one, the 3D knee still moves 1.07 at
+ * 30 fps: measured, not adopted.
+ *
+ * Such a row is never sure a serve sits inside its band. It can be sure one
+ * sits well outside: a reading `OUTSIDE_THE_NOISE` of its noise from the band's
+ * middle is one the camera could not have made of a serve at the middle, so
+ * with `at` it stays graded. An arm at contact 45 degrees under the band is a
+ * bent arm, and legs bent 10 degrees at the trophy are straight legs.
+ */
+export function noiseOutgrowsBand(id: string, ctx: Pick<ConfidenceContext, 'skel'>, at?: BandReading): boolean {
+  const noisy = id === 'kneeBend' ? !ctx.skel.derivation.trophyFromPicture : id in BAND_NOISE_SD
+  if (!noisy || !at) return noisy
+  const [lo, hi] = at.ideal
+  return Math.abs(at.value - (lo + hi) / 2) < OUTSIDE_THE_NOISE * BAND_NOISE_SD[id]
+}
+
+/**
  * What a coil reading is worth when the uncoiling sweep could not be resolved.
  *
  * Sitting alongside `DEPTH_COLLAPSED` rather than below it because it is the
@@ -459,7 +528,7 @@ const handednessTrust = (skel: Skeleton): number =>
  * gives a bad contact height. Averaging would let three healthy inputs paper
  * over the one that actually matters.
  */
-export function metricConfidence(id: string, ctx: ConfidenceContext): number {
+export function metricConfidence(id: string, ctx: ConfidenceContext, at?: BandReading): number {
   const { skel } = ctx
   let c = 1
 
@@ -515,6 +584,7 @@ export function metricConfidence(id: string, ctx: ConfidenceContext): number {
       // within 0.04 of it. See `ImageXSplit.spatial_confidence`.
       c *= imageXAxisTrust(ctx)
     }
+    if (dep === 'bandNoise' && noiseOutgrowsBand(id, ctx, at)) c *= NOISIER_THAN_BAND
     if (dep === 'trunkSweep' && !sweepResolved(ctx)) {
       // The magnitude survives — the trophy was still measured — but the sign
       // came from a sweep that was never resolved, and an unsigned coil is not a
@@ -566,7 +636,7 @@ export function metricConfidence(id: string, ctx: ConfidenceContext): number {
  * Only ever one reason — the worst one. A list of caveats under a number reads
  * as the app hedging everything, and the player stops reading all of them.
  */
-export function softnessReason(id: string, ctx: ConfidenceContext): string | undefined {
+export function softnessReason(id: string, ctx: ConfidenceContext, at?: BandReading): string | undefined {
   const deps = DEPENDENCIES[id] ?? []
 
   // Ranked by what each cause actually cost this measurement, rather than by the
@@ -657,6 +727,14 @@ export function softnessReason(id: string, ctx: ConfidenceContext): string | und
       say: cue(
         'Your camera sits halfway between side-on and face-on, so I can’t tell which way your toss wandered. Film from further round.',
       ),
+    })
+  }
+  // Not the clip's fault, and nothing a player can film better from the guide's
+  // spot: the camera moves these as far as their target ranges.
+  if (deps.includes('bandNoise') && noiseOutgrowsBand(id, ctx, at)) {
+    causes.push({
+      cost: NOISIER_THAN_BAND,
+      say: cue('Your camera can move this reading from one end of its target to the other between serves. Read this one loosely.'),
     })
   }
   if (deps.includes('trunkSweep') && !sweepResolved(ctx)) {

@@ -115,12 +115,13 @@ const later = (sessions: Session[]) => Math.max(...sessions.map((s) => s.created
 heading('A usual, a spread and a noise')
 
 check('the usual is the median, the spread a scaled MAD, the noise never under the camera', () => {
-  const history = spaced(around('kneeBend', 50, TWELVE(5)), 3)
+  // A MAD of 10 is a spread of 14.8, past the camera's 13.9 on the knee (S3.3).
+  const history = spaced(around('kneeBend', 50, TWELVE(10)), 3)
   const base = playerBaseline(history)
   const knee = base?.rows.find((r) => r.metricId === 'kneeBend')
   assert(Boolean(knee), 'twelve serves over three trips made no baseline')
   near(knee!.typical, 50, 1e-9, 'the usual')
-  near(knee!.spread, 5 * 1.4826, 1e-9, 'the spread')
+  near(knee!.spread, 10 * 1.4826, 1e-9, 'the spread')
   assert(knee!.noise === knee!.spread, 'a spread wider than the camera wasn’t the noise')
   const flat = base!.rows.find((r) => r.metricId === 'contactHeight')!
   assert(flat.spread === 0 && flat.noise === CARD_NOISE_SD.contactHeight, 'a dead steady row went under the camera')
@@ -327,12 +328,18 @@ check('a moved reading is found, with its direction, band, size and sentence', (
 })
 
 check('a serve inside the band says so, and grades nothing', () => {
-  const history = spaced(around('kneeBend', 45, TWELVE(1)), 3)
+  // The toss arm, not the knee: on the app's read the camera moves a knee 13.9
+  // degrees (S3.3), and its reach of about 43 leaves no move inside 35 to 80.
+  const history = spaced(around('tossArmHold', 60, TWELVE(0.5)), 3)
   const base = playerBaseline(history)!
-  const serve = stub(later(history), row('kneeBend', 70))
+  const hold = base.rows.find((r) => r.metricId === 'tossArmHold')!
+  const to = 60 + reachOf(hold) + 0.5
+  assert(to < 100, `the reach of ${reachOf(hold).toFixed(1)} leaves no move inside the band`)
+  const serve = stub(later(history), row('tossArmHold', to))
   const [found] = againstUsual(serve, base)
+  note(found.line)
   assert(found.band === 'level', `moved "${found.band}" with both inside the band`)
-  assert(found.line === 'I saw you **bend the knees further** than usual, still on target.', found.line)
+  assert(/than usual, still on target.$/.test(found.line), found.line)
 })
 
 check('inside the reach says nothing, and the camera sets the floor', () => {
@@ -347,20 +354,24 @@ check('inside the reach says nothing, and the camera sets the floor', () => {
 
 check('a wide player needs a wider move than a steady one', () => {
   const steady = playerBaseline(spaced(around('kneeBend', 50, TWELVE(1)), 3))!.rows.find((r) => r.metricId === 'kneeBend')!
-  const wide = playerBaseline(spaced(around('kneeBend', 50, TWELVE(5)), 3))!.rows.find((r) => r.metricId === 'kneeBend')!
+  // A MAD of 15: wide enough that the player's own spread, not the camera's
+  // 13.9 (S3.3), sets the line.
+  const wide = playerBaseline(spaced(around('kneeBend', 50, TWELVE(15)), 3))!.rows.find((r) => r.metricId === 'kneeBend')!
   assert(reachOf(wide) > reachOf(steady), 'the player\'s own spread didn’t widen the line')
   near(reachOf(wide), spreadMultiple(12) * wide.spread, 1e-9, 'the reach of a wide player')
 })
 
 check('a reading the player has already reached is no departure, whatever the MAD says', () => {
   // A frame-counted row: most serves on one value, a tail the MAD cannot see.
-  const offsets = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -9, 0]
+  // The tail sits past the camera's reach on the toss arm, about 10.4 on the
+  // app's read (S3.3).
+  const offsets = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -12, 0]
   const history = spaced(around('tossArmHold', 70, offsets), 3)
   const base = playerBaseline(history)!
   const hold = base.rows.find((r) => r.metricId === 'tossArmHold')!
-  assert(hold.spread === 0 && reachOf(hold) < 9, 'the fixture lost its point')
-  assert(againstUsual(stub(later(history), row('tossArmHold', 61)), base).length === 0, 'a value already in the baseline was a departure')
-  assert(againstUsual(stub(later(history), row('tossArmHold', 60)), base).length === 1, 'a new low went unsaid')
+  assert(hold.spread === 0 && reachOf(hold) < 12, 'the fixture lost its point')
+  assert(againstUsual(stub(later(history), row('tossArmHold', 58)), base).length === 0, 'a value already in the baseline was a departure')
+  assert(againstUsual(stub(later(history), row('tossArmHold', 57)), base).length === 1, 'a new low went unsaid')
 })
 
 check('a soft reading on the serve itself, a missing row and a refused clip say nothing', () => {
@@ -513,9 +524,13 @@ function rigTakes(count: number, seedBase: number, noise: number, dial: (r: Retu
 /** Knees that bend, so the trophy is its own moment and every row is read. */
 const LOADED: Partial<ServeDials> = { trophyKneeAngle: 133, contactHipHeight: 1.09 }
 
-/** A player whose serve really moves from take to take, past the camera on several rows. */
+/**
+ * A player whose serve really moves from take to take, past the camera on
+ * several rows. The knee wanders 16 degrees a deviation, past the 13.9 the
+ * camera moves it on the app's read (S3.3).
+ */
 const WANDERING = (r: ReturnType<typeof seeded>): Partial<ServeDials> => ({
-  trophyKneeAngle: 133 + r.normal() * 7,
+  trophyKneeAngle: 133 + r.normal() * 16,
   contactHipHeight: 1.09 + r.normal() * 0.012,
   contactReach: 1.22 + r.normal() * 0.03,
   dropBelowShoulder: 0.08 + r.normal() * 0.05,
@@ -587,7 +602,9 @@ function dialled(moved: Partial<ServeDials>, base: Partial<ServeDials> = {}) {
 }
 
 check('knees bent further are found, and said as a body position', () => {
-  const { serve, base } = dialled({ trophyKneeAngle: 105 })
+  // From legs that barely bend to a deep load: on the app's read the camera
+  // moves a knee 13.9 degrees (S3.3), so a move has to clear about 43.
+  const { serve, base } = dialled({ trophyKneeAngle: 110 }, { trophyKneeAngle: 160 })
   assert(Boolean(base), 'no baseline on twenty rig serves')
   const found = againstUsual(serve, base!)
   note(found.map((f) => `${f.line} (${f.metricId}, ${f.size}${f.unit}, ${f.strength} noises)`).join(' · ') || 'nothing')
@@ -613,40 +630,46 @@ check('the same dials as the usual say nothing', () => {
 
 heading('Against the best')
 
-/** Twelve serves over three trips around `overall`, with one best among them. */
-function withBest(bestValue: number, bestOverall: number, usual = 25) {
+/**
+ * Twelve serves over three trips around `overall`, with one best among them.
+ *
+ * On the toss arm: the knee was the row here until the noise table moved to the
+ * app's own read (S3.3), where the camera moves a knee 13.9 degrees and a gap
+ * to the best has to clear about 60, more than the knee's whole band.
+ */
+function withBest(bestValue: number, bestOverall: number, usual = 40) {
   const offsets = TWELVE(1)
-  const readings = around('kneeBend', usual, offsets)
+  const readings = around('tossArmHold', usual, offsets)
   const history = spaced(readings, 3).map((s, i) => ({ ...s, overall: 70 + offsets[i] }))
-  const best = stub(5 * 7 * DAY, row('kneeBend', bestValue), { overall: bestOverall })
+  const best = stub(5 * 7 * DAY, row('tossArmHold', bestValue), { overall: bestOverall })
   return { history: [...history, best], best }
 }
 
 check('the best is the highest earlier serve of the same kind, and has to stand clear', () => {
-  const { history, best } = withBest(50, 85)
-  const serve = stub(later(history), row('kneeBend', 25))
+  const { history, best } = withBest(75, 85)
+  const serve = stub(later(history), row('tossArmHold', 40))
   const base = baselineFor(serve, history)!
   assert(earlierBest(serve, history, base)?.id === best.id, 'the clear best wasn’t found')
 
   // Three points over the usual is the luckiest serve of a steady player.
-  const { history: lucky } = withBest(50, 73)
-  const steady = stub(later(lucky), row('kneeBend', 25))
+  const { history: lucky } = withBest(75, 73)
+  const steady = stub(later(lucky), row('tossArmHold', 40))
   assert(earlierBest(steady, lucky, baselineFor(steady, lucky)!) === undefined, 'a best inside the noise was called a best')
 
   // A later serve, a kick and another angle are not this serve's best.
-  const after = stub(later(history) + DAY, row('kneeBend', 60), { overall: 99 })
-  const kick = stub(later(history) - DAY, row('kneeBend', 60), { overall: 98, serveType: 'kick' as ServeType })
-  const behind = stub(later(history) - DAY, row('kneeBend', 60), { overall: 97, quality: { view: 'front-back' } } as Partial<Session>)
+  const after = stub(later(history) + DAY, row('tossArmHold', 85), { overall: 99 })
+  const kick = stub(later(history) - DAY, row('tossArmHold', 85), { overall: 98, serveType: 'kick' as ServeType })
+  const behind = stub(later(history) - DAY, row('tossArmHold', 85), { overall: 97, quality: { view: 'front-back' } } as Partial<Session>)
   assert(earlierBest(serve, [...history, after, kick, behind], base)?.id === best.id, 'a best from elsewhere was taken')
 })
 
 check('a second serve has its own best', () => {
-  const { history, best } = withBest(50, 85)
-  const second = stub(5 * 7 * DAY, row('kneeBend', 44), { overall: 88 })
-  const seconds = around('kneeBend', 25, TWELVE(1)).map((r, i) => stub(i * 2.4 * DAY + HOUR, r))
+  const { history, best } = withBest(75, 85)
+  const second = stub(5 * 7 * DAY, row('tossArmHold', 65), { overall: 88 })
+  const seconds = around('tossArmHold', 40, TWELVE(1)).map((r, i) => stub(i * 2.4 * DAY + HOUR, r))
   const tags: ServeTag[] = [...seconds, second].map((s) => ({ id: s.id, serveNumber: 2, taggedAt: 1 }))
   const all = [...history, ...seconds, second]
-  const serve = stub(later(all), row('kneeBend', 25))
+  const serve = stub(later(all), row('tossArmHold', 40))
   const asFirst = earlierBest(serve, all, baselineFor(serve, all, tags)!, tags)
   assert(asFirst?.id === best.id, 'a tagged second took a first serve\'s best')
   const tagsNow = [...tags, { id: serve.id, serveNumber: 2 as const, taggedAt: 1 }]
@@ -655,25 +678,25 @@ check('a second serve has its own best', () => {
 })
 
 check('differences from the best are held to two serves of noise, and said as such', () => {
-  const { history, best } = withBest(50, 85)
-  const serve = stub(later(history), row('kneeBend', 22))
+  const { history, best } = withBest(75, 85)
+  const serve = stub(later(history), row('tossArmHold', 38))
   const base = baselineFor(serve, history)!
-  const knee = base.rows.find((r) => r.metricId === 'kneeBend')!
+  const hold = base.rows.find((r) => r.metricId === 'tossArmHold')!
   const [found] = againstBest(serve, best, base)
-  assert(found?.metricId === 'kneeBend' && found.direction === 'lower' && found.band === 'away', JSON.stringify(found))
-  assert(found.line === 'I saw you **bend the knees less** than on your earlier best, further from the target.', found.line)
-  near(found.reference, 50, 1e-9, 'the best\'s own reading')
-  const edge = 50 - Math.SQRT2 * reachOf(knee)
-  assert(againstBest(stub(later(history), row('kneeBend', edge + 0.1)), best, base).length === 0, 'a gap inside two serves of noise was said')
-  assert(againstBest(stub(later(history), row('kneeBend', edge - 0.1)), best, base).length === 1, 'a gap past it went unsaid')
+  assert(found?.metricId === 'tossArmHold' && found.direction === 'lower' && found.band === 'away', JSON.stringify(found))
+  assert(found.line === 'I saw you **bring the tossing arm down sooner** than on your earlier best, further from the target.', found.line)
+  near(found.reference, 75, 1e-9, 'the best\'s own reading')
+  const edge = 75 - Math.SQRT2 * reachOf(hold)
+  assert(againstBest(stub(later(history), row('tossArmHold', edge + 0.1)), best, base).length === 0, 'a gap inside two serves of noise was said')
+  assert(againstBest(stub(later(history), row('tossArmHold', edge - 0.1)), best, base).length === 1, 'a gap past it went unsaid')
 })
 
 check('nothing is said against a best that came later, or against the serve itself', () => {
-  const { history, best } = withBest(50, 85)
-  const serve = stub(later(history), row('kneeBend', 22))
+  const { history, best } = withBest(75, 85)
+  const serve = stub(later(history), row('tossArmHold', 38))
   const base = baselineFor(serve, history)!
   assert(againstBest(serve, serve as Session, base).length === 0, 'a serve was set against itself')
-  assert(againstBest(stub(best.createdAt - 1, row('kneeBend', 22)), best, base).length === 0, 'a serve was set against a later best')
+  assert(againstBest(stub(best.createdAt - 1, row('tossArmHold', 38)), best, base).length === 0, 'a serve was set against a later best')
   // Its own usual's noise cannot be the yardstick for it either.
   assert(againstBest(serve, best, playerBaseline([...history, serve])!).length === 0, 'a serve inside the baseline was set against the best')
 })
@@ -708,23 +731,23 @@ check('on pure noise the best says nothing false, even picked for luck', () => {
 heading('The one-line reward')
 
 check('reaching what made the best the best is said', () => {
-  const { history, best } = withBest(50, 85)
-  const serve = stub(later(history), row('kneeBend', 49))
+  const { history, best } = withBest(75, 85)
+  const serve = stub(later(history), row('tossArmHold', 74))
   const base = baselineFor(serve, history)!
   const reached = closestToBest(serve, best, base)
   note(reached?.line ?? 'nothing')
-  assert(reached?.metricId === 'kneeBend', JSON.stringify(reached))
-  assert(reached!.line === 'I saw you match your earlier best on **your knee bend**.', reached!.line)
+  assert(reached?.metricId === 'tossArmHold', JSON.stringify(reached))
+  assert(reached!.line === 'I saw you match your earlier best on **your tossing arm**.', reached!.line)
 })
 
 check('no reward for a row the best didn’t stand out on, or a serve short of it', () => {
-  const { history, best } = withBest(50, 85)
-  const base = baselineFor(stub(later(history), row('kneeBend', 25)), history)!
-  assert(closestToBest(stub(later(history), row('kneeBend', 26)), best, base) === undefined, 'the usual serve was rewarded')
-  assert(closestToBest(stub(later(history), row('kneeBend', 40)), best, base) === undefined, 'a serve well short of the best was rewarded')
+  const { history, best } = withBest(75, 85)
+  const base = baselineFor(stub(later(history), row('tossArmHold', 40)), history)!
+  assert(closestToBest(stub(later(history), row('tossArmHold', 41)), best, base) === undefined, 'the usual serve was rewarded')
+  assert(closestToBest(stub(later(history), row('tossArmHold', 60)), best, base) === undefined, 'a serve well short of the best was rewarded')
   // The usual already sits in the band, so the best being further up it is no gain.
-  const { history: inBand, best: high } = withBest(75, 85, 50)
-  const serve = stub(later(inBand), row('kneeBend', 75))
+  const { history: inBand, best: high } = withBest(95, 85, 75)
+  const serve = stub(later(inBand), row('tossArmHold', 95))
   assert(closestToBest(serve, high, baselineFor(serve, inBand)!) === undefined, 'a reward for a row already on target')
 })
 

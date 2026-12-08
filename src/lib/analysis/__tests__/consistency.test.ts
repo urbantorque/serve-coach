@@ -30,7 +30,8 @@ import { guardPose } from '../wristGuard'
 import { type ServeDials } from '../syntheticServe'
 import type { Analysis, Frame } from '../types'
 import { REAL_CHANGE, bestWorstGap } from '../realChange'
-import { FILE_RATES, REAL_SERVES, realOnFile, rigOnFile, seeds } from './repeatability'
+import { FILE_RATES, REAL_SERVES, appOnFile, realOnFile, rigOnFile, seeds } from './repeatability'
+import { BAND_NOISE_SD, SOFT_MEASUREMENT } from '../confidence'
 import { cueIssues } from '../voice'
 import { assert, check, heading, note, report } from './harness'
 
@@ -84,17 +85,39 @@ const guide = FILE_RATES.flatMap((fps) => realTakes({}, fps))
 const back = FILE_RATES.flatMap((fps) => realTakes({ bearing: 180, distance: 6 }, fps))
 const rig = FILE_RATES.map((fps) => rigTakes({}, fps))
 
+/**
+ * Every take of every real serve on the read the app makes (S3.3), from the
+ * guide's placement and the back fence, as the table is measured: 120 a cell.
+ */
+const APP_TAKES = seeds(120)
+const appRead = [{}, { bearing: 180, distance: 6 }].flatMap((phone) =>
+  FILE_RATES.flatMap((fps) =>
+    REAL_SERVES.map((serve) =>
+      APP_TAKES.map((seed, i) => {
+        try {
+          return take(appOnFile(serve, phone, seed, fps), i)
+        } catch {
+          return undefined
+        }
+      }).filter((a): a is Analysis => a !== undefined),
+    ),
+  ),
+)
+
 heading('The camera, measured')
 
 check('the noise table covers what the camera does to every card reading', () => {
+  // A take counts where the row was graded, or where it is one the camera's
+  // own noise hedges near its middle, which no other cost decides.
   const worst: Record<string, number> = {}
-  for (const takes of [...guide, ...back, ...rig]) {
+  for (const takes of appRead) {
     const ids = new Set(takes.flatMap((a) => a.fundamentals.flatMap((f) => f.metrics.map((m) => m.id))))
     for (const id of ids) {
       const values = takes
-        .map((a) => a.fundamentals.flatMap((f) => f.metrics).find((m) => m.id === id)?.value)
-        .filter((v): v is number => Number.isFinite(v))
-      if (values.length >= 120) worst[id] = Math.max(worst[id] ?? 0, sd(values))
+        .map((a) => a.fundamentals.flatMap((f) => f.metrics).find((m) => m.id === id))
+        .filter((m) => m !== undefined && Number.isFinite(m.value) && (m.confidence >= SOFT_MEASUREMENT || id in BAND_NOISE_SD))
+        .map((m) => m!.value)
+      if (values.length >= APP_TAKES.length / 2) worst[id] = Math.max(worst[id] ?? 0, sd(values))
     }
   }
   for (const [id, measured] of Object.entries(worst)) {

@@ -311,6 +311,11 @@ function Accuracy({ onPage }: { onPage: Go }) {
                   </div>
                 )}
               </dl>
+              {r.hedged && (
+                <p className="acc-hedged">
+                  My camera can move this one across its whole target, so I show it loosely unless it sits far outside.
+                </p>
+              )}
               <p className="acc-against">
                 <span>Graded against:</span> {r.against}
               </p>

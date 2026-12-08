@@ -14,7 +14,7 @@
  */
 import { assessQuality } from '../analyze'
 import { DRILLS } from '../coaching'
-import { metricConfidence, SOFT_MEASUREMENT } from '../confidence'
+import { metricConfidence } from '../confidence'
 import { diagnose } from '../diagnose'
 import { evaluateFlaws, type FlawId } from '../flaws'
 import { detectServe } from '../phases'
@@ -803,9 +803,12 @@ check('a smeared swing is measured and hedged, not thrown away', () => {
   // hedging it would teach the player to ignore the hedges that matter.
   const swing = metricConfidence('contactHeight', ctx)
   const knee = metricConfidence('kneeBend', ctx)
-  note(`contact height ${swing.toFixed(2)}, knee bend ${knee.toFixed(2)}`)
+  // Against the same clip with no smear: the knee off the 3D knees is hedged
+  // for the camera's own noise either way (S3.3), and the blur costs it nothing.
+  const still = metricConfidence('kneeBend', { ...ctx, blur: 0 })
+  note(`contact height ${swing.toFixed(2)}, knee bend ${knee.toFixed(2)}, unsmeared ${still.toFixed(2)}`)
   assert(swing < knee, `the smeared swing (${swing}) was trusted as much as the knee (${knee})`)
-  assert(knee > SOFT_MEASUREMENT, `a knee angle was hedged for a blurred racket hand (${knee})`)
+  assert(knee === still, `a knee angle was hedged for a blurred racket hand (${knee} against ${still})`)
 })
 
 check('a shaky, low-light, phone-rate clip doesn’t crash and reports honestly', () => {

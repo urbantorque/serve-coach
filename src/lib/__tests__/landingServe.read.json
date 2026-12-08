@@ -2,7 +2,7 @@
  "clip": "Saque_con_pelota.webm",
  "scoringVersion": 8,
  "serveType": "flat",
- "overall": 84,
+ "overall": 83,
  "handedness": "right",
  "focus": {
   "title": "Your arm stays straight in the racket drop",
@@ -104,7 +104,7 @@
    "label": "Legs",
    "blurb": "Bending the knees, tilting the shoulders and pushing up with the legs.",
    "phase": "trophy",
-   "score": 91,
+   "score": 86,
    "status": "great",
    "headline": "Solid legs. Next to work on: your leg push.",
    "metrics": [
@@ -130,7 +130,8 @@
      "weight": 1.1,
      "insight": "Your knees **bend enough** to push up hard, but not so deep that it slows you.",
      "phase": "trophy",
-     "confidence": 1
+     "confidence": 0.5,
+     "softness": "Your camera can move this reading from one end of its target to the other between serves. Read this one loosely."
     },
     {
      "id": "shoulderTilt",
@@ -154,7 +155,8 @@
      "weight": 1,
      "insight": "Hitting shoulder **down**, tossing shoulder up. That tilt sends the racket up at the ball.",
      "phase": "trophy",
-     "confidence": 1
+     "confidence": 0.5,
+     "softness": "Your camera can move this reading from one end of its target to the other between serves. Read this one loosely."
     },
     {
      "id": "legDrive",
@@ -331,7 +333,7 @@
    "label": "Contact",
    "blurb": "Where you meet the ball, and how much of you is behind it.",
    "phase": "contact",
-   "score": 95,
+   "score": 93,
    "status": "great",
    "headline": "Your contact is good. Leave it alone.",
    "metrics": [
@@ -382,7 +384,8 @@
      "weight": 1.2,
      "insight": "Your hitting arm is **straight** when you hit the ball.",
      "phase": "contact",
-     "confidence": 0.8481321421168111
+     "confidence": 0.42406607105840555,
+     "softness": "Your camera can move this reading from one end of its target to the other between serves. Read this one loosely."
     }
    ],
    "readings": [

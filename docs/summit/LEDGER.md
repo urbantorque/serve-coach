@@ -1435,7 +1435,146 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     outside the tree until its item.
   - **Budgets:** the entry chunk is 379.24 kB (379.22), 129.15 kB gzip
     (129.00), for the refusal's mark and the rescue. No stylesheet changed.
-- [ ] **S3.3 The noise table on the read the app makes.**
+- [x] **S3.3 The noise table on the read the app makes.** Adopted: the
+  table is the app's read now, and the four rows the camera moves as far as
+  their targets are shown loosely unless they sit far outside.
+  - **The read measured.** The table was the suite's read: MediaPipe's
+    fitted error on every frame. The read the app makes (`appOnFile` in
+    `repeatability.ts`) adds RTMPose's fitted error on the joints it
+    sharpens, from the toss to just past contact, and samples a file the way
+    `readingPlan` does: a 30 fps file and a 60 fps one are both read at
+    about 30 samples a second, and slow motion is retimed first. The six
+    Bath serves, 120 takes each, from the guide's spot and the back fence,
+    each at 30 and 60 fps: the worst serve's spread in the worst of the four,
+    over the takes where the row is graded. The band rule is 1.96 spreads
+    over half the target's width, and above 1 fails.
+
+    | Reading | Suite's read | App's read | Band rule | Worst |
+    |---|---|---|---|---|
+    | Release height | 0.0077 | 0.021 | 0.21 | bath-6, guide, 30 |
+    | Toss arm hold | 2.33 | 3.36 | 0.29 | bath-1, back, 60 |
+    | Toss path | 0.30 | 0.68 | 0.89 | bath-39, back, 30 |
+    | Knee bend | 4.27 | 13.9 | **1.21** | bath-112, guide, 30 |
+    | Shoulder tilt | 3.04 | 8.90 | **1.59** | bath-39, back, 30 |
+    | Leg drive | 0.0072 | 0.023 | 0.28 | bath-1, guide, 60 |
+    | Drop depth | 0.0099 | 0.017 | 0.17 | bath-1, guide, 60 |
+    | Elbow at the drop | 5.81 | 22.6 | **1.61** | bath-112, guide, 30 |
+    | Hand under elbow | 2.65 | 5.87 | 0.24 | bath-1, back, 30 |
+    | Drop to contact | 16.4 | 28.1 | 0.92 | bath-1, back, 60 |
+    | Contact height | 0.0087 | 0.023 | 0.24 | bath-6, guide, 30 |
+    | Arm extension | 10.0 | 24.4 | **2.73** | bath-112, guide, 60 |
+    | Contact in front | 3.46 | 4.43 | 0.54 | bath-63, guide, 60 |
+    | Loading ratio | 2.38 | 2.34 | 0.46 | bath-6, guide, 60 |
+
+    Every row but the loading ratio moves two to five times what the suite
+    said. The ball rows are S3.4's.
+  - **Four rows fail, and where.** Read over all eight cells, the rear
+    corners too (`appnoise`, 5,760 takes, 2 refused):
+    - arm extension 2.2 to 2.9 times what its target allows, and the elbow
+      at the drop 1.2 to 2.2, in every cell;
+    - shoulder tilt up to 1.59, failing in five cells of eight;
+    - knee bend off MediaPipe's 3D knees 1.12 to 1.21 on a 30 fps file from
+      the guide's spot, on every serve, and 0.93 to 0.97 on a 60 fps one.
+      The app reads both at about 30 samples a second and cannot tell them
+      apart, so the knee is noisy wherever it is read off the 3D knees. Off
+      the picture's knees from behind (S3.1) it is 0.38.
+    - Averaged over two frames either side of the trophy instead of one, the
+      3D knee still moves 1.07 at 30 fps: measured, not adopted.
+  - **The change.** A noisy row (`BAND_NOISE_SD`, `noiseOutgrowsBand`) is
+    hedged unless its reading sits 1.96 of its spreads from the middle of
+    its target, where the camera alone could not have put a serve at the
+    middle, one take in forty. A hedged row gets half its confidence
+    (`NOISIER_THAN_BAND`): it is shown loosely, keeps half a vote in its
+    area, is never the weakest link and never the fix. The reason it gives
+    is the camera's, not the clip's. What is still graded:
+    - arm extension under 115 degrees, 30 under its target;
+    - the elbow at the drop under 23 or over 112;
+    - shoulder tilt under 8 or over 42;
+    - knee bend off the 3D knees under 30 or over 85.
+  - **Measured and not adopted.**
+    - A hedge at 1.645 spreads past the target's edge: whether a row could be
+      the weakest link flickered between takes (the loading ratio's floor
+      sat at 14 against 9).
+    - Comparing only rows read the same way (`readAlike` on confidence) made
+      low contact soft on 70% of takes.
+    - A flat 0.3 vote, then 0.5, without the middle: the fix checks failed.
+  - **The noise table is the floor everywhere it was.** `CARD_NOISE_SD`
+    is now the app's read, so the usual, the baskets, the bests, the links,
+    the season and the spread on the consistency card all wait for a move
+    the app's camera can show. On the app's read, under the suite's floor,
+    the baskets said a row had drifted on 5.8% of takes from the guide's spot
+    and 4.2% from the back fence (the bar is 1%); under the new one, none.
+    The usual's false rate went from 3.17% to 0.75%.
+  - **The fix checks** hold: a low contact made clean reads better on 94.0%
+    of takes (94.3% before), and the modal serve made clean reads no
+    different on 1.5% (1.8%).
+  - **What it costs.**
+    - A knee inside its target read off the 3D knees is never set against
+      the usual: soft rows are left out of every comparison, as before.
+    - A best is found among six serves only with 10 on the card worst, from
+      9 (`BEST_WORST`): the modal serve's low-reach arm sits near the line
+      past which it is graded, and a basket that holds it on both sides of
+      the line reached 9.
+    - The release height, leg drive, drop depth, contact height, toss path
+      and contact in front are soft on a third to over half of takes under
+      the fitted error, for the feet lost: a hedge the S0 table could not
+      see. Contact in front is soft on every take from the back fence at
+      30 fps.
+    - The rear corners' toss path reads 1.16 at 30 fps: it fails there and
+      nowhere else, and the app files those corners `angled`. Left for the
+      corners' own item.
+  - **The rig checks, re-sized to what the app can see.** Each says why.
+    - The usual's tests move a row past the new reach; the in-target check
+      is on the toss arm hold, which the camera holds.
+    - The best's tests are on the toss arm hold, for the same reason.
+    - The serve links' knee dial is 12 per spread, from 9.
+    - The player whose serve really moves wanders 16 degrees on the knee, from
+      7, past the 13.9 the camera moves it.
+    - The demo's newest serve bends its knees to 125, from 128: a move past
+      the camera's reach on the knee.
+    - Contact in front at 30 fps against 50 read exactly 1.00 of its noise
+      and is retired, with the reason.
+  - **The mocap bench** (`npm run bench:mocap -- --quick`): the 40 serves
+    score 84 to 87, median 86, from 83 to 86, median 85; great 35 and good 5,
+    from 24 and 16. No fault named and nothing told to fix first on any.
+    Arm extension against the capture: median 2.0, worst 4.3, the same.
+    `LAB_SERVES` is 83, 86 and 87, so the report says "about 86".
+  - **The pipeline bench,** replayed in Node on the drawn serves' MediaPipe
+    samples saved at S3.2 (`pipeline-replay.mjs`: the guide's spot, no
+    refine), 26 measured either way:
+    - shoulder tilt is graded on none, from 26 at 25.7 rms; arm extension on
+      none, from 26 at 16.1; the elbow at the drop on 2, from 7 at 59.8;
+    - knee bend on 17, from 26, at 49.4 rms from 45.3. These are the drawn
+      figure's 3D knees, read 44 degrees straighter than the capture's, so
+      they land past the line: "Your knees barely bend" is the fix on 15
+      serves, from 17. That is the 3D knee from the guide's spot, which S3.1
+      measured and left;
+    - the score sits 13.0 under the truth's, from 10.9. Rows read inside
+      their targets lose half their vote, and the knee keeps its whole one.
+      The truth names no fix on 25 of 26 either way.
+  - **The real clips** (the tuning set), one read each on the new code: the
+    same frame times and the same body points as at S3.2, so only the grade
+    moves.
+    - Saque_con_pelota scores 83, from 84, and 0SAQUE 82, from 83, each with
+      "Your arm stays straight in the racket drop": the elbow there sits far
+      enough outside its target to stay graded.
+    - Blaz_Rola is refused as too blurry, as before (S3.5's), at 72 with the
+      same fix. Sharapova is refused at the first search, before any of this.
+  - **The landing's serve, read again:** 83 and the same fix at the racket
+    drop, so `LANDING_PEEK` says 83 and the four files are this read's.
+    Looked at, with no console errors.
+  - **The accuracy page** says so under each hedged row: "My camera can move
+    this one across its whole target, so I show it loosely unless it sits
+    far outside." `AccuracyRow.hedged` is the band rule, so the page and the
+    grade cannot disagree (`accuracy.test.ts`).
+  - **SCORING_VERSION stays 8,** a measurement, as S3.2 set it: a saved
+    report keeps the grades it was given, and a new read hedges the four
+    rows. It lands at the same break as the rest of the wave, and the
+    version's note says so.
+  - **The gate** passed whole.
+  - **Budgets:** the entry chunk is 379.24 kB (379.24), 129.16 kB gzip
+    (129.16). The split stylesheets are 19.54 kB gzip together, unchanged at
+    that rounding, InfoPage's 0.95 with the hedged line.
 - [ ] **S3.4 The ball rows' noise.**
 - [ ] **S3.5 Three known faults closed.** S0.3 found two more:
   - the blur gate flips between recordings on a re-encoded copy;

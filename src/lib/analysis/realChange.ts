@@ -133,8 +133,13 @@ export const GAP_CHANGE = 12
  * sit further apart than any two picked in advance, so the bar rises with the
  * basket. Measured on baskets whose best and worst were read alike, which
  * `buildGap` insists on.
+ *
+ * Six rose from 9 to 10 when the rows the camera moves as far as their bands
+ * went soft near the middle (S3.3): the modal serve with a low reach puts its
+ * arm at contact near the line past which it is graded, and a basket of six
+ * that holds it on both sides of the line reached 9.
  */
-const BEST_WORST: Record<number, number> = { 2: 5, 3: 6, 4: 7, 5: 8, 6: 9 }
+const BEST_WORST: Record<number, number> = { 2: 5, 3: 6, 4: 7, 5: 8, 6: 10 }
 
 /** `BEST_WORST` for any basket size: the two ends hold the table's edges. */
 export function bestWorstGap(serves: number): number {

@@ -6,24 +6,29 @@
 
 /**
  * How far each card reading moves between takes of one serve, from the camera
- * alone, on the read the app actually makes (H38).
+ * alone, on the read the app actually makes (H38, Summit S3.3).
  *
- * The standard deviation over 240 takes, the worst of 26 cells: the rig's clean
- * serve and the six Bath serves from the guide's placement and the back fence,
- * each on a 30 fps file and a 60 fps file, with the suite's camera noise. Every
- * take lands on the frames its own way (`readPhase`), goes through the app's read
- * of a file (`appRead`, `readingPlan`) and the app's own path, swap guard and
- * levelling included (`runEngine`). Measured 2026-11-07. `consistency.test.ts`
- * re-measures it on the same seeds and fails if the camera now moves a reading
- * further than this says (L1.8). That is a regression check on these seeds, not a
- * bound on the camera: against disjoint takes a figure moves up to about a fifth,
- * 7 to 8% rms by row, and on heavy tails it runs low (load ratio 2.57 over 2,880
- * takes).
+ * The standard deviation over 120 takes, the worst of 24 cells: the six Bath
+ * serves from the guide's placement and the back fence, each on a 30 fps file
+ * and a 60 fps file, under the tracker's own error (`appOnFile`): MediaPipe's
+ * fitted error on every frame, and RTMPose's on the points it sharpens from two
+ * samples before the toss to three after contact. Every take lands on the
+ * frames its own way (`readPhase`), goes through the app's read of a file and
+ * the app's own path, guards and levelling included (`runEngine`). A take
+ * counts where the row was graded, so a height read off the torso because the
+ * feet were lost is not in it; the four rows hedged for this noise itself
+ * (`BAND_NOISE_SD`) count every take. Measured 2026-12-08.
+ * `consistency.test.ts` re-measures it on the same seeds and fails if the
+ * camera now moves a reading further than this says (L1.8). That is a
+ * regression check on these seeds, not a bound on the camera.
  *
- * It was measured on films at 50 fps, on one sampling phase, and the app reads at
- * 30. The method changed on the owner's say, because the old figures were not the
- * app's: arm extension moves 10.0° between takes here, not 6.45°, and contact in
- * front 3.46 points, not 1.97.
+ * Until S3.3 it was measured with the suite's camera noise, independent from
+ * frame to frame and about a quarter the size of MediaPipe's, over 240 takes
+ * with the rig's clean serve as well (2026-11-07): arm extension 10.0° where the
+ * app's read gives 24.4, knee bend 4.27 where it gives 13.9, contact height
+ * 0.0087 where it gives 0.0225. That was the camera at the least. The notes
+ * below on rates and windows were measured then, on that noise, as multiples of
+ * the table it had.
  *
  * WHAT IT COVERS. A window around contact, walked on the frames of a file whose
  * rate the app knows, real-time, 30 fps or a multiple: the located window of a
@@ -64,31 +69,33 @@
  * its time from trophy to contact moves on 16 to 24% of still baskets of six with
  * no drop, up to 14% with one (H46, held in `consistency.test.ts`).
  *
- * WHAT IT DOES NOT. This is a floor, not the tracker's whole error. The noise is
- * the suite's: independent from frame to frame, about a quarter the size of the
- * error fitted to MediaPipe's wrist. Under that fitted error six rows would fail
- * the band rule and arm extension would read about 24°, on any table. The
- * table is what the camera does at the least. And seeds are six serves, so it
- * proves consistency, not accuracy.
+ * WHAT IT DOES NOT. The error is fitted to MediaPipe's and RTMPose's and laid
+ * on the capture's own motion, not read off a phone's pixels: real footage
+ * moves some rows further (`RETEST_SD`). The rear corners, which the app files
+ * `angled`, are not in it: from one, the toss path moves 1.16 times what its
+ * band allows at 30 fps. Under this error the feet are lost on about a third
+ * to over half of the takes, and the heights read off the torso there are
+ * hedged and left out. And seeds are six serves, so it proves consistency, not
+ * accuracy.
  *
  * A reading missing here has no measured noise, and none is subtracted from it:
  * the ball readings, which the mocap bench has no ball for.
  */
 export const CARD_NOISE_SD: Record<string, number> = {
-  releaseHeight: 0.00766,
-  tossArmHold: 2.33,
-  tossPathWobble: 0.3,
-  kneeBend: 4.27,
-  shoulderTilt: 3.04,
-  legDrive: 0.00723,
-  dropDepth: 0.00985,
-  elbowAtDrop: 5.81,
-  handUnderElbow: 2.65,
-  dropToContact: 16.4,
-  contactHeight: 0.00874,
-  armExtension: 10.0,
-  contactAhead: 3.46,
-  loadRatio: 2.38,
+  releaseHeight: 0.021,
+  tossArmHold: 3.36,
+  tossPathWobble: 0.683,
+  kneeBend: 13.9,
+  shoulderTilt: 8.9,
+  legDrive: 0.0232,
+  dropDepth: 0.0174,
+  elbowAtDrop: 22.6,
+  handUnderElbow: 5.87,
+  dropToContact: 28.1,
+  contactHeight: 0.0225,
+  armExtension: 24.4,
+  contactAhead: 4.43,
+  loadRatio: 2.34,
 }
 
 /**
