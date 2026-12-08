@@ -35,7 +35,8 @@ import { buildServe, type ServeDials } from '../syntheticServe'
 import { NotAServeError } from '../types'
 import { runEngine } from '../../../dev/mocap/engine'
 import { filmMocap } from '../mocapServe'
-import { REAL_SERVES, SEEDS, realise, realiseReal } from './repeatability'
+import { REAL_SERVES, SEEDS, appOnFile, realise, realiseReal, seeds } from './repeatability'
+import { guardPose } from '../wristGuard'
 import { assert, check, heading, near, note, report } from './harness'
 
 const FPS = 50
@@ -351,6 +352,29 @@ check('blur is scored from both what was seen and what made sense', () => {
   const smeared = assessResilience(buildServe({ noise: 0.02, seed: 9 }, FPS), skel).blur
   assert(smeared > clean, `a smeared clip scored ${smeared} against a clean ${clean}`)
   note(`blur ${clean.toFixed(2)} clean, ${smeared.toFixed(2)} smeared`)
+})
+
+check('a clean real serve sits far under the blur line on the app’s read, so the line refuses pictures and not the camera (S3.5)', () => {
+  /*
+   * Summit S3.5. S0.3 saw two re-encoded copies of real clips refused at 0.79
+   * and 0.97 on one run and read on the next. Each run records its copies
+   * afresh, so those were new files: read twice, every saved copy reads the
+   * same blur both times. On this read the six Bath serves sit at 0.19 to 0.23
+   * typically and 0.41 at worst over 1,440 takes, moving 0.05 to 0.08 between
+   * takes, so the line is more than five of those above any clean take.
+   */
+  let worst = 0
+  for (const serve of REAL_SERVES) {
+    for (const seed of seeds(6)) {
+      for (const phone of [{}, { bearing: 180, distance: 6 }]) {
+        const r = runEngine(guardPose(appOnFile(serve, phone, seed, 30)), 30)
+        assert(r.ok, `a clean serve went unread: ${r.ok ? '' : r.refusal}`)
+        if (r.ok) worst = Math.max(worst, r.run.resilience.blur)
+      }
+    }
+  }
+  note(`blur at worst ${worst.toFixed(2)} on 72 clean takes, the line at ${LIMITS.blur}`)
+  assert(worst < 0.5, `a clean serve read blur ${worst.toFixed(2)}`)
 })
 
 /*

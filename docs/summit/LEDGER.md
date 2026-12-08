@@ -1650,11 +1650,10 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **Budgets:** the entry chunk is 379.31 kB (379.24), 129.17 kB gzip
     (129.16). The split stylesheets are 19.54 kB gzip together, unchanged,
     InfoPage's 0.95 with its new line. App.tsx is 1198 lines.
-- [ ] **S3.5 Three known faults closed.** S0.3 found two more:
+- [x] **S3.5 Three known faults closed.** The brief's three are closed, and
+  S0.3's two more turned out to be the picture, measured and left (below):
   - the blur gate flips between recordings on a re-encoded copy;
   - the Rola serve is refused for a still wrist (blur 1).
-
-  The brief's three are closed (below); S0.3's two are next.
   - **H46, the load timed two ways.** Adopted: every comparison of serves
     compares load ratio only between serves timed alike.
     - **Measured first.** On the rig with no drop, legs bent to 150 to 165
@@ -1747,6 +1746,45 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
   - **Budgets:** the entry chunk is 380.22 kB (379.31), 129.54 kB gzip
     (129.17): the new refusal's words and the clock rule. The split
     stylesheets are 19.54 kB gzip together, unchanged.
+  - **S0.3's two, measured and not changed.** Both turned out to be the
+    picture, not the read.
+    - **The Rola serve is refused rightly.** It is no longer refused for a
+      still wrist. Since S3.2 kept the racket hand at contact, the wrist
+      travels 0.32 of a body height from the drop to contact, four times the
+      0.08 the still-wrist rule asks for. It is refused at blur 0.83, over the
+      0.75 line. The read finds the left hand on its own, and Rola serves
+      left-handed.
+      - Looked at, frame by frame, from 125.85 to 126.45 s: the camera is
+        across the net, and through the drop the racket arm is behind the
+        head and a smear.
+      - MediaPipe puts both wrists on the tossing arm for two frames (125.93
+        and 125.96 s), then jumps a tenth of the frame's width a frame to
+        catch the racket arm on its way up. The drop the read finds, 125.82
+        s, is still the trophy.
+      - Grading it would grade a drop nobody saw, so the refusal stands.
+    - **The blur gate does not flip on one file.** Each file read twice, on
+      a fresh page each time, gave the same blur both times, the same
+      contact and the same count of swing samples. That held for the two
+      originals (Saque 0.18, 0SAQUE 0.50) and for the nine re-encoded copies
+      saved from the bench's runs (0.13 to 0.61).
+      - What flipped at S0.3 were two recordings. The bench re-encodes each
+        copy in real time, so every run's "control" is a new file.
+      - Between the six copies of one serve, the blur reading moves 0.13.
+        Darker, further, smaller and later are different pictures.
+      - On the rig, under MediaPipe's fitted error, the six Bath serves read
+        0.19 to 0.23 typically and 0.41 at worst over 1,440 takes (guide and
+        back fence, 30 and 60 fps), moving 0.05 to 0.08 between takes. The
+        line sits more than five of those above any clean take.
+      - The two that crossed it were copies of 320 by 240 clips. On the
+        bench's second run, 0SAQUE's copies read 0.41 to 0.72, close under
+        the line, and Saque's late copy, 0.97 on the first, read 0.53. The
+        line is not moved, because lowering it would grade swings nobody can
+        see.
+    - `triage.test.ts` now holds the rig's worst clean take under 0.5 over
+      72 takes (0.31 on this read), so a change that lets the camera's noise
+      reach the line fails.
+    - **The gate** passed whole again. The entry chunk is unchanged at
+      380.22 kB, 129.54 kB gzip: only a test and the ledger moved.
 - [ ] **S3.6 The filming guide and the framing check agree.**
 - [ ] **S3.7 The order the body fires in.**
 
