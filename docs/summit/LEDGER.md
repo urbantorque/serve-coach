@@ -2496,7 +2496,97 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     framing judge's new rows load with it. The split stylesheets are
     unchanged at 19.72 kB gzip: the speed drawing reuses the guide's
     classes. App.tsx is 1196 lines.
-- [ ] **S4.8 How the ball leaves the racket.**
+- [x] **S4.8 How the ball leaves the racket.** Adopted: a serve with a speed
+  now says how the ball left the racket. The report draws the angle under
+  everything measured, says it as one of four plain bands with its range,
+  and says once why it stays out of the score. Progress says "Your kicks
+  leave the racket higher than your flats" under the types table, only when
+  the two types' ranges sit apart.
+  - **What a player saw before.** A speed with its range, and nothing about
+    the angle. The speed fit already held the ball's motion across the
+    picture, down it and towards the lens; only the speed was read off it.
+  - **Measured first**, on the simulated serves (`serveSpeed.test.ts`'s
+    phones, from the speed placement, 60, 120 and 240 fps, the phone turned
+    off level from minus eight to eight degrees and leaning eight towards or
+    away from the court, launches from twelve degrees down to three up).
+    Read straight off the fit against the picture's own down, a turned phone
+    puts its whole turn into the angle. Down read from the toss's fall
+    instead: the range held the true angle on 95.6%, and the misses were the
+    leaning phones. A phone leaning towards the court tips every upright
+    line away from the picture's middle, the toss's fall with it, so the
+    toss's down was off by a median 3.6 of its own standard errors. Solving
+    down at the toss's own place for each lean (`downAt`) took it to 99.0%,
+    and flooring how far the toss's down is trusted at half a degree to
+    99.8%.
+  - **The change.**
+    - `serveSpeed.ts`: the toss fit gains its fall across the picture
+      (`TossPath.fall`, a curve in x of its own, so a turned phone shows as
+      a tipped fall), and a reading gains `launch`: degrees above level and
+      the range it sits in. The range is taken as the speed's is, across the
+      fit's two-sigma ellipsoid and the three focal lengths, and also across
+      the fall's two standard errors (`FALL_FLOOR` 0.5°) and a lean of
+      `PITCH_ALLOWANCE` ten degrees either way, which the picture can't
+      see. Wider than `MAX_LAUNCH_SPREAD` eight degrees either side, no
+      angle is said.
+    - `launch.ts` says it in words, with no figure: "rising", "about
+      level", "below level", "well below level", as "It left the racket
+      below level. Likely between well below level and about level." and
+      "A flat serve leaves lower than a kick, so I leave this out of your
+      score." `launchByType` sets each type's median angle and range side by
+      side and returns a pair only when `apart` says so, the rule every speed
+      comparison keeps, with `MIN_SPEED_SERVES` readings each.
+    - `LaunchPicture` draws it: from the contact point, a dashed level line,
+      the range as a shaded wedge and the best figure as a line, at their
+      true angles. Muted inks, no lime: a reading, not a grade.
+    - The report's full read gains "Off the racket" after the speed; Progress
+      gains the line under the types table.
+    - The door (`db.ts`) drops a damaged angle, out of order, not a number or
+      wider than ninety degrees, and keeps the speed and its path.
+    - The demo seasons carry a flat's launch and a kick's, apart (`DEMO_LAUNCH`);
+      the types and seconds demos give their kicks the kick's.
+  - **Numbers** (`serveSpeed.test.ts`, the done-when): 593 speeds from the
+    turned and leaning phones, 560 carry an angle; the range holds the true
+    angle on 99.8%; the best figure is off by a median 0.8°, 95th 4.0°, and
+    0.2° from a level phone; the typical range is ±4.4°. From one phone
+    turned three degrees and leaning five, kicks launched at four degrees up
+    read 0.6° to 7.5° (17 serves) and flats at six down −8.7° to −1.8° (14):
+    apart. On phones upright to the court, the toss reads a turn to a
+    median 0.12°, 95th 0.87°, on 90 of 90 tosses.
+  - **Tests.**
+    - `serveSpeed.test.ts`, 3 new checks: the coverage above across turns
+      and leans; a kick and a flat from one propped phone read apart; the
+      toss reads the turn.
+    - `launch.test.ts`, 5 new checks: four bands, no figure and no grade,
+      every line through the editor; types compared only when apart, a
+      refused report counted nowhere; the door; the report's block and its
+      spoken picture with no status colour; Progress's line, and none when
+      the ranges overlap.
+    - `screenFlow.test.ts`: `launchByType` reads a whole history, so it is
+      on R55's list.
+  - **Looked at:** the report's fold opened at 375 and 1280 px, the block
+    first as `speed-why` with its lines run together, then as `block` with
+    the report's 14 px between them; Progress with flats and kicks. Console
+    clean, nothing past the edge. Tour set s4 adds `07c-report-launch` and
+    re-shoots `12-progress`, `12c-progress-types` and
+    `12d-progress-seconds`: 0 console errors.
+  - **What the rig can't prove.** A real ball's spin bends its flight a
+    little across a short track, and a real toss drifts in the wind; the
+    simulated ones carry drag but no spin. The landing serve has no speed (no
+    toss found), so the sample report shows no angle.
+  - **SCORING_VERSION stays 8.** Nothing graded moves.
+  - **The gate** ran every test file, and one check failed: the toss
+    reading the turn, whose bounds were written before it was measured. It
+    asked for 80 tosses and a median of half a degree, and read 72 at 0.65°,
+    because it mixed in leaning phones, whose fall tips away from the
+    picture's middle by design (`downAt` solves for it). Measured on
+    upright phones, 90 of 90 at a median of 0.12°, 95th 0.87°, worst 1.55°,
+    and bounded at 95% of tosses, 0.25° and 1.5°. Re-run alone,
+    `serveSpeed.test.ts` passes 13 of 13. The other 2785 checks passed.
+  - **Budgets:** the entry chunk is 383.05 kB (382.74), 130.36 kB gzip
+    (130.29) by the budget test: the door's check on a stored angle loads
+    with it. The split stylesheets are unchanged at 19.72 kB gzip: the block
+    is the report's own `block` and the picture draws in tokens. App.tsx is
+    1196 lines.
 
 ## Wave 5: what sits underneath
 

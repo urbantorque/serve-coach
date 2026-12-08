@@ -890,12 +890,23 @@ function usableSpeed(v: unknown): Session['speed'] {
   if (!ok || !((r.low as number) <= (r.ms as number) && (r.ms as number) <= (r.high as number))) return undefined
   // The struck ball's path (C6) is a drawing aid: a damaged one is dropped and
   // the reading kept, since nothing measured depends on it.
-  if (r.path !== undefined && !usablePath(r.path)) {
-    const { path: _dropped, ...rest } = r
-    void _dropped
-    return { speed: rest } as unknown as Session['speed']
+  // The launch angle (S4.8) is said beside the speed and never graded: a
+  // damaged one goes the same way, and the speed stays.
+  const keepPath = r.path === undefined || usablePath(r.path)
+  const keepLaunch = r.launch === undefined || usableLaunch(r.launch)
+  if (!keepPath || !keepLaunch) {
+    const { path, launch, ...rest } = r
+    return { speed: { ...rest, ...(keepPath && path !== undefined ? { path } : {}), ...(keepLaunch && launch !== undefined ? { launch } : {}) } } as unknown as Session['speed']
   }
   return o as Session['speed']
+}
+
+function usableLaunch(v: unknown): boolean {
+  if (!v || typeof v !== 'object') return false
+  const l = v as Record<string, unknown>
+  const [deg, low, high] = [l.deg, l.low, l.high]
+  if (![deg, low, high].every((x) => typeof x === 'number' && Number.isFinite(x))) return false
+  return (low as number) <= (deg as number) && (deg as number) <= (high as number) && (high as number) - (low as number) <= 90
 }
 
 /** A struck-ball path: a short list of finite points, or nothing. */

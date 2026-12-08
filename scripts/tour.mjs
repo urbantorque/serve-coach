@@ -162,6 +162,21 @@ const SCREENS = [
   // The report
   { group: 'The report', name: '06-report-fresh', title: 'A fresh report', url: '/?demo=live', wait: 9000 },
   { group: 'The report', name: '07-report-reopened', title: 'A report reopened', url: '/?demo=report', wait: 2400 },
+  // How the ball left the racket (Summit S4.8): the fold opened and the block brought to the top.
+  {
+    group: 'The report',
+    name: '07c-report-launch',
+    title: 'A report, how the ball left the racket',
+    url: '/?demo=report',
+    wait: 2400,
+    full: false,
+    steps: async (p) => {
+      await p.locator('details.report-more > summary').first().click()
+      await p.waitForTimeout(800)
+      await p.locator('#launch-title').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await p.waitForTimeout(400)
+    },
+  },
   // Real footage (Mirror M0.1): the landing's licensed serve, its report reopened with its kept clip.
   { group: 'The report', name: '07b-report-real', title: 'A report on real footage', url: '/?demo=real', wait: 4000 },
   // On the real serve since Summit S0.1: over the rig's reopened report the

@@ -21,7 +21,7 @@ import type { PracticeLog, Session } from '../lib/storage/db'
 import type { PracticeSession } from '../lib/session/session'
 import { SCORING_VERSION } from '../lib/analysis/types'
 import type { ServeDials } from '../lib/analysis/syntheticServe'
-import { DEMO_DIALS, fitToClip, sampleAnalysis, sampleBasket, sampleClip, sampleHistory } from './sampleAnalysis'
+import { DEMO_DIALS, DEMO_LAUNCH, fitToClip, sampleAnalysis, sampleBasket, sampleClip, sampleHistory } from './sampleAnalysis'
 
 export interface DemoContext {
   setView: (view: View) => void
@@ -118,8 +118,9 @@ export async function runDemoRoute(
   /*
    * A flat server who has taken up the kick (Summit S4.2): the season, with
    * every other serve of the last seven weeks told as a kick, about a fifth
-   * slower as a kick is, and where each kick landed. Progress then draws a
-   * speed chart for each type and sets the two side by side.
+   * slower as a kick is and leaving the racket higher, and where each kick
+   * landed. Progress then draws a speed chart for each type and sets the two
+   * side by side.
    */
   if (demo === 'types') {
     const history = sampleHistory()
@@ -128,7 +129,7 @@ export async function runDemoRoute(
     const sessions = history.sessions.map((s) => {
       const r = s.speed && 'speed' in s.speed ? s.speed.speed : undefined
       if (s.createdAt < since || k++ % 2 === 0 || !r) return s
-      return { ...s, serveType: 'kick' as const, speed: { speed: { ...r, ms: r.ms * 0.82, low: r.low * 0.82, high: r.high * 0.82 } } }
+      return { ...s, serveType: 'kick' as const, speed: { speed: { ...r, ms: r.ms * 0.82, low: r.low * 0.82, high: r.high * 0.82, launch: DEMO_LAUNCH.kick } } }
     })
     const kicks = sessions.filter((s) => s.serveType === 'kick')
     const landed = ['in', 'in', 'long', 'in', 'in', 'wide', 'in'] as const
@@ -147,7 +148,7 @@ export async function runDemoRoute(
     const sessions = history.sessions.map((s) => {
       const r = s.speed && 'speed' in s.speed ? s.speed.speed : undefined
       if (!second.has(s.id)) return s
-      return { ...s, serveType: 'kick' as const, ...(r ? { speed: { speed: { ...r, ms: r.ms * 0.8, low: r.low * 0.8, high: r.high * 0.8 } } } : {}) }
+      return { ...s, serveType: 'kick' as const, ...(r ? { speed: { speed: { ...r, ms: r.ms * 0.8, low: r.low * 0.8, high: r.high * 0.8, launch: DEMO_LAUNCH.kick } } } : {}) }
     })
     const tags = history.tags.map((t) => (second.has(t.id) && t.outcome !== 'net' ? { ...t, outcome: 'in' as const } : t))
     seedHistory({ ...history, sessions, tags })

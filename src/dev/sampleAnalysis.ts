@@ -139,6 +139,16 @@ export function fitToClip(analysis: Analysis, duration: number): Analysis {
  * the refused clip earns its rejection through `rejectionFor`, exactly as a real
  * one would.
  */
+/**
+ * How a demo serve leaves the racket (S4.8): a kick a few degrees up and a
+ * flat a few down, each with the range a 60 fps clip from the speed placement
+ * typically carries, so the two read apart.
+ */
+export const DEMO_LAUNCH = {
+  flat: { deg: -5.5, low: -9.7, high: -1.3 },
+  kick: { deg: 3.5, low: -0.7, high: 7.7 },
+} as const
+
 export const DEMO_DIALS: Record<string, Partial<ServeDials>> = {
   // A spine folding well past the absolute limit, plus a tray grip rotated hard
   // through the ball: the lumbar flag and the wrist flag together.
@@ -371,8 +381,20 @@ export function sampleHistory(now = Date.now()): {
         serveType: serve.kick ? ('kick' as const) : ('flat' as const),
         scoringVersion: t < 3 ? 1 : 2,
         // A speed that creeps up over the season (C5), so the chart on
-        // Progress has trips to tell apart; ±6%, a 60 fps clip's range.
-        speed: { speed: { ms: 33.4 + t * 0.62 + i * 0.25, low: (33.4 + t * 0.62 + i * 0.25) * 0.94, high: (33.4 + t * 0.62 + i * 0.25) * 1.06, samples: 3, span: 0.05, depthAngle: 4, pinned: true } },
+        // Progress has trips to tell apart; ±6%, a 60 fps clip's range, and
+        // each type's launch (`DEMO_LAUNCH`).
+        speed: {
+          speed: {
+            ms: 33.4 + t * 0.62 + i * 0.25,
+            low: (33.4 + t * 0.62 + i * 0.25) * 0.94,
+            high: (33.4 + t * 0.62 + i * 0.25) * 1.06,
+            samples: 3,
+            span: 0.05,
+            depthAngle: 4,
+            pinned: true,
+            launch: serve.kick ? DEMO_LAUNCH.kick : DEMO_LAUNCH.flat,
+          },
+        },
       } as Session
 
       if (serve.basket) {
@@ -512,9 +534,10 @@ export function sampleAnalysis(dials: Partial<ServeDials> = {}, tier?: number, f
     window: { start: frames[0].t, end: frames[frames.length - 1].t },
     serves: { count: 1, index: 0 },
     // A club serve's speed as the reader states one (N2.7): 130 km/h, the
-    // range a 60 fps clip from the speed placement typically carries. The rig
-    // flies no ball, so this is the one figure on the example not measured.
-    speed: { speed: { ms: 36.1, low: 34.0, high: 38.4, samples: 6, span: 0.083, depthAngle: 4, path: sampleStruckPath(frames, skel.keys.trophy, skel.keys.contact, skel.racket) } },
+    // range a 60 fps clip from the speed placement typically carries, and a
+    // flat serve's launch a few degrees down (S4.8). The rig flies no ball, so
+    // these are the figures on the example not measured.
+    speed: { speed: { ms: 36.1, low: 34.0, high: 38.4, samples: 6, span: 0.083, depthAngle: 4, launch: { deg: -4.6, low: -8.3, high: -1.2 }, path: sampleStruckPath(frames, skel.keys.trophy, skel.keys.contact, skel.racket) } },
   }
 }
 

@@ -49,6 +49,7 @@ import { typeSplit, typeTitle } from '../lib/typeSplit'
 import { firstSecond, numberGapLine } from '../lib/firstSecond'
 import { sessionPoints, sessionPointsLines } from '../lib/sessionPoints'
 import { landingLabel, landingSplit } from '../lib/landing'
+import { launchByType, launchTypeLine } from '../lib/launch'
 import SpeedTrips from '../components/SpeedTrips'
 import { UNIT_LABEL, aboutSpeedShort, defaultSpeedUnit, fastestLine, sinceStartLine, speedFigures, speedTrendLine } from '../lib/speedCopy'
 import { readPrefs } from '../lib/storage/prefs'
@@ -216,6 +217,8 @@ function ProgressBody({
   // Where in the box, from the player's taps, by serve number and type (S4.6).
   const landing = useMemo(() => landingSplit(sessions, tags), [sessions, tags])
   const pairGap = pair && numberGapLine(pair)
+  // How each type leaves the racket, said only when two types' ranges sit apart (S4.8).
+  const launchPair = useMemo(() => launchByType(sessions), [sessions])
   // Only counted, for the locked block: sessions with a speed, any type.
   const readTrips = useMemo(() => speedByTrip(sessions, tags).length, [sessions, tags])
   const unit = readPrefs().speedUnit ?? defaultSpeedUnit()
@@ -509,6 +512,7 @@ function ProgressBody({
             </tbody>
           </table>
           <p className="progress-foot">I score each type its own way, so set a kick’s score against your other kicks.</p>
+          {launchPair && <p className="progress-foot">{launchTypeLine(launchPair)}</p>}
         </section>
       )}
 

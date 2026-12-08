@@ -22,6 +22,7 @@ import { GUIDE_PHONE, filmMocap, mocapTruth, pointAt, unpackMocap, swingComplete
 import { PREVIEW_WINDOW, judgeFraming, readFraming, type Placement } from '../../framing/judge'
 import { SPEED_SPOT } from '../../placement'
 import {
+  MAX_LAUNCH_SPREAD,
   BALL_DRAG,
   GRAVITY,
   MAX_SPREAD,
@@ -100,6 +101,10 @@ interface Phone {
   aspect: number
   /** Where the lens's axis really meets the picture, off its middle. */
   pp: { x: number; y: number }
+  /** Leaning towards the court (up) or away, degrees: the lens's axis off level (S4.8). */
+  pitch?: number
+  /** Turned off level about the lens's axis, degrees (S4.8). */
+  roll?: number
 }
 
 /** A pinhole phone aimed level at the server's feet, as `mocapServe.ts`'s is. */
@@ -107,15 +112,21 @@ function phoneAt(c: Phone, target: V) {
   const b = (c.bearing * Math.PI) / 180
   const toPhone = { x: Math.cos(b), y: Math.sin(b), z: 0 }
   const eye = { x: target.x + toPhone.x * c.distance, y: target.y + toPhone.y * c.distance, z: c.height }
-  const forward = unit({ x: -toPhone.x, y: -toPhone.y, z: 0 })
-  const right = unit(cross(forward, { x: 0, y: 0, z: 1 }))
-  const down = { x: 0, y: 0, z: -1 }
+  const level = unit({ x: -toPhone.x, y: -toPhone.y, z: 0 })
+  const right = unit(cross(level, { x: 0, y: 0, z: 1 }))
+  // A lean turns the lens's axis and the picture's down about `right`; a turn spins the picture about its middle.
+  const lean = ((c.pitch ?? 0) * Math.PI) / 180
+  const forward = add(scale(level, Math.cos(lean)), scale({ x: 0, y: 0, z: 1 }, Math.sin(lean)))
+  const down = add(scale({ x: 0, y: 0, z: -1 }, Math.cos(lean)), scale(level, Math.sin(lean)))
+  const turn = ((c.roll ?? 0) * Math.PI) / 180
   // Frame heights: the long side's focal length, over the long side in frame heights.
   const focal = c.focalLong * Math.max(c.aspect, 1)
   const project = (p: V) => {
     const r = sub(p, eye)
     const d = dot(r, forward)
-    return { x: c.aspect / 2 + c.pp.x + (focal * dot(r, right)) / d, y: 0.5 + c.pp.y + (focal * dot(r, down)) / d }
+    const px = c.pp.x + (focal * dot(r, right)) / d
+    const py = c.pp.y + (focal * dot(r, down)) / d
+    return { x: c.aspect / 2 + px * Math.cos(turn) - py * Math.sin(turn), y: 0.5 + px * Math.sin(turn) + py * Math.cos(turn) }
   }
   const inFrame = (q: { x: number; y: number }) => q.x >= 0 && q.x <= c.aspect && q.y >= 0 && q.y <= 1
   /** Frame heights per metre at a point's distance — the ruler the toss should recover. */
@@ -172,6 +183,8 @@ function tossHeights(fall: number): (t: number) => number | undefined {
 }
 
 interface Trial {
+  /** The launch angle flown, degrees above level (S4.8). */
+  el: number
   setting: SpeedSetting | undefined
   frames: StruckFrame[]
   truth: number
@@ -199,6 +212,11 @@ function trial(
     far?: number
     /** How far towards the net the phone looks past the player, metres. */
     lead?: number
+    /** The phone leaned and turned, degrees (S4.8). */
+    pitch?: number
+    roll?: number
+    /** The launch angle, degrees above level, in place of a drawn one (S4.8). */
+    el?: number
   },
 ): Trial {
   const r = seeded(opts.seed)
@@ -212,6 +230,8 @@ function trial(
       focalLong: 0.8 * (1 + (r.next() * 2 - 1) * 0.15),
       aspect,
       pp: { x: r.gauss() * 0.01, y: r.gauss() * 0.01 },
+      pitch: opts.pitch,
+      roll: opts.roll,
     },
     { ...imp.feet, x: imp.feet.x + (opts.lead ?? 0) },
   )
@@ -219,7 +239,8 @@ function trial(
   const noise = (opts.noisePx ?? 1.2) / 1080
 
   const psi = ((r.next() * 30 - 15) * Math.PI) / 180
-  const el = ((r.next() * 15 - 12) * Math.PI) / 180
+  const drawn = r.next() * 15 - 12
+  const el = ((opts.el ?? drawn) * Math.PI) / 180
   const truth = 30 + r.next() * 25
   const dir = { x: Math.cos(el) * Math.cos(psi), y: Math.cos(el) * Math.sin(psi), z: Math.sin(el) }
   const path = flight(imp.p0, scale(dir, truth))
@@ -278,7 +299,7 @@ function trial(
     toss: tossFit,
     noise,
   }
-  return { setting, frames, truth, ruler: cam.ruler(imp.p0) }
+  return { setting, frames, truth, ruler: cam.ruler(imp.p0), el: (el * 180) / Math.PI }
 }
 
 type Outcome = { truth: number; ms?: number; low?: number; high?: number; miss?: string; portrait: boolean; fps: number; pinned?: boolean }
@@ -538,6 +559,92 @@ check('filming for a speed, the framing check moves the player to where the ball
   assert(rate(speedReady120) >= rate(speedReady), 'slow motion read fewer than 60 fps')
   // Behind the player, the worst of all: never waved through.
   assert(at60.filter((s) => s.aim < 0).every((s) => !s.speed), 'the speed check said film with the player on the net’s side')
+})
+
+check('how the ball left the racket, from phones turned and leaned, holds the true angle in its range (Summit S4.8)', () => {
+  // From the speed placement, on its side, at 60, 120 and 240 frames a second,
+  // the phone turned off level up to eight degrees and leaning up to eight
+  // towards or away from the court: what a phone propped on a bag does. The
+  // launch is drawn from twelve degrees down to three up.
+  const out: { truth: number; launch?: { deg: number; low: number; high: number }; roll: number; pitch: number }[] = []
+  let seed = 31000
+  for (const serve of SERVES) {
+    for (const fps of [60, 120, 240]) {
+      for (const bearing of [60, 75, 90, 105, 120]) {
+        for (const roll of [-8, -3, 0, 4, 8]) {
+          for (const pitch of [-8, 0, 8]) {
+            const at = { fps, bearing, portrait: false, seed: seed++, decoys: true, near: SPEED_SPOT.near, far: SPEED_SPOT.far, lead: SPEED_SPOT.aim, roll, pitch }
+            const t = trial(serve, at)
+            if (!t.setting) continue
+            const r = measureServeSpeed(t.frames, t.setting)
+            if ('speed' in r) out.push({ truth: t.el, launch: r.speed.launch, roll, pitch })
+          }
+        }
+      }
+    }
+  }
+  const said = out.filter((o) => o.launch !== undefined)
+  const held = said.filter((o) => o.truth >= o.launch!.low && o.truth <= o.launch!.high)
+  const off = said.map((o) => Math.abs(o.launch!.deg - o.truth))
+  const half = said.map((o) => (o.launch!.high - o.launch!.low) / 2)
+  const level = said.filter((o) => o.roll === 0 && o.pitch === 0).map((o) => Math.abs(o.launch!.deg - o.truth))
+  note(
+    `${said.length} of ${out.length} speeds carry an angle; the range holds the truth ${((held.length / said.length) * 100).toFixed(1)}%; ` +
+      `off by a median ${pct(off, 0.5).toFixed(1)}°, 95th ${pct(off, 0.95).toFixed(1)}°, ${pct(level, 0.5).toFixed(1)}° from a level phone; ` +
+      `typical range ±${pct(half, 0.5).toFixed(1)}°`,
+  )
+  assert(held.length / said.length >= 0.95, `the range held the true angle only ${((held.length / said.length) * 100).toFixed(1)}%`)
+  assert(said.length >= out.length * 0.9, `only ${said.length} of ${out.length} speeds carried an angle`)
+  assert(said.every((o) => o.launch!.low <= o.launch!.deg && o.launch!.deg <= o.launch!.high), 'a best figure outside its own range')
+  assert(Math.max(...half) <= MAX_LAUNCH_SPREAD + 0.05, 'an angle said with a range wider than the cap')
+  assert(pct(off, 0.5) <= 1.5, `the best figure was off by a median ${pct(off, 0.5).toFixed(1)}°`)
+})
+
+check('the toss says which way is down in a picture from a phone turned off level (Summit S4.8)', () => {
+  // Turned by r, the picture spins by r, and the toss falls r the other way
+  // across it. A phone that also leans tips the fall away from the picture's
+  // middle as well, which `launchOf` solves for (`downAt`), so the turn is
+  // read here on phones upright to the court.
+  const off: number[] = []
+  let seed = 33000
+  let tried = 0
+  for (const serve of SERVES) {
+    for (const roll of [-8, -3, 0, 4, 8]) {
+      for (const bearing of [75, 90, 105]) {
+        tried++
+        const t = trial(serve, { fps: 120, bearing, portrait: false, seed: seed++, decoys: true, near: SPEED_SPOT.near, far: SPEED_SPOT.far, lead: SPEED_SPOT.aim, roll })
+        const fall = t.setting?.toss.fall
+        if (fall) off.push(Math.abs((fall.angle * 180) / Math.PI + roll))
+      }
+    }
+  }
+  // Measured at 90 of 90, a median of 0.12° and a 95th of 0.87°.
+  note(`${off.length} of ${tried} tosses: the fall reads the turn to a median ${pct(off, 0.5).toFixed(2)}°, 95th ${pct(off, 0.95).toFixed(2)}°`)
+  assert(off.length >= tried * 0.95, `only ${off.length} of ${tried} tosses gave a fall`)
+  assert(pct(off, 0.5) <= 0.25, `the fall read the turn to a median ${pct(off, 0.5).toFixed(2)}°`)
+  assert(pct(off, 0.95) <= 1.5, `the fall read the turn to a 95th of ${pct(off, 0.95).toFixed(2)}°`)
+})
+
+check('a kick launched up and a flat launched down, from one propped phone, read apart (Summit S4.8)', () => {
+  // The same phone for both, turned three degrees and leaning five, as on one
+  // day's court. Each serve's range, summarised as speeds are, by the medians.
+  const read = (el: number, seed: number) => {
+    const ls: { low: number; high: number }[] = []
+    for (const [k, serve] of SERVES.entries()) {
+      for (const bearing of [75, 90, 105]) {
+        const t = trial(serve, { fps: 120, bearing, portrait: false, seed: seed + k * 10 + bearing, decoys: true, near: SPEED_SPOT.near, far: SPEED_SPOT.far, lead: SPEED_SPOT.aim, roll: 3, pitch: 5, el })
+        const r = t.setting && measureServeSpeed(t.frames, t.setting)
+        if (r && 'speed' in r && r.speed.launch) ls.push(r.speed.launch)
+      }
+    }
+    const mid = (xs: number[]) => [...xs].sort((a, b) => a - b)[xs.length >> 1]
+    return { n: ls.length, low: mid(ls.map((l) => l.low)), high: mid(ls.map((l) => l.high)) }
+  }
+  const kick = read(4, 41000)
+  const flat = read(-6, 42000)
+  note(`kicks at +4°: ${kick.low.toFixed(1)}° to ${kick.high.toFixed(1)}° over ${kick.n}; flats at -6°: ${flat.low.toFixed(1)}° to ${flat.high.toFixed(1)}° over ${flat.n}`)
+  assert(kick.n >= 10 && flat.n >= 10, 'too few angles to compare')
+  assert(kick.low > flat.high, 'a kick ten degrees above a flat read inside its range')
 })
 
 check('every reason for no speed can be reached, so each one is a sentence a player sees (N0.7)', () => {

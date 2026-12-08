@@ -228,6 +228,25 @@ const MAX_DEPTH_ANGLE = 60
  */
 const BEND = 0.15
 
+/**
+ * How far the phone may lean towards or away from the court without the
+ * picture saying so, degrees (Summit S4.8). The toss says which way is down
+ * across the picture, so a phone turned off level is read and corrected; a
+ * lean is not, so the launch angle's range is taken across this much of it
+ * either way. The guide props the phone at waist height, looking across: a
+ * phone on a bag or a fence leans a few degrees, and ten is room for that.
+ */
+export const PITCH_ALLOWANCE = 10
+
+/**
+ * The least the toss's down is trusted to, degrees. Its fit says a tenth of
+ * a degree or so; drift and drag bend a real fall a little past that.
+ */
+const FALL_FLOOR = 0.5
+
+/** Past this either side of its best figure, no launch angle is said, degrees. */
+export const MAX_LAUNCH_SPREAD = 8
+
 /* ---------------------------------------------------------------- types */
 
 /** One frame's ball candidates, on the serve's own clock. */
@@ -264,6 +283,13 @@ export interface TossPath {
    * no track is pinned.
    */
   anchorError?: number
+  /**
+   * Which way is down in the picture where the toss was at `t0` (Summit
+   * S4.8): the fall's direction, radians from straight down the picture,
+   * positive towards +x; that angle's standard error; and where the ball was
+   * then, frame heights from the picture's middle. Missing, no launch angle.
+   */
+  fall?: { angle: number; error: number; x: number; y: number }
 }
 
 /** What the clip says about where and how the ball should be found. */
@@ -315,6 +341,12 @@ export interface ServeSpeed {
   depthAngle: number
   /** Read from a short track pinned to the toss (`SHORT_SAMPLES`). */
   pinned?: boolean
+  /**
+   * How the ball left the racket, degrees above level, with the range it sits
+   * in (Summit S4.8, `launchOf`). Never graded: a flat serve leaves a few
+   * degrees down and a kick a few up, and neither is the better.
+   */
+  launch?: { deg: number; low: number; high: number }
   /**
    * Where the struck ball was found, the samples the reading was fitted to (C6):
    * real seconds, and frame heights from the top-left of the picture as filmed,
@@ -417,6 +449,7 @@ export function tossPath(
   const [a0, a1, b0, b1, b2, w] = solved.p
   // Image y grows downwards, so a falling ball curves positively.
   if (!(b2 > 0)) return undefined
+  const fall = fallOf(samples, { t0, cx, w, b2, noise })
   return {
     t0,
     terms: [a0, a1, b0, b1, b2, w],
@@ -425,7 +458,52 @@ export function tossPath(
     unitsPerMetre: (2 * b2) / GRAVITY,
     scaleError: Math.sqrt(Math.max(0, solved.cov[4][4])) / b2,
     anchorError: Math.sqrt(Math.max(0, solved.cov[0][0], solved.cov[2][2])),
+    ...(fall ? { fall: { ...fall, x: a0, y: b0 } } : {}),
   }
+}
+
+/**
+ * Which way the toss fell across the picture (Summit S4.8).
+ *
+ * The fit above takes down to be straight down the picture, as the ruler
+ * needs. A phone turned off level tips the fall sideways, which shows as a
+ * curve across the picture the model above has no term for. So x, with the
+ * fitted depth rate held, gets a curve of its own,
+ *
+ *     x·(1 + w·τ) = a₀ + a₁·τ + a₂·τ²,
+ *
+ * and the fall points along (a₂, b₂). Its standard error is the fit's.
+ */
+function fallOf(
+  samples: readonly StruckSample[],
+  at: { t0: number; cx: number; w: number; b2: number; noise: number },
+): { angle: number; error: number } | undefined {
+  const { t0, cx, w, b2, noise } = at
+  const ata = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ]
+  const atb = [0, 0, 0]
+  const rows = samples.map((p) => {
+    const tau = p.t - t0
+    return { r: [1, tau, tau * tau], v: (p.x - cx) * (1 + w * tau) }
+  })
+  for (const { r, v } of rows) {
+    for (let i = 0; i < 3; i++) {
+      atb[i] += r[i] * v
+      for (let j = 0; j < 3; j++) ata[i][j] += r[i] * r[j]
+    }
+  }
+  const inv = invert(ata)
+  if (!inv) return undefined
+  const c = inv.map((row) => row.reduce((s, v, j) => s + v * atb[j], 0))
+  let ss = 0
+  for (const { r, v } of rows) ss += (v - r.reduce((s, x, j) => s + x * c[j], 0)) ** 2
+  const sigma = Math.max(noise, Math.sqrt(ss / Math.max(1, rows.length - 3)))
+  const size = Math.hypot(c[2], b2)
+  if (!(size > 0)) return undefined
+  return { angle: Math.atan2(c[2], b2), error: (Math.sqrt(Math.max(0, inv[2][2])) * sigma) / size }
 }
 
 /**
@@ -1173,7 +1251,99 @@ function readingOf(track: StruckTrack, s: SpeedSetting): ServeSpeed | SpeedMiss 
   if (Math.max(v - low, high - v) / v > MAX_SPREAD) return 'unsure'
   const span = track.samples[track.samples.length - 1].t - track.samples[0].t
   const path = track.samples.map((p) => ({ t: round4(p.t), x: round4(p.x), y: round4(p.y) }))
-  return { ms: v, low, high, samples: track.samples.length, span, depthAngle, ...(track.impacts ? { pinned: true } : {}), path }
+  const launch = s.toss.fall && launchOf(fits as TrackFit[], fit, s.toss.fall, focal)
+  return {
+    ms: v,
+    low,
+    high,
+    samples: track.samples.length,
+    span,
+    depthAngle,
+    ...(track.impacts ? { pinned: true } : {}),
+    ...(launch ? { launch } : {}),
+    path,
+  }
+}
+
+/**
+ * How the ball left the racket, degrees above level, and the range it sits
+ * in (Summit S4.8).
+ *
+ * Off the same fit as the speed: the ball's velocity across the picture, down
+ * it and towards the lens, (B, D, w·f), set against which way is down. Down
+ * across the picture comes from the toss (`TossPath.fall`), so a phone turned
+ * off level is corrected. A lean towards or away from the court is not seen,
+ * and a leaning phone tips every upright line away from the picture's middle,
+ * the toss's fall with them, so down is solved at the toss's own place for
+ * each lean in `PITCH_ALLOWANCE` (`downAt`).
+ *
+ * The range is taken as the speed's is, across the fit's two-sigma ellipsoid
+ * and the three focal lengths, and also across the fall's two standard
+ * errors, floored at `FALL_FLOOR`, and the three leans. On simulated serves
+ * with known angles, from phones turned and leaned up to eight degrees, it
+ * holds the truth on nearly all of them (`serveSpeed.test.ts`). Wider than
+ * `MAX_LAUNCH_SPREAD` either side, nothing is said.
+ */
+function launchOf(
+  fits: readonly TrackFit[],
+  best: TrackFit,
+  fall: NonNullable<TossPath['fall']>,
+  focal: number,
+): ServeSpeed['launch'] {
+  const lean = (PITCH_ALLOWANCE * Math.PI) / 180
+  const turn = Math.hypot(fall.error, (FALL_FLOOR * Math.PI) / 180)
+  const [, B, , D, w] = best.terms
+  const deg = elevationOf(B, D, w * focal, downAt(fall.angle, 0, 0, 0))
+  let low = Infinity
+  let high = -Infinity
+  for (const f of fits) {
+    const root = cholesky3(f.cov)
+    if (!root) return undefined
+    const [, fB, , fD, fw] = f.terms
+    for (const d of ELLIPSOID) {
+      const e = [0, 1, 2].map((r) => RANGE_SIGMAS * (root[r][0] * d[0] + root[r][1] * d[1] + root[r][2] * d[2]))
+      for (const lens of [1 - FOCAL_SPREAD, 1, 1 + FOCAL_SPREAD]) {
+        const fl = focal * lens
+        for (const k of [-RANGE_SIGMAS, 0, RANGE_SIGMAS]) {
+          for (const pitch of [-lean, 0, lean]) {
+            const a = elevationOf(fB + e[0], fD + e[1], (fw + e[2]) * fl, downAt(fall.angle + k * turn, pitch, fall.x / fl, fall.y / fl))
+            if (a < low) low = a
+            if (a > high) high = a
+          }
+        }
+      }
+    }
+  }
+  if (![deg, low, high].every(Number.isFinite)) return undefined
+  if (Math.max(deg - low, high - deg) > MAX_LAUNCH_SPREAD) return undefined
+  const tenth = (x: number) => Math.round(x * 10) / 10
+  return { deg: tenth(deg), low: tenth(Math.min(low, deg)), high: tenth(Math.max(high, deg)) }
+}
+
+/**
+ * Which way is down, as a unit vector in the lens's own axes (across, down
+ * the picture, along the lens), for a fall seen at `angle` from straight
+ * down where the toss was, (px, py) in focal lengths from the middle, by a
+ * phone leaning by `pitch`. A lean puts some of down along the lens, and
+ * that part shows in the picture as a tip away from its middle, so the
+ * across and down parts are what is left once it is taken off.
+ */
+function downAt(angle: number, pitch: number, px: number, py: number): [number, number, number] {
+  const along = Math.sin(pitch)
+  const level = Math.cos(pitch)
+  const k = [px * along, py * along]
+  const e = [Math.sin(angle), Math.cos(angle)]
+  const ke = k[0] * e[0] + k[1] * e[1]
+  const lam = -ke + Math.sqrt(Math.max(0, ke * ke - (k[0] * k[0] + k[1] * k[1]) + level * level))
+  return [k[0] + lam * e[0], k[1] + lam * e[1], along]
+}
+
+/** Degrees above level of a velocity in the lens's axes, against `down`. */
+function elevationOf(B: number, D: number, depth: number, down: readonly [number, number, number]): number {
+  const n = Math.hypot(B, D, depth)
+  if (!(n > 0)) return Number.NaN
+  const s = -(B * down[0] + D * down[1] + depth * down[2]) / n
+  return (Math.asin(Math.max(-1, Math.min(1, s))) * 180) / Math.PI
 }
 
 /** Four decimal places, for what is stored rather than computed with. */

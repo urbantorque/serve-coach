@@ -4,20 +4,20 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2956 lines in 181 files.
+2963 lines in 183 files.
 
 | Where | Files | Lines |
 |---|---|---|
-| The report | 7 | 199 |
+| The report | 7 | 200 |
 | Today | 1 | 38 |
 | Progress | 1 | 82 |
 | The court screen | 1 | 31 |
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 126 |
-| Shared components and sheets | 68 | 555 |
+| Shared components and sheets | 69 | 556 |
 | Coaching and grading tables | 27 | 1124 |
-| Other words from src/lib | 73 | 732 |
+| Other words from src/lib | 74 | 737 |
 
 ## The report
 
@@ -116,6 +116,7 @@ each. `{…}` is a value filled in when the line is shown.
 - Where it landed
 - Where in the box
 - Everything I measured
+- Off the racket
 - Score your last {…} serves
 - Score all {…} serves in this clip
 - Your tosses, front to back
@@ -965,6 +966,10 @@ each. `{…}` is a value filled in when the line is shown.
 - film it
 - check it yourself
 - The goal:
+
+### src/components/LaunchPicture.tsx
+
+- level
 
 ### src/components/LevelPicker.tsx
 
@@ -2867,6 +2872,14 @@ each. `{…}` is a value filled in when the line is shown.
 ### src/lib/landing.ts
 
 - All serves
+
+### src/lib/launch.ts
+
+- It left the racket {…}.
+- Likely {…} either way.
+- Likely between {…} and {…}.
+- A flat serve leaves lower than a kick, so I leave this out of your score.
+- Your {…}s leave the racket higher than your {…}s.
 
 ### src/lib/lookFor.ts
 

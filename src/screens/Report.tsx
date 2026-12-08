@@ -26,6 +26,8 @@ import { earcon } from '../lib/earcon'
 import MomentCard from '../components/MomentCard'
 import { useCountUp } from '../components/useCountUp'
 import { NBSP, SPEED_MISS_LINE, defaultSpeedUnit, speedFigures } from '../lib/speedCopy'
+import { LAUNCH_FOOT, launchLines } from '../lib/launch'
+import LaunchPicture from '../components/LaunchPicture'
 import { SOFT_READ, readQuality, VERDICT } from '../components/statusLabels'
 import { nextBand, pointsLost, scoreIfFixed } from '../lib/analysis/scoreWorth'
 import { LAB_SERVES } from '../lib/scoreScale'
@@ -1368,6 +1370,20 @@ export default function Report({
                   <section className="speed-why" aria-label="Serve speed">
                     <h2 className="block-title">Serve speed</h2>
                     <p className="speed-range">{SPEED_MISS_LINE[analysis.speed.miss]}</p>
+                  </section>
+                )}
+
+                {/* How the ball left the racket (S4.8): drawn, said as a band, never graded. */}
+                {analysis.speed && 'speed' in analysis.speed && analysis.speed.speed.launch && (
+                  <section className="block" aria-labelledby="launch-title">
+                    <h2 className="block-title" id="launch-title">
+                      Off the racket
+                    </h2>
+                    <LaunchPicture launch={analysis.speed.speed.launch} />
+                    <p className="speed-range">
+                      {launchLines(analysis.speed.speed.launch).join(' ')}
+                    </p>
+                    <p className="speed-range">{LAUNCH_FOOT}</p>
                   </section>
                 )}
 

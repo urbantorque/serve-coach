@@ -244,6 +244,9 @@ const HISTORY_CONSUMERS = [
   // Where in the box, from the player's taps (Summit S4.6). A refused
   // report's tap counts nowhere, as its outcome doesn't.
   'landingSplit',
+  // How each type leaves the racket (Summit S4.8). Refused reports are dropped
+  // in `readingOf`.
+  'launchByType',
   // One serve type at a time (Summit S4.2): each type's trips, and the types
   // side by side on Progress.
   'speedByType',
