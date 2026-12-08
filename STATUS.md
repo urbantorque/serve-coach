@@ -10,8 +10,52 @@ rules are `DESIGN.md`, and `README.md` says how to run it.
 
 The current programme is **Summit** (`docs/summit/PROMPT.md`, ledger
 `docs/summit/LEDGER.md`): an end-to-end review, then a holistic uplift in
-six waves. **Waves 0 to 3 are done and live (2026-12-08).** Wave 4, analytics
-that make a player want to improve, is next.
+six waves. **Waves 0 to 4 are done and live (2026-12-08).** Wave 5, what
+sits underneath, is next.
+
+**Wave 4, analytics that make a player want to improve** (tour set `s4`:
+Today, Progress, the report, the court screen and the filming guide, at
+phone and laptop size):
+- **Faster since you started** (S4.1). Progress sets the latest session
+  against the first and says so only when the two ranges are clear of each
+  other. A gate test holds every speed on every screen to "about".
+- **One serve type at a time** (S4.2). Every speed comparison stays inside a
+  type. Progress draws a speed chart for each type and sets the types side
+  by side, and the court screen changes a fresh serve's type in one tap.
+- **The milestone track on a phone's Today** (S4.3), in one line beside its
+  stops, with the closest stop called "Next".
+- **First serves against second** (S4.4), out of the fold: each one's typical
+  score, in-rate from the player's taps and speed, with the gap said beside
+  a pro's as a fact.
+- **Where the points go** (S4.5). The gap between the typical score and 100
+  is split across the areas over the latest session, with what the plan's
+  two fixes are worth.
+- **Where in the box** (S4.6). A serve tapped in says wide, body or T, and
+  Progress draws the taps in a service box for each serve number and type.
+- **Film for speed** (S4.7). Set to Speed, the framing check moves the
+  player to six to seven metres, aimed past them towards the net, and asks
+  the camera for slow motion. The guide and the first-time card draw the
+  speed placement. On the simulated serves at 60 fps, a speed is read on 13%
+  from the guide's spot, 74% where the check says film, 83% at 120 fps.
+- **How the ball leaves the racket** (S4.8). The launch angle comes off the
+  speed fit, with down taken from the toss and the range taken across the
+  phone's lean. The report draws it and says it as a band, never graded;
+  Progress says "Your kicks leave the racket higher than your flats" only
+  when the ranges are apart. On 593 simulated serves from turned and leaning
+  phones, the range held the true angle on 99.8%.
+- **The benches at the close.** The mocap bench prints line for line as at
+  Wave 3's close. The pipeline bench measures 37 of 42 drawn serves, contact
+  9 ms out at the median, as at Wave 3. The real clips read Saque 83, 0SAQUE
+  82 and Rola refused as blurry, with every fingerprint as at Wave 3.
+- **SCORING_VERSION stays 8.** Nothing graded moved in this wave.
+- **Open:**
+  - the side call (S4.7) trusts the pose model's left and right in a side
+    view, which real footage can swap;
+  - the launch angle has met no real ball: the simulated ones carry drag
+    but no spin, and the landing serve has no speed, so the sample report
+    shows no angle;
+  - the split stylesheets are 19.72 of 20 kB gzip, and the entry chunk is
+    383.05 of 385 kB.
 
 **Wave 3, a more accurate, robust and reliable read** (tour set `s3`: the
 report and the accuracy page, at phone and laptop size):

@@ -2588,6 +2588,55 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     is the report's own `block` and the picture draws in tokens. App.tsx is
     1196 lines.
 
+- **Wave 4 closed (2026-12-08).** The benches re-run on the wave's last
+  commit (`16f7417b`), the tour re-shot for the screens it touched, and the
+  release.
+  - **The mocap bench, whole** (`npm run bench:mocap`) prints line for line
+    as at Wave 3's close, all 226 lines. The wave graded nothing new, and the
+    virtual phone's `aim` (S4.7) is zero unless a check sets it.
+  - **The pipeline bench** from the guide's spot (`--fast`, the 42 drawn
+    serves, `docs/summit/bench/pipeline-w4.json`):
+
+    | | Wave 3's close | Wave 4's close |
+    |---|---|---|
+    | Measured | 37 | 37 |
+    | Contact's moment, error median and p90 | 9 and 26 ms | 9 and 26 ms |
+    | The trophy's moment, error median and p90 | 166 and 200 ms | 166 and 200 ms |
+    | Score under the truth's, mean | 12.3 | 12.2 |
+
+    - Both closes' files are counted here the same way, each measured serve's
+      moment against the truth's. Wave 3's close said 11 ms for contact,
+      counted another way.
+    - The same five miss: 53 and 56 end before the racket reaches the ball,
+      94 is too blurry, and 86 and 95 aren't read as a swing.
+    - Set against Wave 3's file, serve by serve (`--summarise --against`),
+      the readings move by take-to-take noise. The largest moves are the
+      drop's depth (0.0088 against a stated noise of 0.0174, on 23 serves)
+      and the hand under the elbow (0.67 against 5.87); the band rule's
+      column is 0.09 at most.
+  - **The real clips,** two reads each in one browser: Saque_con_pelota 83
+    and 0SAQUE 82, each with "Your arm stays straight in the racket drop".
+    Blaz_Rola is refused as too blurry. All twelve fingerprints, the frame
+    times and the body points of both reads of each clip, are Wave 3's
+    close's exactly. None of the three reads a speed (no toss found twice,
+    the frame rate once), so none carries a launch angle.
+  - **The tour,** set `s4`, re-shot on the last commit at both sizes with no
+    console errors: `04b-filming-guide-speed`, `07-report-reopened`,
+    `07c-report-launch`, `10-today`, `12-progress`, `12c-progress-types`,
+    `12d-progress-seconds`, `12e-progress-points`, `14-glance`,
+    `14c-glance-type` and `14d-glance-box`.
+    - At most one lime action on any screen.
+    - The reopened report holds its six first-screen parts in 2.1 phone
+      screens, as at `s3`.
+    - `07c` is scrolled to the launch block, as `09b` is to the six moments,
+      so its first screen holds only that.
+    - The court screen has no line under 27 px. With its tag fold open
+      (`14c`, `14d`), the fold's question labels count 4 and 5 under 27
+      px, as at S4.2 and S4.6.
+  - **The release:** `npm run release` passed every gate: the suite and its
+    budgets (2786 checks), the manifest, the worker, offline, and the
+    first-time walk's five screens.
+
 ## Wave 5: what sits underneath
 
 - [ ] **S5.1 A quicker read after hands-free filming.**
