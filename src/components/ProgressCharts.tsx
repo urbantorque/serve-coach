@@ -284,6 +284,27 @@ export function InRateBars({ rows }: { rows: readonly { label: string; inServes:
 }
 
 /**
+ * Where the points go over a session (Summit S4.5): each area's whole points
+ * of the gap to 100, its bar against the whole gap, so the bars together fill
+ * one track's length. Grey, not lime: points to win back, never a verdict.
+ */
+export function PointsBars({ areas, gap }: { areas: readonly { id: string; label: string; points: number }[]; gap: number }) {
+  return (
+    <div className="inrate-bars">
+      {areas.map((a) => (
+        <div className="inrate-row" key={a.id}>
+          <span className="inrate-label">{a.label}</span>
+          <span className="inrate-track" role="img" aria-label={`${a.label}: ${a.points} ${a.points === 1 ? 'point' : 'points'}`}>
+            <span className="inrate-fill inrate-fill--points" style={{ width: `${(100 * a.points) / Math.max(1, gap)}%` }} />
+          </span>
+          <span className="inrate-count tnum">{a.points}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
  * Serves a week, this week the bright one. A count, never a verdict on a body.
  *
  * Labelled selectively (N5.4): this week and the busiest week carry their

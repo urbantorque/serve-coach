@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2938 lines in 179 files.
+2942 lines in 180 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -17,7 +17,7 @@ each. `{…}` is a value filled in when the line is shown.
 | Information pages | 1 | 126 |
 | Shared components and sheets | 68 | 552 |
 | Coaching and grading tables | 27 | 1124 |
-| Other words from src/lib | 71 | 721 |
+| Other words from src/lib | 72 | 725 |
 
 ## The report
 
@@ -3223,6 +3223,13 @@ each. `{…}` is a value filled in when the line is shown.
 - Landed {…}. Add first or second serve
 - Looks like a {…}. Tell me how it went
 - Tell me how this serve went (optional)
+
+### src/lib/sessionPoints.ts
+
+- your {…}{…}
+- Where your {…} missing points go, over the {…} serves of your latest session.
+- Across that session, fixing {…} would be worth about {…}, and {…} about {…}.
+- Across that session, fixing {…} would be worth about {…}.
 
 ### src/lib/session/drive.ts
 

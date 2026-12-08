@@ -293,6 +293,22 @@ const SCREENS = [
   },
   {
     group: 'Today and Progress',
+    name: '12e-progress-points',
+    title: 'Progress, where the points go over a session',
+    url: '/?demo=history',
+    wait: 2400,
+    // "More on your typical serve" opened and brought to the top (S4.5).
+    steps: async (p) => {
+      await openProgress(p)
+      const fold = p.locator('details.shape-more').first()
+      await fold.locator('summary').click()
+      await p.waitForTimeout(600)
+      await fold.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await p.waitForTimeout(400)
+    },
+  },
+  {
+    group: 'Today and Progress',
     name: '13-settings',
     title: 'Settings',
     url: '/?demo=history',

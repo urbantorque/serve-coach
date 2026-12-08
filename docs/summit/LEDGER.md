@@ -2279,7 +2279,68 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     (130.21) by the budget test: the two retired helpers rode in it, and
     `firstSecond` loads with Progress. The split stylesheets are unchanged
     at 19.58 kB gzip; the table borrows `.dtable`.
-- [ ] **S4.5 Where the points go, over a session.**
+- [x] **S4.5 Where the points go, over a session.** Adopted: "More on your
+  typical serve" on Progress now splits the gap between the typical score and
+  100 across the areas, over the latest session's serves, as bars that add
+  up to it, then says what the plan's two fixes are worth across that session.
+  - **What a player saw before.** The report's "What does 82 mean?" names
+    the two areas missing the most points, and Progress's fold said "Fixing
+    the first thing on your latest report would be worth about N points".
+    Both read one serve. On a rig season whose newest serve held the toss up
+    once, after four that dropped it, that serve alone named legs and swing.
+    The toss, which cost the other four, went unnamed, and the toss fix was
+    worth 0 on it, 3 or 4 on each of the others.
+  - **The arithmetic.** On one serve the shares are exact: the overall is a
+    weighted mean of the measured areas (`overallOf`), so each area's points
+    lost (`pointsLost`) add up to 100 less it. Over a session, each area's
+    points are the mean over its serves, so they add up to 100 less the
+    session's mean. The typical score is the session's median, so the shares
+    are scaled to its gap and rounded by largest remainder: the split is the
+    session's, and the whole points add up to the number on the screen.
+  - **The change.**
+    - `sessionPoints` (new, `sessionPoints.ts`): the latest session of the
+      shown type in the current rubric era, three serves or more. Each area's
+      whole points, largest first; then the plan's first two fixes
+      (`weekPlan`), each `scoreIfFixed` on every serve, averaged, and kept
+      when worth a point or more. `wholeShares` does the rounding.
+    - Progress's fold: "Where your 21 missing points go, over the 4 serves
+      of your latest session." Grey bars, one an area, each against the
+      whole gap, then "Across that session, fixing your tossing arm would be
+      worth about 3 points." The one-serve line stays only where there is no
+      session to split.
+    - `PointsBars` borrows the in-rate bars' layout, with one new rule for
+      its grey fill: points to win back, never a verdict, so not lime.
+  - **Numbers.** On the rig season above: the session reads Legs 9, Toss 6,
+    Swing 3, Contact 3, Timing 2, 23 points for a typical 77, and the
+    tossing arm fix about 3, the leg push about 1. On the seeded season:
+    Legs 7, Toss 7, Swing 3, Contact 2, Timing 2, the 21 points under a
+    typical 79, and the tossing arm about 3.
+  - **Tests.** `sessionPoints.test.ts` (new, 7 checks):
+    - the shares add up to the gap, to the point, on three rig seasons;
+    - on each serve the areas' points add up to 100 less its overall;
+    - 500 random splits round to whole points that add up to the total,
+      each within a point of its share;
+    - the session keeps the toss the newest serve alone dropped, with the
+      fix worth 2 points or more, and at most the plan's two fixes;
+    - no split from two serves, and no fixes with no plan;
+    - every line keeps the copy rules;
+    - Progress shows both lines, each bar with its text version, and the
+      one-serve line no longer said beside them.
+  - **Looked at:** `?demo=history` with the fold open at 375 and 1280 px:
+    the five bars and both lines, nothing past the edge, the console clean.
+    Each count sits inside its row. Tour set s4 adds `12e-progress-points`,
+    the fold opened, and re-shoots `12-progress`: 0 console errors, phone
+    Progress still 3.9 screens with the fold shut.
+  - **SCORING_VERSION stays 8.** Nothing graded moves: the split reads the
+    scores the engine gave.
+  - **The gate** ran every test file, and one check failed:
+    `screenFlow.test.ts` found `sessionPoints(sessions…)` reading a whole
+    history off R55's list. It is listed now; refused reports drop at its
+    first filter. Re-run alone it passes 12 of 12.
+  - **Budgets:** the entry chunk is 382.31 kB (382.30), 130.11 kB gzip
+    (130.13) by the budget test; `sessionPoints` loads with Progress. The
+    split stylesheets are unchanged at 19.58 kB gzip: the grey fill is one
+    rule in `blocks.css`.
 - [ ] **S4.6 Placement from your taps.**
 - [ ] **S4.7 Film for speed.**
 - [ ] **S4.8 How the ball leaves the racket.**

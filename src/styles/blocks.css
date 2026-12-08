@@ -193,3 +193,8 @@ details[open] > summary.block-title svg {
   height: 100%;
   background: var(--lime);
 }
+
+/* Where the points go (S4.5): points to win back, in grey. */
+.inrate-fill--points {
+  background: var(--fg-faint);
+}

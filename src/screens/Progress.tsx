@@ -47,6 +47,7 @@ import { bodyBestLine, bodyBests } from '../lib/bests'
 import { fastestServe, speedByTrip, speedByType } from '../lib/speedTrend'
 import { typeSplit, typeTitle } from '../lib/typeSplit'
 import { firstSecond, numberGapLine } from '../lib/firstSecond'
+import { sessionPoints, sessionPointsLines } from '../lib/sessionPoints'
 import SpeedTrips from '../components/SpeedTrips'
 import { UNIT_LABEL, aboutSpeedShort, defaultSpeedUnit, fastestLine, sinceStartLine, speedFigures, speedTrendLine } from '../lib/speedCopy'
 import { readPrefs } from '../lib/storage/prefs'
@@ -61,7 +62,7 @@ import { useCan } from '../components/usePlan'
 import { FREE_HISTORY } from '../lib/plans'
 import { playerBaseline } from '../lib/baseline'
 import { serveLinks } from '../lib/serveLinks'
-import { FaultGrid, InRateBars, LoadBars, ScoreRibbon } from '../components/ProgressCharts'
+import { FaultGrid, InRateBars, LoadBars, PointsBars, ScoreRibbon } from '../components/ProgressCharts'
 import { exampleSeason } from '../lib/exampleSeason'
 import MilestoneTrackView from '../components/MilestoneTrack'
 import { milestoneTrack, momentumLine } from '../lib/milestones'
@@ -189,6 +190,12 @@ function ProgressBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- as `path`
   }, [sessions, ladder, ladders])
   const track = useMemo(() => milestoneTrack(sessions, tags, ledger), [sessions, tags, ledger])
+  // Where the points go over the latest session, and the plan's two fixes' worth across it (S4.5).
+  const points = useMemo(
+    () => (form ? sessionPoints(sessions, form, weekPlan(sessions, ladder)) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- as `path`
+    [sessions, form, ladder, ladders],
+  )
   const moved = useMemo(() => (form ? momentumLine(form, track) : undefined), [form, track])
   const streak = useMemo(() => streakLine(sessions, Date.now(), { ledger, cadence, practice: practiceSessions }), [sessions, ledger, cadence, practiceSessions])
   const tagMap = useMemo(() => tagsById(tags), [tags])
@@ -327,6 +334,7 @@ function ProgressBody({
   const latestWorth = latest && latestRow ? scoreIfFixed(latest.fundamentals, latestRow) : undefined
   const latestPhase = latest?.fundamentals.flatMap((f) => f.metrics).find((m) => m.id === latestRow)?.phase
   const gap = next ? next.from - trip.overall : 0
+  const pointLines = points ? sessionPointsLines(points) : []
   const fig = fastest ? speedFigures(fastest, unit) : undefined
 
   return (
@@ -368,10 +376,21 @@ function ProgressBody({
                 ? `The next step up is ${next.from}: ${lowered(VERDICT[next.status])}, ${gap} ${gap === 1 ? 'point' : 'points'} above your typical serve.`
                 : 'Your typical serve is in the top band. The work now is serving like this every time.'}
             </p>
-            {next && latestWorth && latestWorth.gain > 0 && (
-              <p>
-                Fixing the first thing on your latest report would be worth about {latestWorth.gain} {latestWorth.gain === 1 ? 'point' : 'points'}.
-              </p>
+            {/* Over the latest session, not one serve (S4.5): the split adds up to the gap, then the plan's two fixes. */}
+            {points ? (
+              <>
+                <p>{pointLines[0]}</p>
+                <PointsBars areas={points.areas} gap={points.gap} />
+                {pointLines[1] && <p>{pointLines[1]}</p>}
+              </>
+            ) : (
+              next &&
+              latestWorth &&
+              latestWorth.gain > 0 && (
+                <p>
+                  Fixing the first thing on your latest report would be worth about {latestWorth.gain} {latestWorth.gain === 1 ? 'point' : 'points'}.
+                </p>
+              )
             )}
             {form.tripDelta !== undefined && deltaStatus(form.tripDelta, 'trip') !== 'flat' && (
               <p className="shape-delta">
