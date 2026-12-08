@@ -36,6 +36,7 @@ import type { Skeleton } from './phases'
 import { ballFallMetres, flightHeightAt, type BallFlight } from '../vision/ballTrack'
 import type { Frame, Fundamental, FundamentalId, Metric, Reading } from './types'
 import { couldSeeTheDrop } from './dropEvidence'
+import { nearLegKnee } from './kneeView'
 
 /** Measurements that only exist when the ball was found in the pixels. */
 const BALL_METRICS = new Set(['tossPeakHeight', 'contactBelowPeak', 'ballContactHeight'])
@@ -525,11 +526,16 @@ export function measure(
   }
 
   /* -------------------------------------------------------------- loading */
-  values.kneeBend =
-    180 -
-    (steadyAngle(frames, keys.trophy, LM.leftHip, LM.leftKnee, LM.leftAnkle) +
-      steadyAngle(frames, keys.trophy, LM.rightHip, LM.rightKnee, LM.rightAnkle)) /
-      2
+  // Off the picture's nearer leg where the trophy was found on the picture,
+  // the camera looking along the court (S3.1, `kneeView.ts`). Everywhere else
+  // off the 3D landmarks, both legs, as before: from the guide's spot the knee
+  // bends towards the lens and the picture cannot show it.
+  values.kneeBend = skel.derivation.trophyFromPicture
+    ? 180 - nearLegKnee(frames, keys.trophy).angle
+    : 180 -
+      (steadyAngle(frames, keys.trophy, LM.leftHip, LM.leftKnee, LM.leftAnkle) +
+        steadyAngle(frames, keys.trophy, LM.rightHip, LM.rightKnee, LM.rightAnkle)) /
+        2
 
   // Both trunk-rotation readings come from positions averaged across the trophy,
   // the same treatment every joint angle above already gets. These two lean

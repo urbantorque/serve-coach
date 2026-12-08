@@ -21,3 +21,4 @@ export {
   typeTable,
 } from './serveCues'
 export { MOCAP_POINTS, packMocap, swingCompleted } from '../../lib/analysis/mocapServe'
+export { KNEE_BEARINGS, formatKneeByYaw, formatKneeView, kneeByBearing } from './kneeView'

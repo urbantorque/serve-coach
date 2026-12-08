@@ -159,7 +159,7 @@ export function detectWithContact(
   const contact = readContact(frames, first, ball)
   if (contact.from !== 'ball') return { skel: first, contact }
   try {
-    const again = detectServe(frames, fps, hand, { contactBy: contact.t })
+    const again = detectServe(frames, fps, hand, { contactBy: contact.t, kneesFromPicture: first.derivation.trophyFromPicture })
     return { skel: { ...again, times: { ...again.times, contact: contact.t } }, contact }
   } catch {
     // No serve before the ball's moment — the ball's own arc must have been

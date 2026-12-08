@@ -1187,7 +1187,116 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
 
 ## Wave 3: a more accurate, robust and reliable read
 
-- [ ] **S3.1 The knee and the trophy off the picture, side-on.**
+- [x] **S3.1 The knee and the trophy off the picture, along the court.**
+  Adopted for a camera looking along the court (`front-back`), measured and
+  not adopted from the guide's spot.
+  - **What "side-on" turned out to mean.** A server stands side-on to the
+    net, so the picture shows the leg bending across it when the phone is
+    behind or in front of the server: the app files that camera
+    `front-back`. From the guide's spot, beside the court, the knee bends
+    towards the lens and a picture cannot show it. The brief's "side-on" is
+    the player's, not the camera's.
+  - **The mocap bench, error by angle** (`npm run bench:mocap -- --knee`,
+    the Bath capture filmed every 10 degrees round, no model in the phone).
+    The nearer leg off the picture against the same leg in the capture, by
+    the engine's own angle to the court:
+
+    | Engine's angle | Median | 90th |
+    |---|---|---|
+    | 0–10° | 1.2° | 3.7° |
+    | 10–20° | 2.6° | 5.2° |
+    | 20–30° | 4.0° | 11.9° |
+    | 80–90° (the guide) | 60.5° | |
+
+    The gate is the app's own `front-back`, under 28.5 degrees.
+  - **The trophy off the picture's knees, by placement,** clean capture
+    frames at 30 fps, engine minus the capture's deepest knee:
+
+    | Placement | Picture's knees | 3D knees |
+    |---|---|---|
+    | The guide | 63 ± 76 ms | -17 ± 20 ms |
+    | Back fence | -16 ± 19 ms | -17 ± 20 ms |
+    | Rear oblique left | -55 ± 57 ms | |
+    | Rear oblique right | 3 ± 11 ms | |
+
+  - **Not adopted from the guide's spot.** On the pipeline bench's drawn
+    serves, replayed in Node (`pipeline-replay.mjs`), the picture's knees
+    put the trophy 84 ms out (median), against 166 ms on MediaPipe's 3D
+    knees. The mocap bench says the opposite: 63 ± 76 ms against -17 ± 20.
+    Knee bend at that trophy read 54.5 rms against 45.3, and the loading
+    ratio 3.78 against 2.81. Better on one bench and worse on two is not
+    adopted.
+  - **The change.** `runAnalysis` finds the serve on the 3D knees, files
+    the camera, and where it looks along the court finds the trophy again on
+    the picture's knees, both legs' mean (`kneesAlongTheCourt`,
+    `detectServe`'s `kneesFromPicture`). Knee bend is then read off the
+    nearer leg in the picture at that trophy (`nearLegKnee`), the leg
+    MediaPipe's depth puts nearer the lens. Everywhere else nothing changes.
+    The skeleton says so (`trophyFromPicture`), so a contact read from the
+    ball re-detects on the same knees. Where the picture's knees find no
+    serve, the 3D ones keep the one the first search found. A saved report
+    is re-scored and re-diagnosed on the knees its own view picks
+    (`detectOnView`), with the same fallback. The mocap engine, the
+    pipeline bench's Node replay and the fixture runner take the same step.
+  - **The mocap bench, whole** (`npm run bench:mocap`): only the back fence
+    moves. Its trophy goes from -17 ± 20 to -16 ± 19 ms at 30 fps, -10 ± 12
+    to -8 ± 10 at 60 and -12 ± 13 to -11 ± 12 at 120. Knee bend's median
+    moves under half a degree. The guide's spot, the far side and both rear
+    obliques (filed `angled`) print the same lines.
+  - **The pipeline bench from behind** (`--place back --dist 4.5`, the
+    guide's distance, 42 drawn serves, one browser run before and one after).
+    From behind the read finds the right swing (contact within 0.1 s) on 4
+    serves. On the rest, contact lands about 0.7 s early and the triage
+    refuses them for too few frames or blur, which is S3.5's.
+    - On those four, against the capture's own knee at the load, knee bend's
+      error goes from -21.6 (21.7 rms) to -11.3 (13.7). On the three the app
+      files `front-back`, -22.2, -20.6 and -19.3 become -8.1, -8.4 and
+      -4.4. The one filed `angled` stays at -24.3.
+    - The trophy lands on the drawn one: median 0 ms and 46 at the 90th,
+      from 16 ms late (33 either way at the median, 56 at the 90th).
+    - The bench's own truth, the engine on the clean drawn frames, moves with
+      the reading: from -0.8 of the capture to -3.3 (4.3 rms). That is the
+      nearer leg against both legs' mean, plus the picture's geometry.
+    - 2 of 42 measured, from 3. The one lost, bath-108, was read on the wrong
+      swing both times (contact 707 ms early) and was refused as blurry the
+      second time. Blur flipping between recordings is S3.5's.
+    - bath-115 went from "too blurry" to "The clip ends before the racket
+      reaches the ball": the second search, on the picture's knees, refused
+      a serve the first had found. Hence the fallback. Six serves read again
+      with it: bath-115 is back to its old refusal with the same read, and
+      bath-2 and bath-3 hold at -8.0 and -4.9 degrees.
+    - The bench varies between recordings: on that re-read bath-134 filed
+      `angled` (its knee back on the 3D landmarks, -16.4) and bath-2's
+      contact moved 28 ms. From behind at 4.5 m the app's angle to the court
+      sits near the gate's 28.5 degrees.
+  - **The real clips** (the tuning set), five reads each on the new code.
+    `read-repeat` now prints the camera's view.
+    - Saque_con_pelota 84 and 0SAQUE 83, the same fix as at S3.2, 25 and 24
+      frames refined, the same frame times and moments. Both are filed
+      `angled`, so the gate leaves them on the 3D knees.
+    - Blaz_Rola is filed `front-back`, so the gate applies. Read twice on
+      S3.2's code and five times on this, it is refused as too blurry every
+      time (S3.5's), with the same fix. The score moves from 71 to 72, the
+      trophy one frame later (125.676 to 125.708 s) and the finish 32 ms
+      earlier. With no truth and no report shown, it cannot judge the change.
+    - Sharapova is refused at the first search, before the gate, as before.
+    - `real-probe` reads MediaPipe's samples before any guard or refine,
+      which this does not touch, so its run of 2026-11-21 stands. At the
+      deepest bend the picture shows on Blaz_Rola, the 3D knees are 32 and 30
+      degrees straighter: the same way as the drawn serves from behind.
+  - **`kneeView.test.ts`:** the gate reads only `front-back`; from the back
+    fence every Bath serve is found on the picture's knees and from the
+    guide's spot on the 3D ones; a saved report is found again on the knees
+    its view reads; from the back fence the nearer leg is within 3.1 degrees
+    of the capture's at worst, over 12 reads. The mocap bench prints the
+    same lines with the fallback as without.
+  - **SCORING_VERSION stays 8,** as S3.2 said: the knee and the trophy of a
+    clip from behind move, which needs the frames, so it is a measurement,
+    and it lands at the same break. `read-repeat` prints the camera's view.
+  - **The gate** passed whole, `kneeView.test.ts` with it.
+    `guideFraming.test.ts`, S3.6's, still waits outside the tree.
+  - **Budgets:** the entry chunk is 379.24 kB (379.24), 129.16 kB gzip
+    (129.15). No stylesheet changed.
 - [x] **S3.2 The hand stays in the crop at contact.** Done before S3.1,
   because S3.1's knee reads the swing RTMPose sharpens, and that read lost
   the hand.

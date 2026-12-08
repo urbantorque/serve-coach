@@ -83,8 +83,9 @@ import { swingTrack } from '../storage/poseTrack'
 import { causalFocus } from './verdict'
 import { cue } from './voice'
 import { blockingFramingIssue } from './framingIssues'
-import { buildPhases, detectServe, looksSlowedDown, type Skeleton } from './phases'
+import { buildPhases, detectOnView, detectServe, looksSlowedDown, type Skeleton } from './phases'
 import { guardPose } from './wristGuard'
+import { kneesAlongTheCourt } from './kneeView'
 import { EngineLoadError } from '../engineDownload'
 import { cameraOf, storeLastCamera } from '../framing/camera'
 import { engineMegabytes } from '../engineManifest'
@@ -1175,7 +1176,9 @@ export function rescore(analysis: Analysis, serveType: ServeType): Analysis | un
   let skel: Skeleton
   let contact: ContactRead
   try {
-    ;({ skel, contact } = detectWithContact(frames, analysis.quality.sampledFps, analysis.handedness, servedBall))
+    // The trophy on the knees the read found it on (S3.1).
+    const first = detectOnView(frames, analysis.quality.sampledFps, analysis.handedness, analysis.quality.view)
+    ;({ skel, contact } = detectWithContact(frames, analysis.quality.sampledFps, analysis.handedness, servedBall, first))
   } catch {
     return undefined
   }
@@ -1281,7 +1284,8 @@ export function rediagnose(analysis: Analysis, tier: number | undefined): Analys
   let skel: Skeleton
   let contact: ContactRead
   try {
-    ;({ skel, contact } = detectWithContact(frames, analysis.quality.sampledFps, analysis.handedness, servedBall))
+    const first = detectOnView(frames, analysis.quality.sampledFps, analysis.handedness, analysis.quality.view)
+    ;({ skel, contact } = detectWithContact(frames, analysis.quality.sampledFps, analysis.handedness, servedBall, first))
   } catch {
     return undefined
   }
@@ -1662,12 +1666,14 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
    */
   const engine = () => retimeFrames(frames, stretch.factor)
 
+  // Set once the camera is known to look along the court (S3.1).
+  let kneesFromPicture = false
   // The search itself, its refusals as the detector gave them.
   const search = (): Skeleton => {
     let hand = opts.handedness
     for (let attempt = 0; ; attempt++) {
       try {
-        return detectServe(engine(), fps * stretch.factor, hand)
+        return detectServe(engine(), fps * stretch.factor, hand, { kneesFromPicture })
       } catch (err) {
         if (err instanceof NotAServeError && err.suggestedHand && attempt === 0) {
           hand = err.suggestedHand
@@ -1841,6 +1847,20 @@ async function runAnalysis(video: HTMLVideoElement, opts: AnalyzeOptions): Promi
     // Remembered on the report: measurement lives in this levelled space, the
     // video pixels do not, and drawing needs the transform to bridge the two.
     applied = { roll_deg: correction, ...pivot }
+  }
+
+  // A camera looking along the court sees the leg bend across the picture, so
+  // the trophy is found again on the picture's knees, and the knee is read off
+  // it (S3.1, `kneeView.ts`). Asked on the level frames, as the camera is filed.
+  // Where the picture's knees find no serve the 3D ones keep it: a refusal
+  // here would throw away a serve the first search found.
+  if (kneesAlongTheCourt(engine(), skel)) {
+    kneesFromPicture = true
+    try {
+      skel = detect()
+    } catch {
+      kneesFromPicture = false
+    }
   }
 
   // Skipped by a session's light read: it is a second pass over the video

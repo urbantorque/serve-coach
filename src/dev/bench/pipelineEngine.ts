@@ -16,6 +16,7 @@ import { measure } from '../../lib/analysis/metrics'
 import { buildPhases, detectServe, type Skeleton } from '../../lib/analysis/phases'
 import { assessSpatial, levelFrames, levelPivot, levelled, turnedPicture } from '../../lib/analysis/spatial'
 import { guardPose } from '../../lib/analysis/wristGuard'
+import { kneesAlongTheCourt } from '../../lib/analysis/kneeView'
 import { assessResilience, triage } from '../../lib/analysis/triage'
 import { NotAServeError, type Analysis, type Frame, type Fundamental } from '../../lib/analysis/types'
 import { causalFocus } from '../../lib/analysis/verdict'
@@ -72,11 +73,12 @@ export function readEngine(input: Frame[], fps: number, aspect: number): { readi
   for (const f of frames) f.visibility = keyVisibility(f)
   const turned = turnedPicture(frames)
   if (turned) return { refusal: turned.message }
+  let kneesFromPicture = false
   const detect = (): Skeleton => {
     try {
-      return detectServe(frames, fps)
+      return detectServe(frames, fps, undefined, { kneesFromPicture })
     } catch (err) {
-      if (err instanceof NotAServeError && err.suggestedHand) return detectServe(frames, fps, err.suggestedHand)
+      if (err instanceof NotAServeError && err.suggestedHand) return detectServe(frames, fps, err.suggestedHand, { kneesFromPicture })
       throw err
     }
   }
@@ -87,6 +89,15 @@ export function readEngine(input: Frame[], fps: number, aspect: number): { readi
       frames = levelFrames(frames, tilt.roll_deg, levelPivot(frames))
       for (const f of frames) f.visibility = keyVisibility(f)
       skel = detect()
+    }
+    // Along the court, the trophy on the picture's knees (S3.1), as `runAnalysis` does.
+    if (kneesAlongTheCourt(frames, skel)) {
+      kneesFromPicture = true
+      try {
+        skel = detect()
+      } catch {
+        kneesFromPicture = false
+      }
     }
     const fused = detectWithContact(frames, fps, skel.racket !== skel.detectedRacket ? skel.racket : undefined, undefined, skel)
     skel = fused.skel

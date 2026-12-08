@@ -19,7 +19,8 @@
 
 import { detectWithContact, type ContactRead } from './contact'
 import { measure } from './metrics'
-import { detectServe } from './phases'
+import { kneesAlongTheCourt } from './kneeView'
+import { detectOnView, detectServe } from './phases'
 import { assessSpatial, turnedPicture, viewFromCourtYaw } from './spatial'
 import type { Frame, Landmark, PhaseId, Quality } from './types'
 import type { BallFlight } from '../vision/ballTrack'
@@ -754,7 +755,11 @@ export function validateFixture(fixture: Fixture): FixtureResult {
   try {
     const turned = turnedPicture(frames)
     if (turned) throw turned
-    ;({ skel, contact } = detectWithContact(frames, fixture.fps, undefined, fixture.ball))
+    // Along the court, the trophy on the picture's knees (S3.1), as `runAnalysis` does.
+    const first = kneesAlongTheCourt(frames, detectServe(frames, fixture.fps))
+      ? detectOnView(frames, fixture.fps, undefined, 'front-back')
+      : detectServe(frames, fixture.fps)
+    ;({ skel, contact } = detectWithContact(frames, fixture.fps, undefined, fixture.ball, first))
   } catch (err) {
     // A clip labelled as not-a-serve *should* land here.
     if (fixture.expect.rejected) {

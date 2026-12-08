@@ -14,7 +14,8 @@
  *   node scripts/pipeline.mjs 39 --no-crop          the pose model on whole frames, no person crop
  *   node scripts/pipeline.mjs --dump                also keep MediaPipe's samples, for pipeline-replay.mjs
  *   node scripts/pipeline.mjs --fast                the app's read only, without the two reads it does not make
- *   node scripts/pipeline.mjs --place back          filmed from the back fence instead of the guide's spot
+ *   node scripts/pipeline.mjs --place back          filmed from behind the server instead of the guide's spot
+ *   node scripts/pipeline.mjs --place back --dist 6 that far behind (default the guide's 4.5 m)
  *   node scripts/pipeline.mjs --whatif swing        only the reads the app does not make whose name holds that word
  *   node scripts/pipeline.mjs --unfinished          the serves whose capture stops read by the app too
  *
@@ -38,8 +39,9 @@ const flag = (name, fallback) => {
   return at < 0 ? fallback : args[at + 1]
 }
 const look = flag('--look', 'court')
-// `--place back`: the phone at the back fence, six metres behind the server (S3.1).
+// `--place back`: the phone behind the server (S3.1), `--dist` metres back.
 const place = flag('--place', 'guide')
+const dist = Number(flag('--dist', 4.5))
 const batchSize = Number(flag('--batch', 6))
 const outName = flag('--out', 'pipeline.json')
 const named = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'))
@@ -90,7 +92,7 @@ function save(complete) {
   const summary = summarise(rows)
   writeFileSync(
     outFile,
-    JSON.stringify({ ranAt: startedAt, about: 'docs/next/LEDGER.md, N2.8', look, fps: 30, placement: place === 'back' ? 'the back fence: 6 m behind, lens at 1 m, upright 9:16' : 'the filming guide: 4.5 m to the left, lens at 1 m, upright 9:16', complete, summary, rows }, null, 1) + '\n',
+    JSON.stringify({ ranAt: startedAt, about: 'docs/next/LEDGER.md, N2.8', look, fps: 30, placement: place === 'back' ? `behind the server: ${dist} m back, lens at 1 m, upright 9:16` : 'the filming guide: 4.5 m to the left, lens at 1 m, upright 9:16', complete, summary, rows }, null, 1) + '\n',
   )
   return summary
 }
@@ -106,7 +108,7 @@ for (let i = 0; i < serves.length; i += batchSize) {
       if (m.type() === 'log' || m.type() === 'error') console.log(m.text().slice(0, 400))
     })
     page.on('pageerror', (e) => console.log(`pageerror: ${String(e).slice(0, 200)}`))
-    await page.goto(`${base}/pipeline.html?serves=${batch.join(',')}&look=${look}${args.includes('--debug') ? '&debug=1' : ''}${args.includes('--no-crop') ? '&crop=off' : ''}${dump ? '&dump=1' : ''}${args.includes('--fast') ? '&whatif=off' : flag('--whatif', '') ? '&whatif=' + encodeURIComponent(flag('--whatif', '')) : ''}${place === 'back' ? '&place=back' : ''}${args.includes('--unfinished') ? '&unfinished=read' : ''}`, { waitUntil: 'load' })
+    await page.goto(`${base}/pipeline.html?serves=${batch.join(',')}&look=${look}${args.includes('--debug') ? '&debug=1' : ''}${args.includes('--no-crop') ? '&crop=off' : ''}${dump ? '&dump=1' : ''}${args.includes('--fast') ? '&whatif=off' : flag('--whatif', '') ? '&whatif=' + encodeURIComponent(flag('--whatif', '')) : ''}${place === 'back' ? `&place=back&dist=${dist}` : ''}${args.includes('--unfinished') ? '&unfinished=read' : ''}`, { waitUntil: 'load' })
     const deadline = Date.now() + batch.length * 8 * 60_000
     for (;;) {
       got = (await page.evaluate(() => window.__pipeline ?? [])) ?? got

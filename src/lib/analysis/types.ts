@@ -117,6 +117,9 @@ export interface Frame {
 // swing is read again by it over the whole window. That moves contact and every
 // reading taken at it on a clip where a model lost the hand, and measures
 // serves that were refused. It needs the video, so it is a measurement.
+// S3.1 lands at the same break: filmed along the court, the trophy is found on
+// the picture's knees and the knee bend read off the nearer leg, which moves
+// both on a clip from behind; a saved report is re-detected on its own view.
 export const SCORING_VERSION = 8
 
 /**
@@ -159,7 +162,7 @@ export const SCORING_KINDS: Record<number, 'card-bands' | 'measurement'> = {
   6: 'measurement',
   // A drop the picture could not show is withheld (N2.5, N2.6): see above.
   7: 'measurement',
-  // The racket hand kept at contact (S3.2): see above.
+  // The racket hand kept at contact (S3.2), the knee off the picture (S3.1): see above.
   8: 'measurement',
 }
 

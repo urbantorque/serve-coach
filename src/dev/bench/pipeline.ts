@@ -65,8 +65,9 @@ const params = new URLSearchParams(location.search)
 const SERVES = (params.get('serves') ?? '1,6,39,57,63,112').split(',').filter(Boolean)
 const LOOK = params.get('look') ?? 'court'
 const FPS = Number(params.get('fps') ?? 30)
-// `?place=back`: filmed from the back fence, six metres behind the server, where a knee bends across the picture (S3.1).
-const PHONE = params.get('place') === 'back' ? { bearing: 180, distance: 6 } : {}
+// `?place=back`: filmed from behind the server, where a knee bends across the picture (S3.1), at the
+// guide's 4.5 m unless `?dist=` says otherwise.
+const PHONE = params.get('place') === 'back' ? { bearing: 180, distance: Number(params.get('dist') ?? 4.5) } : {}
 /** Seconds of the first captured pose before the motion: a clip filmed as the guide asks starts a second before the toss. */
 const LEAD = 1.0
 /** Seconds of the last pose held after the capture ends, so the clip does not stop on the follow-through. */

@@ -5,7 +5,7 @@
  *   node scripts/read-repeat.mjs [clip] [runs]     dev server on BASE (default http://localhost:5180)
  *
  * Reads the clip RUNS times (default 5) in one browser, as the app does, and
- * prints per run: the score, the first fix, each moment's time, how many
+ * prints per run: the score, the camera's view, the first fix, each moment's time, how many
  * frames the refinement read (0: abandoned), how long it took, and a short
  * fingerprint of the frame times and of the body's points. Identical
  * fingerprints mean the same frames were read the same way; different ones
@@ -56,6 +56,8 @@ for (let i = 0; i < runs; i++) {
       outcome: a.triage?.status === 'rejected' ? `refused: ${a.triage.reason}` : 'measured',
       speed: a.speed && 'speed' in a.speed ? Math.round(a.speed.speed.ms * 360) / 100 : null,
       overall: a.overall,
+      // Where the camera stood, which picks the knees the trophy is found on (Summit S3.1).
+      view: a.quality.view,
       focus: a.focus.title,
       phases: a.phases.map((p) => `${p.id}@${p.t.toFixed(3)}`).join(' '),
       frames: a.frames.length,
@@ -66,7 +68,7 @@ for (let i = 0; i < runs; i++) {
     }
   }, { url: `/bench-data/clips/${clip}`, name: clip })
   rows.push(row)
-  console.log(`run ${i + 1}: ${row.outcome}, ${row.overall}, speed ${row.speed ?? '-'} km/h, "${row.focus}" refined ${row.refined} of ${row.frames} frames, ${(row.ms / 1000).toFixed(1)} s, times ${row.times}, points ${row.points}`)
+  console.log(`run ${i + 1}: ${row.outcome}, ${row.overall}, ${row.view}, speed ${row.speed ?? '-'} km/h, "${row.focus}" refined ${row.refined} of ${row.frames} frames, ${(row.ms / 1000).toFixed(1)} s, times ${row.times}, points ${row.points}`)
   console.log(`        ${row.phases}`)
 }
 await browser.close()

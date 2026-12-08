@@ -9,6 +9,7 @@
  *   npm run bench:mocap -- --chain       # the chain against 180 Hz truth, slow
  *   npm run bench:mocap -- --chain --place 0 --takes 8   # one placement of it
  *   npm run bench:mocap -- --serve-cues  # what could tell a first from a second
+ *   npm run bench:mocap -- --knee        # the knee off the picture, by where the phone stood (S3.1)
  *
  * The analysis is `src/dev/mocap/report.ts`; this script only reads files.
  * Bundled with esbuild into the same overridable cache the test runner uses,
@@ -100,6 +101,15 @@ if (process.argv.includes('--chain')) {
     console.log(mocap.formatChain(mocap.benchChain(serves, place, takes, (line) => console.error(line))))
     console.log('\n' + mocap.formatCalls(mocap.benchCalls(serves, place, [0, 0.05, 0.1, 0.13, 0.16, 0.2], Math.max(2, takes - 2))))
   }
+  process.exit(0)
+}
+
+if (process.argv.includes('--knee')) {
+  // S3.1: the near leg's knee off the picture against the capture, by where
+  // the phone stood, 30 fps, at the engine's own trophy.
+  const knee = mocap.kneeByBearing(serves)
+  console.log(mocap.formatKneeView(knee))
+  console.log("\nBy the engine's own angle to the court:\n" + mocap.formatKneeByYaw(knee))
   process.exit(0)
 }
 

@@ -13,7 +13,8 @@ import {
   other,
   type Side,
 } from './geometry'
-import { NotAServeError, type Frame, type Phase, type PhaseId } from './types'
+import { kneeFromPicture, pictureKnees } from './kneeView'
+import { NotAServeError, type Frame, type Phase, type PhaseId, type Quality } from './types'
 import { PLACEMENT } from '../placement'
 
 /*
@@ -126,6 +127,12 @@ export interface Skeleton {
     scaleFromTorso: boolean
     /** The knees never loaded, so the trophy was found from the arms. */
     trophyFromArms: boolean
+    /**
+     * The knees the trophy was found on were the picture's, the camera looking
+     * along the court (S3.1). Optional so a skeleton built before it existed
+     * reads as found on the 3D knees.
+     */
+    trophyFromPicture?: boolean
     /**
      * The racket never fell behind the back, so the drop landed on the trophy
      * frame rather than on an event of its own. See `MIN_DROP_SEPARATION`.
@@ -578,8 +585,10 @@ export function detectServe(
    * `contactBy`: contact is no later than this, seconds on the frames' clock.
    * Set by `detectWithContact` when the ball left its arc well before the
    * racket hand's highest point, which puts that point after the hit.
+   * `kneesFromPicture`: the trophy is found on the picture's knees, which
+   * `runAnalysis` asks for when the camera looks along the court (S3.1).
    */
-  bounds: { contactBy?: number } = {},
+  bounds: { contactBy?: number; kneesFromPicture?: boolean } = {},
 ): Skeleton {
   if (frames.length < 8) {
     throw new NotAServeError('That clip is too short to read.', [
@@ -674,6 +683,12 @@ export function detectServe(
   // Trophy: deepest leg load. Both knees averaged so a side-on view — where the
   // far leg is often occluded — still reads sensibly. Found from the knees
   // alone, which keeps it independent of anything the arms are doing.
+  // Off the picture's knees when the camera looks along the court (S3.1): the
+  // leg bends across the lens there. On the pipeline bench's drawn serves from
+  // behind, the picture's knees put the trophy on the drawn one (median 0 ms,
+  // 33 on MediaPipe's 3D knees). From beside the court the knee bends towards
+  // the lens and the 3D knees stay: on the Bath capture the picture's put it
+  // 63 ± 76 ms late from there, where the 3D ones are 17 ± 20 ms early.
   // Smoothed harder than the hand signals are. Knee angle is derived from three
   // separately jittering points, so it is the noisiest series here, and its
   // minimum is broad — the player sits in the load for a moment rather than
@@ -682,10 +697,12 @@ export function detectServe(
   // trophy onto the edge of its search window.
   const kneeAngles = smooth(
     frames.map((f) =>
-      mean([
-        jointAngle(f.world[LM.leftHip], f.world[LM.leftKnee], f.world[LM.leftAnkle]),
-        jointAngle(f.world[LM.rightHip], f.world[LM.rightKnee], f.world[LM.rightAnkle]),
-      ]),
+      bounds.kneesFromPicture
+        ? pictureKnees(f)
+        : mean([
+            jointAngle(f.world[LM.leftHip], f.world[LM.leftKnee], f.world[LM.leftAnkle]),
+            jointAngle(f.world[LM.rightHip], f.world[LM.rightKnee], f.world[LM.rightAnkle]),
+          ]),
     ),
     // Sized off how densely the samples actually arrived, not off the nominal
     // rate: a radius counted in samples covers more of the serve the more of
@@ -859,6 +876,7 @@ export function detectServe(
     derivation: {
       scaleFromTorso,
       trophyFromArms: found.fromArms,
+      ...(bounds.kneesFromPicture ? { trophyFromPicture: true } : {}),
       dropOnTrophy,
       trophyOnToss,
       tossFromHand,
@@ -1013,4 +1031,25 @@ export function buildPhases(
       t: times?.[id] ?? frames[frame].t,
     }
   })
+}
+
+/**
+ * The serve found on the knees a saved report's view reads (S3.1), for a
+ * re-score: the picture's along the court, the 3D ones elsewhere and wherever
+ * the picture's find no serve, as `runAnalysis` falls back.
+ */
+export function detectOnView(
+  frames: Frame[],
+  fps: number,
+  hand: Skeleton['racket'] | undefined,
+  view: Quality['view'] | undefined,
+): Skeleton {
+  if (kneeFromPicture(view)) {
+    try {
+      return detectServe(frames, fps, hand, { kneesFromPicture: true })
+    } catch {
+      // The 3D knees, as the read that made the report fell back to.
+    }
+  }
+  return detectServe(frames, fps, hand)
 }

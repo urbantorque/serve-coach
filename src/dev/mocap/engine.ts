@@ -16,6 +16,7 @@
 import { assessQuality } from '../../lib/analysis/analyze'
 import { diagnose, type Diagnosis } from '../../lib/analysis/diagnose'
 import { measure } from '../../lib/analysis/metrics'
+import { kneesAlongTheCourt } from '../../lib/analysis/kneeView'
 import { detectServe, type Skeleton } from '../../lib/analysis/phases'
 import { assessSpatial, levelFrames, levelPivot, levelled, turnedPicture } from '../../lib/analysis/spatial'
 import { assessResilience, triage, type Resilience, type Triage } from '../../lib/analysis/triage'
@@ -38,11 +39,11 @@ export type EngineResult = { ok: true; run: EngineRun } | { ok: false; refusal: 
  * `detect` in `runAnalysis`: a refusal that names the other hand is answered by
  * reading the clip again against that hand, once.
  */
-function detect(frames: Frame[], fps: number): Skeleton {
+function detect(frames: Frame[], fps: number, kneesFromPicture = false): Skeleton {
   try {
-    return detectServe(frames, fps)
+    return detectServe(frames, fps, undefined, { kneesFromPicture })
   } catch (err) {
-    if (err instanceof NotAServeError && err.suggestedHand) return detectServe(frames, fps, err.suggestedHand)
+    if (err instanceof NotAServeError && err.suggestedHand) return detectServe(frames, fps, err.suggestedHand, { kneesFromPicture })
     throw err
   }
 }
@@ -59,6 +60,14 @@ export function runEngine(input: Frame[], fps: number, serveType: ServeType = 'f
       const pivot = levelPivot(frames)
       frames = levelFrames(frames, tilt.roll_deg, pivot)
       skel = detect(frames, fps)
+    }
+    // Along the court, the trophy on the picture's knees (S3.1), as `runAnalysis` does.
+    if (kneesAlongTheCourt(frames, skel)) {
+      try {
+        skel = detect(frames, fps, true)
+      } catch {
+        // The 3D knees keep a serve the picture's find none in, as `runAnalysis` does.
+      }
     }
   } catch (err) {
     if (err instanceof NotAServeError) return { ok: false, refusal: err.message }
