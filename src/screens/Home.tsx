@@ -447,6 +447,8 @@ export default function Home({
           milestone reached, never only "about where you started" when a fault or the speed moved;
           else the closest milestone, else the streak. */}
       {moved || streak ? <p className="today-streak">{moved || streak}</p> : null}
+      {/* The track on a phone (S4.3): one line under it, where the laptop's right pane draws the stops. */}
+      {!wide && track && track.items.length > 1 && <MilestoneTrackView track={track} compact />}
       {/* On a laptop the right pane sat empty under three numbers (E5.1): the shape of the serve fills it. */}
       {wide && form && form.trips.length > 1 && (
         <section className="today-ribbon" aria-label="Your typical score over time">

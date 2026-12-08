@@ -2139,7 +2139,61 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     (129.90): the split by type rides in with `fastestServe`, which Today
     loads. The split stylesheets are unchanged at 19.58 kB gzip: the table
     borrows Progress's `.dtable`, the chips the court screen's own.
-- [ ] **S4.3 The milestone track.**
+- [x] **S4.3 The milestone track.** Adopted: a phone's Today now carries the
+  track in one line beside its stops, "Milestones: 2 of 4 reached; next:
+  Typical serve 85", and both full tracks call the closest stop "Next".
+  - **What was already true.** S1.3 built the track. Its stops are tests the
+    app already runs: a fault's ladder passed, the 70 and 85 bands, second
+    serves clearly more often in, clearly faster than the first session (by
+    `apart`, inside one type since S4.2), and the steadiest session. It had
+    its count and the closest stop's own line, and `milestones.test.ts`
+    holds it on simulated histories. Progress drew it, and so did a laptop's
+    Today, under the score ribbon in the right pane.
+  - **Measured first.** A phone's Today had no track. The one line under the
+    numbers names a milestone only when one moved: on the seeded season it
+    says "Clearly faster than when you started", and nothing says the other
+    three stops or which comes next. The full track is 140 px tall at 375 px
+    on Progress, a sixth of the screen, and on Today it would push last
+    week's recap and the serves down.
+  - **The change.**
+    - `trackSummary`: the count and the closest stop's name, "2 of 4
+      reached; next: Typical serve 85"; the count alone once all are
+      reached.
+    - `MilestoneTrackView compact`, on Today at phone width only: the stops
+      as 12 px dots, filled when reached and ringed in lime for the next,
+      beside "Milestones:" and that line. The dots are hidden from a screen
+      reader, which hears the line. A laptop keeps the full track in its
+      right pane.
+    - The full track's label under the stops is now "Next:" (it was
+      "Closest:"), the word the phone's line uses.
+  - **Numbers.** The compact track adds 66 px to a phone's Today, 0.08 of a
+    screen, against 140 px for the full one: the page is 1,437 px with it
+    and 1,371 px without at 375 × 812. The tour reads phone Today at 1.7
+    screens and 104 words on the first screen, one lime action; the laptop's
+    Today is unchanged at 1.4 screens.
+  - **Tests.** `milestones.test.ts` adds the one-line summary, with and
+    without a next stop (15 checks). `milestoneTrack.test.ts` (new) renders
+    a phone's Today on a season of stored rig serves, five sessions climbing
+    clear of the first. It says "Milestones: 1 of 3 reached; next: A fault
+    fixed", draws one dot a stop, fills the reached ones and rings exactly
+    one. Progress keeps every stop by name and says "Next:" with the closest
+    stop's line. The laptop's right pane needs a screen width this renderer
+    lacks, so the tour holds it. `sampleHistory()` draws its stills on a
+    canvas, which the test runner lacks, so the test builds its own season.
+  - **Looked at:** `?demo=history` at 375 × 812 and at 1280 × 800. The phone's
+    dots read empty, next, reached, reached: the laptop's named stops in the
+    same order (A fault fixed, Typical serve 85, Clearly faster, Steadiest
+    session). The line wraps to two lines between 20 and 355 px, and nothing
+    runs past the edge. The console is clean. Tour set s4 shoots `10-today`
+    and `12-progress` at both sizes: 0 console errors.
+  - **SCORING_VERSION stays 8.** Nothing graded moves.
+  - **The gate** passed whole. The first run of the new render test counted
+    the dots' list as a dot ("4 dots for 3 stops"); it now counts the list's
+    items.
+  - **Budgets:** the entry chunk is 382.69 kB (382.14), 130.21 kB gzip
+    (130.14) by the budget test, for the one-line summary and the compact
+    view Today loads. The dots' rules sit in `today.css`, inside the entry
+    stylesheet; the split stylesheets are unchanged at 19.58 kB gzip.
 - [ ] **S4.4 First against second, out of the fold.**
 - [ ] **S4.5 Where the points go, over a session.**
 - [ ] **S4.6 Placement from your taps.**

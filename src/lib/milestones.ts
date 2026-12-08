@@ -8,7 +8,8 @@
  *   `MIN_TRIP_SERVES` or more), each only when the player started below it;
  * - second serves clearly more often in than on the first tagged trip
  *   (`clearlyMoreIn`);
- * - clearly faster than the first trip with readings: ranges apart (`apart`);
+ * - clearly faster than the first trip with readings: ranges apart (`apart`),
+ *   within one serve type (S4.2);
  * - the steadiest session yet: the tightest gap between best and worst serve
  *   (`buildConsistencyTrend`), set after the first basket and tighter than it.
  *
@@ -225,6 +226,13 @@ export function milestoneTrack(sessions: Session[], tags: readonly ServeTag[] = 
 
 /** The track's count, "3 of 5 reached": the closest one's own line goes under it. */
 export const trackCount = (track: MilestoneTrack): string => `${track.reached} of ${track.items.length} reached`
+
+/**
+ * The track in one line (S4.3), where there is no room for its stops' names:
+ * "3 of 5 reached; next: Clearly faster", the next being the closest. With
+ * every one reached, the count alone.
+ */
+export const trackSummary = (track: MilestoneTrack): string => (track.closest ? `${trackCount(track)}; next: ${track.closest.name}` : trackCount(track))
 
 /**
  * What moved, in one line (Summit S1.3 on Progress, S1.4 on Today): the score

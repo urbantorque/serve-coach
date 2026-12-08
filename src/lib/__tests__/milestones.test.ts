@@ -5,7 +5,7 @@
  */
 // @ts-expect-error - node's fs, and this project carries no @types/node
 import fsUntyped from 'fs'
-import { milestoneTrack, momentumLine, trackCount, type MilestoneId } from '../milestones'
+import { milestoneTrack, momentumLine, trackCount, trackSummary, type MilestoneId } from '../milestones'
 import { buildProgress } from '../progress'
 import { cueIssues } from '../analysis/voice'
 import { CHECK_SERVES } from '../analysis/progressions'
@@ -134,6 +134,24 @@ check('the count, the newest reached and the closest not reached', () => {
   assert(track.latest !== undefined && track.latest.reached, 'no newest reached')
   assert(track.closest !== undefined && !track.closest.reached, 'no closest')
   assert(track.closest!.id === 'fixed', `the closest is ${track.closest!.id}: 3 of 5 clean is nearer than 74 of 85`)
+})
+
+check('the track in one line: the count, then the next one by name (S4.3)', () => {
+  const sessions = [
+    ...trip(0, 3, { overall: 62, ms: 33, flaws: { toss_height: true } }),
+    ...trip(1, 3, { overall: 72, ms: 40, flaws: { toss_height: true } }),
+    ...trip(2, 3, { overall: 74, ms: 40, flaws: { toss_height: false } }),
+  ]
+  const track = milestoneTrack(sessions)!
+  const line = trackSummary(track)
+  note(line)
+  assert(line === `2 of 4 reached; next: ${track.closest!.name}`, line)
+  // A season on the way: nothing reached yet, and the next named.
+  const early = milestoneTrack([...trip(0, 3, { overall: 60, ms: 33 }), ...trip(1, 3, { overall: 64, ms: 34 })])!
+  assert(trackSummary(early).startsWith(`0 of ${early.items.length} reached; next: `), trackSummary(early))
+  // Every one reached: the count alone, no next.
+  const done = { ...track, reached: track.items.length, closest: undefined }
+  assert(trackSummary(done) === `${track.items.length} of ${track.items.length} reached`, trackSummary(done))
 })
 
 check('one serve, or none: a track with nothing reached, or no track', () => {

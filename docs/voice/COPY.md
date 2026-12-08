@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2931 lines in 178 files.
+2932 lines in 178 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -15,7 +15,7 @@ each. `{…}` is a value filled in when the line is shown.
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 126 |
-| Shared components and sheets | 68 | 551 |
+| Shared components and sheets | 68 | 552 |
 | Coaching and grading tables | 27 | 1124 |
 | Other words from src/lib | 70 | 719 |
 
@@ -975,9 +975,10 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/components/MilestoneTrack.tsx
 
+- Milestones:
 - Milestones
 - , the closest
-- Closest:
+- Next:
 
 ### src/components/ModelServe.tsx
 
