@@ -22,7 +22,7 @@ import { REJECTIONS } from '../../lib/analysis/triage'
 import { REFUSAL_PICTURE } from '../../lib/refusalPicture'
 import { refusalFor } from '../../lib/analysis/verdict'
 import Refused from '../../screens/report/Refused'
-import { PLACEMENT } from '../../lib/placement'
+import { PLACEMENT, SPEED_PLACEMENT } from '../../lib/placement'
 import { assert, check, heading, report } from '../../lib/analysis/__tests__/harness'
 
 const fs = fsUntyped as { readFileSync: (p: string, e: string) => string }
@@ -51,9 +51,13 @@ check('the camera’s first-time card draws where the phone goes, and says only 
   assert(svg.includes('role="img"') && svg.includes(`the phone stands ${PLACEMENT.distance} to your side`), 'the diagram has no words for a screen reader')
   const camera = code('components/FramingCheck.tsx')
   const card = camera.slice(camera.indexOf('className="film-rules"'), camera.indexOf('</ol>', camera.indexOf('className="film-rules"')))
-  assert(card.includes('<PlacementDiagram />'), 'the card doesn’t draw the placement')
+  // Drawn for what the player films for (Summit S4.7): the speed placement when set to Speed.
+  assert(card.includes('<PlacementDiagram placement={placement} />'), 'the card doesn’t draw the placement')
   assert(!/side-on/.test(card) && !card.includes('PLACEMENT.distance'), 'the card still says in words what the picture draws')
-  assert(code('components/FilmingGuide.tsx').includes('<PlacementDiagram />'), 'the guide draws its own copy, not the one picture')
+  assert(code('components/FilmingGuide.tsx').includes('<PlacementDiagram placement={placement} />'), 'the guide draws its own copy, not the one picture')
+  const speed = renderToStaticMarkup(createElement(PlacementDiagram, { placement: 'speed' }))
+  assert(speed.includes('role="img"') && speed.includes(`on its side ${SPEED_PLACEMENT.distance} to your side`), 'the speed drawing has no words for a screen reader')
+  assert(speed.includes('6 to 7 m') && !speed.includes('4 to 5 m'), 'the speed drawing gives the guide’s distance')
 })
 
 check('a refusal draws its fix for every reason: the camera’s place, the framing, or why slow motion (M2.2, S1.7)', () => {

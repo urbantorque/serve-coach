@@ -5,6 +5,7 @@ import { PLACEMENT, SPEED_PLACEMENT } from '../lib/placement'
 import ModelServe from './ModelServe'
 import PlacementDiagram from './PlacementDiagram'
 import { Icon } from './primitives'
+import type { Placement } from '../lib/framing/judge'
 
 /**
  * Filming instructions. Deliberately opinionated and short — the difference
@@ -51,13 +52,14 @@ const AVOID = [
   'Holding the phone. Prop it on a fence or bag instead',
 ]
 
-export default function FilmingGuide({ racket = 'right' }: { racket?: 'left' | 'right' }) {
+export default function FilmingGuide({ racket = 'right', placement = 'form' }: { racket?: 'left' | 'right'; placement?: Placement }) {
   // The model serve mounts on the tap (L4.3): the guide is read in a sheet
   // on the way to filming, and a loop nobody opened is work for nothing.
   const [watching, setWatching] = useState(false)
   return (
     <div className="guide">
-      <PlacementDiagram />
+      {/* Drawn for what the player films for (Summit S4.7): the speed spot when the court screen is set to Speed. */}
+      <PlacementDiagram placement={placement} />
       <ol className="guide-list">
         {RULES.map((r, i) => (
           <li key={r.title}>

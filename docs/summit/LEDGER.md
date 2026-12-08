@@ -2400,7 +2400,102 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
     screen load with it. The split stylesheets are 19.72 kB gzip (19.58), the
     box's rules in Progress's sheet, 0.28 kB under the 20 kB cap. App.tsx
     is 1196 lines.
-- [ ] **S4.7 Film for speed.**
+- [x] **S4.7 Film for speed.** Adopted: set to Speed, the court screen's
+  framing check now moves the player to the speed placement. It says to move
+  the phone further back from the guide's distance, and to turn it towards
+  the net when the player stands in the middle of the picture or on the
+  net's side. It asks the camera for slow motion and says whether it came.
+  The diagram on the first-time card and in the filming guide draws the
+  speed placement.
+  - **What a player saw before.** The Speed switch (C4) turned off "move
+    closer" and asked for the phone on its side, and one line under the
+    picture gave the placement in words. A player who stood where the guide
+    puts the phone, four to five metres away and centred, was told "Film
+    from here". The camera was asked for 60 frames a second either way.
+  - **Measured first**, on the simulated serves (`serveSpeed.test.ts`'s
+    phones, landscape, 60 fps): the guide's spot reads a speed on 0.22 of
+    serves; six to seven metres with the phone aimed at the player, 0.42;
+    the same distance looking a metre and a half past the player towards
+    the net, 0.73; and looking the other way, with the player on the net's
+    side, 0.07. So distance and side both matter, and the wrong side is
+    worse than the middle. At 120 fps every spot from five and a half
+    metres reads about four in five.
+  - **Which way is the net.** Nothing in the picture is known but the
+    player. Standing ready, the Bath players face the sideline, so the face
+    and feet named the net's side on 8 and 22 of 60 shots. The shoulders and
+    hips of a side-on server point at the net, the front one away from the
+    racket: with the racket hand known, that named it on all 168 virtual
+    shots from 45 to 135 degrees round either side. Without a stored racket
+    hand, or filmed nearly front-on, the side goes unjudged.
+  - **The change.**
+    - `placement.ts` holds the speed placement in numbers (`SPEED_SPOT`, six
+      to seven metres, looking a metre and a half past) and its two limits,
+      each set where the virtual phone puts the six Bath serves:
+      `SPEED_MAX_HEIGHT_SHARE` 0.42 (at most 0.416 from the speed spot, at
+      least 0.453 from four to four and a half metres), and
+      `SPEED_MIN_SIDE_SHARE` 0.12 of the picture's width off centre (0.13 to
+      0.22 from the speed spot, under 0.02 aimed at the player).
+    - The judge (`framing/judge.ts`) reads how tall the player stands
+      (`frameHeightShare`, now shared with "move closer") and where across
+      the picture, and ranks two new calls after "turn the phone on its
+      side": `speed-near`, "**Move the phone further back**, six to seven
+      metres from you. From nearer, the ball is out of the picture too soon
+      to time.", then `speed-side`, "**Turn the phone towards the net**, so
+      you stand in the half of the picture away from it. The ball flies
+      through the other half." Both only when filming for a speed.
+    - The camera (`framing/camera.ts`) is asked for 120 frames a second
+      when filming for a speed, as an ideal, and the open track is asked
+      again when the switch changes. The line under the picture reads what
+      the camera gave: "Your camera is filming in slow motion." from 100
+      up, otherwise "For slow motion, film in your camera app and upload
+      the clip."
+    - `PlacementDiagram` draws the speed placement when set to Speed: the
+      phone on its side, six to seven metres, aimed past the player, with
+      the ball's half of the view marked. The first-time card and the
+      filming guide pass the switch through.
+    - The virtual phone (`mocapServe.ts`) gained `aim`, metres past the
+      server towards the net, 0 by default, so the judge is tested where
+      the ball is timed.
+  - **Numbers.** Each of 1890 virtual shots, four to eight metres, aimed a
+    metre behind the player to two and a half past, round 60 to 120
+    degrees, is filmed twice by one phone: the body for the check, the
+    ball for the speed. At 60 fps the guide's spot reads 13%; where the
+    speed check says film, 74% (654 shots); at 120 fps, 83%. The check
+    says film from none of the guide's shots and none with the player on
+    the net's side, and neither new call moves a shot already at the speed
+    placement.
+  - **Tests.**
+    - `serveSpeed.test.ts`: the check above, new; the speed placement's
+      own check now films from `SPEED_SPOT` rather than its own numbers.
+    - `judge.test.ts`, 4 new checks: too near only when filming for a
+      speed; the middle or the net's side told to turn, and no side said
+      without a way to know it; upright, then distance, then side; the side
+      read off the shoulders and hips, flipped for a left-hander, and
+      nothing read off shoulders pointing into the lens.
+    - `camera.test.ts`, 2 new checks: slow motion asked as an ideal only
+      for a speed; the lines by what the camera gave, through the editor.
+  - **Looked at:** Chrome's fake camera at 375 and 1280 px, set to Speed:
+    the first-time card draws the speed placement, the two lines sit under
+    the picture (the fake camera gives 20 frames a second, so the line
+    sends the player to the camera app), and switching to Swing takes them
+    away. Every label in the diagram clear of the others after moving the
+    distance; the console clean. Tour set s4 adds
+    `04b-filming-guide-speed`: 2.1 screens on a phone, 0 console errors.
+  - **What the rig can't prove.** The pose model's own left and right in a
+    side view: on real footage it can swap them, and then the side call
+    would point the wrong way. The live check's body is the virtual phone's,
+    and the ball is handed over as a centre, as in every speed check here.
+  - **SCORING_VERSION stays 8.** Nothing graded moves.
+  - **The gate** ran every test file twice. The first run failed one
+    check: `pictures.test.ts` pinned the diagram drawn bare on the
+    first-time card and in the guide. It now pins the switch passed
+    through, the speed drawing's spoken label and its "6 to 7 m". The
+    second run passed, 2778 checks.
+  - **Budgets:** the entry chunk is 382.74 kB (382.68), 130.29 kB gzip
+    (130.25) by the budget test: the two lines under the picture and the
+    framing judge's new rows load with it. The split stylesheets are
+    unchanged at 19.72 kB gzip: the speed drawing reuses the guide's
+    classes. App.tsx is 1196 lines.
 - [ ] **S4.8 How the ball leaves the racket.**
 
 ## Wave 5: what sits underneath

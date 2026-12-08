@@ -14,6 +14,8 @@
  *
  * DOM-free apart from the one storage read and write, each in a try.
  */
+import { SPEED_PLACEMENT } from '../placement'
+import type { Placement } from './judge'
 
 /** What the camera delivered, as far as the browser said. */
 export interface CameraSettings {
@@ -28,8 +30,37 @@ export const IDEAL_SHORT_SIDE = 1080
 /** Frames a second asked for. The swing lasts a fifth of a second. */
 export const IDEAL_FRAME_RATE = 60
 
+/**
+ * Frames a second asked for when filming for a speed (Summit S4.7): slow
+ * motion, where the camera gives it. From the speed placement the simulated
+ * serves time the ball on about three in four at 60 and four in five at 120
+ * (`serveSpeed.test.ts`).
+ */
+export const SPEED_FRAME_RATE = 120
+
+/** From this rate up, a camera is filming in slow motion. */
+export const SLOW_MOTION_FROM = 100
+
+/** The rate asked for, by what the player is filming for. */
+export const frameRateFor = (placement: Placement = 'form'): number => (placement === 'speed' ? SPEED_FRAME_RATE : IDEAL_FRAME_RATE)
+
+/**
+ * What the court screen says when filming for a speed (Summit S4.7): where the
+ * phone goes, then slow motion, by what the camera gave. A browser often
+ * stops at 60 or 30 however high it is asked; a phone's camera app films slow
+ * motion at 120 or 240, so that is where to send the player for one.
+ */
+export function speedFilmLines(frameRate: number | undefined): [string, string] {
+  return [
+    `To time your serve, stand the phone ${SPEED_PLACEMENT.distance} back, on its side.`,
+    frameRate !== undefined && frameRate >= SLOW_MOTION_FROM
+      ? 'Your camera is filming in slow motion.'
+      : 'For slow motion, film in your camera app and upload the clip.',
+  ]
+}
+
 /** The constraints the preview and the recorder open the camera with. */
-export function recordingConstraints(): MediaStreamConstraints {
+export function recordingConstraints(placement: Placement = 'form'): MediaStreamConstraints {
   return {
     video: {
       // `ideal`, not `exact`, throughout: a laptop has no environment-facing
@@ -37,7 +68,7 @@ export function recordingConstraints(): MediaStreamConstraints {
       facingMode: { ideal: 'environment' },
       width: { ideal: IDEAL_LONG_SIDE },
       height: { ideal: IDEAL_SHORT_SIDE },
-      frameRate: { ideal: IDEAL_FRAME_RATE },
+      frameRate: { ideal: frameRateFor(placement) },
     },
     audio: false,
   }

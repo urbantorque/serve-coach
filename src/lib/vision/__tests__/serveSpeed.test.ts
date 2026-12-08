@@ -18,7 +18,9 @@
  * range mean what they say.
  */
 import fixture from '../../analysis/__tests__/fixtures/bath-serves.json'
-import { mocapTruth, pointAt, unpackMocap, swingCompleted, type MocapServe, type PackedMocapServe } from '../../analysis/mocapServe'
+import { GUIDE_PHONE, filmMocap, mocapTruth, pointAt, unpackMocap, swingCompleted, type MocapServe, type PackedMocapServe } from '../../analysis/mocapServe'
+import { PREVIEW_WINDOW, judgeFraming, readFraming, type Placement } from '../../framing/judge'
+import { SPEED_SPOT } from '../../placement'
 import {
   BALL_DRAG,
   GRAVITY,
@@ -463,7 +465,7 @@ check('from the speed placement, a short track pinned to the toss reads real-tim
   // SPEED_PLACEMENT: six to seven metres back, the phone looking a metre and a
   // half past the player towards the net. The ball stays in the picture for
   // longer, and three sightings pinned to the toss are enough.
-  const out = run([30, 60], { decoys: true, reps: 2, seed: 7400, near: 6, far: 7, lead: 1.5 })
+  const out = run([30, 60], { decoys: true, reps: 2, seed: 7400, near: SPEED_SPOT.near, far: SPEED_SPOT.far, lead: SPEED_SPOT.aim })
   const land = out.filter((o) => !o.portrait)
   const rate = (fps: number) => {
     const at = land.filter((o) => o.fps === fps)
@@ -486,6 +488,56 @@ check('from the speed placement, a short track pinned to the toss reads real-tim
   assert(pct(abs, 0.95) <= 0.08, `95th-percentile error ${(pct(abs, 0.95) * 100).toFixed(1)}%`)
   assert(Math.max(...abs) <= 0.15, `a reading was ${(Math.max(...abs) * 100).toFixed(1)}% out`)
   assert(Math.max(...half) <= MAX_SPREAD + 1e-9, 'a reading was given with a range wider than the cap')
+})
+
+check('filming for a speed, the framing check moves the player to where the ball is timed (Summit S4.7)', () => {
+  // Each spot filmed twice by one phone on its side: the standing body, for
+  // the framing check's verdict in each mode, and the struck ball, for the
+  // speed. From four to eight metres, aimed from a metre behind the player to
+  // two and a half past them towards the net, round 60 to 120 degrees. The
+  // landscape lens is the guide phone's, turned: its long side's view across.
+  const fov = (2 * Math.atan(Math.tan(((GUIDE_PHONE.fov / 2) * Math.PI) / 180) * (9 / 16)) * 180) / Math.PI
+  const shots: { d: number; aim: number; fps: number; form: boolean; speed: boolean; call: string; read: boolean }[] = []
+  let seed = 9100
+  for (const d of [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8]) {
+    for (const aim of [-1, 0, 0.5, 1, 1.5, 2, 2.5]) {
+      for (const serve of SERVES) {
+        for (const bearing of [60, 75, 90, 105, 120]) {
+          const frames = filmMocap(serve, { bearing, distance: d, aim, aspect: 16 / 9, fov, fps: 30 }).slice(0, PREVIEW_WINDOW)
+          const r = readFraming(frames, { hand: 'right', aspect: 16 / 9 })
+          const call = (placement: Placement) => judgeFraming({ ...r, placement, aspect: 16 / 9 }).call
+          const form = call('form') === 'ready'
+          const speedCall = call('speed')
+          const speed = speedCall === 'ready'
+          for (const fps of [60, 120]) {
+            const t = trial(serve, { fps, bearing, portrait: false, seed: seed++, decoys: true, near: d, far: d, lead: aim })
+            const read = !!t.setting && 'speed' in measureServeSpeed(t.frames, t.setting)
+            shots.push({ d, aim, fps, form, speed, call: speedCall, read })
+          }
+        }
+      }
+    }
+  }
+  const rate = (xs: typeof shots) => xs.filter((s) => s.read).length / xs.length
+  const at60 = shots.filter((s) => s.fps === 60)
+  const guide = at60.filter((s) => s.d <= 5 && s.aim === 0)
+  const spot = at60.filter((s) => s.d >= SPEED_SPOT.near && s.d <= SPEED_SPOT.far && s.aim === SPEED_SPOT.aim)
+  const speedReady = at60.filter((s) => s.speed)
+  const speedReady120 = shots.filter((s) => s.fps === 120 && s.speed)
+  note(
+    `at 60 fps: the guide’s spot reads ${(rate(guide) * 100).toFixed(0)}%, where the speed check says film ${(rate(speedReady) * 100).toFixed(0)}% ` +
+      `(${speedReady.length} of ${at60.length} shots), at 120 fps ${(rate(speedReady120) * 100).toFixed(0)}%; ` +
+      `the swing check says film at ${guide.filter((s) => s.form).length} of ${guide.length} guide shots (one player’s stance leans)`,
+  )
+  assert(rate(guide) <= 0.3, `the guide’s spot read ${(rate(guide) * 100).toFixed(0)}% at 60 fps`)
+  assert(guide.every((s) => !s.speed), 'the speed check said film from the guide’s spot')
+  // Moved by neither new call; the one player whose stance leans still hears about it, as on the guide's spot.
+  const moved = spot.filter((s) => s.call === 'speed-near' || s.call === 'speed-side')
+  assert(moved.length === 0, `the speed check moved ${moved.length} shots already at the speed placement`)
+  assert(rate(speedReady) >= 0.7, `where the speed check says film, 60 fps read only ${(rate(speedReady) * 100).toFixed(0)}%`)
+  assert(rate(speedReady120) >= rate(speedReady), 'slow motion read fewer than 60 fps')
+  // Behind the player, the worst of all: never waved through.
+  assert(at60.filter((s) => s.aim < 0).every((s) => !s.speed), 'the speed check said film with the player on the net’s side')
 })
 
 check('every reason for no speed can be reached, so each one is a sentence a player sees (N0.7)', () => {

@@ -6,7 +6,7 @@ import { Icon, Sheet } from './primitives'
 import { engineMegabytes } from '../lib/engineManifest'
 import { NBSP, defaultSpeedUnit } from '../lib/speedCopy'
 import type { OfflineWarmup } from './useOfflineWarmup'
-import { writePrefs, type Prefs } from '../lib/storage/prefs'
+import { readPrefs, writePrefs, type Prefs } from '../lib/storage/prefs'
 import { deviceNoun } from '../lib/device'
 import { INFO_PAGES, INFO_TITLES, type InfoPageId } from '../lib/routes'
 import { inferCadence } from '../lib/progress'
@@ -104,7 +104,8 @@ export default function AppSheets({ sheet, onSheet, prefs, onPrefs, history, onI
         title="How to film your serve"
       >
         <Suspense fallback={null}>
-          <FilmingGuide racket={prefs.handedness ?? 'right'} />
+          {/* Read fresh: the court screen keeps Swing or Speed in prefs itself. */}
+          <FilmingGuide racket={prefs.handedness ?? 'right'} placement={readPrefs().placement} />
         </Suspense>
       </Sheet>
 

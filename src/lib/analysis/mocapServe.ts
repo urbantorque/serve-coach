@@ -171,6 +171,12 @@ export interface VirtualPhone {
   /** Seconds of standing at the first captured pose before the motion — see `filmMocap`. */
   lead: number
   /**
+   * Metres towards the net the phone looks past the server's feet: 0 aims at
+   * them, as the guide does; the speed placement looks a metre and a half
+   * past, so the struck ball has the far half of the picture (Summit S4.7).
+   */
+  aim: number
+  /**
    * Landmark jitter, as a fraction of frame height, with the same shape as
    * `syntheticServe`'s `noise`, `depthNoise` and `depthBias` — so an ensemble
    * written against the rig runs unchanged on real motion.
@@ -189,6 +195,7 @@ export const GUIDE_PHONE: VirtualPhone = {
   aspect: 9 / 16,
   fps: 30,
   lead: 0.5,
+  aim: 0,
   noise: 0,
   depthNoise: 1,
   depthBias: 0,
@@ -294,7 +301,8 @@ function feetAtStart(serve: MocapServe): Vec3 {
  */
 /** The phone's lens and axes in the court frame, aimed at the server's feet. */
 function lensOf(serve: MocapServe, cam: VirtualPhone) {
-  const target = feetAtStart(serve)
+  const feet = feetAtStart(serve)
+  const target = { ...feet, x: feet.x + cam.aim }
   const b = (cam.bearing * Math.PI) / 180
   // Bearing 0 is towards the net (+x) and 90 the server's left (+y).
   const toPhone = { x: Math.cos(b), y: Math.sin(b), z: 0 }

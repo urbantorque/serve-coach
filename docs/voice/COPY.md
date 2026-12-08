@@ -4,7 +4,7 @@ Written by `node scripts/copy-inventory.mjs` (Voice V0.1); the gate fails
 when it is out of date. Lines are listed per file in source order, once
 each. `{…}` is a value filled in when the line is shown.
 
-2949 lines in 181 files.
+2956 lines in 181 files.
 
 | Where | Files | Lines |
 |---|---|---|
@@ -15,9 +15,9 @@ each. `{…}` is a value filled in when the line is shown.
 | Checking a serve | 1 | 25 |
 | A practice video | 1 | 44 |
 | Information pages | 1 | 126 |
-| Shared components and sheets | 68 | 553 |
+| Shared components and sheets | 68 | 555 |
 | Coaching and grading tables | 27 | 1124 |
-| Other words from src/lib | 73 | 727 |
+| Other words from src/lib | 73 | 732 |
 
 ## The report
 
@@ -883,8 +883,6 @@ each. `{…}` is a value filled in when the line is shown.
 - {…} of {…} serves
 - Filming for
 - How to set up the phone
-- To measure serve speed, stand the phone
-- back, on its side,
 - Walk back to your spot and stand still. I start the countdown once you’re still.
 - Downloading the coach,
 - %. This happens once.
@@ -1000,6 +998,10 @@ each. `{…}` is a value filled in when the line is shown.
 - phone
 - you
 - 4 to 5 m
+- Seen from above: the phone stands on its side {…} to your side, looking past you towards the net, {…}.
+- ball
+- phone, on its side
+- 6 to 7 m
 
 ### src/components/PlanStrip.tsx
 
@@ -2771,6 +2773,9 @@ each. `{…}` is a value filled in when the line is shown.
 
 ### src/lib/framing/camera.ts
 
+- To time your serve, stand the phone {…} back, on its side.
+- Your camera is filming in slow motion.
+- For slow motion, film in your camera app and upload the clip.
 - camera last {…} at {…}
 
 ### src/lib/framing/handsFree.ts
@@ -2786,6 +2791,8 @@ each. `{…}` is a value filled in when the line is shown.
 - **Tilt the phone up** until your head fits, with room above your racket.
 - **Tilt the phone down or step back** until your feet fit. I measure everything against your height.
 - **Turn the phone on its side** for a speed. Upright, the ball leaves the picture before I can time it.
+- **Move the phone further back**, {…} from you. From nearer, the ball is out of the picture too soon to time.
+- **Turn the phone towards the net**, so you stand in the half of the picture away from it. The ball flies through the other half.
 - **Move the phone closer** until you fill the picture from head to feet.
 - **Move the phone round to your side**, {…}. From the front, I can’t see how far in front you hit.
 - **Straighten up, and check the phone is level.** One of the two is leaning and I can’t tell which.

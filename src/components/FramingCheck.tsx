@@ -4,7 +4,6 @@ import { useWakeLock } from './useWakeLock'
 import { Cue, Icon } from './primitives'
 import '../styles/court.css'
 import { TICK, earcon, haptic, unlockEarcons } from '../lib/earcon'
-import { SPEED_PLACEMENT } from '../lib/placement'
 import PlacementDiagram from './PlacementDiagram'
 import { PREVIEW_BLOCK_CUE, previewBlockFor, previewSupported, type PreviewBlock } from '../lib/framing/access'
 import {
@@ -18,7 +17,7 @@ import {
 import { MAX_RECORDING_SECONDS, recordClip, recordingOutcome, recordingType } from '../lib/framing/record'
 import { MAX_PRACTICE_SECONDS, canRecordPractice, privateFileSink, recordPractice } from '../lib/framing/practice'
 import { loadEngine, nextVideoTimestamp } from '../lib/pose/poseEngine'
-import { recordingConstraints } from '../lib/framing/camera'
+import { frameRateFor, recordingConstraints, speedFilmLines } from '../lib/framing/camera'
 import { primeSpeech, speakLocally, speakThen } from '../lib/speech'
 import { setIntro } from '../lib/guidedSet'
 import type { FixKey } from '../lib/analysis/progressions'
@@ -243,6 +242,29 @@ export default function FramingCheck({ onRecorded, target, targetFlaw, rearm = f
   const [placement, setPlacement] = useState<Placement>(() => readPrefs().placement ?? 'form')
   const placementRef = useRef(placement)
   placementRef.current = placement
+  /**
+   * The rate the camera is filming at, as it said (Summit S4.7): filming for a
+   * speed asks for slow motion, and the line under the picture says whether
+   * it came.
+   */
+  const [frameRate, setFrameRate] = useState<number | undefined>(undefined)
+  useEffect(() => {
+    const track = streamRef.current?.getVideoTracks()[0]
+    if (!track) return
+    let live = true
+    // Only the rate changes: the size and the camera stay as opened.
+    track
+      .applyConstraints({ ...track.getConstraints(), frameRate: { ideal: frameRateFor(placement) } })
+      .catch(() => undefined)
+      .then(() => {
+        if (live) setFrameRate(track.getSettings().frameRate)
+      })
+    return () => {
+      live = false
+    }
+  }, [placement])
+  /** The racket hand, which says which side of the player the net is on (S4.7). */
+  const handRef = useRef(readPrefs().handedness)
   /** Serves counted in this recording so far, for the pips (C1). */
   const [served, setServed] = useState(0)
   const servedRef = useRef(0)
@@ -345,7 +367,7 @@ export default function FramingCheck({ onRecorded, target, targetFlaw, rearm = f
         // wide, so every serve recorded here was a 640-wide clip. The preview
         // reads it every 400 ms at most, and MediaPipe's landmarks are
         // normalised to the frame, so the bigger picture costs it nothing.
-        stream = await navigator.mediaDevices.getUserMedia(recordingConstraints())
+        stream = await navigator.mediaDevices.getUserMedia(recordingConstraints(placementRef.current))
       } catch (err) {
         if (live) setBlock(previewBlockFor(err))
         return
@@ -359,6 +381,7 @@ export default function FramingCheck({ onRecorded, target, targetFlaw, rearm = f
         return
       }
       streamRef.current = stream
+      setFrameRate(stream.getVideoTracks()[0]?.getSettings().frameRate)
 
       video.srcObject = stream
       // Muted and inline are already set on the element, which is what lets this
@@ -470,10 +493,11 @@ export default function FramingCheck({ onRecorded, target, targetFlaw, rearm = f
         // sentence two or three times a second. `also` is compared too even
         // though nothing here draws it — a caller that starts drawing it should
         // not have to discover that this comparison was quietly deciding not to.
+        const aspect = video.videoWidth / video.videoHeight
         const next = judgeFraming({
-          ...readFraming(ring),
+          ...readFraming(ring, { hand: handRef.current, aspect }),
           placement: placementRef.current,
-          aspect: video.videoWidth / video.videoHeight,
+          aspect,
         })
 
         // The next serve starting by itself (C3): the same hand samples the
@@ -754,7 +778,7 @@ export default function FramingCheck({ onRecorded, target, targetFlaw, rearm = f
           {/* Where the phone goes, drawn (Mirror M2.1): the rule players read
               wrong, settled by the picture the guide already draws, so the
               words keep only what a picture can't say. */}
-          <PlacementDiagram />
+          <PlacementDiagram placement={placement} />
           <ol>
             <li>Get all of you in the picture, feet included.</li>
             <li>Start filming a second before your toss.</li>
@@ -838,7 +862,9 @@ export default function FramingCheck({ onRecorded, target, targetFlaw, rearm = f
           <p className="framer-target">
             <Icon name="target" size={15} />
             <span>
-              To measure serve speed, stand the phone {SPEED_PLACEMENT.distance} back, on its side, {SPEED_PLACEMENT.where}.
+              {speedFilmLines(frameRate)[0]}
+              <br />
+              {speedFilmLines(frameRate)[1]}
             </span>
           </p>
         )}

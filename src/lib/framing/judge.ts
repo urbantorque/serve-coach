@@ -16,6 +16,8 @@
  *   · `blockingFramingIssue` decides which of those the analyser would refuse.
  *   · `DEPTH_YAW_RANGE` decides which camera angles collapse a body axis.
  *   · `LEVEL_FROM` decides when a tilt is worth correcting for.
+ *   · `placement.ts` decides how near, and how central, a player filming for a
+ *     speed may stand (Summit S4.7), measured where the speed is read.
  *
  * That is not tidiness. A viewfinder with its own idea of "good enough" is worse
  * than no viewfinder: it would wave a clip through that the upload path then
@@ -27,14 +29,15 @@
  * a ranking and the ranking is the deliverable.
  */
 import { imageXSplit } from '../analysis/axes'
-import { blockingFramingIssue } from '../analysis/framingIssues'
+import { blockingFramingIssue, frameHeightShare } from '../analysis/framingIssues'
 import { LM, median } from '../analysis/geometry'
 import { framingIssues } from '../analysis/framingIssues'
 import { ANKLES_SEEN_FLOOR, MIN_STANDING_HEIGHT, NOSE_SHARE_OF_HEIGHT } from '../analysis/phases'
 import { LEVEL_FROM, assessSpatial, type Spatial } from '../analysis/spatial'
 import type { Frame, Landmark } from '../analysis/types'
 import { cue } from '../analysis/voice'
-import { PLACEMENT } from '../placement'
+import { PLACEMENT, SPEED_MAX_HEIGHT_SHARE, SPEED_MIN_SIDE_SHARE, SPEED_PLACEMENT, SPEED_SIDE_SPAN_FLOOR } from '../placement'
+import type { Handedness } from '../storage/prefs'
 
 /**
  * How many preview frames a verdict is taken over.
@@ -85,6 +88,16 @@ export interface FramingReading {
   placement?: Placement
   /** The preview's width over its height, when known: below 1 the phone is upright. */
   aspect?: number
+  /** How tall the player stands, nose to ankle, as a share of the picture's height (`frameHeightShare`). */
+  heightShare?: number
+  /**
+   * Where the player's middle stands across the picture, in picture widths
+   * from its centre, positive towards the net (Summit S4.7). Only when the
+   * racket hand is known and the shoulders and hips lie across the picture
+   * enough to say which way the net is: a side-on server's front shoulder,
+   * the one away from the racket, points at it.
+   */
+  across?: number
 }
 
 /** The two places the phone can stand, and what each one is for. */
@@ -109,6 +122,8 @@ export type FramingCall =
   | 'head-cropped'
   | 'feet-cropped'
   | 'speed-upright'
+  | 'speed-near'
+  | 'speed-side'
   | 'too-far'
   | 'turn-off-square'
   | 'off-vertical'
@@ -214,6 +229,28 @@ const RANKING: {
     grade: 'hedged',
     say: '**Turn the phone on its side** for a speed. Upright, the ball leaves the picture before I can time it.',
     fires: (r) => r.placement === 'speed' && r.aspect !== undefined && r.aspect < 1,
+  },
+  {
+    // Filming for a speed from the guide's distance or nearer (Summit S4.7).
+    // On the simulated serves a 60 fps clip from four to five metres times
+    // the ball about one serve in five, and from six to seven metres three in
+    // four. Above the side row: stepping back moves where the player stands
+    // in the picture.
+    call: 'speed-near',
+    grade: 'hedged',
+    say: `**Move the phone further back**, ${SPEED_PLACEMENT.distance} from you. From nearer, the ball is out of the picture too soon to time.`,
+    fires: (r) => r.placement === 'speed' && r.heightShare !== undefined && r.heightShare > SPEED_MAX_HEIGHT_SHARE,
+  },
+  {
+    // Filming for a speed with the player in the middle of the picture, or on
+    // the net's side of it (Summit S4.7). The ball flies towards the net, so
+    // the half of the picture on that side is its room; with the player in
+    // the middle a 60 fps clip reads about two serves in five, and on the
+    // net's side almost none.
+    call: 'speed-side',
+    grade: 'hedged',
+    say: '**Turn the phone towards the net**, so you stand in the half of the picture away from it. The ball flies through the other half.',
+    fires: (r) => r.placement === 'speed' && r.across !== undefined && r.across > -SPEED_MIN_SIDE_SHARE,
   },
   {
     // Standing small in frame. Below the crops on purpose: every measurement in
@@ -401,19 +438,58 @@ export function standingHeight(frames: readonly Frame[]): number | null {
  * returns its own 45-degree fallback, and `yaw_measured` records that the number
  * came from there so nothing downstream mistakes it for a measurement.
  */
-export function readFraming(frames: readonly Frame[]): FramingReading {
+export function readFraming(frames: readonly Frame[], opts: { hand?: Handedness; aspect?: number } = {}): FramingReading {
   const issues = framingIssues([...frames])
   if (!frames.length) {
     return { issues, spatial: null, yaw_measured: false, samples: 0 }
   }
 
   const height = standingHeight(frames)
+  const share = frameHeightShare(frames)
+  const across = opts.hand && opts.aspect ? acrossOf(frames, opts.hand, opts.aspect, share) : undefined
   return {
     issues,
     spatial: assessSpatial([...frames], frames.length - 1, height ?? 0),
     yaw_measured: height !== null,
     samples: frames.length,
+    ...(share > 0 ? { heightShare: share } : {}),
+    ...(across !== undefined ? { across } : {}),
   }
+}
+
+/**
+ * Where the player's middle stands across the picture, positive towards the
+ * net (`FramingReading.across`), or undefined when the picture can't say
+ * which way the net is.
+ *
+ * The net's side is read off the body, as nothing else in the picture is
+ * known: a side-on server's shoulders and hips point at the net, front
+ * shoulder first, and the front one is the one away from the racket. On the
+ * six Bath serves filmed from 45 to 135 degrees round either side, at the
+ * guide's distance and the speed placement's, this named the net's side on
+ * every one (`serveSpeed.test.ts`). Filmed from the front or behind the line
+ * points into the lens and shrinks, so below `SPEED_SIDE_SPAN_FLOOR` of the
+ * player's height it says nothing.
+ */
+function acrossOf(frames: readonly Frame[], hand: Handedness, aspect: number, share: number): number | undefined {
+  if (!(share > 0) || !(aspect > 0)) return undefined
+  const [front, back] = hand === 'right' ? [LM.leftShoulder, LM.rightShoulder] : [LM.rightShoulder, LM.leftShoulder]
+  const [frontHip, backHip] = hand === 'right' ? [LM.leftHip, LM.rightHip] : [LM.rightHip, LM.leftHip]
+  const spans: number[] = []
+  const middles: number[] = []
+  for (const f of frames) {
+    const a = f.image[front]
+    const b = f.image[back]
+    const c = f.image[frontHip]
+    const d = f.image[backHip]
+    if (!a || !b || !c || !d) continue
+    spans.push((a.x - b.x + c.x - d.x) / 2)
+    middles.push((c.x + d.x) / 2)
+  }
+  if (!spans.length) return undefined
+  const span = median(spans)
+  if (Math.abs(span) < SPEED_SIDE_SPAN_FLOOR * share) return undefined
+  return Math.sign(span) * (median(middles) / aspect - 0.5)
 }
 
 /**

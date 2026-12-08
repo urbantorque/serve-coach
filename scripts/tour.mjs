@@ -143,6 +143,8 @@ const SCREENS = [
     },
   },
   { group: 'First run', name: '04-filming-guide', title: 'The filming guide', url: '/?open=guide', wait: 1200 },
+  // Summit S4.7: the guide drawn for a speed when the court screen is set to Speed.
+  { group: 'First run', name: '04b-filming-guide-speed', title: 'The filming guide, set to film for a speed', prefs: { ...BACK, placement: 'speed' }, url: '/?open=guide', wait: 1200 },
 
   // Checking a clip
   {

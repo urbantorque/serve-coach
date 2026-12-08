@@ -36,3 +36,35 @@ export const SPEED_PLACEMENT = {
   distance: 'six to seven metres',
   where: 'with you in the half of the picture away from the net',
 } as const
+
+/**
+ * The speed placement in numbers (Summit S4.7): how far the simulated phones
+ * stand, in metres, and how far past the player towards the net they look.
+ * `serveSpeed.test.ts` films from here.
+ */
+export const SPEED_SPOT = { near: 6, far: 7, aim: 1.5 } as const
+
+/**
+ * Filming for a speed, a player standing taller than this share of the
+ * picture is told to move the phone further back. The six Bath serves filmed
+ * on the phone's side from the speed placement, round 60 to 120 degrees,
+ * stand at most 0.416 of it; from the guide's four to four and a half metres,
+ * at least 0.453.
+ */
+export const SPEED_MAX_HEIGHT_SHARE = 0.42
+
+/**
+ * Filming for a speed, a player whose middle stands nearer the picture's
+ * centre than this share of its width, or on the net's side of it, is told
+ * to turn the phone towards the net. From the speed placement the six serves
+ * stand 0.13 to 0.22 of the width off centre, away from the net; with the
+ * phone aimed at the player, under 0.02.
+ */
+export const SPEED_MIN_SIDE_SHARE = 0.12
+
+/**
+ * Below this, as a share of the player's height, the shoulders and hips lie
+ * too nearly into the lens to say which way the net is, and the side goes
+ * unjudged. Filmed from 45 degrees off side-on they span at least 0.07.
+ */
+export const SPEED_SIDE_SPAN_FLOOR = 0.05

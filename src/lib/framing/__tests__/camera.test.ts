@@ -11,11 +11,15 @@ import {
   cameraSettingsOf,
   lastCamera,
   recordingConstraints,
+  SLOW_MOTION_FROM,
+  SPEED_FRAME_RATE,
+  speedFilmLines,
   storeLastCamera,
 } from '../camera'
 import { recordClip, type RecorderLike } from '../record'
 import { deviceReportText } from '../../selfCheck'
 import { assert, check, heading, note, report } from '../../analysis/__tests__/harness'
+import { cueIssues } from '../../analysis/voice'
 
 heading("Recording at the camera's best")
 
@@ -29,6 +33,29 @@ check('the camera is asked for 1080p at 60 fps, as ideals it may fall short of',
   assert((v.facingMode as ConstrainDOMStringParameters).ideal === 'environment', 'not the back camera')
   // An `exact` anywhere is a laptop or a 30 fps phone that cannot record at all.
   assert(!JSON.stringify(c).includes('exact') && !JSON.stringify(c).includes('min'), 'a constraint the camera must meet')
+})
+
+check('filming for a speed asks for slow motion, as an ideal too (Summit S4.7)', () => {
+  const v = recordingConstraints('speed').video as MediaTrackConstraints
+  assert((v.frameRate as ConstrainDoubleRange).ideal === SPEED_FRAME_RATE && SPEED_FRAME_RATE >= SLOW_MOTION_FROM, 'not slow motion')
+  assert((v.width as ConstrainULongRange).ideal === 1920, 'the size changed with the placement')
+  assert(!JSON.stringify(v).includes('exact') && !JSON.stringify(v).includes('min'), 'a constraint the camera must meet')
+  const form = recordingConstraints('form').video as MediaTrackConstraints
+  assert((form.frameRate as ConstrainDoubleRange).ideal === IDEAL_FRAME_RATE, 'the swing asked for slow motion')
+})
+
+check('the speed lines say where the phone goes, then slow motion by what the camera gave', () => {
+  const given = speedFilmLines(120)
+  const short = speedFilmLines(60)
+  const unknown = speedFilmLines(undefined)
+  assert(/six to seven metres back, on its side/.test(given[0]), given[0])
+  assert(/filming in slow motion/.test(given[1]), `at 120: ${given[1]}`)
+  assert(/camera app/.test(short[1]) && /upload/.test(short[1]), `at 60: ${short[1]}`)
+  assert(short[1] === unknown[1], 'an unknown rate was taken for slow motion')
+  for (const line of [...given, ...short]) {
+    const issues = cueIssues(line)
+    assert(issues.length === 0, `"${line}": ${issues.join('; ')}`)
+  }
 })
 
 check("a track's settings are kept to what is used, and rounded", () => {

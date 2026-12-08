@@ -24,6 +24,7 @@ import { buildServe } from '../../analysis/syntheticServe'
 import type { Frame } from '../../analysis/types'
 import { command, cueIssues, plain } from '../../analysis/voice'
 import { assert, check, heading, note, report, within } from '../../analysis/__tests__/harness'
+import { SPEED_MAX_HEIGHT_SHARE, SPEED_MIN_SIDE_SHARE } from '../../placement'
 import {
   PREVIEW_WINDOW,
   everyFramingCue,
@@ -446,6 +447,62 @@ check('an upright phone in the speed placement is told to turn it on its side, a
   assert(upright.call === 'speed-upright' && upright.grade === 'hedged', `upright for a speed: ${upright.call}`)
   assert(judgeFraming(reading({ aspect: 9 / 16 })).call === 'ready', 'an upright phone filming the form was told to turn it')
   assert(judgeFraming(reading({ placement: 'speed' })).call === 'ready', 'an unknown shape was guessed upright')
+})
+
+heading('Filming for a speed, where to stand (Summit S4.7)')
+
+check('too near for a speed is told to move the phone back, and only when filming for one', () => {
+  const near = { heightShare: SPEED_MAX_HEIGHT_SHARE + 0.05, across: -0.2 }
+  const speed = judgeFraming(reading({ ...near, placement: 'speed', aspect: 16 / 9 }))
+  assert(speed.call === 'speed-near' && speed.grade === 'hedged', `too near for a speed: ${speed.call}, ${speed.grade}`)
+  assert(/further back/.test(speed.cue) && /six to seven metres/.test(speed.cue), `the cue was "${speed.cue}"`)
+  assert(judgeFraming(reading({ ...near, aspect: 16 / 9 })).call === 'ready', 'filming the swing from the guide was told to move back')
+  const far = judgeFraming(reading({ heightShare: SPEED_MAX_HEIGHT_SHARE - 0.05, across: -0.2, placement: 'speed', aspect: 16 / 9 }))
+  assert(far.call === 'ready', `at the speed distance: ${far.call}`)
+})
+
+check('in the middle of the picture, or on the net’s side, is told to turn the phone towards the net', () => {
+  const at = (across: number | undefined) =>
+    judgeFraming(reading({ heightShare: 0.35, ...(across === undefined ? {} : { across }), placement: 'speed', aspect: 16 / 9 })).call
+  assert(at(0) === 'speed-side', `centred: ${at(0)}`)
+  assert(at(0.2) === 'speed-side', `on the net's side: ${at(0.2)}`)
+  assert(at(-SPEED_MIN_SIDE_SHARE + 0.02) === 'speed-side', 'just off centre passed')
+  assert(at(-SPEED_MIN_SIDE_SHARE - 0.02) === 'ready', `in the far half: ${at(-SPEED_MIN_SIDE_SHARE - 0.02)}`)
+  // With no way to tell which side the net is, it says nothing about the side.
+  assert(at(undefined) === 'ready', `no side known: ${at(undefined)}`)
+  assert(judgeFraming(reading({ heightShare: 0.35, across: 0, aspect: 16 / 9 })).call === 'ready', 'filming the swing was told to turn')
+})
+
+check('upright first, then distance, then side', () => {
+  const order = framingRanking()
+  const i = (c: FramingCall) => order.indexOf(c)
+  assert(i('speed-upright') < i('speed-near') && i('speed-near') < i('speed-side'), `ranked ${order.join(', ')}`)
+  const all = judgeFraming(reading({ heightShare: 0.6, across: 0.1, placement: 'speed', aspect: 9 / 16 }))
+  assert([all.call, ...all.also].join(',') === 'speed-upright,speed-near,speed-side', `said ${[all.call, ...all.also].join(',')}`)
+})
+
+check('the side is read off the shoulders and hips, the front one away from the racket', () => {
+  // A right-hander side-on, the net to the picture's right: the left shoulder
+  // and hip lead, rightwards. Standing a quarter in from the left edge.
+  const frame = (dx: number, left: number): Frame => {
+    const image = Array.from({ length: 33 }, () => ({ x: left * (16 / 9), y: 0.5, z: 0, visibility: 1 }))
+    image[LM.nose] = { x: left * (16 / 9), y: 0.3, z: 0, visibility: 1 }
+    image[LM.leftAnkle] = { x: left * (16 / 9), y: 0.65, z: 0, visibility: 1 }
+    image[LM.rightAnkle] = { x: left * (16 / 9), y: 0.65, z: 0, visibility: 1 }
+    for (const [a, b] of [[LM.leftShoulder, LM.rightShoulder], [LM.leftHip, LM.rightHip]]) {
+      image[a] = { ...image[a], x: left * (16 / 9) + dx / 2 }
+      image[b] = { ...image[b], x: left * (16 / 9) - dx / 2 }
+    }
+    return { index: 0, t: 0, image, world: image, visibility: 1 }
+  }
+  const frames = Array.from({ length: PREVIEW_WINDOW }, () => frame(0.04, 0.25))
+  const right = readFraming(frames, { hand: 'right', aspect: 16 / 9 })
+  within(right.across ?? NaN, -0.26, -0.24, 'a right-hander a quarter in, away from the net')
+  const left = readFraming(frames, { hand: 'left', aspect: 16 / 9 })
+  within(left.across ?? NaN, 0.24, 0.26, 'the same picture, a left-hander: the net is the other way')
+  assert(readFraming(frames, { aspect: 16 / 9 }).across === undefined, 'a side was read with no racket hand known')
+  const square = Array.from({ length: PREVIEW_WINDOW }, () => frame(0.005, 0.25))
+  assert(readFraming(square, { hand: 'right', aspect: 16 / 9 }).across === undefined, 'a side was read off shoulders pointing into the lens')
 })
 
 report()

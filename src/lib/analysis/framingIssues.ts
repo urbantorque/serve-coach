@@ -70,6 +70,19 @@ export const VISIBLE_FLOOR = 0.5
 export const MIN_FRAME_HEIGHT_SHARE = 0.22
 
 /**
+ * How tall the player stands in the picture: nose to ankle, the median over
+ * the frames, as a share of the frame's height; 0 with nothing to measure.
+ * The one measure behind "move closer" here and the speed placement's "move
+ * the phone further back" (`framing/judge.ts`, Summit S4.7).
+ */
+export function frameHeightShare(frames: readonly Frame[]): number {
+  const heights = frames
+    .map((f) => Math.abs((f.image[LM.leftAnkle]?.y ?? 0) - (f.image[LM.nose]?.y ?? 0)))
+    .filter((h) => h > 0)
+  return heights.length ? heights.sort((a, b) => a - b)[heights.length >> 1] : 0
+}
+
+/**
  * Is this clip framed well enough to measure?
  *
  * Split out from the fixture machinery because the app runs the same check
@@ -97,10 +110,7 @@ export function framingIssues(frames: Frame[]): string[] {
 
   // The player standing so small in frame that the tracker has little to work
   // with. Measured head-to-ankle against the frame height.
-  const heights = frames
-    .map((f) => Math.abs((f.image[LM.leftAnkle]?.y ?? 0) - (f.image[LM.nose]?.y ?? 0)))
-    .filter((h) => h > 0)
-  const typical = heights.length ? heights.sort((a, b) => a - b)[heights.length >> 1] : 0
+  const typical = frameHeightShare(frames)
   if (typical > 0 && typical < MIN_FRAME_HEIGHT_SHARE) issues.push('too-far-away')
 
   /**
