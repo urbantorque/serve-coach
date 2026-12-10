@@ -391,28 +391,28 @@ Voice's six answers stay. Summit adds four:
 
 ### The measures
 
-Wave 0 fills "Start", and Wave 6 fills "End".
+Wave 0 filled "Start", and Wave 6 filled "End" (S6.1, where each is explained).
 
-| Measure | Start | Aim |
-|---|---|---|
-| Mean of the ten questions, every screen | S0.2 | up on each |
-| Phone report screens (`06`, `07`, `07b`, `09`) | 3.0 to 3.3 | 2.5 or fewer |
-| Report first screen holds picture, fix, feel, step, score, action | S0.2 | every report |
-| Progress's first screen shows the ribbon and the next milestone | no | yes |
-| Drill steps with a setup and a picture | 0 of 63 | 63 of 63 |
-| Drill steps shown moving on the model, where they are part of the serve | 0 | every one that is |
-| Fixes with a model demo | 10 of 25 | every one the model can show, the rest listed with why |
-| Fixes with a road of weeks and a guided set | 11 of 25 | 25 of 25 |
-| Graded rows failing the band rule under measured noise | 6 | 0 |
-| Knee bend error side-on, pipeline bench (degrees) | 55 | under 5, or measured and not adopted |
-| Arm read hanging at contact, drawn serves | 39 of 40 | measured down, or not adopted |
-| Clips with read-repeat proved | 1 | all 3 readable |
-| Speeds shown without "about" | S0.1 | 0 |
-| Kinds of milestone on one track | 0 | 5 |
-| Court-screen lines under 27 px | S0.1 | 0 |
-| States never toured | S0.1 | 0 |
-| Entry chunk headroom (kB raw) | 5.03 | 10 or more |
-| `App.tsx` lines | 1,198 | under 1,000 |
+| Measure | Start | Aim | End |
+|---|---|---|---|
+| Mean of the ten questions, every screen | S0.2 | up on each | up on nine, Taps held at 9.1 (S6.1) |
+| Phone report screens (`06`, `07`, `07b`, `09`) | 3.0 to 3.3 | 2.5 or fewer | 2.1 to 2.4 |
+| Report first screen holds picture, fix, feel, step, score, action | S0.2 | every report | every report, both sizes |
+| Progress's first screen shows the ribbon and the next milestone | no | yes | yes |
+| Drill steps with a setup and a picture | 0 of 63 | 63 of 63 | 62 of 62 |
+| Drill steps shown moving on the model, where they are part of the serve | 0 | every one that is | 31 played; the other 31 drawn, each with why |
+| Fixes with a model demo | 10 of 25 | every one the model can show, the rest listed with why | 15, the other 10 listed with why |
+| Fixes with a road of weeks and a guided set | 11 of 25 | 25 of 25 | 25 of 25 |
+| Graded rows failing the band rule under measured noise | 6 | 0 | 0 |
+| Knee bend error side-on, pipeline bench (degrees) | 55 | under 5, or measured and not adopted | along the court -22 to -19 became -8 to -4; from the guide's spot, measured and not adopted |
+| Arm read hanging at contact, drawn serves | 39 of 40 | measured down, or not adopted | down: the racket wrist near contact 0.634 → 0.128 of a body height, 37 of 42 measured |
+| Clips with read-repeat proved | 1 | all 3 readable | 3 of 3 |
+| Speeds shown without "about" | S0.1 | 0 | 0 |
+| Kinds of milestone on one track | 0 | 5 | 5 |
+| Court-screen lines under 27 px | S0.1 | 0 | 0 as it opens; 4 and 5 in the open "how it went" fold |
+| States never toured | S0.1 | 0 | 0 |
+| Entry chunk headroom (kB raw) | 5.03 | 10 or more | 18.49 |
+| `App.tsx` lines | 1,198 | under 1,000 | 1,002 |
 
 ### Wave 0: see it all, and measure the start
 

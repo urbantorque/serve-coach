@@ -85,9 +85,10 @@ Two things to know before step 8:
   the app and the accuracy page say no radar has checked.
 - **Real serves on a modern phone, above all.** Scored against truth on a drawn
   body, the pose models read the raised arm at contact as hanging down and the
-  app refused 37 of 40 serves (N2.8). A drawn figure is not a player, so this
-  may not hold on real footage; a few of your own serves, filmed by the guide,
-  would say.
+  app refused 37 of 40 serves (N2.8). Summit S3.2 keeps the hand in view, and
+  the app now reads 36 or 37 of 42 drawn serves. A drawn figure is not a
+  player, so none of this is proved on real footage; a few of your own serves,
+  filmed by the guide, would say.
 
 ## For the Teach programme (`docs/teach/`)
 
@@ -108,19 +109,46 @@ Two things to know before step 8:
   you'd feel on court ("You'll know it's working") and has new drill steps.
   Those lines are coaching, not measurement, so read the timing fault first
   (`loadRatio/high` in `src/lib/analysis/missCoaching.ts`).
-- **Where the score's bands start.** The lab player's 40 serves score 83 to
-  86 here, median 85 (`LAB_SERVES`). The top band, "A seriously good serve",
-  starts at 85, so half that player's serves sit just under it, at "A solid
-  serve to build on". You could:
-  - leave it, so 85 is where a good serve sits;
+- **Where the score's bands start.** The lab player's 40 serves score 84 to
+  87 from the guide's spot, median 86 (`LAB_SERVES`; 83 to 86 before Summit
+  S3.3 hedged the noisy rows). The top band, "A seriously good serve", starts
+  at 85, so 5 of those 40 sit just under it, at "A solid serve to build on".
+  You could:
+  - leave it, so about 85 is where a good serve sits;
   - start the top band a point or two lower;
   - stretch the scale so a skilled serve reads in the 90s.
 
   Any of these changes what every player's number means, so it's your call.
-  The report now says "A good serve scores about 85 here", which holds
-  however the bands move.
+  The report says "A good serve scores about 86 here", read from
+  `LAB_SERVES`, which holds however the bands move.
 - **Read `docs/voice/BEFORE-AFTER.md`** when the round closes, and mark any
   line that still doesn't sound like a person.
+
+## For the Summit programme (`docs/summit/`)
+
+None of these is ranked: each is a check only you can make, and the app
+works without it.
+
+- **The court path on your own phone.** A fake camera in Chrome on a desk
+  walked it end to end (S5.2) and found the app leaving itself on the
+  second hands-free serve, now fixed. A phone's camera, encoder, wake lock
+  and voice weren't part of it. Prop the phone on a fence, film a set of
+  first serves hands-free, and see the set count them.
+- **A 20-minute practice on your phone, then a look the next day.** On the
+  desk the file kept its full length and stayed. Once it was gone ten
+  minutes after the stop, on a disk 3% free; that never happened again.
+- **A few serves filmed from behind the baseline.** The knee and the trophy
+  are read off the picture's legs from there (S3.1), proved on drawn serves
+  and the lab's capture. The one real clip from behind, Blaz_Rola, is refused
+  as too blurry, so no real serve has shown it.
+- **A serve filmed from the side for speed (S4.7)** with your left and right
+  clear in the picture. The side call trusts the pose model's left and
+  right, which real footage can swap.
+- **A coach's look at the drill setups (S2.1)** and at which steps the model
+  plays and which it only draws (S2.3). They are coaching choices, held by
+  tests to the step's own words, and no coach has read them.
+- **Read `docs/summit/BEFORE-AFTER.md`** and mark any line that still doesn't
+  sound like a person: 404 lines came in this round.
 
 ## A design question
 

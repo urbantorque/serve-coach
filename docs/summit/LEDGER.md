@@ -2974,4 +2974,277 @@ action, that's mine, width, words, visuals, taps, act on it), written out in
 
 ## Wave 6: the close
 
-- [ ] **S6.1 The close.**
+- [x] **S6.1 The close.**
+
+  Every bench re-run on Wave 5's last commit (`717a24e3`). Wave 6 changes
+  no code a player runs, so these are Summit's end numbers.
+  - **The mocap bench, whole** (`npm run bench:mocap`), prints line for line
+    as at Wave 5's close, apart from its clock. Its knee table
+    (`npm run bench:mocap -- --knee`): the nearer leg off the picture
+    against the capture's, by the engine's own angle to the court:
+
+    | Engine's angle to the court | Serves | Picture against the leg, median | p90 |
+    |---|---|---|---|
+    | 0–10° | 153 | 1.2° | 3.8° |
+    | 10–20° | 160 | 2.6° | 5.2° |
+    | 20–30° | 160 | 4.0° | 11.5° |
+    | 80–90° | 167 | 60.5° | 69.6° |
+
+    That is why S3.1 reads the knee off the picture only where the phone
+    looks along the court (`front-back`, under 28.5°), and keeps the 3D knee
+    from the guide's spot.
+  - **The pipeline bench** from the guide's spot (`--fast`, the 42 drawn
+    serves, `docs/summit/bench/pipeline-w6.json`):
+
+    | | Wave 5's close | Summit's close |
+    |---|---|---|
+    | Measured | 36 | 37 |
+    | Contact's moment, error median and p90 | 10 and 26 ms | 9 and 26 ms |
+    | The trophy's moment, error median and p90 | 166 and 200 ms | 166 and 200 ms |
+    | Score under the truth's, mean | 12.2 | 12.3 |
+    | Racket wrist near contact, the app's frames | 0.123 | 0.128 |
+
+    - 40 of the 42 serves read as at Wave 5, serve by serve.
+    - 52 is measured at 70 again, as in all five reads since Wave 5's
+      close.
+    - 51 read 69, where every bench since Wave 3 read 72, with the same
+      fix. Read again alone and in its batch of six, it is 72 both times,
+      and the other five in the batch score as in this run. That is S5.1's
+      run-to-run wobble, as 52 was at Wave 5.
+    - The five misses are Wave 5's: 53 and 56 end before the racket
+      reaches the ball, 94 is too blurry, and 86 and 95 aren't read as a
+      swing.
+    - From the guide's spot, at the load, MediaPipe's 3D knee reads 55.1
+      degrees straighter than the truth and the picture's nearer leg 58.2:
+      the knee bends towards the lens there.
+  - **The real clips,** three reads each in one browser (`read-repeat.mjs`):
+    - Saque_con_pelota 83 and 0SAQUE 82, each with "Your arm stays straight
+      in the racket drop";
+    - Blaz_Rola refused as too blurry, 72 under it.
+
+    Saque and 0SAQUE match S5.1's measure on Wave 4's code run for run:
+    the same serve, frame times and body points, in all six runs. So do
+    Rola's first two reads.
+    - Rola's third read went another way, once: its scan found 6 serves, not
+      8, and read the last of them, still refused as too blurry, at 76 with
+      "Your arm stays straight in the racket drop".
+    - Read alone three times more, all three match S5.1's, run for run.
+    - The odd read's scan was the slowest of Rola's six, 317 s against 197
+      to 276. A frame the browser is slow to show is waited for 25 ms
+      (`seekTo` in `extract.ts`), so a slow scan may read a frame
+      before the one it asked for. That would fit, and wasn't proved.
+  - **The tour,** set `s6`, every screen at both sizes on `717a24e3`: 111
+    shots, 56 screens (55 on a phone; the studio is the laptop's), none
+    failed.
+    - Console errors on two screens only, both on purpose:
+      - `29-crash` throws to show the crash screen. Its message is S0.1's,
+        "Cannot read properties of undefined (reading 'filter')", now named
+        in `<ReportHost>`, where S5.3 moved the report's render;
+      - `31b-offline-screen` cuts the signal, so the lazy Progress screen
+        can't load. That is the screen the shot is for.
+    - At most one lime action on any screen, and no text under the 14 px
+      floor.
+    - No speed anywhere without "about": 0, from 10 at S0.1, five on Today
+      at each size.
+    - Every report holds its six parts on the first screen, at both sizes:
+      `02`, `06`, `07`, `07b`, `09` and `22`.
+  - **The ten questions,** every screen in `s6`, scored as S0.2 scored `s0`:
+    from the shots and each shot's words in `log.json`, the phone first and
+    the laptop pulling a score down only where it is clearly worse. An old
+    screen keeps S0.2's score unless its shot changed, and a moved number
+    shows S0.2's first. The 15 screens new since `s0` are marked.
+
+    | Screen | Purpose | Action | Mine | Width | Words | Visuals | Taps | Act on it | Sounds like a coach | Looks finished |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | 01 Landing | 9 | 8 | 5 | 7 | 8 | 5 → **7** | 9 | 8 | 8 | 7 → **8** |
+    | 02 Sample report | 9 | 7 → **8** | 6 | 8 | 8 | 8 | 9 | 9 | 8 | 7 → **8** |
+    | 03 Camera’s first-time card | 9 | 8 | – | 6 | 9 | 7 | 9 | 8 | 8 | 7 |
+    | 04 Filming guide | 9 | 8 | – | 8 | 8 | 8 | 7 | 8 | 8 | 7 |
+    | 04b Filming guide, serve speed (new) | 9 | 8 | – | 8 | 8 | 8 | 7 | 8 | 8 | 7 |
+    | 05 Checking a clip | 9 | 9 | 8 | 6 | 7 | 7 | 10 | – | 7 | 6 |
+    | 06 Fresh report | 9 | 8 | 8 | 9 | 8 → **9** | 8 | 9 | 9 | 8 | 6 → **8** |
+    | 07 Report, reopened | 9 | 8 | 8 | 9 | 8 → **9** | 8 | 9 | 9 | 8 | 6 → **8** |
+    | 07b Report on real footage | 9 | 8 | 9 | 9 | 8 → **9** | 9 | 9 | 9 | 8 | 7 → **8** |
+    | 07c Report, off the racket (new) | 8 | 8 | 8 | 5 | 8 | 7 | 9 | 6 | 8 | 6 |
+    | 08 Lesson sheet | 8 | 7 | 6 | 5 → **8** | 9 | 4 → **9** | 8 | 9 | 8 | 4 → **8** |
+    | 09 Report after a drill | 9 | 7 | 7 | 9 | 8 → **9** | 7 → **8** | 9 | 9 | 8 | 6 → **8** |
+    | 09b Six moments (new) | 8 | 7 | 8 | 8 | 8 | 9 | 9 | 7 | 8 | 8 |
+    | 10 Today | 8 | 9 | 7 → **8** | 7 → **8** | 8 | 6 → **7** | 9 | 8 | 7 → **8** | 7 → **8** |
+    | 10b Today, after a first serve | 8 | 9 | 7 | 7 | 9 | 6 | 9 | 8 | 8 | 6 → **7** |
+    | 10c Today, first serve filmed (new) | 9 | 8 | 8 | 8 | 8 | 7 | 9 | 9 | 8 | 7 |
+    | 11 Today’s session sheet | 8 | 8 | 6 | 8 | 7 | 7 → **9** | 9 | 7 → **8** | 8 | 6 → **8** |
+    | 11b Session sheet, first session (new) | 8 | 8 | 6 | 8 | 7 | 9 | 9 | 8 | 8 | 8 |
+    | 12 Progress | 8 | 8 | 8 | 8 | 9 | 7 → **8** | 9 | 8 | 8 | 6 → **8** |
+    | 12b Progress, six moments (new) | 8 | 7 | 8 | 9 | 8 | 9 | 9 | 7 | 8 | 8 |
+    | 12c Progress, one serve in (new) | 8 | 8 | 7 | 6 | 8 | 6 | 9 | 8 | 8 | 6 |
+    | 12c Progress, serve types (new) | 9 | 8 | 8 | 7 | 8 | 8 | 9 | 8 | 8 | 7 |
+    | 12d Progress, second serves (new) | 8 | 8 | 8 | 8 | 9 | 8 | 9 | 8 | 8 | 8 |
+    | 12e Progress, where the points go (new) | 8 | 7 | 8 | 9 | 8 | 8 | 9 | 8 | 8 | 8 |
+    | 13 Settings | 8 | 9 | – | 8 | 8 | – | 9 | – | 8 | 8 |
+    | 13b Settings, never chosen | 8 | 9 | – | 8 | 8 | – | 9 | – | 8 | 8 |
+    | 14 Court screen | 8 | 8 | 6 | 8 | 7 → **8** | 5 | 10 | 7 → **8** | 8 | 7 → **8** |
+    | 14b Court screen on real footage | 8 | 8 | 8 | 7 → **8** | 7 → **8** | 6 | 10 | 7 → **8** | 8 | 7 → **8** |
+    | 14c Court, serve type fold (new) | 8 | 8 | 6 | 7 | 7 | 5 | 9 | 7 | 8 | 7 |
+    | 14d Court, box fold (new) | 8 | 8 | 6 | 7 | 7 | 5 | 9 | 7 | 8 | 7 |
+    | 15 Court, refused | 9 | 9 | – | 5 → **8** | 8 | 4 → **8** | 10 | 8 | 8 | 5 → **8** |
+    | 15b Court, refused: not all in the picture | 9 | 9 | – | 8 | 8 | 7 | 10 | 9 | 8 | 6 → **7** |
+    | 16 Court, strain | 8 | 8 | 6 | 8 | 8 | 5 | 10 | 7 → **8** | 8 | 6 → **7** |
+    | 17 Court, a fault moving | 8 | 8 | 7 | 8 | 8 | 5 | 10 | 7 → **8** | 8 | 7 → **8** |
+    | 18 Guided set | 8 | 8 | 6 | 8 | 8 | 5 → **8** | 10 | 8 → **9** | 8 | 7 → **8** |
+    | 18b Guided set, a miss (new) | 8 | 8 | 6 | 8 | 8 | 8 | 10 | 9 | 8 | 8 |
+    | 19 Guided set, passed | 7 | 8 | 6 | 8 | 7 | 5 → **7** | 9 | 8 | 8 | 6 → **7** |
+    | 20 Practice video, checked | 7 | 8 | 5 | 6 | 7 | 6 | 7 | 5 | 7 | 5 |
+    | 21 Practice video, before | 9 | 8 | – | 6 | 7 | 7 | 9 | 7 | 7 | 6 |
+    | 22 Basket | 7 | 8 | 7 | 8 | 8 → **9** | 8 | 9 | 9 | 8 | 6 → **8** |
+    | 23 Studio, reopened serve (laptop) | 9 | 8 | 9 | 9 | 8 → **9** | 8 | 9 | 9 | 8 | 6 → **8** |
+    | 24 Share choice | 9 | 8 | – | 6 | 8 | 4 | 9 | – | 7 | 7 |
+    | 25 Shared poster | 9 | – | 8 | – | 7 | 9 | – | – | 7 | 8 |
+    | 26 Coach’s page | 6 → **8** | – | 6 → **7** | 5 | 5 → **7** | 6 | – | 3 → **7** | 4 → **7** | 3 → **6** |
+    | 27 Upload refused | 9 | 9 | 6 | 8 | 8 | 4 → **8** | 9 | 8 | 8 | 6 → **8** |
+    | 27b Upload refused, too short (new) | 9 | 9 | 6 | 8 | 8 | 8 | 9 | 8 | 8 | 8 |
+    | 28 Clip on its side | 9 | 9 | – | 6 | 9 | 2 | 9 | 9 | 8 | 5 |
+    | 29 Crash screen | 9 | 8 | – | 6 | 9 | – | 9 | 8 | 8 | 6 |
+    | 30 Progress, nothing filmed | 9 | 9 | – | 8 | 8 | 3 → **7** | 9 | 8 | 8 | 6 → **7** |
+    | 31 First download, offline | 8 → **7** | 8 | 5 | 7 | 7 | 5 → **7** | 9 | 5 → **7** | 7 → **8** | 7 |
+    | 31b A part that needs a signal (new) | 9 | 9 | – | 6 | 8 | – | 9 | 8 | 8 | 6 |
+    | 32a Plans | 9 | 7 | – | 7 | 8 | – | 9 | – | 8 | 7 |
+    | 32b How sure I am | 7 | 9 | – | 7 | 4 | 3 | 9 | – | 5 | 5 |
+    | 32c Privacy | 9 | 9 | – | 6 | 9 | – | 9 | – | 9 | 6 |
+    | 32d Terms | 9 | 8 | – | 6 | 8 | – | 9 | – | 8 | 7 |
+    | 32e Credits | 9 | 9 | – | 6 | 7 | – | 9 | – | 7 | 7 |
+    | **Mean, the 41 screens of S0.2** | **8.4 → 8.4** | **8.2 → 8.3** | **6.8 → 6.9** | **7.2 → 7.4** | **7.8 → 8.0** | **6.0 → 6.9** | **9.1 → 9.1** | **7.8 → 8.2** | **7.7 → 7.8** | **6.3 → 7.2** |
+    | **Mean, the 15 new screens** | **8.3** | **7.9** | **7.2** | **7.5** | **7.9** | **7.5** | **8.9** | **7.7** | **8.0** | **7.3** |
+    | **Mean, all 56** | **8.4** | **8.2** | **7.0** | **7.4** | **8.0** | **7.1** | **9.0** | **8.0** | **7.8** | **7.3** |
+
+    - **On S0.2's 41 screens, nine of the ten means rose and one held.**
+      Taps held at 9.1: no screen got further away or closer.
+      To two places:
+      - Purpose 8.41 → 8.44, Action 8.23 → 8.26, Mine 6.80 → 6.88,
+        Width 7.22 → 7.42, Words 7.76 → 8.00;
+      - Visuals 6.00 → 6.91, Act on it 7.77 → 8.16, Sounds like a coach
+        7.66 → 7.78, Looks finished 6.29 → 7.24.
+    - **What moved most.**
+      - **Visuals,** where a screen drew what it had only said: the lesson
+        sheet's fault and fix on the model and each step's setup (08, 4 → 9),
+        the session sheet's setups (11), the refusals' pictures (15, 27),
+        the court screen's target and model cue (18, 19), the example season
+        on an empty Progress (30), and the fix drawn on the landing serve
+        (01).
+      - **Looks finished,** where the report's first screen tightened to six
+        parts (06, 07, 07b, 09, 22, 23 to 8), the lesson sheet filled the
+        laptop (08, 4 → 8), and the court screen's type grew (14 to 19).
+      - **26 Coach's page:** it names the player's fix, step and drill now,
+        where S0.2 scored the page that said "Nothing stood out on this
+        serve". Purpose 6 → 8, Act on it 3 → 7, Looks finished 3 → 6.
+      - **31 First download, offline:** Purpose 8 → 7. The line that says
+        there is no signal sits below the phone's first screen, where S0.1's
+        "The download didn't finish" sat on it. The line itself is better:
+        it says when the download can start (Act on it 5 → 7).
+    - **The lowest on "Looks finished".**
+      1. **28 Clip on its side (5):** no picture, and two-thirds of the
+         phone empty.
+      2. **20 Practice video, checked (5):** the cramped stack beside the
+         score, and half the laptop empty.
+      3. **32b How sure I am (5):** one card repeated over 8.6 phone
+         screens, 1,385 words.
+      4. Six screens at 6: 05 Checking, 07c on a laptop (the left column
+         empty once the clip scrolls away), 12c after one serve (a lone dot
+         and seven rows of "Not seen yet"), 21 Practice video before, 26 the
+         coach's page (still the browser's own font), 29 and 31b (no
+         picture, and half the laptop empty).
+
+      Of S0.2's six lowest, the three an item reached rose: 26 (3 → 6), 08
+      (4 → 8) and 15 (5 → 8). The other three, 28, 20 and 32b, had no item
+      of their own and stay at 5.
+  - **The measures,** filled in `PROMPT.md`'s "End" column:
+
+    | Measure | Start | Aim | End |
+    |---|---|---|---|
+    | Mean of the ten questions, every screen | S0.2 | up on each | up on nine, Taps held at 9.1 |
+    | Phone report screens (`06`, `07`, `07b`, `09`) | 3.0 to 3.3 | 2.5 or fewer | 2.1 to 2.4 |
+    | Report first screen holds picture, fix, feel, step, score, action | S0.2 | every report | every report, both sizes |
+    | Progress's first screen shows the ribbon and the next milestone | no | yes | yes |
+    | Drill steps with a setup and a picture | 0 of 63 | 63 of 63 | 62 of 62 |
+    | Drill steps shown moving on the model, where they are part of the serve | 0 | every one that is | 31 played; the other 31 drawn, each with why |
+    | Fixes with a model demo | 10 of 25 | every one the model can show, the rest listed with why | 15, the other 10 listed with why |
+    | Fixes with a road of weeks and a guided set | 11 of 25 | 25 of 25 | 25 of 25 |
+    | Graded rows failing the band rule under measured noise | 6 | 0 | 0 |
+    | Knee bend error side-on, pipeline bench (degrees) | 55 | under 5, or measured and not adopted | along the court -22 to -19 became -8 to -4; from the guide's spot, measured and not adopted |
+    | Arm read hanging at contact, drawn serves | 39 of 40 | measured down, or not adopted | down: the racket wrist near contact 0.634 → 0.128 of a body height, 37 of 42 measured |
+    | Clips with read-repeat proved | 1 | all 3 readable | 3 of 3 |
+    | Speeds shown without "about" | S0.1 | 0 | 0 |
+    | Kinds of milestone on one track | 0 | 5 | 5 |
+    | Court-screen lines under 27 px | S0.1 | 0 | 0 as it opens; 4 and 5 in the open "how it went" fold |
+    | States never toured | S0.1 | 0 | 0 |
+    | Entry chunk headroom (kB raw) | 5.03 | 10 or more | 18.49 |
+    | `App.tsx` lines | 1,198 | under 1,000 | 1,002 |
+
+    - **Drill steps.** The ladders hold 62 steps: S2.8 gave posture's three
+      eyes steps to shoulder tilt's own, and the toss gained two first
+      steps. Every one has a setup and its drawing. 31 are played on the
+      model (11 of the toss, 7 from the racket drop, 10 at half pace, 3 with
+      no stop). The other 31 are drawn only, each with its reason in
+      `stepMotion.ts`:
+      - 19 are whole serves the fault's own demo already plays: one thing to
+        watch (10), aimed at a place on court (6), or points (3);
+      - 12 aren't a serve the model can make: a throw (6), a ball on the
+        racket (2), a sock (2), a bench (1) and a hop (1).
+    - **Demos.** The 25 fixes are the 11 faults and the 14 misses with
+      ladders of their own. 10 faults and 5 misses play a demo. Early
+      shoulder rotation has none and says why (`NO_DEMO`), and so do the
+      other 9 misses (`NO_MISS_DEMO`), each found by sweeping every dial of
+      the model:
+      - no dial reads it (3);
+      - the dials that read it pose something else (2);
+      - its band runs to the top of what can be measured (2);
+      - the two bodies look alike from every camera the model has (2).
+    - **The knee.** The brief's "side-on" is the player's: the phone behind
+      or in front of a server, looking along the court, which the app files
+      `front-back`. There S3.1 reads the knee off the picture. On the three
+      drawn serves filed that way from behind, the error went from -22.2,
+      -20.6 and -19.3 degrees to -8.1, -8.4 and -4.4: down, though not under
+      5. From the guide's spot the picture's knee was measured and not
+      adopted: better on one bench and worse on two. Neither knee is good
+      there, as the pipeline bench above shows.
+    - **The arm at contact.** S3.2's wrist guard and swing box keep the
+      hand in view at contact. The racket wrist's worst error near contact
+      is 0.128 of a body height on the app's frames, against MediaPipe's
+      0.634, and the app measures 37 of 42 drawn serves, from 3 at Summit's
+      start. The arm at the hit is still hedged on all 37 (S3.3), so it is
+      never scored from these reads.
+    - **Court lines under 27 px.** The court screen opens with none (14 to
+      19). The fold under "Tell me how this serve went" holds 4 or 5 when
+      open (14c, 14d): its chip labels and questions, which a player reads
+      standing still.
+    - **What the aims cost.**
+      - **`App.tsx` is 1,002 lines, 3 over the aim.** S5.3 took it from
+        1,198 by moving whole jobs out (the report's host, the viewfinder,
+        the players and the storage panel) and stopped where the next move
+        would split one job across two files. A test caps it at 1,050. It
+        was not cut further to make the number.
+      - **Taps held.** No item made a screen nearer or further, so its mean
+        sits where S0.2 left it.
+      - **The knee from the guide's spot was measured and not adopted,** and
+        along the court it came down to -8 to -4 degrees, not under 5.
+  - **The words.** `docs/voice/COPY.md` regenerated by the gate.
+    `node scripts/copy-before-after.mjs 35bd4023 docs/summit/BEFORE-AFTER.md`
+    wrote every line a player reads that changed since Summit's first
+    commit: 137 lines went and 404 came, in 62 files. The script now takes
+    the file to write, and leaves out the 236 lines that only moved to
+    another file word for word, so the tables hold only words a player
+    reads differently.
+  - **For the owner,** in `docs/next/OWNER-STEPS.md`'s new Summit section,
+    unranked: the court path on a phone; a practice and a look the next day;
+    serves filmed from behind; a serve filmed from the side for speed; a
+    coach's look at the setups and the played-or-drawn choices; and
+    `BEFORE-AFTER.md`. "Where the score's bands start" now says 84 to 87,
+    median 86, as S3.3 left `LAB_SERVES`.
+  - **The release:** `npm run release` passed every gate: the suite and its
+    budgets (2805 checks), the manifest, the worker, offline, and the
+    first-time walk's five screens.
+  - **Budgets at the close:**
+    - the entry chunk is 366.51 kB raw and 124.75 kB gzip, 18.49 kB under
+      the 385 kB budget (5.03 at Summit's start);
+    - the 13 split stylesheets are 19.71 kB gzip together, of 20;
+    - App.tsx is 1002 lines.
+  - **Summit is closed.** Waves 0 to 6 are done.

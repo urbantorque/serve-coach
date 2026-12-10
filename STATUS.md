@@ -10,8 +10,62 @@ rules are `DESIGN.md`, and `README.md` says how to run it.
 
 The current programme is **Summit** (`docs/summit/PROMPT.md`, ledger
 `docs/summit/LEDGER.md`): an end-to-end review, then a holistic uplift in
-six waves. **Waves 0 to 5 are done and live (2026-12-09).** Wave 6, the
-close, is next.
+six waves. **Summit is closed: Waves 0 to 6 are done and live
+(2026-12-11).** The next round is the owner's call.
+
+**Summit at its close** (S6.1, tour set `s6`: all 56 screens at phone and
+laptop size, scored on the ten questions):
+- **The ten questions.** On the 41 screens Summit started with, nine of the
+  ten means rose and Taps held at 9.1:
+  - Visuals 6.0 → 6.9 and Looks finished 6.3 → 7.2;
+  - Act on it 7.8 → 8.2, Words 7.8 → 8.0, Width 7.2 → 7.4;
+  - Purpose, Action, Mine and Sounds like a coach by 0.03 to 0.12.
+
+  The 15 screens new since then average 7.3 on Looks finished. The lowest
+  are the clip on its side, the checked practice video and the accuracy
+  page, at 5.
+- **The measures** (`PROMPT.md`'s "End" column):
+  - every report's first screen holds picture, score, fix, feel, step and
+    action, at both sizes, in 2.1 to 2.4 phone screens (3.0 to 3.3 at the
+    start);
+  - every drill step has a setup and its drawing, 62 of 62; 31 play on the
+    model, and the other 31 say why they are drawn only;
+  - 15 of the 25 fixes play a model demo, and the other 10 say why not;
+    all 25 have a road of weeks and a guided set;
+  - no graded row fails the band rule (6 at the start);
+  - no speed without "about", no court line under 27 px as the screen
+    opens, five kinds of milestone on one track, every state toured;
+  - the entry chunk has 18.49 kB of room (5.03 at the start).
+- **Missed, or measured and not adopted:**
+  - App.tsx is 1,002 lines against an aim of under 1,000, from 1,198. It
+    wasn't cut further to make the number; a test caps it at 1,050.
+  - The knee off the picture was adopted only along the court, where its
+    error came down to 4 to 8 degrees, against an aim of under 5. From the
+    guide's spot it was measured and not adopted, and both knees read 55
+    to 58 degrees out there.
+- **The benches at the close.**
+  - The mocap bench prints line for line as at Wave 5.
+  - The pipeline bench measures 37 of 42 drawn serves (3 at Summit's start),
+    contact 9 ms out at the median. 51 read 69 once, against 72 in every
+    other read, alone and in its batch: the run-to-run wobble.
+  - The real clips read Saque 83 and 0SAQUE 82, and Rola is refused as
+    blurry, with every fingerprint as at Wave 4.
+  - Rola's third read once found 6 serves instead of 8, on the slowest scan.
+    Three more reads matched. A slow frame is waited for only 25 ms, which
+    would fit, and wasn't proved.
+- **The words.** `docs/summit/BEFORE-AFTER.md` lists every line a player
+  reads that changed in Summit: 137 went and 404 came, in 62 files.
+- **SCORING_VERSION stays 8.**
+- **Open:**
+  - a read that depends neither on what the engine read before (S5.1) nor,
+    perhaps, on how fast the machine shows a frame;
+  - three screens score 5 on Looks finished, and no item reached them: the
+    clip on its side, the checked practice video and the accuracy page;
+  - the split stylesheets are 19.71 of 20 kB gzip.
+- **For the owner:** `docs/next/OWNER-STEPS.md` has a new Summit section,
+  unranked: the court path and a practice on a real phone, serves filmed
+  from behind and from the side for speed, a coach's look at the drill
+  setups, and the before-and-after list.
 
 **Wave 5, what sits underneath** (tour set `s5`: the report, the camera,
 the sheets, Settings and the share choice, at phone and laptop size):
